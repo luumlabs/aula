@@ -237,7 +237,7 @@ function PageInput({ page, count, onGo }: { page: number; count: number; onGo: (
   return (
     <span className="flex items-center gap-1 t-ui tabular text-text2">
       <input
-        aria-label={t('reader.pageField')}
+        aria-label={t('reader.goToPage')}
         inputMode="numeric"
         value={draft ?? String(page)}
         onFocus={(e) => { setDraft(String(page)); e.currentTarget.select() }}

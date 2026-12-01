@@ -161,6 +161,7 @@
     },
     "temperature": "Temperatura",
     "stateAt": "Es {{state}} a {{k}} K",
+    "bohrLabel": "Modelo de Bohr: {{name}}, electrones por capa {{shells}}",
     "ancient": "Antigüedad",
     "circa": "hacia {{year}}",
     "shells": "Capas {{shells}}",
