@@ -61,6 +61,12 @@ con su autor y su licencia, y Aula puede leerte cualquier lección en voz alta c
   <img src="media/screenshots/learn-light-es.png" width="900" alt="Una lección paso a paso: los ángulos de referencia explicados y después una pregunta para pensar antes de seguir leyendo">
 </p>
 
+En una lección de geometría, al mover un punto con el deslizador puedes ver cómo cambian la distancia a otro punto y el ángulo entre tres puntos. Al exportar el dibujo se guardan la posición y las medidas que ves.
+
+<p align="center">
+  <img src="media/screenshots/point-measurements.png" width="590" alt="El punto B se ha desplazado. La distancia AB mide 84,85 y el ángulo BAC mide 45°.">
+</p>
+
 ## Práctica
 
 Aula corrige ella misma la mayoría de las respuestas, sin preguntar a la IA. Su motor matemático entiende fracciones,

@@ -341,6 +341,19 @@ const raw: Record<string, unknown[]> = {
   ],
   drawing: [
     {
+      id: 'dr-measuring-points', type: 'drawing', title: '¿Cómo cambia la distancia entre A y B?', width: 360, height: 240,
+      params: [{ name: 'h', label: 'Altura de B', min: 0, max: 100, step: 1, value: 0 }],
+      items: [
+        { kind: 'line', x1: 70, y1: 180, x2: 215, y2: 180, stroke: 'gray', dashed: true },
+        { kind: 'dot', id: 'a', cx: 70, cy: 180, label: 'A' },
+        { kind: 'dot', id: 'axis', cx: 215, cy: 180, r: 2 },
+        { kind: 'dot', id: 'b', cx: 190, cy: 180, label: 'B', fill: 'blue', motion: { dy: '-h' } },
+        { kind: 'measure', pointRefs: ['a', 'b'], offset: -12, showValue: true, stroke: 'blue' },
+        { kind: 'angle', pointRefs: ['axis', 'a', 'b'], r: 28, showValue: true }
+      ],
+      caption: 'Sube B con el deslizador. La cota muestra la distancia AB en unidades del dibujo y el arco mide el ángulo con la horizontal.'
+    },
+    {
       id: 'dr-objects', type: 'drawing', title: 'Objetos hechos', width: 560, height: 300,
       items: [
         { kind: 'rect', x: 0, y: 238, w: 560, h: 16, fill: 'gray', fillStyle: 'hatch', width: 0 },

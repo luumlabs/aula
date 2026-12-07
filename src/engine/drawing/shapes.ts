@@ -2,6 +2,7 @@
 // caminos SVG, puntas de flecha y etiquetas en coordenadas del lienzo, más su contorno (para recorridos, solapes y etiquetas
 // automáticas). Lógica pura; los colores siguen siendo nombres. Los tipos de siempre dan exactamente los mismos caminos.
 import type { DrawItem } from '@shared/schema/common'
+import { drawingPointMarkers, pointMarkerItem } from '@shared/schema/drawingPoints'
 import { isPaperColor } from '@shared/schema/drawing'
 import { arcPoints, boundsOf, densify, ellipsePoints, fmt as f, roundedRectPoints, smoothPath, smoothPoints, spot, type Box, type Pt } from './geometry'
 import { labelHeight, labelWidth, estimateText, type TextMeasure } from './measure'
@@ -340,5 +341,10 @@ export function labelBox(l: DrawLabel, ctx: ShapeContext = DEFAULT_SHAPE_CONTEXT
 
 /** Las formas de todos los elementos (como mucho 500, como la app Swift). Las etiquetas automáticas quedan sin colocar. */
 export function drawingShapes(items: DrawItem[], ctx: ShapeContext = DEFAULT_SHAPE_CONTEXT): DrawShape[] {
-  return items.slice(0, 500).map((it) => drawItemShape(it, ctx))
+  const visible = items.slice(0, 500)
+  const marks = drawingPointMarkers(visible)
+  return visible.map((item, index) => {
+    const targets = marks.get(index)
+    return drawItemShape(targets ? pointMarkerItem(item, targets.map(p => p.position)) : item, ctx)
+  })
 }

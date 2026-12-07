@@ -37,11 +37,12 @@ function angleMark(it: DrawItem, ctx: ShapeContext): DrawShape {
   const out = empty()
   const [a, v, b] = validPoints(it.points)
   if (!a || !v || !b) return out
+  if (it.pointRefs && (Math.hypot(a[0] - v[0], a[1] - v[1]) < 1e-8 || Math.hypot(b[0] - v[0], b[1] - v[1]) < 1e-8)) return out
   const lw = lineWidth(it, 1.5)
   const base = { stroke: it.stroke, width: lw, dashed: it.dashed ?? false, crisp: true }
   const wash = { color: it.fill ?? 'accent', opacity: fillOpacityOf(it, 0.16) }
   const { from, sweep } = angleSweep(a, v, b)
-  const square = it.kind === 'rightAngle' || Math.abs(Math.abs(sweep) - 90) < 1
+  const square = it.kind === 'rightAngle' || Math.abs(Math.abs(sweep) - 90) < (it.pointRefs ? 1e-8 : 1)
   const r = Math.max(2, Math.min(400, c(it.r) ?? ANGLE_RADIUS))
   if (square) {
     // el cuadradito del ángulo recto, en la orientación de los brazos

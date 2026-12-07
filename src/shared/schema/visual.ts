@@ -7,7 +7,7 @@ import {
   bool, flexNum, flexNums, flexStr, int, isObj, list, nested, pickKeys, points, prune, put, str, strings, uniquifyIDs, type Obj
 } from './coding'
 import {
-  decodeDrawing, decodeDrawItem, decodeFormulaItem, decodeSourceRef, encodeDrawing, encodeDrawItem, encodeFormulaItem, encodeSourceRef,
+  decodeDrawing, decodeDrawItem, decodeFormulaItem, decodeSourceRef, encodeDrawing, encodeDrawingItems, encodeFormulaItem, encodeSourceRef,
   type DrawingBlock, type DrawItem, type FormulaItem, type SourceRef
 } from './common'
 import { decodePlotSpec, encodePlotSpec, makePlotSpec, type PlotSpec } from './plot'
@@ -86,7 +86,7 @@ export function decodeFigureLayer(raw: unknown, d = 0): FigureLayer | undefined 
 
 export function encodeFigureLayer(v: FigureLayer): JSONObject {
   const out = pickKeys(v, ['id', 'name', 'color', 'asset'])
-  if (v.items.length) out.items = v.items.map(encodeDrawItem)
+  if (v.items.length) out.items = encodeDrawingItems(v.items)
   out.visible = v.visible
   put(out, 'opacity', v.opacity)
   return out

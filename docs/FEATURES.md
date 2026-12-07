@@ -60,6 +60,12 @@ aloud with your system's voices.
   <img src="media/screenshots/learn-light-en.png" width="900" alt="A lesson step by step: reference angles explained, then a question to think about before reading on">
 </p>
 
+In a geometry lesson, moving a point with a slider can update both its distance from another point and the angle between three points. The exported drawing captures the position and measurements you see.
+
+<p align="center">
+  <img src="media/screenshots/point-measurements.png" width="590" alt="Point B has moved. The distance AB reads 84.85 and the angle BAC reads 45°.">
+</p>
+
 ## Practice
 
 Aula grades most answers itself, without asking the AI. Its math engine understands fractions, radicals, π and

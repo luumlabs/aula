@@ -49,6 +49,10 @@ export interface DrawingStep {
 
 /** Campos nuevos de `DrawItem` (todos opcionales). */
 export interface DrawItemMore {
+  /** Ordered dot IDs for a measure (two) or an angle (arm, vertex, arm). */
+  pointRefs?: string[]
+  /** Display the current distance in canvas units or angle in degrees. */
+  showValue?: boolean
   /** Nombre estable del elemento (lo usan `along`, los pasos y «marcar y preguntar»). */
   id?: string
   /** Cómo lo ve y lo nombra el estudiante («fuerza normal»). */
@@ -266,13 +270,21 @@ export function decodeDrawItemMore(c: Obj, out: DrawItemMore): void {
   const object = str(c, 'object'); if (object !== undefined && object.trim()) out.object = object.trim().toLowerCase().slice(0, 40)
   for (const k of ['full', 'flip', 'smooth'] as const) { const v = bool(c, k); if (v !== undefined) out[k] = v }
   const fillStyle = enumOf(c, 'fillStyle', DRAW_FILL_STYLES); if (fillStyle) out.fillStyle = fillStyle
+  if (c.pointRefs !== undefined) {
+    const refs = c.pointRefs
+    out.pointRefs = Array.isArray(refs) && refs.length <= 3 && refs.every((v): v is string => typeof v === 'string' && v.trim().length <= 80)
+      ? refs.map(id => id.trim()) : []
+  }
+  const showValue = bool(c, 'showValue'); if (showValue !== undefined) out.showValue = showValue
   const motion = nested(c, 'motion', (x) => decodeDrawMotion(x), 0); if (motion) out.motion = motion
-  const stage = flexNum(c, 'stage'); if (stage !== undefined && Number.isFinite(stage)) out.stage = Math.max(0, Math.min(99, Math.round(stage)))
+  const hasAuthoredStage = out.pointRefs && (c.pointMarkStage === null || typeof c.pointMarkStage === 'number')
+  const stage = flexNum(c, hasAuthoredStage ? 'pointMarkStage' : 'stage')
+  if (stage !== undefined && Number.isFinite(stage)) out.stage = Math.max(0, Math.min(99, Math.round(stage)))
 }
 
 /** Escribe los campos nuevos de un elemento (solo los presentes). */
 export function encodeDrawItemMore(v: DrawItemMore): JSONObject {
-  const out = pickKeys(v, ['id', 'name', ...MORE_NUMBERS, 'xLabel', 'yLabel', 'full', 'object', 'flip', 'smooth', 'fillStyle', 'stage'])
+  const out = pickKeys(v, ['id', 'name', 'pointRefs', 'showValue', ...MORE_NUMBERS, 'xLabel', 'yLabel', 'full', 'object', 'flip', 'smooth', 'fillStyle', 'stage'])
   if (v.motion) out.motion = encodeDrawMotion(v.motion)
   return out
 }
