@@ -69,32 +69,47 @@ const scalars = (s: string) => {
   return n
 }
 
-export function estimateText(text: string): number {
-  return Math.ceil(scalars(text) / CHARS_PER_TOKEN)
+/** Coste aproximado en unidades de carácter. En ventanas pequeñas, un ideograma no equivale a una letra latina. */
+export function compactCharUnits(char: string): number {
+  const code = char.codePointAt(0)!
+  if (code < 0x300) return 1
+  if (code >= 0x1e00 && code <= 0x1eff) return 2 // Latin Extended Additional, p. ej. vietnamita
+  return code > 0xffff ? 2 * CHARS_PER_TOKEN : CHARS_PER_TOKEN
 }
 
-export function estimateMessage(m: ChatMessage): number {
+function textUnits(text: string, compact: boolean): number {
+  if (!compact) return scalars(text)
+  let units = 0
+  for (const char of text) units += compactCharUnits(char)
+  return units
+}
+
+export function estimateText(text: string, compact = false): number {
+  return Math.ceil(textUnits(text, compact) / CHARS_PER_TOKEN)
+}
+
+export function estimateMessage(m: ChatMessage, compact = false): number {
   let chars = 0
   let extra = 4
   for (const p of m.content) {
-    if (p.type === 'text') chars += scalars(p.text)
+    if (p.type === 'text') chars += textUnits(p.text, compact)
     else extra += TOKENS_PER_IMAGE
   }
-  for (const c of m.toolCalls ?? []) chars += scalars(c.name) + scalars(canonicalJSON(c.arguments)) + 16
-  if (m.reasoning) chars += scalars(m.reasoning)
+  for (const c of m.toolCalls ?? []) chars += textUnits(c.name, compact) + textUnits(canonicalJSON(c.arguments), compact) + 16
+  if (m.reasoning) chars += textUnits(m.reasoning, compact)
   return extra + Math.ceil(chars / CHARS_PER_TOKEN)
 }
 
-export function estimateMessages(messages: ChatMessage[]): number {
-  return messages.reduce((n, m) => n + estimateMessage(m), 0)
+export function estimateMessages(messages: ChatMessage[], compact = false): number {
+  return messages.reduce((n, m) => n + estimateMessage(m, compact), 0)
 }
 
-export function estimateTools(tools: ToolSpec[]): number {
-  return tools.reduce((n, t) => n + estimateText(t.name + t.description + canonicalJSON(t.inputSchema)) + 8, 0)
+export function estimateTools(tools: ToolSpec[], compact = false): number {
+  return tools.reduce((n, t) => n + estimateText(t.name + t.description + canonicalJSON(t.inputSchema), compact) + 8, 0)
 }
 
-export function estimateTurn(t: Turn, textMode: boolean): number {
-  return estimateMessages(turnMessages(t, textMode))
+export function estimateTurn(t: Turn, textMode: boolean, compact = false): number {
+  return estimateMessages(turnMessages(t, textMode), compact)
 }
 
 export interface TrimReport {
@@ -180,9 +195,9 @@ type Step = { kind: 'trimResults' | 'shrinkArguments' | 'dropTurns'; keep: numbe
  * anterior al último (hasta aquí se protegen los 2 recientes); 4) pasos enteros, del más antiguo (siempre queda el último);
  * 5) solo en modo agresivo (tras «contexto excedido»), los resultados que queden a 4 000 caracteres como mucho.
  */
-export function fitTurns(turns: Turn[], fixedTokens: number, budget: number, textMode: boolean, aggressive: boolean): TrimReport {
+export function fitTurns(turns: Turn[], fixedTokens: number, budget: number, textMode: boolean, aggressive: boolean, fitNewest = false): TrimReport {
   const report: TrimReport = { trimmedResults: 0, shrunkArguments: 0, droppedTurns: 0 }
-  const est = turns.map((t) => estimateTurn(t, textMode))
+  const est = turns.map((t) => estimateTurn(t, textMode, fitNewest))
   const total = () => fixedTokens + est.reduce((a, b) => a + b, 0)
   const current = total()
   if (!aggressive && current <= budget) return report
@@ -194,6 +209,9 @@ export function fitTurns(turns: Turn[], fixedTokens: number, budget: number, tex
     ? [{ kind: 'trimResults', keep: 1 }, { kind: 'shrinkArguments', keep: 1 }, { kind: 'dropTurns', keep: 1 }]
     : [{ kind: 'trimResults', keep: 2 }, { kind: 'shrinkArguments', keep: 2 }, { kind: 'trimResults', keep: 1 },
         { kind: 'shrinkArguments', keep: 1 }, { kind: 'dropTurns', keep: 2 }, { kind: 'dropTurns', keep: 1 }]
+
+  // En una ventana pequeña, también se puede resumir una llamada ya ejecutada; conservamos sus IDs y resultados enlazados.
+  if (fitNewest) plan.push({ kind: 'shrinkArguments', keep: 0 }, { kind: 'trimResults', keep: 0 })
 
   for (const step of plan) {
     const goal = step.kind === 'dropTurns' ? hard : step.keep >= 2 ? soft : hard
@@ -208,7 +226,7 @@ export function fitTurns(turns: Turn[], fixedTokens: number, budget: number, tex
           return trimmedItem(it)
         })
         if (touched) {
-          est[i] = estimateTurn(turns[i], textMode)
+          est[i] = estimateTurn(turns[i], textMode, fitNewest)
           if (total() <= goal) break
         }
       }
@@ -224,7 +242,7 @@ export function fitTurns(turns: Turn[], fixedTokens: number, budget: number, tex
         if (shrunk > 0) {
           turns[i].rawText = undefined // se reconstruye desde las llamadas ya acortadas
           report.shrunkArguments += shrunk
-          est[i] = estimateTurn(turns[i], textMode)
+          est[i] = estimateTurn(turns[i], textMode, fitNewest)
           if (total() <= goal) break
         }
       }
@@ -245,7 +263,7 @@ export function fitTurns(turns: Turn[], fixedTokens: number, budget: number, tex
         touched = true
         return { ...it, text: hardCut(it.text, 4000), images: [], trimmed: true }
       })
-      if (touched) est[i] = estimateTurn(turns[i], textMode)
+      if (touched) est[i] = estimateTurn(turns[i], textMode, fitNewest)
     }
   }
   return report

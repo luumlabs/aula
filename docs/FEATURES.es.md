@@ -183,6 +183,8 @@ ya tengas.
 
 **LM Studio con una GPU modesta.** Abre *Ajustes → Tu IA → LM Studio → Gestionar modelos y puerto*. Activa *Peticiones más pequeñas* para que Aula use una ventana de trabajo de hasta 8.192 tokens, o *Una petición a la vez* para que los cursos y los chats se repartan la GPU. Puedes activar cada ajuste por separado. Si ya tienes un modelo cargado, Aula lee el contexto de la instancia. Al volver a cargarlo, el perfil *Poca memoria* también reduce la memoria que reserva el modelo.
 
+Al crear un curso con una ventana pequeña, la IA puede consultar el encargo completo, la lista de fuentes y las instrucciones de las herramientas en páginas cortas. Planificar y redactar puede funcionar con 4.096 tokens. Ampliar un curso o habilitar varias herramientas de investigación a la vez puede requerir 8.192 o más. Si el contexto no da para las herramientas de una tarea y su respuesta, Aula te pide que lo aumentes antes de enviar la petición.
+
 **Usar una GPU alquilada.** En *Ajustes → Tu IA → Otro servicio compatible con OpenAI*, introduce la URL base HTTPS de inferencia, el identificador del modelo y la clave de inferencia de tu proveedor. El material del curso que se incluya en una petición llega a ese proveedor. Si tienes una instancia Chat de VRAMfarm, también puedes conectar su servidor Ollama mediante SSH:
 
 1. En el panel del proveedor, comprueba el precio del alquiler, inicia la instancia Chat que elijas y espera a que termine la descarga del modelo.

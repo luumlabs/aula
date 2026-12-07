@@ -1122,6 +1122,7 @@ export class GenerationPipeline {
       const started = new Map<string, string>()
       const task: AgentTask = {
         role: o.role, system, prompt: split.prompt, sharedContext: split.shared || undefined, tools, maxSteps: o.maxSteps, timeoutSec: o.timeoutSec, signal: this.controller.signal,
+        compactSystem: this.agents.compactWindow ? o.system ?? systemPrompt(o.role, this.state.request, true) : undefined,
         onEvent: (e) => this.onAgentEvent(e, lane, o, started)
       }
       try {

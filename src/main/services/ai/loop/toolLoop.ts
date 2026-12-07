@@ -16,7 +16,7 @@ import type { JSONObject } from '@shared/ai/json'
 import type { AgentEvent, AgentResult, ChatMessage, ChatRequest, FinishReason, ImagePart, ToolCall, ToolSpec, Usage } from '@shared/ai/types'
 import { addUsage, emptyUsage, fingerprint, messageImages, messageText, msg, sameUsage, usageTotal } from '@shared/ai/types'
 import { tr } from '@shared/ai/i18n'
-import { AIError, isCancellation, isContextLengthError, looksLikeToolRejection } from '../errors'
+import { AIError, isCancellation, isContextLengthError, lmStudioContextError, looksLikeToolRejection } from '../errors'
 import { canonicalJSON } from '../core/json'
 import { abortableSleep, type SleepFn } from '../http/options'
 import { waitText, wholeSeconds } from '../http/providerErrors'
@@ -60,6 +60,8 @@ export interface ToolLoopOptions {
   maxToolResultChars?: number
   /** Fracción de la ventana a partir de la cual se recorta el historial (0,75). */
   contextThreshold?: number
+  /** Agentes con ventana pequeña: comprueba también la cabecera fija y los resultados del último turno. */
+  enforceInputBudget?: boolean
   /** Pausa cancelable para las esperas por límite de uso (las pruebas la sustituyen). */
   sleep?: SleepFn
 }
@@ -196,9 +198,9 @@ export async function runToolLoop(opts: ToolLoopOptions): Promise<AgentResult> {
     // recorte de contexto
     const window = caps.contextWindow || 100_000
     const budget = Math.max(1, Math.floor(window * (opts.contextThreshold ?? 0.75)))
-    const notePart = state.droppedTotal > 0 ? estimateMessage(droppedNote(state.droppedTotal)) : 0
-    const fixed = estimateMessages(head) + estimateMessages(tail) + notePart + (useNativeTools ? estimateTools(specs) : 0)
-    const report = fitTurns(state.turns, fixed, budget, state.textMode, state.aggressiveNext)
+    const notePart = state.droppedTotal > 0 ? estimateMessage(droppedNote(state.droppedTotal), opts.enforceInputBudget) : 0
+    const fixed = estimateMessages(head, opts.enforceInputBudget) + estimateMessages(tail, opts.enforceInputBudget) + notePart + (useNativeTools ? estimateTools(specs, opts.enforceInputBudget) : 0)
+    const report = fitTurns(state.turns, fixed, budget, state.textMode, state.aggressiveNext, opts.enforceInputBudget)
     state.aggressiveNext = false
     state.droppedTotal += report.droppedTurns
     if (reportChanged(report)) {
@@ -213,6 +215,9 @@ export async function runToolLoop(opts: ToolLoopOptions): Promise<AgentResult> {
     const remaining = deadline !== undefined ? Math.max(5, (deadline - Date.now()) / 1000) : 900
     // caché: con herramientas habrá otro paso que repite esta petición y añade al final → se cachea hasta el final
     const tools = useNativeTools ? specs : []
+    if (opts.enforceInputBudget && estimateMessages(messages, true) + estimateTools(tools, true) > budget) {
+      throw lmStudioContextError(window)
+    }
     return {
       model: modelName,
       messages,
@@ -246,11 +251,15 @@ export async function runToolLoop(opts: ToolLoopOptions): Promise<AgentResult> {
   const callModel = async (allowTools: boolean): Promise<ModelTurn> => {
     let rateLimitRetries = 0
     let contextRetried = false
+    let rejectedTokens: number | undefined
     const tail = state.pendingTail
     state.pendingTail = []
     for (;;) {
       checkCancelled()
       const request = buildRequest(allowTools, tail)
+      if (rejectedTokens !== undefined && estimateMessages(request.messages, true) + estimateTools(request.tools ?? [], true) >= rejectedTokens) {
+        throw lmStudioContextError(caps.contextWindow)
+      }
       const textMode = state.textMode
       const filter = new TextToolStreamFilter()
       let streamedRaw = ''
@@ -318,6 +327,10 @@ export async function runToolLoop(opts: ToolLoopOptions): Promise<AgentResult> {
           continue
         }
         if (isContextLengthError(err) && !contextRetried) {
+          if (opts.enforceInputBudget) {
+            if (!state.turns.length) throw lmStudioContextError(caps.contextWindow)
+            rejectedTokens = estimateMessages(request.messages, true) + estimateTools(request.tools ?? [], true)
+          }
           contextRetried = true
           state.aggressiveNext = true
           emit({ type: 'notice', text: tr(`${model.providerName} dice que el contexto no cabe; recorto más el historial y reintento.`,
