@@ -10,7 +10,8 @@ export function RentalOffers({ catalog }: { catalog?: RentalCatalog }) {
   const [price, setPrice] = useState('')
   if (!catalog) return null
 
-  const selected = catalog.models.find((model) => model.id === modelId)
+  const models = catalog.models ?? []
+  const selected = models.find((model) => model.id === modelId)
   const plan = selected?.contexts.filter((ctx) => ctx.tokens <= tokens).at(-1) ?? selected?.contexts[0]
   const input = price.trim().replace(',', '.')
   const limit = input ? Number(input) : null
@@ -21,9 +22,9 @@ export function RentalOffers({ catalog }: { catalog?: RentalCatalog }) {
 
   return <div className="w-full space-y-2.5">
     <p className="t-footnote text-text3" role="status">{t('ai.rental.updated', { date: new Date(catalog.updated).toLocaleString(i18n.language) })}</p>
-    {catalog.offers.length > 0 && catalog.models.length > 0 && <>
+    {catalog.offers.length > 0 && models.length > 0 && <>
       <Select label={t('ai.rental.fitModel')} value={modelId} onChange={setModelId}
-        options={[{ value: '', label: t('ai.rental.allOffers') }, ...catalog.models.map((m) => ({ value: m.id, label: m.label }))]} />
+        options={[{ value: '', label: t('ai.rental.allOffers') }, ...models.map((m) => ({ value: m.id, label: m.label }))]} />
       {selected && plan && <>
         <div className="grid gap-2 sm:grid-cols-2">
           <Select label={t('ai.rental.fitContext')} value={String(plan.tokens)} onChange={(value) => setTokens(Number(value))}

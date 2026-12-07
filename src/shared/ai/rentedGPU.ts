@@ -26,7 +26,8 @@ export interface RentalModelPlan {
 }
 
 export interface RentalCatalog {
-  models: RentalModelPlan[]
+  /** Los hosts anteriores al filtro de modelos solo devuelven las ofertas. */
+  models?: RentalModelPlan[]
   live: boolean
   updated: number
   offers: RentalOffer[]
