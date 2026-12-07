@@ -415,7 +415,9 @@
       "power": "Power",
       "force": "Force",
       "angle": "Angle",
-      "data": "Data"
+      "data": "Data",
+      "frequency": "Frequency",
+      "density": "Density"
     },
     "u": {
       "km": "kilometer",
@@ -527,7 +529,19 @@
       "TB": "terabyte",
       "KiB": "kibibyte (1024 B)",
       "MiB": "mebibyte",
-      "GiB": "gibibyte"
+      "GiB": "gibibyte",
+      "Hz": "hertz",
+      "kHz": "kilohertz",
+      "MHz": "megahertz",
+      "GHz": "gigahertz",
+      "rpm": "revolutions per minute",
+      "kgm3": "kilogram per cubic meter",
+      "gcm3": "gram per cubic centimeter",
+      "gmL": "gram per milliliter",
+      "gL": "gram per liter",
+      "kgL": "kilogram per liter",
+      "lbft3": "pound per cubic foot",
+      "lbgalUS": "pound per US gallon"
     }
   },
   "timer": {
