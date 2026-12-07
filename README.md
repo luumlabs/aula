@@ -134,9 +134,8 @@ npm install
 npm run dev
 ```
 
-The first `npm run dev` downloads Electron and then opens the app with hot reload. No AI key? Run
-`AULA_FAKE_AI=1 npm run dev` (in PowerShell, `$env:AULA_FAKE_AI=1; npm run dev`) for a simulated one. If you also use
-Aula day to day, set `AULA_HOME` to an empty folder as well, so the dev build keeps its own data.
+The first `npm run dev` downloads Electron and opens the app with hot reload.
+Run `npm run dev:demo` for simulated AI, sample courses and study progress in a fresh temporary folder. Add `-- --onboarding` to try the welcome flow.
 
 ## Pick an AI
 
