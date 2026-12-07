@@ -515,7 +515,7 @@ export async function testProvider(providerId: unknown, opts: ServiceOptions & {
   const e = entryOrThrow(providerId, opts)
   if (!e.supported) return { state: 'error', message: tr(`Esta versión de Aula aún no puede usar «${e.label}».`, `This version of Aula can't use “${e.label}” yet.`), models: [] }
   invalidateAvailability(e.id)
-  if (isRegisteredKind(e.kind)) {
+  if (isRegisteredKind(e.kind) || e.kind === 'lmstudio') {
     // CLIs y motores locales: su comprobación y, si está listo, una respuesta corta
     const states = await listAvailableProviders(aiSettings(), { deps: opts.deps, refresh: true })
     const s = states.find((x) => x.id === e.id)

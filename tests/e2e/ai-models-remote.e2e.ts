@@ -220,6 +220,13 @@ test('LM Studio en puerto personalizado (0 cargados), carga/descarga remota y pe
     await manageBtn.click()
     await expect(page.getByTestId('lmstudio-panel')).toBeVisible({ timeout: 10_000 })
     await expect(page.getByTestId('lmstudio-model-qwen3-8b-instruct')).toBeVisible({ timeout: 10_000 })
+    const sequential = page.getByRole('switch', { name: /One request at a time|Una petición a la vez/i })
+    const compact = page.getByRole('switch', { name: /Smaller requests|Peticiones más pequeñas/i })
+    await sequential.click()
+    await expect(sequential).toBeChecked()
+    await compact.click()
+    await expect(compact).toBeChecked()
+    expect(await call('settings.get')).toMatchObject({ ai: { lmStudioSequential: true, lmStudioCompact: true } })
   } finally {
     await app.close()
     await fakeLms.stop()

@@ -20,6 +20,8 @@ export interface ProviderConfig {
   supportsJSONMode: boolean
   /** Ventana de trabajo que respeta el bucle al recortar el historial (no el máximo del modelo). */
   contextWindow?: number
+  lmStudioSequential?: boolean
+  lmStudioCompact?: boolean
   maxOutputTokens?: number
   enabled: boolean
   /** Elección de razonamiento ('auto' o ausente = el del proveedor). */
