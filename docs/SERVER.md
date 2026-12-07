@@ -64,6 +64,30 @@ starts, and warns when it is UTC because nothing was set. Older names that are l
 The image is `linux/amd64` and `linux/arm64` (a Raspberry Pi 4 or 5 with a 64-bit system works). Your data is in the
 `/data` volume.
 
+### Separate libraries on one Docker host
+
+A host administrator can run a personal Aula instance for each student. Give each person a distinct Compose project
+name and use both files for every command. For example, start two independent instances:
+
+```bash
+docker compose -f server/compose.yaml -f server/compose.personal.yaml -p study-ana up -d
+docker compose -f server/compose.yaml -f server/compose.personal.yaml -p study-sam up -d
+```
+
+Each project gets its own container, network and named data volume. For example, Ana's volume is
+`study-ana_aula-data`. It contains her library, credentials, paired devices and Tailscale identity. Keep the same project
+name when updating her installation. Give each student the sign-in link and pairing code from their own instance
+privately. Each student signs in with their own Tailscale account on both the server and their devices.
+
+```bash
+docker logs study-ana-aula
+docker exec study-ana-aula aula-server link
+```
+
+The Docker host administrator can read these volumes. This arrangement supports separate libraries with the existing
+mobile clients. Sign-in to a shared Aula service through an OIDC provider such as Pocket ID is tracked in
+[issue #23](https://github.com/luumlabs/aula/issues/23).
+
 ### The first time
 
 1. **Sign the server in to Tailscale with your account.** The log prints a line like
