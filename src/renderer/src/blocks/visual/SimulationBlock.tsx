@@ -10,7 +10,7 @@ import type { BlockOf } from '@shared/schema/blocks'
 import type { DrawingBlock } from '@shared/schema/common'
 import { canvasSize, drawingShapes, resolveFrame } from '@engine/drawing'
 import { DrawingCanvas } from './shared/DrawingCanvas'
-import type { SimParam } from '@shared/schema/visual'
+import { hasSimulationPlot, type SimParam } from '@shared/schema/visual'
 import { RichText } from '@renderer/lib/RichText'
 import { Tex } from '@renderer/tools/shared/Tex'
 import type { BlockProps } from '../types'
@@ -104,8 +104,7 @@ export default function SimulationBlock({ block, ctx }: BlockProps<BlockOf<'simu
   const plotH = Math.round(Math.min(ctx.mode === 'chat' ? 300 : 440, Math.max(200, width * ratio)))
   const shown = b.derived.filter((d) => d.show)
   const wide = width >= 640
-  const plot = b.plot
-  const showPlot = !b.scene || !!(b.objects.length || plot.curves.length || plot.regions.length || plot.lines.length || plot.points.length || plot.labels.length)
+  const showPlot = !b.scene || b.objects.length > 0 || hasSimulationPlot(b.plot)
 
   return (
     <section className="flex flex-col gap-3.5" style={ink} aria-label={b.title ?? t('sim.eyebrow')}>

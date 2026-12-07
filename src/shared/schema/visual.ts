@@ -665,6 +665,11 @@ export function decodeSimulation(raw: unknown, d = 0): SimulationBlock | undefin
   return base ? mergeSimulation(base, self) : self
 }
 
+/** Elements rendered by the simulation plot, separate from the drawing scene. */
+export function hasSimulationPlot(plot: PlotSpec): boolean {
+  return !!(plot.curves.length || plot.regions.length || plot.lines.length || plot.points.length || plot.labels.length)
+}
+
 /** Lo escrito encima del modelo de la biblioteca (los arreglos no vacíos sustituyen a los del modelo). */
 export function mergeSimulation(base: SimulationBlock, o: SimulationBlock): SimulationBlock {
   const r: SimulationBlock = { ...base }
@@ -690,7 +695,7 @@ export function mergeSimulation(base: SimulationBlock, o: SimulationBlock): Simu
   if (o.scene) r.scene = o.scene
   if (o.time) r.time = o.time
   const p = o.plot
-  if (p.curves.length || p.points.length || p.lines.length || p.xMin !== undefined || p.yMin !== undefined || p.title !== undefined) r.plot = p
+  if (hasSimulationPlot(p) || p.xMin !== undefined || p.yMin !== undefined || p.title !== undefined) r.plot = p
   if (o.objects.length) r.objects = o.objects
   if (o.formulas.length) r.formulas = o.formulas
   if (o.prompts.length) r.prompts = o.prompts

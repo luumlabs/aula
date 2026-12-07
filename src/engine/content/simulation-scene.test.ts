@@ -35,6 +35,14 @@ describe('simulation drawing scenes', () => {
     expect(old.plot.curves.length + old.objects.length).toBeGreaterThan(0)
   })
 
+  it('keeps custom plot labels or shaded regions alongside a preset with a scene', () => {
+    const raw = { type: 'simulation', preset: 'spring', scene: input.scene }
+    const label = { x: '0', y: '0', tex: 'A' }
+    expect(simulation({ ...raw, plot: { labels: [label] } }).plot.labels).toMatchObject([label])
+    const region = { upper: '1', lower: '0', from: '0', to: '1' }
+    expect(simulation({ ...raw, plot: { regions: [region] } }).plot.regions).toMatchObject([region])
+  })
+
   it('uses the drawing normalizer when a generated lesson nests shape and motion aliases', () => {
     const b = simulation(ContentNormalizer.block({ ...input, scene: { shapes: [
       { type: 'point', cx: 50, cy: 50, move: { dx: 'scale*d' } }
