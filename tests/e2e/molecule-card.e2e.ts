@@ -1,26 +1,33 @@
 import { expect, test } from 'playwright/test'
-import { readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { go, homeWithDemoCourse, launch } from './helpers'
 
-test('shows the same molecule in a lesson, labeled diagram, flashcard and printed course; the front withholds the answer', async () => {
-  test.setTimeout(90_000)
-  const pack = 'exam-2-math112', skill = 'reference-angles'
-  const sample = JSON.parse(readFileSync(resolve(__dirname, '../../docs/examples/functional-group-card.json'), 'utf8'))
-  sample.figure.alt = 'This deliberately gives away the hydroxyl group.'
-  sample.figure.drawing.items[0].name = 'Private author note'
+const pack = 'exam-2-math112'
+const skill = 'reference-angles'
+
+function courseWithFigures(lesson: unknown[], cards: unknown[]): string {
   const home = homeWithDemoCourse(), folder = join(home, 'Packs', pack)
   for (const name of readdirSync(join(folder, 'skills'))) {
     const file = join(folder, 'skills', name), data = JSON.parse(readFileSync(file, 'utf8'))
-    data.cards = data.id === skill ? [sample] : []
-    if (data.id === skill) data.lesson = [
-      { type: 'drawing', id: 'molecule-lesson', title: 'Two-carbon chain', ...sample.figure.drawing },
-      { type: 'labeled', id: 'molecule-labeled', title: 'The terminal group', alt: 'Chain terminating in O–H', labels: 'numbers', practice: true, drawing: sample.figure.drawing, parts: sample.figure.parts }
-    ]
+    data.cards = data.id === skill ? cards : []
+    if (data.id === skill) data.lesson = lesson
     writeFileSync(file, JSON.stringify(data))
   }
   const progressFile = join(folder, 'progress.json'), progress = JSON.parse(readFileSync(progressFile, 'utf8'))
   writeFileSync(progressFile, JSON.stringify({ ...progress, settings: { ...progress.settings, lessonMode: 'reading' } }))
+  return home
+}
+
+test('shows the same molecule in a lesson, labeled diagram, flashcard and printed course; the front withholds the answer', async () => {
+  test.setTimeout(90_000)
+  const sample = JSON.parse(readFileSync(resolve(__dirname, '../../docs/examples/functional-group-card.json'), 'utf8'))
+  sample.figure.alt = 'This deliberately gives away the hydroxyl group.'
+  sample.figure.drawing.items[0].name = 'Private author note'
+  const home = courseWithFigures([
+    { type: 'drawing', id: 'molecule-lesson', title: 'Two-carbon chain', ...sample.figure.drawing },
+    { type: 'labeled', id: 'molecule-labeled', title: 'The terminal group', alt: 'Chain terminating in O–H', labels: 'numbers', practice: true, drawing: sample.figure.drawing, parts: sample.figure.parts }
+  ], [sample])
   const { app, page } = await launch({ home })
   try {
     await go(page, { name: 'study', id: pack, mode: 'learn', skill })
@@ -68,6 +75,59 @@ test('shows the same molecule in a lesson, labeled diagram, flashcard and printe
     expect(print.front + print.image).not.toMatch(/hydroxyl|CCO|private author/i)
     expect(print.paths).toBeGreaterThanOrEqual(3)
     expect(print.back).toMatch(/hydroxyl group/i)
+  } finally {
+    await app.close()
+    rmSync(home, { recursive: true, force: true })
+  }
+})
+
+test('opposite tetrahedral bonds survive the lesson drawing, exported PNGs and the review card', async () => {
+  test.setTimeout(90_000)
+  const pair = ['N[C@@H](C)C(=O)O', 'N[C@H](C)C(=O)O'].map(smiles =>
+    ({ width: 280, height: 130, items: [{ kind: 'molecule', smiles, x: 32, y: 25, w: 220, h: 76 }] }))
+  const home = courseWithFigures(pair.map((drawing, i) => ({ type: 'drawing', id: `structure-${i}`, title: 'Tetrahedral projection', ...drawing })), [{
+    id: 'direction', front: 'Which direction does the marked bond point?', back: 'Toward the viewer.', figure: {
+      drawing: pair[0], alt: 'A tetrahedral centre with a solid wedge.', target: 'st', parts: [{ id: 'st', name: 'Toward the viewer', x: 0.43, y: 0.47, r: 0.05 }]
+    }
+  }])
+  const { app, page } = await launch({ home })
+  try {
+    await go(page, { name: 'study', id: pack, mode: 'learn', skill })
+    const blocks = page.locator('[data-block="drawing"]')
+    await expect(blocks).toHaveCount(2)
+    const files = []
+    for (let i = 0; i < 2; i++) {
+      const block = blocks.nth(i)
+      const wedge = i === 0 ? /^M[\d. -]+L[\d. -]+L[\d. -]+Z$/ : /^M[^Z]+( M[^Z]+){5}$/
+      await expect.poll(() => block.getByRole('img').locator('svg path').evaluateAll((paths, pattern) =>
+        paths.filter(p => new RegExp(pattern).test(p.getAttribute('d') ?? '')).length, wedge.source)).toBe(1)
+      const file = join(home, `tetrahedral-${i}.png`)
+      await app.evaluate(({ dialog }, filePath) => {
+        dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
+      }, file)
+      await block.getByRole('button', { name: /Export figure/ }).click()
+      await page.getByRole('menuitem', { name: /^Save PNG/ }).click()
+      await expect.poll(() => existsSync(file), { timeout: 30_000 }).toBe(true)
+      files.push(file)
+    }
+    const pixels = await app.evaluate(({ nativeImage }, paths) => {
+      const [a, b] = paths.map(p => nativeImage.createFromPath(p))
+      const first = a.toBitmap(), second = b.toBitmap()
+      let changed = 0
+      for (let i = 0; i < first.length; i += 4) if (Math.abs(first[i] - second[i]) > 24) changed++
+      return { first: a.getSize(), second: b.getSize(), changed }
+    }, files)
+    expect(pixels.first).toEqual(pixels.second)
+    expect(pixels.first.width).toBeGreaterThan(100)
+    expect(pixels.changed).toBeGreaterThan(20)
+    await go(page, { name: 'study', id: pack, mode: 'cards', skill })
+    const front = page.getByRole('button', { name: 'Question', exact: true })
+    await expect(front.getByRole('img')).toHaveAccessibleName(/tetrahedral centre/i)
+    await expect(front).not.toHaveAccessibleDescription(/toward the viewer|\[C@@H\]/i)
+    const cardPaths = await front.getByRole('img').locator('svg path').evaluateAll(paths => paths.map(p => p.getAttribute('d')))
+    expect(cardPaths.filter(d => d && /^M[\d. -]+L[\d. -]+L[\d. -]+Z$/.test(d))).toHaveLength(1)
+    await front.press('Enter')
+    await expect(page.getByRole('button', { name: 'Answer', exact: true })).toHaveAccessibleDescription(/toward the viewer/i)
   } finally {
     await app.close()
     rmSync(home, { recursive: true, force: true })

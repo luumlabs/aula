@@ -1,7 +1,7 @@
 // An embedded molecule is a view of the same ChemKit depiction used by the structure block.
 import { parseStructure, SMILES_MAX_LENGTH } from '../chem/smiles'
-import { depictStructure, type Depiction } from '../chem/structure-depict'
-import { layoutStructure } from '../chem/structure-layout'
+import { selectStructureDepiction, type Depiction, type Segment } from '../chem/structure-depict'
+import { wedgePath } from '../chem/tetrahedral'
 import type { DrawItem } from '@shared/schema/common'
 import { circlePath, fmt } from './geometry'
 import type { DrawShape } from './shapes'
@@ -18,8 +18,10 @@ export function drawingMolecule(input?: string): Result {
   try {
     const { molecule, species } = parseStructure(source)
     if (species || molecule.source.includes('.')) result = { error: 'Use a single connected molecule. Use a structure block for a reaction or mixture.' }
-    else if (molecule.atoms.some(a => a.chirality)) result = { error: 'Tetrahedral stereochemistry cannot be displayed in a molecule drawing.' }
-    else result = { depiction: depictStructure(molecule, layoutStructure(molecule), { style: 'skeletal' }) }
+    else {
+      const selected = selectStructureDepiction(molecule, 'skeletal')
+      result = selected ? { depiction: selected.depiction } : { error: 'The marked stereochemistry has no verified projection. Use a verified figure or a structure block to show the original notation.' }
+    }
   } catch (error) {
     result = { error: error instanceof Error ? error.message : 'Invalid molecule.' }
   }
@@ -28,21 +30,37 @@ export function drawingMolecule(input?: string): Result {
   return result
 }
 
+/** Discard descriptive metadata for a question whose chemical clue cannot be drawn. */
+export function hasUnavailableMolecule(items: readonly DrawItem[]): boolean {
+  return items.some(it => it.kind === 'molecule' && !drawingMolecule(it.smiles).depiction)
+}
+
 export function moleculeShape(item: DrawItem): DrawShape {
   const shape: DrawShape = { paths: [], heads: [], labels: [], outline: [], closed: false }
   const { x, y, w, h } = item
   if (x === undefined || y === undefined || w === undefined || h === undefined ||
     ![x, y, w, h].every(n => Number.isFinite(n) && Math.abs(n) <= 1e5) || w <= 0 || h <= 0) return shape
   const { depiction } = drawingMolecule(item.smiles)
-  if (!depiction) return shape
+  if (!depiction) {
+    // A shared course may bypass author validation; do not substitute a flat structure or expose a card answer.
+    shape.labels.push({ x: x + w / 2, y: y + h / 2, text: '?', size: Math.min(w, h) / 3, canvasSize: true, anchor: 'center' })
+    return shape
+  }
   const b = depiction.bounds
   const scale = Math.min(w / b.w, h / b.h)
   const cx = x + w / 2, cy = y + h / 2
   const tx = (n: number) => cx + (n - b.x - b.w / 2) * scale
   const ty = (n: number) => cy + (n - b.y - b.h / 2) * scale
   const pen = { stroke: item.stroke, width: 1.6 * scale, dashed: false, crisp: true }
-  for (const bond of depiction.bonds) for (const [x1, y1, x2, y2] of bond.segments) {
-    shape.paths.push({ ...pen, d: `M${fmt(tx(x1))} ${fmt(ty(y1))}L${fmt(tx(x2))} ${fmt(ty(y2))}` })
+  for (const bond of depiction.bonds) {
+    const segments: Segment[] = bond.segments.map(([x1, y1, x2, y2]) => [tx(x1), ty(y1), tx(x2), ty(y2)])
+    if (bond.wedge) {
+      const d = wedgePath({ ...bond, segments }, depiction.bondPx * scale)
+      if (bond.wedge.kind === 'solid') shape.heads.push({ d, color: item.stroke })
+      else shape.paths.push({ ...pen, width: 1.2 * scale, d })
+    } else for (const [x1, y1, x2, y2] of segments) {
+      shape.paths.push({ ...pen, d: `M${fmt(x1)} ${fmt(y1)}L${fmt(x2)} ${fmt(y2)}` })
+    }
   }
   for (const circle of depiction.circles) shape.paths.push({ ...pen, d: circlePath(tx(circle.cx), ty(circle.cy), circle.r * scale) })
   for (const label of depiction.labels) for (const part of label.parts) {

@@ -56,8 +56,6 @@ with sliders, labeled diagrams you can practice on, 3D molecules with their real
 flowcharts and slides. Images come from Wikimedia Commons with their author and license, and Aula can read any lesson
 aloud with your system's voices.
 
-A skeletal molecule can appear inside a drawing, labeled figure or flashcard. In this [functional-group card](examples/functional-group-card.json), the highlighted O–H end of a two-carbon chain is the clue. The back explains why it is a hydroxyl group.
-
 In 2D structural formulas, a solid wedge points toward the reader and a hashed wedge points away. Aula can show tetrahedral carbon configurations from SMILES, including ring closures. If it cannot verify a projection, it shows the original notation.
 
 <p align="center">
@@ -75,6 +73,8 @@ mistakes notebook and comes back after 1, 3, 7, 16 and 35 days.
 Flashcards use FSRS spaced repetition. Mock exams copy the structure of your real one (sections, points, difficulty),
 run on a timer and end with a report by topic and a button to practice what you missed. The *Today* screen puts
 everything that's due across your courses into one plan, starting with what will raise your grade the most.
+
+A skeletal molecule can appear inside a drawing, labeled figure or flashcard. In this [functional-group card](examples/functional-group-card.json), the highlighted O–H end of a two-carbon chain is the clue. The back explains why it is a hydroxyl group.
 
 <table>
   <tr>

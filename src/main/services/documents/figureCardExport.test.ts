@@ -1,12 +1,23 @@
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { defaultDocumentStyle, type DocumentPlan } from '@shared/documents'
+import { decodeBlock } from '@shared/schema/blocks'
 import { decodeFlashcard } from '@shared/schema/cards'
 import { renderDocx } from './docx'
-import { renderMarkdown } from './markdown'
+import { block, renderMarkdown } from './markdown'
 import { printWords } from './words'
 
 describe('figure card documents', () => {
+  it('keeps a discarded stereochemical source out of written drawing and labeled exam prompts', () => {
+    const hidden = 'private chemical answer', smiles = 'F[C@](F)(Cl)Br'
+    const drawing = { width: 240, height: 120, title: hidden, caption: hidden, items: [{ kind: 'molecule', smiles, x: 0, y: 0, w: 220, h: 100 }] }
+    const ctx = { plan: {} as DocumentPlan, folder: 'f', lang: 'en' as const, asset: () => undefined, inPrompt: true }
+    for (const raw of [{ type: 'drawing', ...drawing }, { type: 'labeled', title: hidden, alt: hidden, drawing, parts: [{ id: 'p', name: hidden, x: 0.5, y: 0.5 }] }]) {
+      const [front] = block(decodeBlock(raw)!, ctx)
+      expect(front).not.toContain(hidden)
+      expect(front).not.toContain(smiles)
+    }
+  })
   it.each([undefined, 'hydroxyl.png'])('keeps the answer on the back and the target location on the front (%s)', async (asset) => {
     const card = decodeFlashcard({ front: 'Identify the functional group.', figure: {
       asset, alt: 'This is HYDROXYL.', target: 'end', parts: [{ id: 'end', name: 'Hydroxyl', x: 0.8, y: 0.6 }],

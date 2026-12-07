@@ -1,7 +1,8 @@
 // Un documento de Aula en Word (port de DocumentDocx.swift, con el paquete `docx`): estilos de título, texto con negrita y
 // cursiva, listas, tablas, imágenes del curso con su pie, fórmulas como ecuaciones nativas de Word (Swift las ponía como
 // imagen), saltos de página y pie con el número de página. Las gráficas interactivas se describen (como en Markdown).
-import { cardFigurePromptAlt, cardTargetPart } from '@shared/schema/cards'
+import { cardFigurePromptAlt } from '@engine/content/cardFigurePrompt'
+import { cardTargetPart } from '@shared/schema/cards'
 import {
   AlignmentType, BorderStyle, Document, Footer, ImageRun, Math as DocxMath, Packer, PageNumber, Paragraph, ShadingType, Table, TableCell,
   TableRow, TabStopType, TextRun, WidthType, type IRunOptions, type ParagraphChild

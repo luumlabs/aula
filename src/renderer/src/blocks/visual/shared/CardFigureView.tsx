@@ -1,7 +1,8 @@
 // The card front in review and on paper. Part names and the author's molecule source are answer-side metadata.
+import { cardFigurePromptAlt } from '@engine/content/cardFigurePrompt'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cardFigurePromptAlt, cardTargetPart, type CardFigure } from '@shared/schema/cards'
+import { cardTargetPart, type CardFigure } from '@shared/schema/cards'
 import { effectiveAspect } from '@shared/schema/visual'
 import { canvasSize } from '@engine/drawing/shapes'
 import { regionPath } from '../lib/figure'

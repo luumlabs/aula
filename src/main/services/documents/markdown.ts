@@ -1,7 +1,8 @@
 // Un documento de Aula en Markdown con `$LaTeX$` (port de DocumentMarkdown.swift): se abre en Obsidian, Typora, Notion, iA
 // Writer… Las imágenes del curso van en una carpeta al lado («<nombre> — imágenes/») con su pie; las gráficas interactivas
 // quedan descritas con palabras (y las de barras o líneas, con sus datos en una tabla).
-import { cardFigurePromptAlt } from '@shared/schema/cards'
+import { hasUnavailableMolecule } from '@engine/drawing/molecule'
+import { cardFigurePromptAlt } from '@engine/content/cardFigurePrompt'
 import type { Answer, Block, CalloutKind, FormulaGroup, TableBlock } from '@shared/schema'
 import type { DocumentItem, DocumentPlan, DocumentQuestion } from '@shared/documents'
 import { blanks, choiceLetter, printablePrompt, stableShuffle } from './planner'
@@ -292,13 +293,18 @@ export function block(b: Block, ctx: Ctx): Out {
         : b.nodes.map((n) => `- ${n.label}`).join('\n'))
       return [s, []]
     }
-    case 'drawing': return [visual(w.drawing, b.title ?? b.caption) + (b.steps?.length ? '\n\n' + b.steps.map((s, i) => `${i + 1}. ` + (s.title ? `**${s.title}**: ` : '') + s.md).join('\n') : ''), []]
+    case 'drawing':
+      if (ctx.inPrompt && hasUnavailableMolecule(b.items)) return [visual(w.drawing, undefined), []]
+      return [visual(w.drawing, b.title ?? b.caption) + (b.steps?.length ? '\n\n' + b.steps.map((s, i) => `${i + 1}. ` + (s.title ? `**${s.title}**: ` : '') + s.md).join('\n') : ''), []]
     case 'numberline': return [visual(w.numberLine, b.caption), []]
     case 'structure': return [visual(w.structure, ctx.inPrompt ? undefined : b.title) + '\n\n' + structureMarkdown(b, { inPrompt: ctx.inPrompt }), []]
     case 'tryit':
     case 'unknown': return ['', []]
     // el mapa: sus marcadores y regiones, y los países con su grupo o su valor, antes del pie
     case 'map': return [interactive({ ...b, caption: undefined }, ctx.lang) + mapCountriesText(b, ctx.lang) + (b.caption ? `\n\n*${b.caption}*` : ''), []]
+    case 'labeled':
+      if (ctx.inPrompt && !b.asset && b.drawing && (hasUnavailableMolecule(b.drawing.items) || b.layers.some(layer => hasUnavailableMolecule(layer.items)))) return [visual(w.labeled, undefined), []]
+      return [interactive(b, ctx.lang), []]
     default: return [interactive(b, ctx.lang), []]
   }
 }

@@ -3,6 +3,7 @@
 // Además: rellenos rayados con papel debajo, la línea a mano (objetos siempre; el dibujo entero si se pide), elementos que
 // se mueven (un transform por elemento en cada fotograma, la geometría no se recalcula), pasos (etapas que aparecen, lo
 // destacado rodeado en ladrillo y el resto atenuado) y las partes con nombre marcadas para «marcar y preguntar».
+import { drawingMolecule } from '@engine/drawing/molecule'
 import { memo, useEffect, useId, useMemo, useRef, useLayoutEffect, type CSSProperties, type RefObject } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import type { DrawItem } from '@shared/schema/common'
@@ -69,6 +70,7 @@ const transformOf = (fr: ItemFrame | undefined): string | undefined =>
 
 /** Cómo ve el estudiante un elemento (su nombre, su etiqueta o su texto); sin nada, no es una parte con nombre. */
 export function askLabel(it: DrawItem, onlyVisible = false): string | undefined {
+  if (it.kind === 'molecule' && !drawingMolecule(it.smiles).depiction) return undefined
   const s = (onlyVisible ? undefined : it.name) ?? it.label ?? (it.kind === 'text' ? it.text : undefined)
   return s && s.trim() ? s.trim().slice(0, 200) : undefined
 }
