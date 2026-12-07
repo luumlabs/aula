@@ -25,6 +25,14 @@ describe('conversor', () => {
     expect(conv('angle', 180, 'deg', 'rad')).toBeCloseTo(Math.PI, 12)
     expect(conv('energy', 1, 'kcal', 'kJ')).toBeCloseTo(4.184, 12)
   })
+  it('convierte frecuencias y densidades', () => {
+    expect(conv('frequency', 60, 'rpm', 'Hz')).toBe(1)
+    expect(conv('frequency', 1, 'GHz', 'MHz')).toBe(1000)
+    expect(conv('density', 1, 'gcm3', 'kgm3')).toBe(1000)
+    expect(conv('density', 1, 'gmL', 'kgL')).toBe(1)
+    expect(conv('density', 1, 'lbft3', 'kgm3')).toBeCloseTo(16.0185, 4)
+    expect(conv('density', 1, 'lbgalUS', 'gL')).toBeCloseTo(119.8264, 4)
+  })
   it('da la razón entre unidades salvo con temperaturas', () => {
     const l = categoryById('length')
     expect(ratio(unitIn(l, 'km'), unitIn(l, 'm'))).toBe(1000)

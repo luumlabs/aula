@@ -136,9 +136,8 @@ npm install
 npm run dev
 ```
 
-El primer `npm run dev` descarga Electron y abre la app con recarga en caliente. ¿Sin clave de IA? Arráncala con
-`AULA_FAKE_AI=1 npm run dev` (en PowerShell, `$env:AULA_FAKE_AI=1; npm run dev`) y tendrás una simulada. Si además usas
-Aula a diario, apunta también `AULA_HOME` a una carpeta vacía, para que la versión de desarrollo tenga sus propios datos.
+El primer `npm run dev` descarga Electron y abre la app con recarga en caliente.
+Usa `npm run dev:demo` para probar la IA simulada, los cursos de ejemplo y el progreso en una carpeta temporal nueva. Añade `-- --onboarding` para ver la bienvenida.
 
 ## Elige una IA
 

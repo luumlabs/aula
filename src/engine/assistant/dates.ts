@@ -1,5 +1,7 @@
 // Fechas para la IA y desde la IA (port de AssistantDates): ISO 8601 en la zona horaria del equipo; se aceptan formas cortas.
 
+import { daysInMonth } from '@engine/calendar/time/civil'
+
 const pad = (n: number, w = 2): string => String(Math.abs(Math.trunc(n))).padStart(w, '0')
 
 function offsetText(d: Date, colon = true): string {
@@ -21,8 +23,10 @@ export function dayLocal(d: Date): string {
 /** «2026-10-19T09:00», «2026-10-19 09:00», «2026-10-19T09:00:00-04:00», «2026-10-19» (todo el día, a medianoche local). */
 export function parseDate(raw: string): Date | undefined {
   const s = raw.trim().replace(/ /g, 'T')
-  // con zona (Z o ±hh:mm): lo entiende Date
-  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/i.test(s)) {
+  // Con zona, Date aplica el desfase pero también normaliza «31 de febrero» y «24:00».
+  const zoned = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/i.exec(s)
+  if (zoned) {
+    if (Number(zoned[3]) > daysInMonth(Number(zoned[1]), Number(zoned[2])) || Number(zoned[4]) > 23) return undefined
     const d = new Date(s)
     return Number.isNaN(d.getTime()) ? undefined : d
   }
