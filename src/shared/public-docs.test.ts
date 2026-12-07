@@ -100,10 +100,10 @@ describe('README coherente con la release (A6-P2-7, A6-P2-19)', () => {
 
   it('la versión de Node del README y de CONTRIBUTING es la que piden las herramientas (package.json → engines)', () => {
     const engines = (JSON.parse(read('package.json')) as { engines: { node: string } }).engines.node
-    expect(engines).toBe('^20.19.0 || >=22.12.0')
+    expect(engines).toBe('>=22.12.0')
     expect(read('README.md')).toMatch(/Node\.js 22\.12 or later/)
     expect(read('README.es.md')).toMatch(/Node\.js 22\.12 o posterior/)
-    expect(read('CONTRIBUTING.md')).toMatch(/Node\.js 22\.12 or later \(20\.19 or later also works\)/)
+    expect(read('CONTRIBUTING.md')).toMatch(/Node\.js 22\.12 or later/)
   })
 })
 
