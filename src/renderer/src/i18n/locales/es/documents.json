@@ -82,6 +82,7 @@
     "reveal": "Mostrar en la carpeta",
     "revealFailed": "No se pudo mostrar el archivo",
     "pageField": "Página",
+    "goToPage": "Ir a la página",
     "pageShort": "p. {{n}}",
     "pageOf": "Página {{n}} de {{total}}",
     "ocr": "Texto reconocido de una página escaneada",

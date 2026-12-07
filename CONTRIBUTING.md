@@ -18,7 +18,7 @@ Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 Setup and commands are in the README ([Quick start](README.md#quick-start) and [How it's built](README.md#how-its-built));
 how the code is organized, the IPC contracts, the data formats and the rules for the code are in [`CLAUDE.md`](CLAUDE.md).
-You need Node.js 22.12 or later (20.19 or later also works) and Git. The essentials:
+You need Node.js 22.12 or later and Git. The essentials:
 
 - **TypeScript strict**, no `any` except at boundaries with external JSON (and then it's validated). Small functions
   with clear names.

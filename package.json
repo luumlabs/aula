@@ -15,7 +15,7 @@
   "main": "./out/main/index.js",
   "type": "commonjs",
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "node": ">=22.12.0"
   },
   "scripts": {
     "dev": "electron-vite dev",
@@ -34,64 +34,64 @@
   },
   "dependencies": {
     "@mozilla/readability": "0.6.0",
-    "docx": "9.14.0",
+    "docx": "9.16.2",
     "electron-log": "5.4.4",
-    "electron-updater": "6.8.11",
+    "electron-updater": "6.8.12",
     "jszip": "3.10.2",
     "pdfjs-dist": "5.4.296",
     "tesseract.js": "7.0.0"
   },
   "devDependencies": {
-    "@dagrejs/dagre": "1.1.5",
+    "@dagrejs/dagre": "1.1.8",
     "@fontsource-variable/inter": "5.3.0",
     "@fontsource-variable/newsreader": "5.3.0",
     "@react-three/drei": "10.7.9",
     "@react-three/fiber": "9.8.2",
-    "@tailwindcss/vite": "4.3.3",
+    "@tailwindcss/vite": "4.3.5",
     "@types/d3-geo": "3.1.1",
-    "@types/node": "22.19.1",
-    "@types/react": "19.2.18",
-    "@types/react-dom": "19.2.7",
-    "@types/three": "0.180.0",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
     "@types/topojson-client": "3.1.5",
     "@vitejs/plugin-react": "5.2.0",
     "clsx": "2.1.1",
     "cmdk": "1.1.1",
-    "d3-geo": "3.1.1",
+    "d3-geo": "3.1.2",
     "date-fns": "4.4.0",
-    "electron": "44.9.3",
-    "electron-builder": "26.18.0",
+    "electron": "44.11.6",
+    "electron-builder": "26.18.1",
     "electron-vite": "6.0.0",
-    "highlight.js": "11.11.1",
-    "i18next": "26.3.4",
-    "katex": "0.18.10",
-    "lucide-react": "0.545.0",
+    "highlight.js": "11.12.0",
+    "i18next": "26.7.2",
+    "katex": "0.19.1",
+    "lucide-react": "0.577.0",
     "motion": "12.43.0",
-    "playwright": "1.63.0",
-    "react": "19.2.9",
-    "react-dom": "19.2.9",
-    "react-i18next": "16.2.0",
+    "playwright": "1.65.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-i18next": "16.6.6",
     "react-markdown": "10.1.0",
     "rehype-katex": "7.0.1",
     "remark-gfm": "4.0.1",
     "remark-math": "6.0.0",
-    "tailwindcss": "4.3.3",
-    "three": "0.180.0",
+    "tailwindcss": "4.3.5",
+    "three": "0.187.0",
     "topojson-client": "3.1.0",
     "typescript": "5.9.3",
-    "vite": "7.3.7",
+    "vite": "7.3.8",
     "vitest": "4.1.12",
     "world-atlas": "2.0.2",
-    "zustand": "5.0.16"
+    "zustand": "5.1.0"
   },
   "overrides": {
     "katex": "$katex",
     "cross-spawn": "^7.1.0",
-    "app-builder-lib@26.18.0": {
-      "minimatch@^10.2.5": "11.0.8"
+    "tar@^7": "8.1.4",
+    "app-builder-lib@26.18.1": {
+      "minimatch@^10.2.5": "11.0.10"
     },
-    "@electron/universal@2.0.3": {
-      "minimatch@^9.0.3": "11.0.8"
-    }
+    "@electron/universal@2.0.3": "3.0.6",
+    "@electron/asar@3.4.1": "4.3.4"
   }
 }
