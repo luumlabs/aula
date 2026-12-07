@@ -67,6 +67,7 @@ export class LocalAIService {
   private readonly downloads = new Map<string, { controller: AbortController; promise: Promise<InstalledLocalModel> }>()
   private readonly listeners = new Set<ProgressListener>()
   private ollamaDownload?: { modelId: string; controller: AbortController; promise: Promise<string> }
+  private engineLifetime = new AbortController()
   private startTask?: { key: string; promise: Promise<RunningServer> }
   private activeUses = 0
   private lastUse = Date.now()
@@ -359,6 +360,7 @@ export class LocalAIService {
    * la vez comparten un solo arranque: nunca se lanzan dos servidores.
    */
   async ensureServer(idOrAlias: string, context?: number, signal?: AbortSignal): Promise<RunningServer> {
+    if (signal?.aborted) throw new CancelledError()
     const m = this.installedModel(idOrAlias)
     if (!m) throw new AulaError('not_found', tr(`El modelo «${idOrAlias}» no está descargado.`, `The model “${idOrAlias}” isn’t downloaded.`))
     const ctx = context && context > 0 ? Math.min(Math.trunc(context), m.card.contextLength || context) : m.contextTokens
@@ -368,12 +370,13 @@ export class LocalAIService {
       // un modelo grande tarda en leerse del disco y subir a la GPU (≈ 150 MB/s como peor caso + margen)
       const loadTimeoutMs = Math.max(240_000, (bytes / 150e6 + 60) * 1000)
       // Si el modelo ya está registrado, reparar únicamente el motor. Los modelos anteriores pueden seguir sin red.
+      const lifetime = this.engineLifetime.signal
       const requiresCurrentBuild = m.card.family === 'qwen4-35b-a3b'
       const ready = (requiresCurrentBuild ? this.engine.isInstalled : this.engine.availableBuild)
         ? Promise.resolve() : this.hardwareProbe().then((hw) => {
           const problem = this.runtimeProblem(m.card, hw)
           if (problem) throw new AulaError('local_engine_unsupported', problem)
-          return this.engine.install()
+          return this.engine.install(undefined, lifetime)
         })
       const promise = ready.then(() => this.engine.start({
         model: join(this.root, ...m.file.split('/')),
@@ -383,7 +386,7 @@ export class LocalAIService {
         context: ctx,
         requiresCurrentBuild,
         loadTimeoutMs
-      }))
+      }, lifetime))
       const task = { key, promise }
       this.startTask = task
       promise.then(
@@ -455,6 +458,8 @@ export class LocalAIService {
   }
 
   stopEngine(): void {
+    this.engineLifetime.abort()
+    this.engineLifetime = new AbortController()
     this.startTask = undefined
     this.engine.stop()
     this.stopIdleWatcher()
