@@ -355,7 +355,7 @@ function Detail({ e, lang }: { e: Element; lang: string }) {
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={e.atomicNumber} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.22 }} className="flex flex-col @4xl:flex-row gap-8">
           <div className="flex flex-col items-center gap-2 shrink-0">
-            <Bohr e={e} ink={ink} fill={tone ? toneFill(tone, dark) : 'var(--text3)'} />
+            <Bohr e={e} lang={lang} ink={ink} fill={tone ? toneFill(tone, dark) : 'var(--text3)'} />
             <div className="t-callout font-medium text-text2 tabular">{t('periodic.shells', { shells: conf.shells.join(' · ') })}</div>
             {e.valenceElectrons !== null && <div className="t-footnote">{t('periodic.valence', { count: e.valenceElectrons })}</div>}
           </div>
@@ -421,8 +421,9 @@ function Prop({ k, v, hint }: { k: string; v: string; hint?: string }) {
 // MARK: Modelo de Bohr
 
 /** Modelo de Bohr: núcleo con el tono de la familia y electrones que giran en sus capas (las de dentro, más deprisa). */
-function Bohr({ e, ink, fill }: { e: Element; ink: string; fill: string }) {
+function Bohr({ e, lang, ink, fill }: { e: Element; lang: string; ink: string; fill: string }) {
   const { reducedMotion } = useTheme()
+  const { t } = useTranslation('tools')
   const shells = ElectronConfiguration.groundState(e).shells
   const size = 220
   const c = size / 2
@@ -431,7 +432,7 @@ function Bohr({ e, ink, fill }: { e: Element; ink: string; fill: string }) {
   const outer = c - 6
   const n = Math.max(1, shells.length)
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`Bohr ${e.symbol}: ${shells.join(', ')}`}>
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={t('periodic.bohrLabel', { name: localizedElementName(e, lang), shells: shells.join(', ') })}>
       {shells.map((count, i) => {
         const r = n === 1 ? (inner + outer) / 2 : inner + ((outer - inner) * i) / (n - 1)
         const dot = Math.max(2, Math.min(3.6, 26 / (n + 3)))

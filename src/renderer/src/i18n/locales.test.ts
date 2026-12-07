@@ -50,6 +50,28 @@ describe('textos de la interfaz', () => {
     expect(problems).toEqual([])
   })
 
+  it('las etiquetas accesibles traducidas existen en es y en', () => {
+    const required = ['documents:reader.goToPage', 'tools:periodic.bohrLabel']
+    const missing: string[] = []
+    for (const id of required) {
+      const [ns, key] = id.split(':')
+      for (const lang of LANGS) if (!(key in (all[lang][ns] ?? {}))) missing.push(`${lang} ${id}`)
+    }
+    expect(missing).toEqual([])
+  })
+
+  it('los componentes usan esas etiquetas traducidas en vez de texto fijo en inglés', () => {
+    const src = (rel: string) => readFileSync(join(__dirname, rel), 'utf8')
+    const reader = src('../screens/documents/reader/Reader.tsx')
+    const periodic = src('../tools/periodic/index.tsx')
+    const problems: string[] = []
+    if (!reader.includes("t('reader.goToPage')")) problems.push('Reader.tsx no usa t(\'reader.goToPage\')')
+    if (/aria-label="page"/.test(reader)) problems.push('Reader.tsx tiene aria-label="page" fijo')
+    if (!periodic.includes("t('periodic.bohrLabel'")) problems.push('periodic/index.tsx no usa t(\'periodic.bohrLabel\')')
+    if (/aria-label=\{`Bohr /.test(periodic)) problems.push('periodic/index.tsx tiene la etiqueta Bohr fija en inglés')
+    expect(problems).toEqual([])
+  })
+
   it('las interpolaciones {{…}} coinciden entre es y en', () => {
     const problems: string[] = []
     for (const ns of Object.keys(all.es)) {

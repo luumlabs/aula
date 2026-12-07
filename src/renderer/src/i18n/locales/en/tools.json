@@ -161,6 +161,7 @@
     },
     "temperature": "Temperature",
     "stateAt": "It’s {{state}} at {{k}} K",
+    "bohrLabel": "Bohr model: {{name}}, electrons per shell {{shells}}",
     "ancient": "Antiquity",
     "circa": "c. {{year}}",
     "shells": "Shells {{shells}}",
