@@ -403,7 +403,8 @@ export class GenerationPipeline {
       date: finishedIso,
       provider: providers.join(' + ') || colophon?.detail || '',
       model: models.join(' + ') || colophon?.label || '',
-      summary: this.changeActor.label ?? '',
+      // El curso se puede compartir: la petición del estudiante pertenece solo al historial local.
+      summary: isExtend(this.state.request) ? tr('Ampliación del curso', 'Course refinement') : tr('Creación del curso', 'Course creation'),
       promptTokens: Math.max(0, Math.round(this.state.usage.promptTokens || 0)),
       completionTokens: Math.max(0, Math.round(this.state.usage.completionTokens || 0)),
       status: this.state.aula2.state ?? 'done',

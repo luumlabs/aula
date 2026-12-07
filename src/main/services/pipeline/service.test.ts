@@ -138,6 +138,7 @@ describe('crear un curso', () => {
     expect(st?.request.depth).toBe('quick')
     expect(st?.request.allowWeb).toBe(false)
     expect(st?.request.userNotes).toContain('Guided learning needs fresh')
+    expect(s.loadPack().generation.find((record) => record.id === r.runId)?.summary).toBe('Ampliación del curso')
     expect(st?.aula2.practiceRequest).toBe(req.id)
     const consumed = JSON.parse(readFileSync(join(s.runsDirectory, `${req.id}.practice-request.json`), 'utf8')) as Record<string, unknown>
     expect(consumed).toMatchObject({ status: 'consumed', runId: r.runId })
