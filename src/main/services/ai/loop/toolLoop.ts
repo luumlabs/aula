@@ -161,7 +161,9 @@ export async function runToolLoop(opts: ToolLoopOptions): Promise<AgentResult> {
       `This model doesn't support images; the ${images.length} attached image(s) are left out.`) })
     images = []
   }
-  const executor = new ToolExecutor(toolMap, { maxParallel: opts.maxParallelTools ?? 4, maxResultCharacters: opts.maxToolResultChars ?? 100_000, supportsVision: caps.vision })
+  // Un modelo local con una ventana pequeña conserva margen para varios resultados y para responder.
+  const resultLimit = model.kind === 'lmstudio' && caps.contextWindow <= 8192 ? caps.contextWindow : Infinity
+  const executor = new ToolExecutor(toolMap, { maxParallel: opts.maxParallelTools ?? 4, maxResultCharacters: Math.min(opts.maxToolResultChars ?? 100_000, resultLimit), supportsVision: caps.vision })
   const maxSteps = Math.max(1, opts.maxSteps ?? 40)
   let stopReason = 'stop'
 

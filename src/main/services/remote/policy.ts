@@ -110,7 +110,9 @@ const SETTINGS_OPEN: ReadonlyMap<string, ReadonlyMap<string, Check>> = new Map([
   ])]
 ])
 
-const SETTINGS_AI_BUDGET: ReadonlyMap<string, Check> = new Map<string, Check>([
+const SETTINGS_AI_MANAGED: ReadonlyMap<string, Check> = new Map<string, Check>([
+  ['lmStudioSequential', bool],
+  ['lmStudioCompact', bool],
   ['dailyBudgetUSD', (v, k) => num(v, k, 0, 10_000)]
 ])
 
@@ -118,12 +120,12 @@ const SETTINGS_AI_BUDGET: ReadonlyMap<string, Check> = new Map<string, Check>([
  * El cambio de ajustes que pide un dispositivo, ya comprobado; `null` si trae CUALQUIER cosa fuera de la lista (otra sección,
  * otro campo, un tipo o un rango que no vale): un campo malo anula el cambio entero, no se aplica «lo que sí vale».
  */
-export function remoteSettingsPatch(args: unknown, opts: { allowAIBudget?: boolean } = {}): SettingsPatch | null {
+export function remoteSettingsPatch(args: unknown, opts: { allowAISettings?: boolean } = {}): SettingsPatch | null {
   if (!isObj(args)) return null
   const out: Record<string, Obj> = {}
   try {
     for (const [section, value] of Object.entries(args)) {
-      const fields = SETTINGS_OPEN.get(section) ?? (opts.allowAIBudget && section === 'ai' ? SETTINGS_AI_BUDGET : undefined)
+      const fields = SETTINGS_OPEN.get(section) ?? (opts.allowAISettings && section === 'ai' ? SETTINGS_AI_MANAGED : undefined)
       if (!fields || !isObj(value)) return null
       const clean: Obj = {}
       for (const [k, v] of Object.entries(value)) {
@@ -242,7 +244,7 @@ export function remoteCall(method: string, args: unknown, opts: { owner?: boolea
       return clean ? { verdict: 'allow', args: clean } : { verdict: 'deny', args: undefined }
     }
     if (method === 'settings.update') {
-      const clean = remoteSettingsPatch(args, { allowAIBudget: true })
+      const clean = remoteSettingsPatch(args, { allowAISettings: true })
       return clean === null ? { verdict: 'deny', args: undefined } : { verdict: 'allow', args: clean }
     }
     if (AI_ADMIN_METHODS.has(method)) return { verdict: 'allow', args }

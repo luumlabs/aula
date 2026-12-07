@@ -56,6 +56,8 @@ const SECTIONS: Record<string, Record<string, (v: unknown, k: string) => unknown
   },
   platforms: { keepSignedIn: bool, keepAliveMinutes: (v, k) => num(v, k, 10, 120), sessionCookieDays: (v, k) => num(v, k, 1, 90) },
   ai: {
+    lmStudioSequential: bool,
+    lmStudioCompact: bool,
     maxParallel: (v, k) => Math.round(num(v, k, 1, 8)),
     dailyBudgetUSD: (v, k) => num(v, k, 0, 10_000),
     warnFraction: (v, k) => num(v, k, 0.1, 1),

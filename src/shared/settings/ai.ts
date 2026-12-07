@@ -43,6 +43,10 @@ export interface AISettings {
   providers: AIProviderConfig[]
   /** Agentes a la vez al crear un curso. */
   maxParallel: number
+  /** Una sola solicitud de inferencia a LM Studio entre todos los chats y cursos. */
+  lmStudioSequential?: boolean
+  /** Reduce el contexto de trabajo aunque el modelo admita más. */
+  lmStudioCompact?: boolean
   /** Tope diario de gasto en USD para proveedores de pago (0 = sin tope). Las suscripciones y los modelos locales no cuentan. */
   dailyBudgetUSD: number
   /** Precios propios por «modelo» o «proveedor:modelo» (opcional). */

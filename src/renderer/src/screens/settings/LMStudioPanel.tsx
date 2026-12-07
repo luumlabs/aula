@@ -15,6 +15,7 @@ import type {
 } from '@shared/agents'
 import { validateAPIKey } from '@shared/ai/apiKey'
 import { aiClient, lmstudioClient } from '@renderer/lib/aiClient'
+import { useSettings } from '@renderer/lib/settings'
 import { api } from '@renderer/lib/api'
 
 const QUANT_OPTIONS = ['Q2_K', 'Q3_K_M', 'Q4_K_M', 'Q5_K_M', 'Q6_K', 'Q8_0'] as const
@@ -48,6 +49,9 @@ export function LMStudioPanel({
 }) {
   const { t } = useTranslation('settings')
   const canManage = api.manageAI
+  const sequential = useSettings((s) => !!s.settings?.ai.lmStudioSequential)
+  const compact = useSettings((s) => !!s.settings?.ai.lmStudioCompact)
+  const update = useSettings((s) => s.update)
   const [status, setStatus] = useState<LMStudioStatus | null>(initialStatus ?? null)
   const [loading, setLoading] = useState(false)
   const [busyModel, setBusyModel] = useState<string | null>(null)
@@ -326,6 +330,24 @@ export function LMStudioPanel({
         </div>
       </div>
 
+      {canManage && (
+        <div className="flex flex-col gap-3">
+          {([
+            ['compact', 'lmStudioCompact', compact],
+            ['sequential', 'lmStudioSequential', sequential]
+          ] as const).map(([label, field, checked]) => (
+            <div className="flex items-center justify-between gap-3" key={field}>
+              <div>
+                <div className="t-callout font-medium">{t(`ai.lmstudioPanel.${label}`)}</div>
+                <p className="t-ui text-text3">{t(`ai.lmstudioPanel.${label}Hint`)}</p>
+              </div>
+              <Switch label={t(`ai.lmstudioPanel.${label}`)} checked={checked}
+                onChange={(value) => void update({ ai: { [field]: value } }).catch((e: Error) => toast.error(e.message))} />
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Puerto y control del servidor (solo escritorio o dispositivo con manageAI) */}
       {canManage && (
         <div className="flex flex-col gap-2 rounded-[12px] bg-paper/60 border-[0.5px] border-line-soft p-2.5">
@@ -471,7 +493,14 @@ export function LMStudioPanel({
                     <Select
                       label={t('ai.lmstudioPanel.presetLabel')}
                       value={preset || 'default'}
-                      onChange={(v) => setPreset(v === 'default' ? '' : (v as LMStudioLoadPreset))}
+                      onChange={(v) => {
+                        setPreset(v === 'default' ? '' : (v as LMStudioLoadPreset))
+                        setContextDraft('')
+                        setBatchDraft('')
+                        setGpuOffload('auto')
+                        setFlashAttention(true)
+                        setKvOffload(v !== 'low-memory')
+                      }}
                       options={[
                         { value: 'default', label: t('ai.lmstudioPanel.presetDefault') },
                         { value: 'low-memory', label: t('ai.lmstudioPanel.presetLowMemory') },

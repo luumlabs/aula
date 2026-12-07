@@ -532,6 +532,10 @@ describe('lo que recibe el dispositivo', () => {
     }
     expect(remoteCall('agents.codexLogin', { deviceAuth: true }, { manageAI: true })).toEqual({ verdict: 'allow', args: { deviceAuth: true } })
     expect(remoteCall('agents.codexLogin', undefined, { manageAI: true }).verdict).toBe('deny')
+    const lmSettings = { ai: { lmStudioSequential: true, lmStudioCompact: false } }
+    expect(remoteCall('settings.update', lmSettings, { manageAI: true })).toEqual({ verdict: 'allow', args: lmSettings })
+    expect(remoteCall('settings.update', lmSettings).verdict).toBe('deny')
+    expect(remoteCall('settings.update', { ai: { lmStudioSequential: 'yes' } }, { manageAI: true }).verdict).toBe('deny')
     expect(remoteCall('settings.update', { ai: { dailyBudgetUSD: 5 } }, { manageAI: true })).toEqual({ verdict: 'allow', args: { ai: { dailyBudgetUSD: 5 } } })
     expect(remoteCall('settings.update', { ai: { activeProvider: 'openai' } }, { manageAI: true }).verdict).toBe('deny')
     expect(remoteCall('settings.update', { data: { memory: false } }, { manageAI: true }).verdict).toBe('deny')
