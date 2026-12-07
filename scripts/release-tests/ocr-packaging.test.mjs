@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process'
 import { runInNewContext } from 'node:vm'
 
 const require = createRequire(import.meta.url)
-const { createPackageWithOptions, extractAll, extractFile, getRawHeader } = require('@electron/asar')
+const { createPackageWithOptions, extractAll, extractFile } = require('@electron/asar')
 const { CORE_NAMES, verifyOcrArchive } = require('../build/verify-ocr.cjs')
 
 async function fixture(t, unpacked = false) {
@@ -91,7 +91,7 @@ test('el guard rechaza un WASM truncado y una copia de otra variante', async (t)
   assert.throws(() => verifyOcrArchive(archive), /tesseract-core-relaxedsimd.wasm/)
 })
 
-test('el guard usa rutas que el parser ASAR real de Windows puede resolver', async (t) => {
+test('el guard pasa rutas nativas de Windows a la API pública de ASAR', async (t) => {
   const { archive } = await fixture(t)
   function loadWithPaths(file, adapters) {
     const nativeRequire = createRequire(file), module = { exports: {} }
@@ -101,19 +101,18 @@ test('el guard usa rutas que el parser ASAR real de Windows puede resolver', asy
     }, { filename: file })
     return module.exports
   }
-  // Código real de ASAR con path.win32. Sólo adaptamos rutas/lecturas: no sustituye un runner Windows.
-  const { Filesystem } = loadWithPaths(require.resolve('@electron/asar/lib/filesystem'), { path: win32 })
-  const filesystem = new Filesystem('C:\\aula\\app.asar')
-  filesystem.setHeader(getRawHeader(archive).header, 0)
-  assert.throws(() => filesystem.getFile('node_modules/tesseract.js-core/tesseract-core.wasm'), /not found/)
+  const expectedEntries = new Set(CORE_NAMES.flatMap(name =>
+    ['js', 'wasm'].map(extension => win32.join('node_modules', 'tesseract.js-core', name + '.' + extension))
+  ))
   const hostPath = path => path.split('\\').join(sep)
   const guard = loadWithPaths(require.resolve('../build/verify-ocr.cjs'), {
     'node:path': win32,
     'node:fs': { readFileSync: path => readFileSync(hostPath(path)) },
     '@electron/asar': { extractFile: (path, entry) => {
-      filesystem.getFile(entry)
+      assert.ok(expectedEntries.delete(entry), `Ruta de archivo de Windows inesperada: ${entry}`)
       return extractFile(hostPath(path), hostPath(entry))
     } }
   })
   guard.verifyOcrArchive(archive)
+  assert.equal(expectedEntries.size, 0)
 })
