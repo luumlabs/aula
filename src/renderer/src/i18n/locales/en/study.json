@@ -371,6 +371,8 @@
   },
   "cards": {
     "title": "Flashcard review",
+    "studyFigure": "Study figure.",
+    "markedFigure": "The marked region is {{x}}% from the left and {{y}}% from the top.",
     "front": "Question",
     "back": "Answer",
     "new": "New",

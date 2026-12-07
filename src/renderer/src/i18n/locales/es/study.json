@@ -371,6 +371,8 @@
   },
   "cards": {
     "title": "Repaso de tarjetas",
+    "studyFigure": "Figura de estudio.",
+    "markedFigure": "La zona marcada está a un {{x}} % desde la izquierda y un {{y}} % desde arriba.",
     "front": "Pregunta",
     "back": "Respuesta",
     "new": "Nueva",

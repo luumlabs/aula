@@ -3,10 +3,11 @@
 // errores comunes y mis notas; la chuleta a dos columnas; el examen con su sitio para responder y la hoja de respuestas aparte;
 // las tarjetas para recortar (a doble cara, en espejo) y las diapositivas (una por página o en folleto con líneas).
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import type { Answer, Block, CardFigure } from '@shared/schema'
+import type { Answer, Block } from '@shared/schema'
 import type { DocumentCard, DocumentItem, DocumentPlan, DocumentQuestion, DocumentSection, DocumentSlide } from '@shared/documents'
 import { blanks, choiceLetter, markCSS, printablePrompt, stableShuffle } from '@shared/documents'
 import { CourseIcon, cx, toneForHue } from '@renderer/design'
+import { CardFigureView } from '@renderer/blocks/visual/shared/CardFigureView'
 import { RichText } from '@renderer/lib/RichText'
 import { SafeBlockView } from '@renderer/blocks/BlockView'
 import { makeBlockContext, type BlockContext } from '@renderer/blocks/types'
@@ -429,32 +430,10 @@ function CardFace({ card, side, height, ctx }: { card: DocumentCard; side: 'fron
       {side === 'front' && <span className="pd-card-topic">{card.topic}</span>}
       <span className="pd-card-n">{card.number}</span>
       <div className="pd-card-body">
-        {side === 'front' && card.figure && <Figure figure={card.figure} ctx={ctx} />}
+        {side === 'front' && card.figure && <CardFigureView figure={card.figure} assetUrl={id => ctx.assetUrl(`assets/${id}`)} print />}
         <RichText text={side === 'front' ? card.front : card.back} />
         {side === 'front' && card.hint && <div className="text-[0.8em] text-[var(--pd-text3)] mt-1"><RichText text={card.hint} inline /></div>}
       </div>
-    </div>
-  )
-}
-
-/** La figura de una tarjeta con la parte que se pregunta resaltada (como el anverso en la app). */
-function Figure({ figure: f, ctx }: { figure: CardFigure; ctx: BlockContext }) {
-  if (!f.asset) return <div className="text-[0.8em] italic text-[var(--pd-text3)]">[{f.alt}]</div>
-  const part = f.parts.find((p) => p.id === f.target)
-  return (
-    <div className="relative mx-auto mb-1.5 inline-block max-w-full">
-      <img src={ctx.assetUrl(`assets/${f.asset}`)} alt={f.alt} className="block max-h-[1.5in] w-auto max-w-full" />
-      {part && (
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-          {part.polygon && part.polygon.length >= 3 ? (
-            <polygon points={part.polygon.map(([x, y]) => `${unit(x) * 100},${unit(y) * 100}`).join(' ')} fill="rgba(255,140,0,.28)" stroke="rgb(230,90,0)" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
-          ) : part.rect && part.rect.length >= 4 ? (
-            <rect x={unit(part.rect[0]) * 100} y={unit(part.rect[1]) * 100} width={unit(part.rect[2]) * 100} height={unit(part.rect[3]) * 100} fill="rgba(255,140,0,.28)" stroke="rgb(230,90,0)" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
-          ) : (
-            <ellipse cx={unit(part.x) * 100} cy={unit(part.y) * 100} rx={Math.min(30, Math.max(1, (part.r ?? 0.04) * 100))} ry={Math.min(30, Math.max(1, (part.r ?? 0.04) * 100))} fill="rgba(255,140,0,.28)" stroke="rgb(230,90,0)" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
-          )}
-        </svg>
-      )}
     </div>
   )
 }

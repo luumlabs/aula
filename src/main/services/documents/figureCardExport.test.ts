@@ -1,0 +1,33 @@
+import JSZip from 'jszip'
+import { describe, expect, it } from 'vitest'
+import { defaultDocumentStyle, type DocumentPlan } from '@shared/documents'
+import { decodeFlashcard } from '@shared/schema/cards'
+import { renderDocx } from './docx'
+import { renderMarkdown } from './markdown'
+import { printWords } from './words'
+
+describe('figure card documents', () => {
+  it.each([undefined, 'hydroxyl.png'])('keeps the answer on the back and the target location on the front (%s)', async (asset) => {
+    const card = decodeFlashcard({ front: 'Identify the functional group.', figure: {
+      asset, alt: 'This is HYDROXYL.', target: 'end', parts: [{ id: 'end', name: 'Hydroxyl', x: 0.8, y: 0.6 }],
+      drawing: asset ? undefined : { width: 200, height: 120, items: [{ kind: 'molecule', smiles: 'CCO', x: 0, y: 0, w: 180, h: 80 }] }
+    } })!
+    const plan: DocumentPlan = {
+      request: { kind: 'flashcards', scope: { skillIDs: [], unitIDs: [], onlyDone: false }, style: defaultDocumentStyle(), format: 'docx', lang: 'en' },
+      title: 'Study', hue: 20, contentLanguage: 'en', lang: 'en', created: '2026-11-13T00:00:00Z', notice: '', words: printWords('en'),
+      sections: [{ id: 's', role: 'cards', title: 'Review', toc: false, newPage: false, priority: 0, items: [{ type: 'card', card: { number: 1, topic: 'Biochemistry', front: card.front, back: card.back, figure: card.figure } }] }]
+    }
+    const md = renderMarkdown(plan, 'images', () => ({ name: 'hydroxyl.png', data: Uint8Array.of(1, 2) }))
+    const [front, back] = md.text.split('> ')
+    expect(front).toContain('80%, 60%')
+    expect(front).not.toMatch(/hydroxyl|CCO/i)
+    expect(back).toContain('Hydroxyl')
+    expect(md.images.map(image => image.name)).toEqual(asset ? ['card-1.png'] : [])
+    const zip = await JSZip.loadAsync(await renderDocx(plan))
+    const xml = await zip.file('word/document.xml')!.async('string')
+    const firstCell = xml.slice(xml.indexOf('Identify the functional group.'), xml.indexOf('</w:tc>', xml.indexOf('Identify the functional group.')))
+    expect(firstCell).toContain('80%, 60%')
+    expect(firstCell).not.toMatch(/hydroxyl|CCO/i)
+    expect(xml).toContain('Hydroxyl')
+  })
+})

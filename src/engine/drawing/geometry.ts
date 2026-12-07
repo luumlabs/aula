@@ -9,6 +9,10 @@ export interface Box { x: number; y: number; w: number; h: number }
 /** Número para un camino SVG (dos decimales, sin ceros de más): el mismo formato de siempre. */
 export const fmt = (v: number): string => (Math.round(v * 100) / 100).toString()
 
+export function circlePath(cx: number, cy: number, r: number): string {
+  return `M${fmt(cx - r)} ${fmt(cy)}A${fmt(r)} ${fmt(r)} 0 1 0 ${fmt(cx + r)} ${fmt(cy)}A${fmt(r)} ${fmt(r)} 0 1 0 ${fmt(cx - r)} ${fmt(cy)}Z`
+}
+
 /** Vector unitario de `a` hacia `b` (un segmento nulo apunta a la derecha). */
 export function unit(a: Pt, b: Pt): Pt {
   const len = Math.hypot(b[0] - a[0], b[1] - a[1])

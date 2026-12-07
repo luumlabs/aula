@@ -200,7 +200,7 @@ export const DrawingCanvas = memo(function DrawingCanvas({
                   style={{
                     left: `${(lx / W) * 100}%`,
                     top: `${(ly / H) * 100}%`,
-                    fontSize: l.size * textK,
+                    fontSize: l.size * (l.canvasSize ? k : textK),
                     lineHeight: 1.2,
                     color: vizColor(l.color, 'var(--text)'),
                     translateX: l.anchor === 'left' ? '0%' : l.anchor === 'right' ? '-100%' : '-50%',

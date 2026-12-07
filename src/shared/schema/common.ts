@@ -81,12 +81,14 @@ export const contentIssueID = (v: ContentIssue): string => `${v.severity}|${v.pa
 
 // MARK: Dibujo vectorial
 
-export const DRAW_KINDS = ['line', 'arrow', 'polyline', 'polygon', 'rect', 'circle', 'ellipse', 'arc', 'text', 'dot', 'angle', 'rightAngle', 'curve', 'tick', 'measure', 'brace', 'axes', 'grid', 'object'] as const
+export const DRAW_KINDS = ['line', 'arrow', 'polyline', 'polygon', 'rect', 'circle', 'ellipse', 'arc', 'text', 'dot', 'angle', 'rightAngle', 'curve', 'tick', 'measure', 'brace', 'axes', 'grid', 'object', 'molecule'] as const
 export type DrawKind = (typeof DRAW_KINDS)[number]
 
 /** Elemento de un dibujo vectorial libre. Coordenadas en el lienzo (0,0 = esquina superior izquierda). */
 export interface DrawItem extends DrawItemMore {
   kind: DrawKind
+  /** One connected SMILES structure or chemistry-library name, inside x/y/w/h. */
+  smiles?: string
   x1?: number; y1?: number; x2?: number; y2?: number
   x?: number; y?: number; w?: number; h?: number
   cx?: number; cy?: number; r?: number; rx?: number; ry?: number
@@ -114,6 +116,11 @@ export function decodeDrawItem(raw: unknown): DrawItem | undefined {
   const c: Obj = raw
   const out: DrawItem = { kind: enumOf(c, 'kind', DRAW_KINDS) ?? 'line' }
   for (const k of DRAW_NUMBERS) { const v = num(c, k); if (v !== undefined) out[k] = v }
+  if (out.kind === 'molecule') {
+    const source = str(c, 'smiles')
+    if (source !== undefined) out.smiles = source
+    else if ([out.x1, out.y1, out.x2, out.y2].every(n => n !== undefined) && [out.x, out.y, out.w, out.h].every(n => n === undefined)) out.kind = 'line'
+  }
   const pts = strictPoints(c, 'points'); if (pts) out.points = pts
   const text = flexStr(c, 'text'); if (text !== undefined) out.text = text
   for (const k of ['anchor', 'stroke', 'fill', 'label'] as const) { const v = str(c, k); if (v !== undefined) out[k] = v }
@@ -125,7 +132,7 @@ export function decodeDrawItem(raw: unknown): DrawItem | undefined {
 
 /** Escribe un elemento; algunos nuevos van además de una forma que pinta una versión antigua (`withOldVersionFallbacks`). */
 export const encodeDrawItem = (v: DrawItem): JSONObject =>
-  withOldVersionFallbacks(v, { ...pickKeys(v, ['kind', ...DRAW_NUMBERS, 'points', 'text', 'anchor', 'stroke', 'fill', 'dashed', 'label']), ...encodeDrawItemMore(v) })
+  withOldVersionFallbacks(v, { ...pickKeys(v, ['kind', 'smiles', ...DRAW_NUMBERS, 'points', 'text', 'anchor', 'stroke', 'fill', 'dashed', 'label']), ...encodeDrawItemMore(v) })
 
 export interface DrawingBlock extends DrawingMore {
   width: number

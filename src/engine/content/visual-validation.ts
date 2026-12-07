@@ -2,6 +2,7 @@
 // simulación, mapa, procesos, línea de tiempo y diapositivas. Estricta donde un fallo rompe la experiencia o la corrección
 // (coordenadas fuera de la figura, partes con el mismo nombre en un ejercicio de señalar, expresiones que no se entienden,
 // imágenes ajenas sin crédito) y con avisos para lo mejorable.
+import { checkDrawing } from './drawing-validation'
 import {
   effectiveAspect, effectiveLabelMode, FigureGeometry, HistoricalDate, labelAnswerParts, MODEL_EXTENSIONS, SimulationPresets, SOLID_SHAPES,
   cardTargetPart, simulationSymbolNames,
@@ -180,6 +181,7 @@ export function checkCardFigure(v: ContentValidator, f: CardFigure, path: string
     if (!v.assetExists(f.asset)) out.push(issue('error', path + '.asset', `El archivo «${f.asset}» no existe.`))
     out.push(...checkCredit(v, f.asset, f.credit, undefined, path))
   }
+  if (f.drawing) out.push(...checkDrawing(f.drawing, path + '.drawing', true))
   if (!cardTargetPart(f)) out.push(issue('error', path + '.target', `\`target\` debe ser el id de una de las partes (${f.parts.map((p) => p.id).join(', ')}).`))
   out.push(...checkParts(f.parts, [], effectiveAspect(f), path + '.parts', false))
   return out

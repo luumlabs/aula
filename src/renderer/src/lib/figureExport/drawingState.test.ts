@@ -13,6 +13,15 @@ function committed(items: DrawItem[], extra: Partial<DrawingCommittedState> = {}
 }
 const freeze = (state: DrawingCommittedState) => projectDrawingScene(state, appearance, 18, resolve)
 
+it('exports molecule geometry and scaled element symbols, without author metadata', () => {
+  const state = committed([{ kind: 'molecule', smiles: 'ethanol', name: 'Private author name', x: 10, y: 10, w: 180, h: 100 }])
+  const frame = freeze(state)
+  expect(frame.items[0].paths).toHaveLength(2)
+  expect(frame.items[0].labels.map(label => label.text)).toEqual(['O', 'H'])
+  expect(frame.items[0].labels[0].size).toBeCloseTo(state.prepared.shapes[0].labels[0].size * state.pixelWidth / state.W)
+  expect(JSON.stringify(frame)).not.toMatch(/ethanol|Private author name|smiles/)
+})
+
 describe('instantánea Drawing del render comprometido', () => {
   it('congela el ancho CSS lógico sin recalcular etiquetas, texto ni rodeados preparados', () => {
     const state = committed([{ kind: 'circle', cx: 100, cy: 70, r: 30, label: 'A $x_1$' }], { focus: new Set([0]) })

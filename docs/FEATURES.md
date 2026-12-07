@@ -56,6 +56,8 @@ with sliders, labeled diagrams you can practice on, 3D molecules with their real
 flowcharts and slides. Images come from Wikimedia Commons with their author and license, and Aula can read any lesson
 aloud with your system's voices.
 
+A skeletal molecule can appear inside a drawing, labeled figure or flashcard. In this [functional-group card](examples/functional-group-card.json), the highlighted O–H end of a two-carbon chain is the clue. The back explains why it is a hydroxyl group.
+
 <p align="center">
   <img src="media/screenshots/learn-light-en.png" width="900" alt="A lesson step by step: reference angles explained, then a question to think about before reading on">
 </p>

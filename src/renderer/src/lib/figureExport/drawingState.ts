@@ -61,7 +61,7 @@ export function projectDrawingScene(state: DrawingCommittedState, appearance: Dr
     }
     const labels = shape.labels.map((label) => {
       const [x, y] = fr ? applyFrame([label.x, label.y], fr) : [label.x, label.y]
-      return { x, y, text: label.text, size: label.size * textK, anchor: label.anchor, color: color(label.color) }
+      return { x, y, text: label.text, size: label.size * (label.canvasSize ? k : textK), anchor: label.anchor, color: color(label.color) }
     })
     const ring = focus?.has(i) ? prepareDrawingRing(shape, fr, measureCtx, k, seed, i) : undefined
     return {

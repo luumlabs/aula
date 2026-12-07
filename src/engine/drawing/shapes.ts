@@ -3,8 +3,9 @@
 // automáticas). Lógica pura; los colores siguen siendo nombres. Los tipos de siempre dan exactamente los mismos caminos.
 import type { DrawItem } from '@shared/schema/common'
 import { isPaperColor } from '@shared/schema/drawing'
-import { arcPoints, boundsOf, densify, ellipsePoints, fmt as f, roundedRectPoints, smoothPath, smoothPoints, spot, type Box, type Pt } from './geometry'
+import { arcPoints, boundsOf, circlePath, densify, ellipsePoints, fmt as f, roundedRectPoints, smoothPath, smoothPoints, spot, type Box, type Pt } from './geometry'
 import { labelHeight, labelWidth, estimateText, type TextMeasure } from './measure'
+import { moleculeShape } from './molecule'
 import { markShape } from './marks'
 import { objectShape } from './objects'
 
@@ -41,6 +42,8 @@ export interface DrawLabel {
   text: string
   size: number
   anchor: LabelAnchor
+  /** Chemical glyph sizes scale with the bonds in canvas units. */
+  canvasSize?: boolean
   color?: string
   /** Línea guía de la etiqueta a su elemento [x1, y1, x2, y2] (cuando queda lejos). */
   leader?: [number, number, number, number]
@@ -129,10 +132,6 @@ export function arrowHead(ax: number, ay: number, zx: number, zy: number, length
   const p1 = [zx - length * Math.cos(ang - spread), zy - length * Math.sin(ang - spread)]
   const p2 = [zx - length * Math.cos(ang + spread), zy - length * Math.sin(ang + spread)]
   return `M${f(zx)} ${f(zy)}L${f(p1[0])} ${f(p1[1])}L${f(p2[0])} ${f(p2[1])}Z`
-}
-
-export function circlePath(cx: number, cy: number, r: number): string {
-  return `M${f(cx - r)} ${f(cy)}A${f(r)} ${f(r)} 0 1 0 ${f(cx + r)} ${f(cy)}A${f(r)} ${f(r)} 0 1 0 ${f(cx - r)} ${f(cy)}Z`
 }
 
 const anchorOf = (a: string | undefined): LabelAnchor => {
@@ -314,6 +313,7 @@ export function drawItemShape(raw: DrawItem, ctx: ShapeContext = DEFAULT_SHAPE_C
     }
     case 'measure': case 'brace': case 'axes': case 'grid':
       return markShape(it, ctx)
+    case 'molecule': return moleculeShape(it)
     case 'object':
       return objectShape(it, ctx)
   }
@@ -332,8 +332,9 @@ function quadPoints(a: Pt, q: Pt, b: Pt): Pt[] {
 
 /** Caja de una etiqueta ya colocada (unidades del lienzo). */
 export function labelBox(l: DrawLabel, ctx: ShapeContext = DEFAULT_SHAPE_CONTEXT): Box {
-  const w = labelWidth(l.text, l.size, ctx.measure) * ctx.unitsPerPx
-  const h = labelHeight(l.text, l.size) * ctx.unitsPerPx
+  const scale = l.canvasSize ? 1 : ctx.unitsPerPx
+  const w = labelWidth(l.text, l.size, ctx.measure) * scale
+  const h = labelHeight(l.text, l.size) * scale
   const x = l.anchor === 'left' ? l.x : l.anchor === 'right' ? l.x - w : l.x - w / 2
   return { x, y: l.y - h / 2, w, h }
 }

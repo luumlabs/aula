@@ -1,6 +1,7 @@
 // Un documento de Aula en Markdown con `$LaTeX$` (port de DocumentMarkdown.swift): se abre en Obsidian, Typora, Notion, iA
 // Writer… Las imágenes del curso van en una carpeta al lado («<nombre> — imágenes/») con su pie; las gráficas interactivas
 // quedan descritas con palabras (y las de barras o líneas, con sus datos en una tabla).
+import { cardFigurePromptAlt } from '@shared/schema/cards'
 import type { Answer, Block, CalloutKind, FormulaGroup, TableBlock } from '@shared/schema'
 import type { DocumentItem, DocumentPlan, DocumentQuestion } from '@shared/documents'
 import { blanks, choiceLetter, printablePrompt, stableShuffle } from './planner'
@@ -118,16 +119,20 @@ function itemMarkdown(item: DocumentItem, ctx: Ctx): Out {
       const c = item.card
       let front = `**${c.number}.** ${c.front}`
       const imgs: Out[1] = []
-      // tarjeta de figura: la figura (con la parte que se pregunta nombrada); si es un dibujo sin imagen, su descripción
+      // Keep the question-side description and target coordinates; its name belongs to the answer.
       if (c.figure) {
         const f = c.figure
         const got = f.asset ? ctx.asset(f.asset) : undefined
         const target = f.parts.find((p) => p.id === f.target)
+        const desc = cardFigurePromptAlt(f) || w.figure
         if (got) {
-          imgs.push(got)
-          front += `\n\n![${f.alt}](<${ctx.folder}/${got.name}>)`
-          if (target) front += ` *(${w.figure}: ${target.name})*`
-        } else front += ` *[${w.figure}${f.alt ? `: ${f.alt}` : ''}]*`
+          // Asset filenames may themselves be answers.
+          const ext = got.name.match(/\.[a-z0-9]{1,8}$/i)?.[0] ?? ''
+          const name = `card-${c.number}${ext}`
+          imgs.push({ name, data: got.data })
+          front += `\n\n![${desc}](<${ctx.folder}/${name}>)`
+        } else front += ` *[${desc}]*`
+        if (target) front += ` (${Math.round(target.x * 100)}%, ${Math.round(target.y * 100)}%)`
       }
       return [front + '\n\n' + quoteLines(c.back), imgs]
     }
