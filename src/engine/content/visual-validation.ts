@@ -2,7 +2,6 @@
 // simulación, mapa, procesos, línea de tiempo y diapositivas. Estricta donde un fallo rompe la experiencia o la corrección
 // (coordenadas fuera de la figura, partes con el mismo nombre en un ejercicio de señalar, expresiones que no se entienden,
 // imágenes ajenas sin crédito) y con avisos para lo mejorable.
-import { checkDrawing } from './drawing-validation'
 import {
   effectiveAspect, effectiveLabelMode, FigureGeometry, HistoricalDate, labelAnswerParts, MODEL_EXTENSIONS, SimulationPresets, SOLID_SHAPES,
   cardTargetPart, simulationSymbolNames,
@@ -15,6 +14,7 @@ import { assetCredit, assetNeedsCredit, captionHasCredit } from './asset-meta'
 import { buildMolecule, ELEMENT_SYMBOLS } from './molecules'
 import { SimulationEngine } from './simulation'
 import { latexIssues, texProblems } from './tex'
+import { checkDrawing } from './drawing-validation'
 import { checkLabeledSteps } from './labeled-steps'
 import { checkMapCountries, mapQuizNames } from './map-validation'
 
