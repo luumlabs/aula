@@ -674,7 +674,8 @@ export async function createModelFor(state: ProviderEntry & Pick<ProviderAvailab
     }
     const loaded = contexts?.get(model)
     if (loaded) {
-      provider.contextWindow = state.stored?.contextWindow ? Math.min(loaded, state.stored.contextWindow) : loaded
+      const configured = state.stored?.contextWindow
+      provider.contextWindow = validLMStudioContext(configured) ? Math.min(loaded, configured) : loaded
     }
     if (provider.lmStudioCompact) provider.contextWindow = Math.min(provider.contextWindow ?? 8192, 8192)
     if (provider.contextWindow) {
