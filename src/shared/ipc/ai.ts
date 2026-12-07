@@ -2,6 +2,7 @@
 // Las claves solo viajan de la interfaz al proceso principal (`ai.setKey`); de vuelta, solo `hasKey` y una pista enmascarada.
 import type { RpcErrorInfo } from './contract'
 import type { AIChatDone, AICostsView, AIProviderView, AIStatus, AITestResult, ModelCatalogView } from '../ai/views'
+import type { RentalCatalog } from '../ai/rentedGPU'
 import type { ChatMessage } from '../ai/types'
 import type { AIRecipient } from '../ai/recipient'
 
@@ -71,6 +72,10 @@ export interface AIConsentState {
 
 declare module './contract' {
   interface RpcMethods {
+    /** Ofertas públicas por tipo de GPU, solo cuando las pide el usuario. */
+    'ai.rentalCatalog': { args: void; result: RentalCatalog }
+    /** Solo consulta /v1/models en un túnel ya abierto en el host. */
+    'ai.tunnelModels': { args: { port: number }; result: string[] }
     /** Proveedor y modelo que se usan ahora, y si hay alguna IA lista. */
     'ai.status': { args: { refresh?: boolean } | void; result: AIStatus }
     /** Presets y proveedores configurados, con disponibilidad y `hasKey` (nunca la clave). */
@@ -108,4 +113,3 @@ declare module './contract' {
     'ai.changed': { reason: 'configure' | 'key' | 'settings' }
   }
 }
-export {}

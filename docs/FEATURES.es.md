@@ -183,12 +183,12 @@ ya tengas.
 
 **LM Studio con una GPU modesta.** Abre *Ajustes → Tu IA → LM Studio → Gestionar modelos y puerto*. Activa *Peticiones más pequeñas* para que Aula use una ventana de trabajo de hasta 8.192 tokens, o *Una petición a la vez* para que los cursos y los chats se repartan la GPU. Puedes activar cada ajuste por separado. Si ya tienes un modelo cargado, Aula lee el contexto de la instancia. Al volver a cargarlo, el perfil *Poca memoria* también reduce la memoria que reserva el modelo.
 
-**Usar una GPU alquilada.** En *Ajustes → Tu IA → Otro servicio compatible con OpenAI*, introduce la URL base HTTPS de inferencia, el identificador del modelo y la clave de inferencia de tu proveedor. El material del curso que se incluya en una petición llega a ese proveedor. Si tienes una instancia Chat de VRAMfarm, también puedes conectar su servidor Ollama mediante SSH:
+**Usar una GPU alquilada.** Abre *Ajustes → Tu IA → GPU alquilada · VRAMfarm → Ver ofertas de GPU* para consultar los servidores disponibles, la VRAM por tarjeta y los precios por hora. El alquiler y la parada del servidor se gestionan desde el panel del proveedor. Para conectar Aula con una instancia Chat de VRAMfarm que ya tienes:
 
 1. En el panel del proveedor, comprueba el precio del alquiler, inicia la instancia Chat que elijas y espera a que termine la descarga del modelo.
 2. En el ordenador donde corre Aula, usa el usuario, el servidor y el puerto SSH que indique la instancia. Con OpenSSH, el comando es `ssh -o ExitOnForwardFailure=yes -N -L 127.0.0.1:19434:127.0.0.1:11434 -p PUERTO USUARIO@SERVIDOR`. Sustituye esos tres valores y deja abierta la terminal.
-3. En el formulario del servicio personalizado introduce `http://127.0.0.1:19434/v1`. Para este túnel, deja vacía la clave de inferencia y elige el modelo que liste el servicio. El token de la cuenta de GPU se queda en el proveedor.
-4. Al terminar, cierra el túnel y detén la instancia en el panel del proveedor. El alquiler se factura mientras siga en marcha, incluso en reposo. [Documentación de conexión y facturación de VRAMfarm](https://vramfarm.com/en/docs/api/)
+3. En *GPU alquilada*, introduce el puerto local `19434`, busca los modelos por el túnel y selecciona el que quieras usar. Para vLLM, reenvía el puerto de la instancia que sirve la API compatible con OpenAI. El enlace privado de VRAMfarm contiene una credencial. Con otros proveedores que ofrecen una URL de inferencia HTTPS y una clave por separado, usa *Otro servicio compatible con OpenAI*.
+4. Al terminar, cierra el túnel y detén la instancia en el panel del proveedor. El proveedor recibe el material del curso incluido en las peticiones y factura mientras la instancia esté en marcha, incluso en reposo. El tope diario de API de Aula no detiene el alquiler. [Documentación de conexión y facturación de VRAMfarm](https://vramfarm.com/en/docs/api/)
 
 OpenCode también funciona, si está instalado y con la sesión iniciada.
 

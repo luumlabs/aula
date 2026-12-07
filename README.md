@@ -185,6 +185,8 @@ OpenCode works too, if it's installed and signed in. More detail: [docs/FEATURES
 - No account, no ads, no analytics. Aula doesn't collect usage data.
 - What does leave your computer, and only when it's needed:
   - what the AI needs for each task goes to the AI provider you picked (nothing does if you use a local model);
+  - when you choose *Show GPU offers*, Aula asks VRAMfarm for its public catalog. VRAMfarm receives the connection’s IP
+    address. A later inference request through a rental tunnel sends its prompts and included course material to your rented server.
   - web searches go to DuckDuckGo, and pages the AI reads are fetched from their sites, but only while web search is on
     (*Settings → Privacy and data → Web search*, and *Search the web if something's missing* when you create a course).
     Claude Code, Codex and OpenCode use Aula's web tools for this, never their own;

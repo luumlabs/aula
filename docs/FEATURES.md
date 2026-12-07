@@ -182,12 +182,12 @@ already have.
 
 **LM Studio on a small GPU.** Open *Settings → Your AI → LM Studio → Manage models & port*. Turn on *Smaller requests* to give Aula a working window of at most 8,192 tokens, or *One request at a time* to share the GPU between courses and chats. You can enable either independently. For a model that already fits, Aula reads the context of its loaded instance. The *Low memory* load preset also reduces the model’s memory allocation when you load it again.
 
-**Using a rented GPU.** In *Settings → Your AI → Another OpenAI-compatible service*, enter the HTTPS inference base URL, the model ID and the inference key supplied by your host. Course material used in a request goes to that host. With a VRAMfarm Chat instance, you can also use the Ollama server through SSH:
+**Using a rented GPU.** Open *Settings → Your AI → Rented GPU · VRAMfarm → Show GPU offers* to check available servers, VRAM per card and hourly prices. Renting and stopping a server are handled in the provider dashboard. To connect Aula to an existing VRAMfarm Chat instance:
 
 1. In the provider dashboard, review the rental price, start your chosen Chat instance and wait for the model to finish downloading.
 2. On the computer running Aula, use the SSH user, host and port shown for that instance. With OpenSSH the command is `ssh -o ExitOnForwardFailure=yes -N -L 127.0.0.1:19434:127.0.0.1:11434 -p PORT USER@HOST`. Replace the three placeholders and keep the terminal open.
-3. In the custom service form enter `http://127.0.0.1:19434/v1`. Leave the inference key blank for this tunnel and select the model listed by the service. The GPU account token stays with the rental provider.
-4. When finished, close the tunnel and stop the instance in the provider dashboard. Rental charges follow instance uptime, including idle time. [VRAMfarm’s connection and billing documentation](https://vramfarm.com/en/docs/api/)
+3. In *Rented GPU*, enter local port `19434`, find the models through the tunnel, and select the model to use. For vLLM, forward the port serving the OpenAI-compatible API on the instance. Its private VRAMfarm access link contains a credential. For other hosts with a standard HTTPS inference endpoint and a separate API key, use *Another OpenAI-compatible service*.
+4. When finished, close the tunnel and stop the instance in the provider dashboard. The host receives the course material included in requests and bills for instance uptime, including idle time. Aula’s daily API budget cannot stop rental charges. [VRAMfarm’s connection and billing documentation](https://vramfarm.com/en/docs/api/)
 
 OpenCode works too, if it's installed and signed in.
 

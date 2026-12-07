@@ -51,7 +51,7 @@ export function isValidPrice(p: ModelPrice | undefined | null): p is ModelPrice 
 export type PriceSource = 'user' | 'live' | 'list' | 'free'
 
 /** Cómo se paga un proveedor. */
-export type BillingKind = 'perToken' | 'subscription' | 'local' | 'unknown'
+export type BillingKind = 'perToken' | 'subscription' | 'local' | 'rental' | 'unknown'
 
 /** El precio que se aplicará a una llamada (o por qué no se sabe). */
 export interface PriceQuote {
@@ -77,6 +77,7 @@ function formatDay(ms: number): string {
 /** Una línea para la interfaz: «Precio de lista aproximado (comprobado el 6 oct 2026)», «Incluido en tu suscripción»… */
 export function quoteExplanation(q: PriceQuote): string {
   if (q.billing === 'subscription') return tr('Incluido en tu suscripción', 'Included in your subscription')
+  if (q.billing === 'rental') return tr('El proveedor factura el alquiler por tiempo de uso.', 'The host bills the GPU rental by uptime.')
   if (q.billing === 'local') return tr('Modelo de este ordenador: gratis', 'Model on this computer: free')
   if (!q.price || !q.source) {
     return tr(`Aula no sabe el precio de este modelo: añádelo en ${settingsPath('ai', 'es')} si quieres que cuente.`,

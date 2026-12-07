@@ -98,6 +98,15 @@ describe('configurar', () => {
     expect(st.resolved).toMatchObject({ providerId: 'custom-mio', label: 'Mi servidor', model: 'qwen3' })
     expect(getSettings().ai.providers[0]).toMatchObject({ id: 'custom-mio', kind: 'openai-compatible', baseURL: 'http://localhost:8080/v1' })
   })
+  it('rechaza un enlace privado de VRAMfarm al configurar sin guardarlo ni devolverlo en el error', async () => {
+    const deps = testDeps(net().fetch)
+    await configureAI({ providerId: 'custom', baseURL: 'https://api.example.com/v1', model: 'kept' }, { deps })
+    const before = structuredClone(getSettings().ai)
+    const marker = 'fixture-private-route'
+    const attempt = configureAI({ providerId: 'custom', baseURL: 'https://u.vramfarm.com/api/a/' + marker + '/v1' }, { deps })
+    await expect(attempt).rejects.toMatchObject({ code: 'ai_bad_url', message: expect.not.stringContaining(marker) })
+    expect(getSettings().ai).toEqual(before)
+  })
   it('valida los argumentos', async () => {
     const deps = testDeps(net().fetch)
     await expect(configureAI(null, { deps })).rejects.toMatchObject({ code: 'invalid_args' })

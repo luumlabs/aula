@@ -16,6 +16,8 @@ import i18n from '@renderer/i18n'
 import { CUSTOM_PROVIDER_ID } from '@shared/ai/customProvider'
 import type { LocalCatalog } from '@shared/agents'
 import { CustomProvider, LiveModelSelect, ModelSelect, ReasoningSelect, SpendingPanel } from './AIKeyExtras'
+import { RentedGPU } from './RentedGPU'
+import { VRAMFARM_TUNNEL_ID } from '@shared/ai/rentedGPU'
 import { LMStudioPanel } from './LMStudioPanel'
 import { downloadFraction, useChatGPTLogin, type ChatGPTLoginView } from './chatgptLogin'
 
@@ -414,6 +416,7 @@ export function AIPicker({ onChosen, compact, plain }: { onChosen?: (providerId:
         )}
         {!compact && paid && <SpendingPanel customInUse={activeId === CUSTOM_PROVIDER_ID} providers={providers.filter((p) => p.billing === 'perToken' && p.available && p.configured)} />}
       </Group>
+      {plain && !compact && <RentedGPU current={view(VRAMFARM_TUNNEL_ID)} onConfigured={reloadViews} />}
     </div>
   )
 }

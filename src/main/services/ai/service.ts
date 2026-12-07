@@ -5,7 +5,8 @@ import type { AIChatDone, AIModelChoice, AIProviderView, AIReasoningOption, AISt
 import type { ChatMessage, ContentPart, Usage } from '@shared/ai/types'
 import { emptyUsage, messageText } from '@shared/ai/types'
 import { invalidKeyCharactersMessage, validateAPIKey } from '@shared/ai/apiKey'
-import { checkCustomBaseURL } from '@shared/ai/customProvider'
+import { isVRAMfarmTunnel, VRAMFARM_TUNNEL_ID } from '@shared/ai/rentedGPU'
+import { checkCustomBaseURL, type CustomURLProblem } from '@shared/ai/customProvider'
 import { pick, tr } from '@shared/ai/i18n'
 import { settingsPath } from '@shared/settings/sections'
 import { reasoningLevelName } from '@shared/ai/reasoning'
@@ -264,7 +265,8 @@ function optionalString(v: unknown, name: string, max = 500): string | undefined
   return v.trim()
 }
 
-function customURLError(problem: 'empty' | 'invalid' | 'insecure'): AIError {
+function customURLError(problem: CustomURLProblem): AIError {
+  if (problem === 'secretLink') return new AIError('other', tr('Este enlace contiene una clave. Usa un túnel SSH en GPU alquilada.', 'This link contains a key. Use an SSH tunnel under Rented GPU.'), { code: 'ai_bad_url' })
   const message = problem === 'insecure'
     ? tr('Usa una dirección https://. Solo se admite http:// para un servidor en este ordenador (localhost).', 'Use an https:// address. http:// is only allowed for a server on this computer (localhost).')
     : tr('La URL base no es válida. Debe parecerse a https://api.ejemplo.com/v1.', 'The base URL isn’t valid. It should look like https://api.example.com/v1.')
@@ -299,6 +301,7 @@ export async function configureAI(raw: unknown, opts: ServiceOptions = {}): Prom
   // cualquier proveedor: https, o http solo en este ordenador (ni la clave ni lo que se estudia viajan sin cifrar por la red)
   const checkedURL = baseURL ? checkCustomBaseURL(baseURL) : undefined
   if (checkedURL && !checkedURL.ok) throw customURLError(checkedURL.problem)
+  if (providerId === VRAMFARM_TUNNEL_ID && baseURL !== undefined && !(checkedURL?.ok && isVRAMfarmTunnel({ id: providerId, baseURL: checkedURL.url }))) throw customURLError('invalid')
   let key: string | undefined
   if (a.key !== undefined) {
     const v = typeof a.key === 'string' ? validateAPIKey(a.key) : null
@@ -398,7 +401,7 @@ function hostOf(url: string | undefined): string | undefined {
  *  claves ni direcciones. */
 export async function aiChoices(opts: ServiceOptions = {}): Promise<AIProviderView[]> {
   return (await aiProviderViews(opts)).filter(isReady).map((v) => {
-    const c: AIProviderView = { ...v, help: '', label: v.group === 'custom' ? (hostOf(v.baseURL) ?? v.label) : v.label }
+    const c: AIProviderView = { ...v, help: '', label: v.group === 'custom' && !isVRAMfarmTunnel(v) ? (hostOf(v.baseURL) ?? v.label) : v.label }
     delete c.keyHint
     delete c.keyURL
     delete c.baseURL

@@ -3,7 +3,7 @@ import type { AIProviderKind, AIReasoningChoice } from '../settings/ai'
 import type { ModelCatalog, Usage } from './types'
 
 export type AIProviderGroup = 'subscription' | 'api' | 'local' | 'custom'
-export type AIBilling = 'perToken' | 'subscription' | 'local' | 'unknown'
+export type AIBilling = 'perToken' | 'subscription' | 'local' | 'rental' | 'unknown'
 
 export interface AIReasoningOption {
   value: AIReasoningChoice | string
