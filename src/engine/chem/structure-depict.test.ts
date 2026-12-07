@@ -172,6 +172,12 @@ describe('tetrahedral SMILES projections', () => {
     expect(face('N[C@@H](C)C(=O)O', true)).toEqual(opposite)
   })
 
+  it('resolves a center when a wildcard belongs to a separate component', () => {
+    const mol = parseSmiles('*.N[C@@H](C)C(=O)O')
+    const d = depictStructure(mol, layoutStructure(mol))
+    expect(d.unresolvedStereo).toEqual([])
+    expect(d.bonds.some(b => b.wedge?.center === 2)).toBe(true)
+  })
   it('withholds near-collinear projections even when the SMILES has a real center', () => {
     const mol = parseSmiles('N[C@@H](C)C(=O)O')
     const layout = layoutStructure(mol)

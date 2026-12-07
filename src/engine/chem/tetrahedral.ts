@@ -1,6 +1,6 @@
 // SMILES local tetrahedral order: Daylight Theory §3.3, IUPAC graphical representation ST-1.
 // This is relative configuration. No CIP priority ranking or R/S assignment is needed.
-import type { SmilesMolecule } from './smiles'
+import { components, type SmilesMolecule } from './smiles'
 import type { Pt } from './structure-layout'
 import type { DepictBond } from './structure-depict'
 
@@ -50,6 +50,9 @@ export function assignTetrahedral(mol: SmilesMolecule, at: Pt[], bonds: DepictBo
     neighbors[b.a].push({ atom: b.b, order: b.order })
     neighbors[b.b].push({ atom: b.a, order: b.order })
   }
+  // An unspecified group anywhere on a ligand can make two branches equivalent.
+  const unknown = new Set(mol.atoms.some(a => a.element === '*')
+    ? components(mol.atoms.length, mol.bonds).filter(part => part.some(i => mol.atoms[i].element === '*')).flat() : [])
   const colors = ligandColors(mol, neighbors)
   const unresolved: number[] = []
   for (const center of centers) {
@@ -57,7 +60,7 @@ export function assignTetrahedral(mol: SmilesMolecule, at: Pt[], bonds: DepictBo
     const ccw = atom.chirality === '@' || atom.chirality === '@TH1'
     const cw = atom.chirality === '@@' || atom.chirality === '@TH2'
     if ((!ccw && !cw) || atom.element !== 'C' || atom.aromatic || atom.charge || !order || order.length !== 4
-      || neighbors[center].some(n => n.order !== 1 || mol.atoms[n.atom].element === '*')
+      || unknown.has(center) || neighbors[center].some(n => n.order !== 1)
       || new Set(order.map(n => n < 0 ? -1 : colors[n])).size !== 4) { unresolved.push(center); continue }
     const incident = bonds.filter(b => b.a === center || b.b === center)
     const visible = incident.every(b => {

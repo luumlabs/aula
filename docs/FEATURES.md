@@ -56,8 +56,6 @@ with sliders, labeled diagrams you can practice on, 3D molecules with their real
 flowcharts and slides. Images come from Wikimedia Commons with their author and license, and Aula can read any lesson
 aloud with your system's voices.
 
-In 2D structural formulas, a solid wedge points toward the reader and a hashed wedge points away. Aula can show tetrahedral carbon configurations from SMILES, including ring closures. If it cannot verify a projection, it shows the original notation.
-
 <p align="center">
   <img src="media/screenshots/learn-light-en.png" width="900" alt="A lesson step by step: reference angles explained, then a question to think about before reading on">
 </p>
@@ -69,6 +67,8 @@ equivalent expressions, and there are 16 kinds of answers, from multiple choice 
 balancing a reaction. Open answers are graded against a rubric. When you make a common mistake, Aula recognizes it and
 tells you why it's wrong. In language courses accents count, so *murio* is not *murió*. Whatever you miss goes into a
 mistakes notebook and comes back after 1, 3, 7, 16 and 35 days.
+
+In a chemistry exercise, a solid wedge in a structural formula points toward the reader and a hashed wedge points away. Aula checks the tetrahedral carbon configuration against the SMILES order, including ring closures. When it cannot draw an unambiguous projection, an open exercise hides the source notation so you can still work out the answer. A lesson shows the original notation.
 
 Flashcards use FSRS spaced repetition. Mock exams copy the structure of your real one (sections, points, difficulty),
 run on a timer and end with a report by topic and a button to practice what you missed. The *Today* screen puts
