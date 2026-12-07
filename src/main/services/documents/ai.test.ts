@@ -145,7 +145,9 @@ describe('DocumentAIJobs', () => {
       })
       expect(result.error).toBeUndefined()
       expect(result.cited).toEqual([1])
-      expect(messageText(requests[0].messages.at(-1)!)).toContain('Hãy trả lời bằng tiếng Việt')
+      const userPrompt = messageText(requests[0].messages.at(-1)!)
+      expect(userPrompt).toContain('Câu hỏi của người học: «What is the unit circle?»')
+      expect(userPrompt).toContain('Hãy trả lời bằng tiếng Việt')
       expect(messageText(requests[0].messages[0])).toContain('Reply in Vietnamese')
       expect(messageText(requests[0].messages[0])).toContain('thiên kiến xác nhận (confirmation bias)')
     } finally {

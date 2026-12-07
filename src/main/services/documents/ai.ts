@@ -79,7 +79,7 @@ export function retrieve(doc: DocumentPages, q: string, maxChars = 14_000): stri
 }
 
 /** El mensaje para la IA de cada acción (los mismos textos que la app Swift). */
-export function documentAIPrompt(action: DocumentAIAction, doc: DocumentPages, examContext?: string): string {
+export function documentAIPrompt(action: DocumentAIAction, doc: DocumentPages, examContext?: string, language?: string): string {
   const title = doc.title
   const count = doc.pages.length
   const pages = (a: number, b: number, max = 14_000): string => excerpt(doc, a, b, max).text
@@ -102,6 +102,10 @@ export function documentAIPrompt(action: DocumentAIAction, doc: DocumentPages, e
     case 'explain':
       return `Document: «${title}». The student selected this passage on page ${action.page} and wants it explained simply, step by step, with an example if it helps:\n\n«${take(action.selection, 3000)}»\n\nContext (the page):\n\n` + pages(action.page, action.page, 6000) + '\n\nExplain it so they really understand. End with one short question to check understanding.'
     case 'ask':
+      if (language && CourseLanguages.find(language)?.id === 'vi-VN') {
+        return `Tài liệu: «${title}» (${count} trang).\n\nCâu hỏi của người học: «${action.question}»\n\nCác trang liên quan:\n\n` + retrieve(doc, action.question)
+          + '\n\nDựa vào tài liệu, diễn giải câu trả lời bằng tiếng Việt và dẫn số trang (tr. N). Nếu chưa đủ thông tin, hãy nói rõ.'
+      }
       return `Document: «${title}» (${count} pages). The student asks:\n\n${action.question}\n\nRelevant pages:\n\n` + retrieve(doc, action.question) + "\n\nAnswer citing pages (p. N). If the pages above don't answer it, say which part of the document might (from the outline) or that it is not in the document."
     case 'cards':
       return `Document: «${title}», page ${action.page}. Make 3–6 flashcards (one idea each, question on the front, short answer on the back; $LaTeX$ for math) from this passage:\n\n«${take(action.selection, 4000)}»\n\nReply ONLY with a JSON array, no other text: [{"front": "…", "back": "…"}]`
@@ -145,7 +149,7 @@ export async function runDocumentAI(action: DocumentAIAction, doc: DocumentPages
   const languageReminder = terminology ? '\n\n' + terminology : ''
   const res = await streamText(opts.model, {
     system: documentAISystem(opts.language),
-    prompt: documentAIPrompt(action, doc, opts.examContext) + languageReminder,
+    prompt: documentAIPrompt(action, doc, opts.examContext, opts.language) + languageReminder,
     images,
     temperature: 0.3,
     maxTokens: 2200,
