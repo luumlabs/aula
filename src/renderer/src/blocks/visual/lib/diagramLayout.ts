@@ -5,7 +5,7 @@
 // Sketchy (https://github.com/ddkbs/sketchy), MIT © 2026 ddkbs: src/figures/templates.ts cycle() y reach(), y
 // viewer/src/draw.ts arrowHead().
 import dagre from '@dagrejs/dagre'
-import { DIAGRAM_MAX_EDGES, DIAGRAM_MAX_NODES } from '@engine/content/diagram-forms'
+import { DIAGRAM_MAX_EDGES, DIAGRAM_MAX_NODES, orderedDiagramForm } from '@engine/content/diagram-forms'
 import type { DiagramBlock, DiagramEdge, DiagramNode } from '@shared/schema/blocks'
 
 export type Pt = [number, number]
@@ -30,7 +30,7 @@ export interface EdgeRoute {
   dashed: boolean
   order: number
 }
-export interface DiagramLayout { nodes: NodeBox[]; edges: EdgeRoute[]; width: number; height: number; direction?: 'tb' | 'lr'; cycle?: { cx: number; cy: number; rx: number; ry: number } }
+export interface DiagramLayout { form?: 'matrix2x2' | 'timeline'; nodes: NodeBox[]; edges: EdgeRoute[]; width: number; height: number; direction?: 'tb' | 'lr'; cycle?: { cx: number; cy: number; rx: number; ry: number } }
 
 export const NODE_FONT = 14
 const DETAIL_FONT = 12
@@ -263,6 +263,18 @@ export function layoutDiagram(raw: DiagramBlock, measure: Measure = estimateMeas
   const b = cappedDiagram(raw)
   if (!b.nodes.length) return { nodes: [], edges: [], width: 0, height: 0 }
   const sizes = new Map(b.nodes.map((n) => [n.id, nodeSize(n, measure)]))
+  const form = orderedDiagramForm(b)
+  if (form === 'matrix2x2') {
+    const w = Math.max(...[...sizes.values()].map(size => size.w))
+    const h = Math.max(...[...sizes.values()].map(size => size.h))
+    const gap = 14
+    const nodes = b.nodes.map((node, i) => ({
+      node, id: node.id, order: i, w, h,
+      x: PAD + w / 2 + (i % 2) * (w + gap), y: PAD + h / 2 + Math.floor(i / 2) * (h + gap)
+    }))
+    return { form, nodes, edges: [], width: 2 * (PAD + w) + gap, height: 2 * (PAD + h) + gap }
+  }
+  if (form === 'timeline') return { ...layoutGraph(b, sizes, measure), form }
   switch (b.kind) {
     case 'cycle': return layoutCycle(b, sizes)
     case 'layers': return layoutLayers(b, sizes)

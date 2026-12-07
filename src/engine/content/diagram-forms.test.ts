@@ -14,6 +14,26 @@ const diagram = (raw: Record<string, unknown>): BlockOf<'diagram'> => {
 }
 const node = (id: string, label = id, shape?: string): Record<string, unknown> => ({ id, label, ...(shape ? { shape } : {}) })
 
+describe('formas ordenadas', () => {
+  it('conserva los cuatro cuadrantes en orden y avisa si faltan o llevan flechas', () => {
+    const d = diagram({ form: 'matriz2×2', nodes: ['a', 'b', 'c', 'd'] })
+    expect(d.form).toBe('matrix2x2')
+    expect(checkDiagramForm(d, 'b')).toEqual([])
+    expect(checkDiagramForm({ ...d, nodes: d.nodes.slice(0, 3) }, 'b')).toHaveLength(1)
+    expect(checkDiagramForm({ ...d, edges: [{ from: 'a', to: 'd', arrow: true, dashed: false }] }, 'b')).toHaveLength(1)
+  })
+  it('enlaza los hitos escritos en orden y conserva los diagramas y las cronologías anteriores', () => {
+    const d = diagram({ form: 'timeline', nodes: ['a', 'b', 'c'] })
+    expect(d.edges.map(e => [e.from, e.to])).toEqual([['a', 'b'], ['b', 'c']])
+    expect(checkDiagramForm(d, 'b')).toEqual([])
+    expect(checkDiagramForm({ ...d, edges: [d.edges[0], d.edges[0]] }, 'b')).toHaveLength(1)
+    const old = diagram({ kind: 'timeline', nodes: ['a', 'b', 'c'] })
+    expect(old.form).toBeUndefined()
+    expect(old.edges).toEqual([])
+    expect(decodeBlock(normalizeBlock({ type: 'timeline', events: [{ when: '1896', title: 'Athens' }] }))).toMatchObject({ type: 'timeline', events: [{ when: '1896', title: 'Athens' }] })
+  })
+})
+
 describe('Venn', () => {
   const v = diagram({
     form: 'venn',

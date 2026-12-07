@@ -90,7 +90,7 @@ describe('DTO cerrado de Diagram completo', () => {
     expect(diagramGeometryNodes(source)).toBe(DIAGRAM_LIMITS.maxDomNodes + 1)
     expect(() => validate(source)).toThrow('exceeds export limits')
   })
-  it.each(['flow', 'concept', 'tree', 'cycle', 'layers', 'pyramid', 'funnel', 'venn', 'mindmap'] as const)('proyecta %s sin compartir objetos o borrar enlaces de texto', family => {
+  it.each(['flow', 'concept', 'tree', 'cycle', 'layers', 'pyramid', 'funnel', 'venn', 'mindmap', 'matrix2x2', 'timeline'] as const)('proyecta %s sin compartir objetos o borrar enlaces de texto', family => {
     const source = fixture(); source.family = family
     const result = validate(source)
     expect(result).toEqual(source); expect(result.primitives[0]).not.toBe(source.primitives[0])

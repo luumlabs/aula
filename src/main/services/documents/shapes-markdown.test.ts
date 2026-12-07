@@ -1,6 +1,8 @@
 // Formas de diagrama y comparaciones en Markdown.
 import { describe, expect, it } from 'vitest'
 import { decodeBlock, type BlockOf } from '@shared/schema'
+import type { DocumentPlan } from '@shared/documents'
+import { block } from './markdown'
 import { compareCells, diagramFormMarkdown } from './shapes-markdown'
 
 const diagram = (raw: Record<string, unknown>): BlockOf<'diagram'> => {
@@ -25,6 +27,14 @@ describe('formas en Markdown', () => {
     const p = diagram({ form: 'pyramid', nodes: [{ id: 'c', label: 'Constitución' }, { id: 'l', label: 'Leyes' }] })
     expect(diagramFormMarkdown(p, 'es')).toBe('1. **Constitución**\n2. **Leyes**')
     expect(diagramFormMarkdown(diagram({ nodes: [{ id: 'a', label: 'A' }] }), 'es')).toBeUndefined()
+  })
+  it('la matriz conserva las filas y la cronología conserva los hitos y sus enlaces', () => {
+    const ctx = { plan: {} as DocumentPlan, folder: '', lang: 'en' as const, asset: () => undefined }
+    const nodes = ['A', 'B', 'C', 'D'].map(id => ({ id, label: id, detail: 'detail ' + id }))
+    const matrix = diagram({ form: 'matrix2x2', nodes })
+    expect(block(matrix, ctx)[0]).toContain('| A — detail A | B — detail B |\n| C — detail C | D — detail D |')
+    const timeline = diagram({ form: 'timeline', nodes, edges: [{ from: 'A', to: 'B' }, { from: 'B', to: 'C', label: 'next' }, { from: 'C', to: 'D' }] })
+    expect(block(timeline, ctx)[0]).toContain('2. B — detail B → next\n3. C — detail C')
   })
   it('la fila clave de una comparación va en negrita', () => {
     expect(compareCells({ label: 'Hijas', left: '2', right: '4', tone: 'key' })).toEqual(['**Hijas**', '**2**', '**4**'])

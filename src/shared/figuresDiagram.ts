@@ -83,7 +83,7 @@ export interface DiagramGroup { kind: 'group'; opacity: number; children: Diagra
 export type DiagramPrimitive = DiagramLeaf | DiagramGroup
 export interface DiagramRenderSceneV1 {
   version: 1
-  family: 'flow' | 'concept' | 'tree' | 'cycle' | 'layers' | 'pyramid' | 'funnel' | 'venn' | 'mindmap'
+  family: 'flow' | 'concept' | 'tree' | 'cycle' | 'layers' | 'pyramid' | 'funnel' | 'venn' | 'mindmap' | 'matrix2x2' | 'timeline'
   canvas: { width: number; height: number }
   metrics: { rootFontPx: number } & FigureTypography
   appearance: {

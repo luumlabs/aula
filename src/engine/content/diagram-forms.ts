@@ -9,6 +9,16 @@ import type { DiagramBlock, DiagramEdge, DiagramNode } from '@shared/schema'
 export const DIAGRAM_MAX_NODES = 60
 export const DIAGRAM_MAX_EDGES = 200
 
+/** Las dos formas usan las tarjetas del diagrama común. Una entrada incompatible conserva sus flechas y sus nodos como grafo. */
+export function orderedDiagramForm(b: DiagramBlock): 'matrix2x2' | 'timeline' | undefined {
+  if (b.form === 'matrix2x2' && b.nodes.length === 4 && !b.edges.length) return b.form
+  if (b.form === 'timeline' && b.nodes.length > 1 && b.edges.length === b.nodes.length - 1) {
+    const next = new Map(b.edges.map(edge => [edge.from, edge.to]))
+    if (b.nodes.slice(1).every((node, i) => next.get(b.nodes[i].id) === node.id)) return b.form
+  }
+  return undefined
+}
+
 // MARK: Pirámide y embudo
 
 /** Los niveles de arriba abajo (el primero es la cúspide de la pirámide o la boca del embudo). */

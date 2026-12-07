@@ -5,17 +5,18 @@
 import type { DiagramKind } from './blocks'
 import { ownValue } from './coding'
 
-export const DIAGRAM_FORMS = ['pyramid', 'funnel', 'venn', 'mindmap'] as const
+export const DIAGRAM_FORMS = ['pyramid', 'funnel', 'venn', 'mindmap', 'matrix2x2', 'timeline'] as const
 export type DiagramForm = (typeof DIAGRAM_FORMS)[number]
 
 /** El tipo de diagrama que dibuja una versión que no conoce la forma (y el que se guarda en `kind`). */
-export const FORM_BASE: Readonly<Record<DiagramForm, DiagramKind>> = { pyramid: 'layers', funnel: 'layers', venn: 'concept', mindmap: 'tree' }
+export const FORM_BASE: Readonly<Record<DiagramForm, DiagramKind>> = { pyramid: 'layers', funnel: 'layers', venn: 'concept', mindmap: 'tree', matrix2x2: 'concept', timeline: 'flow' }
 
 const clean = (s: string): string => s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[_\- ]/g, '')
 
 // Solo nombres que dicen la forma: «hierarchy» o «jerarquía» suelen ser un árbol o un organigrama (con ramas y flechas) y
 // siguen leyéndose como antes, como flujo.
 const FORM_ALIASES: Readonly<Record<string, DiagramForm>> = {
+  matrix2x2: 'matrix2x2', 'matrix2×2': 'matrix2x2', matriz2x2: 'matrix2x2', 'matriz2×2': 'matrix2x2', timeline: 'timeline',
   pyramid: 'pyramid', piramide: 'pyramid', pyramide: 'pyramid',
   funnel: 'funnel', embudo: 'funnel', invertedpyramid: 'funnel', piramideinvertida: 'funnel',
   venn: 'venn', venndiagram: 'venn', diagramadevenn: 'venn', conjuntos: 'venn', sets: 'venn', euler: 'venn',
@@ -25,6 +26,14 @@ const FORM_ALIASES: Readonly<Record<string, DiagramForm>> = {
 /** La forma que nombra un texto («pirámide», «mind-map», «Venn»…); undefined si no es una forma. */
 export function parseDiagramForm(raw: string | undefined): DiagramForm | undefined {
   return raw === undefined ? undefined : ownValue(FORM_ALIASES, clean(raw))
+}
+
+/** Las nuevas formas se piden en `form`: un `kind` desconocido guardado antes sigue usando su disposición original. */
+export function resolveDiagramForm(form: string | undefined, kind: string | undefined, rawType: string): DiagramForm | undefined {
+  const explicit = parseDiagramForm(form)
+  if (explicit) return explicit
+  const inferred = parseDiagramForm(kind) ?? parseDiagramForm(rawType)
+  return inferred === 'matrix2x2' || inferred === 'timeline' ? undefined : inferred
 }
 
 // MARK: Comparar

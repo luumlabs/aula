@@ -5,6 +5,7 @@ import type { Answer, Block, CalloutKind, FormulaGroup, TableBlock } from '@shar
 import type { DocumentItem, DocumentPlan, DocumentQuestion } from '@shared/documents'
 import { blanks, choiceLetter, printablePrompt, stableShuffle } from './planner'
 import { longDate, pointsText, words, type DocLang } from './words'
+import { orderedDiagramForm } from '@engine/content/diagram-forms'
 import { compareCells, diagramFormMarkdown } from './shapes-markdown'
 import { structureMarkdown } from './structureText'
 import { mapCountriesText } from './mapText'
@@ -267,6 +268,17 @@ export function block(b: Block, ctx: Ctx): Out {
     }
     case 'diagram': {
       let s = visual(w.diagram, b.title)
+      const ordered = orderedDiagramForm(b)
+      if (ordered) {
+        const cells = b.nodes.map(n => n.label + (n.detail ? ` — ${n.detail}` : ''))
+        if (ordered === 'matrix2x2') return [s + '\n\n' + table({ headers: [], rows: [cells.slice(0, 2), cells.slice(2)], caption: b.caption }), []]
+        const labels = new Map(b.edges.map(edge => [edge.from, edge.label]))
+        const events = cells.map((cell, i) => {
+          const next = labels.get(b.nodes[i].id)
+          return `${i + 1}. ${cell}` + (next ? ` → ${next}` : '')
+        })
+        return [s + '\n\n' + events.join('\n') + (b.caption ? `\n\n*${b.caption}*` : ''), []]
+      }
       const form = diagramFormMarkdown(b, ctx.lang)
       if (form !== undefined) return [s + '\n\n' + form, []]
       const names = new Map(b.nodes.map((n) => [n.id, n.label]))

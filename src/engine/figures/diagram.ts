@@ -176,7 +176,7 @@ export function validateDiagramRenderScene(value: unknown): DiagramRenderSceneV1
   const language = r.string(a.language, 32), paper = r.color(p.paper)
   if (!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(language) || paper.length !== 7) fail()
   const scene: DiagramRenderSceneV1 = {
-    version: r.enum(v.version, [1]), family: r.enum(v.family, ['flow', 'concept', 'tree', 'cycle', 'layers', 'pyramid', 'funnel', 'venn', 'mindmap']),
+    version: r.enum(v.version, [1]), family: r.enum(v.family, ['flow', 'concept', 'tree', 'cycle', 'layers', 'pyramid', 'funnel', 'venn', 'mindmap', 'matrix2x2', 'timeline']),
     canvas: { width: r.dimension(c.width, 1), height: r.dimension(c.height, 1) }, metrics: { rootFontPx: r.textMetric(m.rootFontPx, 8, 64), bodyFont: r.enum(m.bodyFont, ['sans', 'serif', 'mono', 'rounded']), bodyItalic: r.bool(m.bodyItalic), cssZoom },
     appearance: {
       theme: r.enum(a.theme, ['light', 'dark']), language, direction: r.enum(a.direction, ['ltr', 'rtl']),

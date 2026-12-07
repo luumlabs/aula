@@ -3,7 +3,7 @@
 // `children`) y las filas de una comparación marcadas como clave o iguales.
 import { IDs } from '@engine/base/ids'
 import { isJSONObject, type JSONObject, type JSONValue } from '@engine/base/json'
-import { parseCompareMode, parseCompareTone, parseDiagramForm } from '@shared/schema'
+import { parseCompareMode, parseCompareTone, parseDiagramForm, resolveDiagramForm } from '@shared/schema'
 
 type O = JSONObject
 
@@ -26,7 +26,7 @@ class IdMaker {
 
 /** La forma del bloque y sus atajos, pasados a `nodes` y `edges`. `rawType` es el tipo tal como lo escribió la IA. */
 export function normalizeDiagramForm(o: O, rawType: string): void {
-  const form = parseDiagramForm(text(o.form)) ?? parseDiagramForm(text(o.kind)) ?? parseDiagramForm(rawType)
+  const form = resolveDiagramForm(text(o.form), text(o.kind), rawType)
   if (!form) return
   // Los chats antiguos guardaban `kind: "venn"` con nodos normales: se veían como flujo, con sus flechas. Solo inferir
   // conjuntos si hay círculos o atajos; un `form`/tipo explícito sigue pasando por la validación de Venn.
