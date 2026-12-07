@@ -1,6 +1,7 @@
 // Un documento de Aula en Markdown con `$LaTeX$` (port de DocumentMarkdown.swift): se abre en Obsidian, Typora, Notion, iA
 // Writer… Las imágenes del curso van en una carpeta al lado («<nombre> — imágenes/») con su pie; las gráficas interactivas
 // quedan descritas con palabras (y las de barras o líneas, con sus datos en una tabla).
+import { createHash } from 'node:crypto'
 import { hasUnavailableMolecule } from '@engine/drawing/molecule'
 import { cardFigurePromptAlt } from '@engine/content/cardFigurePrompt'
 import type { Answer, Block, CalloutKind, FormulaGroup, TableBlock } from '@shared/schema'
@@ -129,7 +130,8 @@ function itemMarkdown(item: DocumentItem, ctx: Ctx): Out {
         if (got) {
           // Asset filenames may themselves be answers.
           const ext = got.name.match(/\.[a-z0-9]{1,8}$/i)?.[0] ?? ''
-          const name = `card-${c.number}${ext}`
+          const digest = createHash('sha256').update(got.data).digest('hex').slice(0, 24)
+          const name = `card-figure-${digest}${ext}`
           imgs.push({ name, data: got.data })
           front += `\n\n![${desc}](<${ctx.folder}/${name}>)`
         } else front += ` *[${desc}]*`

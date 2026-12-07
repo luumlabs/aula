@@ -33,7 +33,12 @@ describe('figure card documents', () => {
     expect(front).toContain('80%, 60%')
     expect(front).not.toMatch(/hydroxyl|CCO/i)
     expect(back).toContain('Hydroxyl')
-    expect(md.images.map(image => image.name)).toEqual(asset ? ['card-1.png'] : [])
+    if (asset) {
+      expect(md.images).toHaveLength(1)
+      expect(md.images[0].name).toMatch(/^card-figure-[a-f0-9]{24}\.png$/)
+      expect(front).toContain(`images/${md.images[0].name}`)
+      expect(md.images[0].data).toEqual(Uint8Array.of(1, 2))
+    } else expect(md.images).toEqual([])
     const zip = await JSZip.loadAsync(await renderDocx(plan))
     const xml = await zip.file('word/document.xml')!.async('string')
     const firstCell = xml.slice(xml.indexOf('Identify the functional group.'), xml.indexOf('</w:tc>', xml.indexOf('Identify the functional group.')))
