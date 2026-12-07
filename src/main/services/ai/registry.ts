@@ -27,10 +27,12 @@ import { resolveDeps, type ProviderDeps } from './providers/base'
 import { hasStoredKey, missingKeyError, needsKey as configNeedsKey } from './providers/keys'
 import { noModelError } from './providers/common'
 import { OpenAICompatibleModel } from './providers/openai'
+import { lmStudioRequests } from './providers/lmstudioQueue'
+import { estimateMessages, estimateTools } from './loop/contextManager'
 import { AnthropicModel } from './providers/anthropic'
 import { baseURLParts, hostOf, isLocalOrPrivateHost, openAIModelsURL } from './http/endpoints'
 import { likelyChatModels, modelIDs, sortedUnique } from './http/requester'
-import { tryParseJSON } from './core/json'
+import { obj, tryParseJSON } from './core/json'
 import { configFromPreset, modernized, PROVIDER_PRESETS, presetById, type ProviderPreset } from './presets'
 import { cachedCatalog, providerCatalog } from './catalog/cache'
 
@@ -44,6 +46,7 @@ export interface ProviderAvailability {
   models?: string[]
   /** Subconjunto de `models` ya cargados en memoria (p. ej. LM Studio: vacío = hay modelos instalados pero ninguno cargado aún). */
   loadedModels?: string[]
+  contextByModel?: Map<string, number>
 }
 
 export interface ProviderFactoryContext {
@@ -198,6 +201,10 @@ function entryFor(id: string, settings: AISettings, deps: ProviderDeps): Provide
   const kind: AIProviderKind = preset?.kind ?? (stored!.kind === 'auto' ? 'openai-compatible' : stored!.kind)
   const label = labelFor(preset, stored)
   const provider = buildProvider(id, kind, label, preset, stored)
+  if (kind === 'lmstudio') {
+    provider.lmStudioSequential = settings.lmStudioSequential === true
+    provider.lmStudioCompact = settings.lmStudioCompact === true
+  }
   const secrets = resolveDeps(deps).secrets
   const usesKey = provider.secretRef !== null
   const hasKey = usesKey && hasStoredKey(provider, secrets)
@@ -252,6 +259,7 @@ export interface ProviderState extends ProviderEntry {
   models?: string[]
   /** Modelos ya cargados en memoria (p. ej. LM Studio). */
   loadedModels?: string[]
+  contextByModel?: Map<string, number>
 }
 
 interface CacheItem {
@@ -296,6 +304,10 @@ function lmStudioHeaders(entry: Pick<ProviderEntry, 'hasKey' | 'provider'>, deps
   return headers
 }
 
+function validLMStudioContext(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
+}
+
 /** Comprueba la API nativa de LM Studio (`/api/v1/models` y `/api/v0/models`) para incluir modelos instalados aunque no haya ninguno cargado. */
 async function probeLMStudioNative(entry: ProviderEntry, deps: ProviderDeps, headers: Record<string, string>, signal: AbortSignal): Promise<ProviderAvailability | undefined> {
   const origin = isLoopbackURL(entry.provider.baseURL)
@@ -310,6 +322,7 @@ async function probeLMStudioNative(entry: ProviderEntry, deps: ProviderDeps, hea
     if (json && typeof json === 'object' && Array.isArray(json.models)) {
       const loaded: string[] = []
       const unloaded: string[] = []
+      const contextByModel = new Map<string, number>()
       for (const item of json.models) {
         if (!item || typeof item !== 'object') continue
         const m = item as Record<string, unknown>
@@ -318,8 +331,19 @@ async function probeLMStudioNative(entry: ProviderEntry, deps: ProviderDeps, hea
         const type = typeof m.type === 'string' ? m.type.toLowerCase() : undefined
         if (type && type !== 'llm' && type !== 'vlm') continue
         const instances = Array.isArray(m.loaded_instances) ? m.loaded_instances : []
-        if (instances.length > 0) loaded.push(key)
-        else unloaded.push(key)
+        if (!instances.length) {
+          unloaded.push(key)
+          continue
+        }
+        loaded.push(key)
+        // Si hay varias instancias que pueden servir el modelo, respetamos el menor contexto cargado.
+        const contexts = instances.map((instance: unknown) => obj(obj(instance)?.config)?.context_length)
+        const known = contexts.filter(validLMStudioContext)
+        if (known.length) {
+          const fallback = entry.provider.contextWindow ?? 32768
+          const initial = known.length === contexts.length ? known[0] : fallback
+          contextByModel.set(key, known.reduce((smallest, ctx) => Math.min(smallest, ctx), initial))
+        }
       }
       const models = sortedUnique(loaded).concat(sortedUnique(unloaded).filter((k) => !loaded.includes(k)))
       if (!models.length) {
@@ -330,7 +354,7 @@ async function probeLMStudioNative(entry: ProviderEntry, deps: ProviderDeps, hea
           loadedModels: []
         }
       }
-      return { available: true, models, loadedModels: sortedUnique(loaded) }
+      return { available: true, models, loadedModels: sortedUnique(loaded), contextByModel }
     }
   }
   const v0 = await http.fetch(`${origin}/api/v0/models`, { method: 'GET', headers, signal })
@@ -342,6 +366,7 @@ async function probeLMStudioNative(entry: ProviderEntry, deps: ProviderDeps, hea
     if (json && typeof json === 'object' && Array.isArray(json.data) && json.data.some((x) => x && typeof x === 'object' && ('state' in x || 'type' in x))) {
       const loaded: string[] = []
       const unloaded: string[] = []
+      const contextByModel = new Map<string, number>()
       for (const item of json.data) {
         if (!item || typeof item !== 'object') continue
         const m = item as Record<string, unknown>
@@ -349,8 +374,10 @@ async function probeLMStudioNative(entry: ProviderEntry, deps: ProviderDeps, hea
         if (!id) continue
         const type = typeof m.type === 'string' ? m.type.toLowerCase() : undefined
         if (type && type !== 'llm' && type !== 'vlm') continue
-        if (m.state === 'loaded') loaded.push(id)
-        else unloaded.push(id)
+        if (m.state === 'loaded') {
+          loaded.push(id)
+          if (validLMStudioContext(m.loaded_context_length)) contextByModel.set(id, m.loaded_context_length)
+        } else unloaded.push(id)
       }
       const models = sortedUnique(loaded).concat(sortedUnique(unloaded).filter((k) => !loaded.includes(k)))
       if (!models.length) {
@@ -361,7 +388,7 @@ async function probeLMStudioNative(entry: ProviderEntry, deps: ProviderDeps, hea
           loadedModels: []
         }
       }
-      return { available: true, models, loadedModels: sortedUnique(loaded) }
+      return { available: true, models, loadedModels: sortedUnique(loaded), contextByModel }
     }
   }
   return undefined
@@ -444,10 +471,18 @@ function wrapLMStudioAutoLoad(inner: ChatModel, provider: ProviderConfig, deps: 
     providerName: inner.providerName,
     kind: inner.kind,
     model: inner.model,
-    capabilities: inner.capabilities,
-    async complete(request: ChatRequest, options?: CompleteOptions): Promise<ChatResponse> {
-      await ensureLMStudioModelLoaded(provider, request.model || provider.model, deps, options?.signal)
-      return inner.complete(request, options)
+    capabilities: { ...inner.capabilities, ...(provider.lmStudioSequential ? { maxConcurrentRequests: 1 } : {}) },
+    complete(request: ChatRequest, options?: CompleteOptions): Promise<ChatResponse> {
+      return lmStudioRequests.run(provider.lmStudioSequential === true, options?.signal, async () => {
+        await ensureLMStudioModelLoaded(provider, request.model || provider.model, deps, options?.signal)
+        const input = estimateMessages(request.messages) + estimateTools(request.tools ?? [])
+        const window = inner.capabilities.contextWindow
+        const wanted = request.maxTokens ?? inner.capabilities.maxOutputTokens ?? 8192
+        // El presupuesto de historial dedica hasta tres cuartos de la ventana a la entrada.
+        const maxTokens = Math.max(1, Math.min(wanted, Math.floor(window / 4)))
+        log.debug(`LM Studio: entrada estimada ${input} tokens, ventana de trabajo ${window}, salida máxima ${maxTokens}`)
+        return inner.complete({ ...request, maxTokens }, options)
+      })
     }
   }
 }
@@ -551,6 +586,7 @@ export async function listAvailableProviders(settings: AISettings = getSettings(
     if (a.reason && !a.available) s.availability = a.reason
     if (a.models) s.models = a.models
     if (a.loadedModels) s.loadedModels = a.loadedModels
+    if (a.contextByModel) s.contextByModel = a.contextByModel
     return s
   }))
   return states.sort((a, b) => b.priority - a.priority)
@@ -620,7 +656,7 @@ async function modelFor(state: ProviderEntry & { models?: string[] }, options: R
 }
 
 /** Crea el modelo de un proveedor ya elegido. */
-export async function createModelFor(state: ProviderEntry & { models?: string[] }, options: ResolveOptions = {}): Promise<ChatModel> {
+export async function createModelFor(state: ProviderEntry & Pick<ProviderAvailability, 'models' | 'loadedModels' | 'contextByModel'>, options: ResolveOptions = {}): Promise<ChatModel> {
   if (!state.supported) throw unsupportedError(state)
   if (state.needsKey && !state.hasKey) throw missingKeyError(state.provider)
   const deps = options.deps ?? {}
@@ -629,6 +665,23 @@ export async function createModelFor(state: ProviderEntry & { models?: string[] 
   const provider: ProviderConfig = { ...state.provider, model, ...(reasoning ? { reasoning } : {}) }
   const config: AIProviderConfig = { ...state.config, model, ...(reasoning ? { reasoning: reasoning as AIProviderConfig['reasoning'] } : {}) }
   const reg = registry.get(state.kind)
+  if (!reg && state.kind === 'lmstudio') {
+    let contexts = state.contextByModel
+    if (state.models?.includes(model) && state.loadedModels && !state.loadedModels.includes(model)) {
+      // Antes de que el tutor y los agentes presupuesten su primer turno, leer el contexto recién cargado.
+      await ensureLMStudioModelLoaded(provider, model, deps, options.signal)
+      contexts = (await probeEntry(state, deps, false)).contextByModel
+    }
+    const loaded = contexts?.get(model)
+    if (loaded) {
+      const configured = state.stored?.contextWindow
+      provider.contextWindow = validLMStudioContext(configured) ? Math.min(loaded, configured) : loaded
+    }
+    if (provider.lmStudioCompact) provider.contextWindow = Math.min(provider.contextWindow ?? 8192, 8192)
+    if (provider.contextWindow) {
+      provider.maxOutputTokens = Math.max(1, Math.min(provider.maxOutputTokens ?? 8192, Math.floor(provider.contextWindow / 4)))
+    }
+  }
   const rawBase = reg ? reg.factory(config, { provider, deps }) : createAPIModel(provider, deps)
   const base = !reg && state.kind === 'lmstudio' ? wrapLMStudioAutoLoad(rawBase, provider, deps) : rawBase
   if (options.metered === false) return base
@@ -661,7 +714,7 @@ export async function resolveActiveModel(settings: AISettings = getSettings().ai
     if (!entry) throw unknownProviderError(id)
     // un servidor local: se mira qué modelos tiene (rápido y en caché) para no pedir uno que no está
     const local = isLocalEntry(entry) && !registry.has(entry.kind) ? await probeEntry(entry, options.deps ?? {}, false) : undefined
-    return createModelFor({ ...entry, ...(local?.models ? { models: local.models } : {}) }, options)
+    return createModelFor({ ...entry, ...local }, options)
   }
   const states = await listAvailableProviders(settings, { deps: options.deps })
   const best = pickAutomatic(states)

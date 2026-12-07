@@ -15,6 +15,8 @@ export interface ModelCapabilities {
   /** Ventana de trabajo (tokens) que el bucle respeta al recortar el historial. */
   contextWindow: number
   maxOutputTokens?: number
+  /** Solicitudes simultáneas que admite el proveedor cuando la persona fija un límite. */
+  maxConcurrentRequests?: number
   /** Niveles de razonamiento del modelo (null = no se puede elegir). */
   reasoning: ReasoningCapabilities | null
 }

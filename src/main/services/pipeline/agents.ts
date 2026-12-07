@@ -38,7 +38,7 @@ export function modelAgents(model: ChatModel): PipelineAgents {
   return {
     provider: () => `${model.providerName} · ${model.model || tr('modelo predeterminado', 'default model')}`,
     // un modelo en este equipo no aguanta muchos agentes a la vez
-    maxConcurrency: LOCAL_KINDS.has(model.kind) ? 2 : undefined,
+    maxConcurrency: model.capabilities.maxConcurrentRequests ?? (LOCAL_KINDS.has(model.kind) ? 2 : undefined),
     async run(task) {
       const result = await runToolLoop({
         model, system: task.system, prompt: task.prompt, sharedContext: task.sharedContext || undefined, tools: task.tools, maxSteps: task.maxSteps,

@@ -177,6 +177,15 @@ already have.
 | A model on your computer | Nothing. Aula checks how much RAM your computer has and suggests a model that fits | One click downloads the official `llama.cpp` server and a verified model (from about 1 GB to tens of GB, depending on your computer). After that it's free and works offline. Ollama and LM Studio are detected too, with built-in LM Studio control (load/unload models, context presets, custom port and model downloads). |
 | An API key | A key from Anthropic, OpenAI, Google Gemini, OpenRouter, DeepSeek, Mistral, Groq, xAI, Xiaomi MiMo, OpenCode Zen or any OpenAI-compatible service | You pay the provider directly. Aula shows what you've spent and can stop at a daily limit. Keys are encrypted with your system's keychain. |
 
+**LM Studio on a small GPU.** Open *Settings → Your AI → LM Studio → Manage models & port*. Turn on *Smaller requests* to give Aula a working window of at most 8,192 tokens, or *One request at a time* to share the GPU between courses and chats. You can enable either independently. For a model that already fits, Aula reads the context of its loaded instance. The *Low memory* load preset also reduces the model’s memory allocation when you load it again.
+
+**Using a rented GPU.** In *Settings → Your AI → Another OpenAI-compatible service*, enter the HTTPS inference base URL, the model ID and the inference key supplied by your host. Course material used in a request goes to that host. With a VRAMfarm Chat instance, you can also use the Ollama server through SSH:
+
+1. In the provider dashboard, review the rental price, start your chosen Chat instance and wait for the model to finish downloading.
+2. On the computer running Aula, use the SSH user, host and port shown for that instance. With OpenSSH the command is `ssh -o ExitOnForwardFailure=yes -N -L 127.0.0.1:19434:127.0.0.1:11434 -p PORT USER@HOST`. Replace the three placeholders and keep the terminal open.
+3. In the custom service form enter `http://127.0.0.1:19434/v1`. Leave the inference key blank for this tunnel and select the model listed by the service. The GPU account token stays with the rental provider.
+4. When finished, close the tunnel and stop the instance in the provider dashboard. Rental charges follow instance uptime, including idle time. [VRAMfarm’s connection and billing documentation](https://vramfarm.com/en/docs/api/)
+
 OpenCode works too, if it's installed and signed in.
 
 <p align="center">
