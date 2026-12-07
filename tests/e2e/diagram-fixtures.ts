@@ -61,6 +61,13 @@ function mindmap(): DiagramFixture {
   ], edges: [edge('root', 'a'), edge('root', 'b'), edge('a', 'aa'), edge('b', 'bb'), edge('root', 'c')] })
   return { key: 'mindmap', family: 'mindmap', block: steps(b, ['PRIVATE_ID_a', 'PRIVATE_ID_aa']) }
 }
+function ordered(form: 'matrix2x2' | 'timeline'): DiagramFixture {
+  const b = block(form, { form, nodes: [
+    node('a', 'First $x_1$', 'box', { detail: 'A short explanation', color: 'blue' }), node('b', 'Second $x_2$'),
+    node('c', 'Third $x_3$'), node('d', 'Fourth $x_4$')
+  ] })
+  return { key: form, family: form, block: steps(b, [b.nodes[0].id]) }
+}
 function dense(count: 40 | 41): DiagramFixture {
   // Ocho nodos bastan para forzar el umbral de tinta sin crear un lienzo desmesurado.
   const nodes = Array.from({ length: 8 }, (_, i) => node(`n${i}`, `Node ${i} $x_${i}$`, i % 2 ? 'round' : 'box', { color: i === 0 ? 'green' : 'blue' }))
@@ -72,7 +79,7 @@ function dense(count: 40 | 41): DiagramFixture {
 export const DIAGRAM_FIXTURES: DiagramFixture[] = [
   ...(['flow', 'concept', 'tree', 'cycle', 'layers'] as const).map(graph),
   pyramid('pyramid'), pyramid('funnel'), venn(2), venn(3), mindmap(),
-  dense(40), dense(41), pyramid('pyramid', true), pyramid('funnel', true),
+  dense(40), dense(41), pyramid('pyramid', true), pyramid('funnel', true), ordered('matrix2x2'), ordered('timeline'),
   { key: 'fallback', family: 'concept', block: block('fallback', { kind: 'flow', form: 'venn', nodes: [node('a', 'One set', 'circle'), node('b', 'No second set')], edges: [edge('a', 'b')] }) }
 ]
 

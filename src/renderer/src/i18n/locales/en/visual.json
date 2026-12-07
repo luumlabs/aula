@@ -35,7 +35,9 @@
       "pyramid": "Pyramid",
       "funnel": "Funnel",
       "venn": "Venn diagram",
-      "mindmap": "Mind map"
+      "mindmap": "Mind map",
+      "matrix2x2": "2×2 matrix",
+      "timeline": "Timeline"
     },
     "outside": "In none of the sets",
     "venn": {

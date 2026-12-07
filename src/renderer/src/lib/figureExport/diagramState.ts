@@ -175,7 +175,7 @@ export function projectDiagramScene(state: DiagramCommittedState, appearance: Di
   else if (form?.form === 'venn') venn(form)
   else if (form?.form === 'mindmap') mindmap(form)
   else if (layout) graph(layout)
-  return { version: 1, family: form?.form ?? b.kind, canvas: { width: source.width, height: source.height }, metrics: { rootFontPx, bodyFont: typography.bodyFont, bodyItalic: typography.bodyItalic, cssZoom: typography.cssZoom }, appearance: { ...appearance, palette: { ...appearance.palette }, background: { ...appearance.background } }, primitives, output: { scale: 2 } }
+  return { version: 1, family: form?.form ?? layout?.form ?? b.kind, canvas: { width: source.width, height: source.height }, metrics: { rootFontPx, bodyFont: typography.bodyFont, bodyItalic: typography.bodyItalic, cssZoom: typography.cssZoom }, appearance: { ...appearance, palette: { ...appearance.palette }, background: { ...appearance.background } }, primitives, output: { scale: 2 } }
 }
 
 const grow = (b: Box, by: number): Box => ({ x: b.x - by, y: b.y - by, w: b.w + 2 * by, h: b.h + 2 * by })

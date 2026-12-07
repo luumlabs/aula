@@ -29,7 +29,7 @@ import { usePanZoom } from './shared/usePanZoom'
 import { BlockHeader, Caption, ZoomControls, canvasWell, useInView, useInk, useSize } from './shared/ui'
 
 const KIND_ICON: Record<DiagramData['kind'], IconName> = { flow: 'flow', concept: 'share', tree: 'flow', cycle: 'repeat', layers: 'layers' }
-const FORM_ICON: Record<NonNullable<DiagramData['form']>, IconName> = { pyramid: 'pyramid', funnel: 'funnel', venn: 'venn', mindmap: 'mindmap' }
+const FORM_ICON: Record<NonNullable<DiagramData['form']>, IconName> = { pyramid: 'pyramid', funnel: 'funnel', venn: 'venn', mindmap: 'mindmap', matrix2x2: 'inspector', timeline: 'clock' }
 const STEP_MS = 2800
 /** Por debajo de este ancho, las explicaciones de una pirámide van dentro de cada fila. */
 const DETAILS_BESIDE_MIN = 560
@@ -127,8 +127,9 @@ export default function DiagramBlock({ block, ctx }: BlockProps<BlockOf<'diagram
   if (!b.nodes.length) return null
   const s = fit * pz.t.scale
   const showZoom = !printing && (fit < 0.98 || pz.t.scale > 1.001)
-  const eyebrow = b.form && form ? t(`diagram.form.${b.form}`) : b.steps.length ? t('diagram.process') : t(`diagram.kind.${b.kind}`)
-  const icon = b.form && form ? FORM_ICON[b.form] : KIND_ICON[b.kind]
+  const displayedForm = form?.form ?? layout?.form
+  const eyebrow = displayedForm ? t(`diagram.form.${displayedForm}`) : b.steps.length ? t('diagram.process') : t(`diagram.kind.${b.kind}`)
+  const icon = displayedForm ? FORM_ICON[displayedForm] : KIND_ICON[b.kind]
   const formProps = { b, blockId: block.id, hl, revealed, step, animate, run, printing }
   return (
     <section className="flex flex-col gap-3" style={ink} aria-label={b.title ?? t('diagram.label')} onKeyDown={onKey} aria-keyshortcuts={b.steps.length ? 'ArrowLeft ArrowRight Escape' : undefined}>

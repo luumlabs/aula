@@ -35,7 +35,9 @@
       "pyramid": "Pirámide",
       "funnel": "Embudo",
       "venn": "Diagrama de Venn",
-      "mindmap": "Mapa mental"
+      "mindmap": "Mapa mental",
+      "matrix2x2": "Matriz 2×2",
+      "timeline": "Cronología"
     },
     "outside": "Fuera de los conjuntos",
     "venn": {

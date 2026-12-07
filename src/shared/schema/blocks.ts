@@ -13,7 +13,7 @@ import {
   decodeDrawing, decodeFormulaItem, decodeSourceRef, encodeDrawing, encodeFormulaItem, encodeSourceRef,
   type DrawingBlock, type FormulaItem, type SourceRef
 } from './common'
-import { parseCompareMode, parseCompareTone, parseDiagramForm, FORM_BASE, type CompareMode, type CompareTone, type DiagramForm } from './diagramForms'
+import { parseCompareMode, parseCompareTone, resolveDiagramForm, FORM_BASE, type CompareMode, type CompareTone, type DiagramForm } from './diagramForms'
 import { decodeExercise, encodeExercise, type Exercise } from './exercises'
 import { decodeExploreParam, decodePlotSpec, encodeExploreParam, encodePlotSpec, makePlotSpec, type ExploreParam, type PlotSpec } from './plot'
 import {
@@ -175,7 +175,7 @@ export interface StepsBlock { title?: string; steps: StepItem[] }
 
 export interface CompareRow { label?: string; left: string; right: string; /** «key» destaca la fila; «same», lo común. */ tone?: CompareTone }
 export interface CompareBlock { title?: string; leftTitle: string; rightTitle: string; rows: CompareRow[]; /** «analogy»: concepto real ↔ algo cotidiano. */ mode?: CompareMode }
-export { DIAGRAM_FORMS, FORM_BASE, COMPARE_TONES, COMPARE_MODES, parseDiagramForm, parseCompareTone, parseCompareMode, type DiagramForm, type CompareTone, type CompareMode } from './diagramForms'
+export { DIAGRAM_FORMS, FORM_BASE, COMPARE_TONES, COMPARE_MODES, parseDiagramForm, resolveDiagramForm, parseCompareTone, parseCompareMode, type DiagramForm, type CompareTone, type CompareMode } from './diagramForms'
 
 export interface FormulasBlock { title?: string; items: FormulaItem[] }
 
@@ -396,7 +396,7 @@ function decodeCompareRow(raw: unknown): CompareRow | undefined {
 }
 
 /** La forma del diagrama: `form`, o un `kind` o un tipo de bloque que la nombre («pyramid», «mapamental»…). */
-const diagramForm = (c: Obj, rawType: string): DiagramForm | undefined => parseDiagramForm(str(c, 'form')) ?? parseDiagramForm(str(c, 'kind')) ?? parseDiagramForm(rawType)
+const diagramForm = (c: Obj, rawType: string): DiagramForm | undefined => resolveDiagramForm(str(c, 'form'), str(c, 'kind'), rawType)
 
 function decodePredictOption(raw: unknown): PredictOption | undefined {
   if (!isObj(raw)) return undefined
@@ -447,9 +447,15 @@ function decodeBody(type: string, rawType: string, c: Obj, d: number): BlockBody
       })
     case 'diagram': {
       const form = diagramForm(c, rawType)
+      const nodes = list(c, 'nodes', decodeDiagramNode, d)
+      const edges = list(c, 'edges', decodeDiagramEdge, d)
+      // Se guardan las flechas de la cronología para que el flujo también se vea en versiones anteriores.
+      if (form === 'timeline' && !edges.length) {
+        for (let i = 1; i < nodes.length; i++) edges.push({ from: nodes[i - 1].id, to: nodes[i].id, dashed: false, arrow: true })
+      }
       return prune({
         type, kind: form ? FORM_BASE[form] : lowerEnum(c, 'kind', DIAGRAM_KINDS, 'flow'), form, build: bool(c, 'build') === true ? true : undefined, title: str(c, 'title'), direction: normalizeDiagramDirection(str(c, 'direction')),
-        nodes: list(c, 'nodes', decodeDiagramNode, d), edges: list(c, 'edges', decodeDiagramEdge, d), caption: str(c, 'caption'),
+        nodes, edges, caption: str(c, 'caption'),
         steps: list(c, 'steps', decodeDiagramStep, d).slice(0, 60)
       })
     }

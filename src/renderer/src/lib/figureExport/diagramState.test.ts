@@ -44,6 +44,25 @@ describe('proyección completa Diagram desde el commit', () => {
     expect(labels(scene).flatMap((l) => l.lines.map((v) => v.text))).toEqual(expect.arrayContaining(['Alpha $x_1$', 'Beta', 'Gamma', 'detalle **A**']))
     expect(JSON.stringify(scene)).not.toMatch(/PRIVATE_BLOCK_ID|data-ask|"steps"|"hover"|"playing"|"sourceIndex"/)
   })
+  it.each(['matrix2x2', 'timeline'])('comparte la geometría de %s en pantalla y en PNG', form => {
+    const milestones = [...nodes, { id: 'd', label: 'Delta' }]
+    const state = committed({ form, nodes: milestones, direction: 'lr' })
+    const scene = freeze(state)
+    expect(validateDiagramRenderScene(scene)).toEqual(scene)
+    expect(scene.family).toBe(form)
+    const boxes = state.layout!.nodes
+    expect(boxes.map(n => n.id)).toEqual(['a', 'b', 'c', 'd'])
+    if (form === 'matrix2x2') {
+      expect(boxes[0].x).toBe(boxes[2].x)
+      expect(boxes[1].x).toBe(boxes[3].x)
+      expect(boxes[0].y).toBe(boxes[1].y)
+      expect(boxes[2].y - boxes[0].y).toBeGreaterThan(boxes[0].h)
+      expect(boxes[1].x - boxes[0].x).toBeGreaterThan(boxes[0].w)
+    } else {
+      expect(state.layout!.edges.map(edge => edge.key)).toEqual(['a>b', 'b>c', 'c>d'])
+      expect(boxes.slice(1).every((node, i) => node.x > boxes[i].x)).toBe(true)
+    }
+  })
   it.each(['pyramid', 'funnel', 'mindmap'])('proyecta la forma %s completa', (form) => {
     const state = committed({ form, nodes, edges: [{ from: 'a', to: 'b' }, { from: 'a', to: 'c' }] })
     const scene = freeze(state)

@@ -77,7 +77,7 @@ const COMPACT_CATALOG = `## 5. Block catalog (short)
 
 /** Visuales interactivos en una conversación: el resumen de la guía + cómo traer los detalles. */
 export function visualsBrief(available: ReadonlySet<string>): string {
-  const ref = available.has('block_reference') ? ' Before writing a `labeled`, `model3d`, `structure`, `simulation`, `map`, `timeline`, a process, a diagram shape (pyramid, funnel, venn, mindmap: type `process`) or an animated or step-by-step `drawing` for the first time, call `block_reference` with its type: exact schema, rules and examples.' : ''
+  const ref = available.has('block_reference') ? ' Before writing a `labeled`, `model3d`, `structure`, `simulation`, `map`, `timeline`, a process, a diagram shape (pyramid, funnel, venn, mindmap, matrix2x2, timeline: type `process`) or an animated or step-by-step `drawing` for the first time, call `block_reference` with its type: exact schema, rules and examples.' : ''
   const media = available.has('add_image') ? ' In this conversation, images and 3D files come from `add_image` / `add_model` (they return the asset id and a ready block).' : ''
   return '\n### Interactive visuals\n' + VISUAL_BLOCKS_BRIEF + media + ref + ' Keep ONE such block per reply.\n'
 }
