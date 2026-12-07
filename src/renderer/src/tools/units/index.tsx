@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeftRight, ArrowUpDown, Clock, Database, Droplet, Gauge, Move, Ruler, RotateCw, Scale, Square, Thermometer, Weight, Zap, Plug } from 'lucide-react'
+import { ArrowLeftRight, ArrowUpDown, AudioWaveform, Box, Clock, Database, Droplet, Gauge, Move, Ruler, RotateCw, Scale, Square, Thermometer, Weight, Zap, Plug } from 'lucide-react'
 import { Card, Select, cx, focusWithinRing, spring, useTheme } from '@renderer/design'
 import { api } from '@renderer/lib/api'
 import { signedNumberKeyboard } from '@renderer/lib/device'
@@ -13,7 +13,7 @@ import type { ToolProps } from '../registry'
 import { CATEGORIES, categoryById, convert, ratio, unitIn, type UnitDef } from './lib/catalog'
 
 const ICONS: Record<string, typeof Ruler> = {
-  length: Ruler, mass: Weight, temperature: Thermometer, time: Clock, volume: Droplet, area: Square, speed: Gauge,
+  length: Ruler, mass: Weight, temperature: Thermometer, time: Clock, volume: Droplet, area: Square, frequency: AudioWaveform, density: Box, speed: Gauge,
   energy: Zap, pressure: Gauge, power: Plug, force: Move, angle: RotateCw, data: Database
 }
 

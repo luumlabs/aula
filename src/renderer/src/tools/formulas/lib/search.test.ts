@@ -40,6 +40,11 @@ describe('búsqueda', () => {
     expect(searchFormulas('pythagorean', 'en')[0].id).toBe('pythagoras')
     expect(searchFormulas('ideal', 'en')[0].id).toBe('idealgas')
   })
+  it('encuentra las fórmulas de fluidos en ambos idiomas', () => {
+    expect(searchFormulas('empuje', 'es', 'physics')[0].id).toBe('archimedes')
+    expect(searchFormulas('buoyancy', 'en', 'physics')[0].id).toBe('archimedes')
+    expect(searchFormulas('Bernoulli', 'en', 'physics')[0].id).toBe('bernoulli')
+  })
   it('exige todas las palabras y filtra por materia', () => {
     expect(searchFormulas('ley ohm', 'es').map((f) => f.id)).toContain('ohm')
     expect(searchFormulas('ohm', 'es', 'chemistry')).toHaveLength(0)

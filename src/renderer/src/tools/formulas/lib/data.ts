@@ -45,6 +45,7 @@ const PROB = T('Probabilidad y estadística', 'Probability and statistics')
 const KIN = T('Cinemática', 'Kinematics')
 const DYN = T('Dinámica', 'Dynamics')
 const ENE = T('Trabajo y energía', 'Work and energy')
+const FLU = T('Fluidos', 'Fluids')
 const OSC = T('Oscilaciones y ondas', 'Oscillations and waves')
 const ELEC = T('Electricidad y magnetismo', 'Electricity and magnetism')
 const THERMO = T('Termodinámica', 'Thermodynamics')
@@ -103,6 +104,40 @@ export const FORMULAS: FormulaEntry[] = [
   { id: 'work', subject: 'physics', topic: ENE, name: T('Trabajo y potencia', 'Work and power'), tex: 'W = F\\,d\\cos\\theta \\qquad P = \\frac{W}{t}', when: T('Energía que transmite una fuerza al desplazar algo, y lo rápido que lo hace.', 'Energy a force transfers by moving something, and how fast it does so.') },
   { id: 'energies', subject: 'physics', topic: ENE, name: T('Energías cinética y potencial', 'Kinetic and potential energy'), tex: T('E_c = \\tfrac12 m v^2 \\qquad E_p = m g h \\qquad E_{p,e} = \\tfrac12 k x^2', '\\text{KE} = \\tfrac12 m v^2 \\qquad \\text{PE} = m g h \\qquad \\text{PE}_{\\text{spring}} = \\tfrac12 k x^2'), when: T('Sin rozamiento la suma se conserva: E_c + E_p = constante.', 'Without friction the sum is conserved: KE + PE = constant.') },
   { id: 'workenergy', subject: 'physics', topic: ENE, name: T('Teorema trabajo-energía', 'Work–energy theorem'), tex: T('W_{\\text{total}} = \\Delta E_c', 'W_{\\text{total}} = \\Delta \\text{KE}'), when: T('Cuando quieres la velocidad después de que actúen fuerzas, sin pasar por la aceleración.', 'To get the speed after forces act, without going through acceleration.') },
+  {
+    id: 'pressure', subject: 'physics', topic: FLU, name: T('Presión media', 'Average pressure'),
+    tex: 'p = \\frac{F}{A}',
+    when: T('Divide la fuerza perpendicular a una superficie por su área.', 'Divide the force perpendicular to a surface by its area.')
+  },
+  {
+    id: 'hydrostatic', subject: 'physics', topic: FLU, name: T('Presión hidrostática', 'Hydrostatic pressure'),
+    tex: 'p = p_0 + \\rho g h',
+    when: T('Calcula la presión a profundidad h en un líquido en reposo de densidad constante.', 'Find the pressure at depth h in a stationary liquid of constant density.'),
+    vars: T('p₀ presión en la superficie, ρ densidad del líquido, g aceleración de la gravedad', 'p₀ surface pressure, ρ liquid density, g gravitational acceleration')
+  },
+  {
+    id: 'pascal', subject: 'physics', topic: FLU, name: T('Principio de Pascal', "Pascal's principle"),
+    tex: '\\frac{F_1}{A_1} = \\frac{F_2}{A_2}',
+    when: T('Relaciona las fuerzas en los pistones de una prensa hidráulica ideal a la misma altura.', 'Relate the piston forces in an ideal hydraulic press when the pistons are at the same height.')
+  },
+  {
+    id: 'archimedes', subject: 'physics', topic: FLU, name: T('Empuje de Arquímedes', 'Buoyancy (Archimedes’ principle)'),
+    tex: T('E = \\rho_f V_{\\mathrm{sum}} g', 'F_b = \\rho_f V_{\\mathrm{sub}} g'),
+    when: T('El empuje sobre un cuerpo sumergido total o parcialmente es igual al peso del fluido desplazado.', 'The upward force on a fully or partially submerged object equals the weight of the displaced fluid.'),
+    vars: T('ρf densidad del fluido, Vsum volumen sumergido', 'ρf fluid density, Vsub submerged volume')
+  },
+  {
+    id: 'fluid-continuity', subject: 'physics', topic: FLU, name: T('Ecuación de continuidad', 'Continuity equation'),
+    tex: 'A_1 v_1 = A_2 v_2',
+    when: T('En un conducto sin ramificaciones ni fugas, un flujo estacionario e incompresible conserva el caudal.', 'Steady, incompressible flow through a pipe with no branches or leaks has the same volume flow rate at each section.'),
+    vars: T('A área de la sección, v velocidad media', 'A cross-sectional area, v average speed')
+  },
+  {
+    id: 'bernoulli', subject: 'physics', topic: FLU, name: T('Ecuación de Bernoulli', 'Bernoulli equation'),
+    tex: T('p + \\tfrac12 \\rho v^2 + \\rho g h = \\text{cte.}', 'p + \\tfrac12 \\rho v^2 + \\rho g h = \\text{const.}'),
+    when: T('Compara dos puntos de una línea de corriente en un flujo estacionario, incompresible y sin viscosidad.', 'Compare two points on a streamline in steady, incompressible, inviscid flow.'),
+    vars: T('p presión, ρ densidad, v rapidez, h altura', 'p pressure, ρ density, v speed, h elevation')
+  },
   { id: 'shm', subject: 'physics', topic: OSC, name: T('Movimiento armónico simple', 'Simple harmonic motion'), tex: 'x(t) = A\\cos(\\omega t + \\varphi) \\qquad \\omega = \\sqrt{\\frac{k}{m}}', when: T('Oscilaciones de un muelle (y de muchas cosas cerca del equilibrio).', 'Spring oscillations (and many things near equilibrium).') },
   { id: 'pendulum', subject: 'physics', topic: OSC, name: T('Periodo del péndulo', 'Pendulum period'), tex: 'T = 2\\pi\\sqrt{\\frac{L}{g}}', when: T('Péndulo simple con ángulos pequeños (menos de unos 15°).', 'Simple pendulum at small angles (under about 15°).') },
   { id: 'wave', subject: 'physics', topic: OSC, name: T('Ondas', 'Waves'), tex: 'v = \\lambda f \\qquad y = A\\sin(kx - \\omega t)', when: T('Relaciona velocidad, longitud de onda y frecuencia de cualquier onda.', 'Relates speed, wavelength and frequency of any wave.') },
