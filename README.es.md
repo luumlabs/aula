@@ -153,6 +153,12 @@ IA puedes seguir estudiando los cursos de ejemplo y los que ya tengas.
 - **Una clave de API** de Anthropic, OpenAI, Google Gemini, OpenRouter, DeepSeek y más, o de cualquier servicio
   compatible con OpenAI. Pagas al proveedor, con un límite diario si quieres.
 
+**Usa Qwen4-35B-A3B en tu ordenador.** En *Ajustes → Tu IA*, elige el modelo recomendado para que Aula instale el
+motor y descargue los archivos. Aula comprueba la memoria y el espacio libre en disco. Si tu equipo tiene menos memoria,
+te ofrece un modelo más pequeño. En equipos con más memoria puedes elegir entre cuatro tamaños GGUF de Qwen4, desde
+Q2_K (unos 28,5 GB) hasta Q8_0 (unos 60,9 GB), incluidos los archivos que permiten leer imágenes. También puedes usar
+Ollama o LM Studio si ya los tienes instalados. [Ficha de Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B).
+
 OpenCode también funciona, si está instalado y con la sesión iniciada. Más detalle:
 [docs/FEATURES.es.md](docs/FEATURES.es.md#tu-ia-en-detalle).
 

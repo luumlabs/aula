@@ -151,6 +151,12 @@ can still study the example courses and any course you already have.
 - **An API key** from Anthropic, OpenAI, Google Gemini, OpenRouter, DeepSeek and more, or from any OpenAI-compatible
   service. You pay the provider, with an optional daily limit.
 
+**Run Qwen4-35B-A3B locally.** In *Settings → Your AI*, choose the recommended model to let Aula install the engine
+and download the files. Aula checks your computer’s memory and free disk space. It offers a smaller model on computers
+with less memory. On larger machines, the Qwen4 catalogue includes four GGUF sizes, from Q2_K (about 28.5 GB) to Q8_0
+(about 60.9 GB), including the files for reading images. You can also use an existing Ollama or LM Studio installation.
+[Qwen4-35B-A3B model card](https://huggingface.co/Qwen/Qwen4-35B-A3B).
+
 OpenCode works too, if it's installed and signed in. More detail: [docs/FEATURES.md](docs/FEATURES.md#your-ai-in-detail).
 
 <p align="center">

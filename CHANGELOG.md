@@ -5,6 +5,13 @@ All notable changes to Aula. Versions follow `MAJOR.MINOR.PATCH`; each one is a
 
 ## [Unreleased]
 
+## [0.2.12] - 2026-12-07
+
+- Aula can set up Qwen4-35B-A3B locally and suggest a download size for the computer's available memory and storage. LM Studio now respects the loaded context and can handle one request at a time. [Qwen4 setup](https://github.com/luumlabs/aula/pull/112) and [LM Studio changes](https://github.com/luumlabs/aula/pull/108).
+- Course details show which models created or expanded the course. Students can filter the library by model and export courses while keeping refinement prompts private. [Course provenance](https://github.com/luumlabs/aula/pull/104) and [export privacy](https://github.com/luumlabs/aula/pull/110).
+- Study tools now include guided timelines, 2×2 matrices, frequency and density conversions, and six fluid mechanics formulas. Contributors can start an isolated example library with `npm run dev:demo`. [Study tools](https://github.com/luumlabs/aula/pull/105) and [diagrams](https://github.com/luumlabs/aula/pull/109).
+- Updated dependencies and native networking, verified installer downloads on both Windows architectures, and documented isolated server instances for separate users. [Dependencies](https://github.com/luumlabs/aula/pull/101), [distribution](https://github.com/luumlabs/aula/pull/106) and [server setup](https://github.com/luumlabs/aula/pull/107).
+
 ## [0.2.11] - 2026-12-01
 
 ### Performance & Fluidity
