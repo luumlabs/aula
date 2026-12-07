@@ -122,6 +122,15 @@
       "reasoningAuto": "The service decides"
     },
     "localCatalog": {
+      "qwenMemory": "Qwen4-35B-A3B needs more memory than Aula can use on this computer. Aula recommends a smaller model when one fits.",
+      "quality": {
+        "Q2_K": "Smaller download",
+        "Q4_K_M": "Balanced",
+        "Q6_K": "Higher precision",
+        "Q8_0": "Highest precision"
+      },
+      "diskFull": "Not enough free disk space",
+      "useOllama": "Download and use with Ollama",
       "manage": "Manage Aula local models",
       "download": "Download",
       "use": "Use",

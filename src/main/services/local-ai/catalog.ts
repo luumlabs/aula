@@ -2,7 +2,7 @@
 // GGUF exacto (tamaño y SHA-256 del árbol del repo en Hugging Face y el commit fijado), la forma de su caché KV, su etiqueta de
 // Ollama y su equivalente MLX (port de `LocalAIKit/Catalog/BuiltinCatalog.swift`; datos comprobados en octubre de 2026).
 // `rank` ordena la preferencia para Aula (herramientas fiables + español + calidad).
-import type { GGUFFile, ModelCapability, ModelCard } from '@shared/agents'
+import { ggufDownloadBytes, type GGUFFile, type ModelCapability, type ModelCard } from '@shared/agents'
 
 const tt: ModelCapability[] = ['tools', 'thinking']
 const ttv: ModelCapability[] = ['tools', 'thinking', 'vision']
@@ -19,7 +19,57 @@ function f(repo: string, path: string, bytes: number, sha256: string, quantizati
   }
 }
 
+// Qwen/Qwen4-35B-A3B (2026-12-04): 40 capas híbridas, 10 con atención completa.
+// El tamaño de cada GGUF incluye la tabla n-gram PLE. El límite nativo no es el contexto que reservamos.
+const qwen4 = {
+  family: 'qwen4-35b-a3b', publisher: 'Qwen (Alibaba)', license: 'Apache-2.0', released: '2026-12-04',
+  activeParametersB: 3.8, contextLength: 1_048_576, capabilities: ttv, multilingual: true,
+  kv: { layers: 10, kvHeads: 2, headDim: 256 },
+  blurb: 'Modelo local de Qwen para estudiar con imágenes y herramientas. Aula ajusta el contexto a la memoria del equipo.',
+  blurbEn: 'A local Qwen model for studying with images and tools. Aula sizes the working context to your computer’s memory.'
+}
+
 export const BUILTIN_CATALOG: ModelCard[] = [
+  {
+    ...qwen4, id: 'qwen4-35b-a3b-q4-k-m', name: 'Qwen4-35B-A3B · Q4_K_M', parametersB: 56.4, rank: -4,
+    ollamaTag: 'qwen4:35b-a3b-q4_K_M',
+    gguf: {
+      repo: 'lmstudio-community/Qwen4-35B-A3B-GGUF', revision: 'bfb8d610311d828f233e15a756c7e99210ec1bf2', quantization: 'Q4_K_M',
+      path: 'Qwen4-35B-A3B-Q4_K_M.gguf', bytes: 36_078_191_840, sha256: 'f471cd0986419792f35f7f8459f710490375c91eec7960a3a72bbde8fd50b88b',
+      visionProjector: { path: 'mmproj-Qwen4-35B-A3B-BF16.gguf', bytes: 902_821_984, sha256: 'af28c20c2a8a0f2f1779f0bef109178724cac9c6c257e17d2e178c217c55e26a' }
+    }
+  },
+  {
+    ...qwen4, id: 'qwen4-35b-a3b-q6-k', name: 'Qwen4-35B-A3B · Q6_K', parametersB: 56.4, rank: -5,
+    gguf: {
+      repo: 'lmstudio-community/Qwen4-35B-A3B-GGUF', revision: 'bfb8d610311d828f233e15a756c7e99210ec1bf2', quantization: 'Q6_K',
+      path: 'Qwen4-35B-A3B-Q6_K.gguf', bytes: 51_308_755_424, sha256: 'b860432fed533a378616651e9b5da6d5c675c0de2ab0a6cfebdcf3999c42ce2b',
+      visionProjector: { path: 'mmproj-Qwen4-35B-A3B-BF16.gguf', bytes: 902_821_984, sha256: 'af28c20c2a8a0f2f1779f0bef109178724cac9c6c257e17d2e178c217c55e26a' }
+    }
+  },
+  {
+    ...qwen4, id: 'qwen4-35b-a3b-q8-0', name: 'Qwen4-35B-A3B · Q8_0', parametersB: 56.4, rank: -6,
+    gguf: {
+      repo: 'lmstudio-community/Qwen4-35B-A3B-GGUF', revision: 'bfb8d610311d828f233e15a756c7e99210ec1bf2', quantization: 'Q8_0',
+      path: 'Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf', bytes: 39_772_274_080, sha256: '0265e093b21828715f62ea7fbcf1ef7afbdc48e9b8c8cda518bc21dfad994dda',
+      visionProjector: { path: 'mmproj-Qwen4-35B-A3B-BF16.gguf', bytes: 902_821_984, sha256: 'af28c20c2a8a0f2f1779f0bef109178724cac9c6c257e17d2e178c217c55e26a' },
+      additionalShards: [
+        { path: 'Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf', bytes: 20_220_957_440, sha256: 'b36ebfc722184175393af4f3e8cabab7ed3af57de8b1013b2f181b7ae3bc465f' }
+      ]
+    }
+  },
+  {
+    ...qwen4, id: 'qwen4-35b-a3b-q2-k', name: 'Qwen4-35B-A3B · Q2_K', parametersB: 55.5, rank: -1,
+    gguf: {
+      repo: 'ggml-org/Qwen4-35B-A3B-GGUF', revision: 'd41263c4956a3c8eaec6b6f3b7139b0f82fb7f2e', quantization: 'Q2_K',
+      path: 'Qwen4-35B-A3B-Q2_K-00001-of-00003.gguf', bytes: 10_948_256, sha256: '6461af7b5ba3b888925e85cfbd15834705e30e69234c528963170b1ee051efd1',
+      visionProjector: { path: 'mmproj-Qwen4-35B-A3B-Q8_0.gguf', bytes: 614_194_208, sha256: 'a9a7a9f782a7865bf7df063814d0c7914d4c726979c397f9bcad7bd8a79cc491' },
+      additionalShards: [
+        { path: 'Qwen4-35B-A3B-Q2_K-00002-of-00003.gguf', bytes: 23_459_811_904, sha256: '71b83f6501e5356adffa7ae5c4dbb485018e2c47b9c1784b44d903cc31af174f' },
+        { path: 'Qwen4-35B-A3B-Q2_K-00003-of-00003.gguf', bytes: 4_393_913_760, sha256: '92caba995e51efe9f9ccca4752f14d4cf753d893e7ed57d5d171483f66a86f8f' }
+      ]
+    }
+  },
   // ── Grandes (32 GB o más) ──
   {
     id: 'qwen3.8-27b', name: 'Qwen3.8 27B', publisher: 'Qwen (Alibaba)', license: 'Apache-2.0', released: '2026-08-13', parametersB: 27.8,
@@ -230,7 +280,7 @@ export function ggufFileName(path: string): string {
 
 /** Lo que se baja en total (modelo + proyector de visión). */
 export function downloadBytes(card: ModelCard): number | undefined {
-  return card.gguf ? card.gguf.bytes + (card.gguf.visionProjector?.bytes ?? 0) : undefined
+  return card.gguf ? ggufDownloadBytes(card.gguf) : undefined
 }
 
 export function isMoE(card: ModelCard): boolean {

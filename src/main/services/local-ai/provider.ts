@@ -74,7 +74,7 @@ export function serverProviderConfig(config: AIProviderConfig, server: RunningSe
     baseURL: server.baseURL,
     model: server.alias,
     secretRef: KEY_REF,
-    extraHeaders: { ...(config.headers ?? {}) },
+    extraHeaders: { ...(model.card.family === 'qwen4-35b-a3b' ? { 'x-aula-echo-reasoning': 'reasoning_content' } : {}), ...(config.headers ?? {}) },
     supportsTools: caps.tools,
     supportsVision: caps.vision,
     supportsStreaming: true,

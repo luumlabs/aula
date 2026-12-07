@@ -105,8 +105,19 @@ export interface GGUFFile {
   bytes: number
   sha256: string
   quantization: string
+  /** Fragmentos de pesos que llama.cpp abre junto al primero. */
+  additionalShards?: GGUFFileRef[]
   visionProjector?: GGUFFileRef
   revision: string
+}
+
+/** Todos los archivos, en orden de descarga. El primero es siempre el que se entrega a llama-server. */
+export function ggufFiles(gguf: GGUFFile): GGUFFileRef[] {
+  return [gguf, ...(gguf.additionalShards ?? []), ...(gguf.visionProjector ? [gguf.visionProjector] : [])]
+}
+
+export function ggufDownloadBytes(gguf: GGUFFile): number {
+  return ggufFiles(gguf).reduce((bytes, file) => bytes + file.bytes, 0)
 }
 
 /** Ficha de un modelo del catálogo. */
@@ -133,6 +144,8 @@ export interface ModelCard {
   likes?: number
   /** Orden de recomendación (menor = mejor para Aula). */
   rank?: number
+  /** Variantes del mismo modelo: se recomienda una sola por familia. */
+  family?: string
 }
 
 export type FitLevel = 'tooBig' | 'tight' | 'works' | 'ideal'
@@ -166,6 +179,8 @@ export interface InstalledLocalModel {
   /** Ruta del GGUF relativa a la carpeta de modelos. */
   file: string
   projector?: string
+  /** Fragmentos adicionales relativos a la carpeta de modelos. */
+  shards?: string[]
   contextTokens: number
   installedAt: string
 }
@@ -181,6 +196,7 @@ export interface LocalCatalogEntry {
   fit: FitEstimate
   installed: boolean
   downloading: boolean
+  downloadProblem?: string
   recommended: boolean
 }
 
@@ -238,3 +254,11 @@ export interface CodexLoginResult {
 }
 
 export * from './lmstudio'
+
+/** Ollama 0.40.21 incorpora Qwen4 y llama.cpp b12973. */
+export function supportsOllamaQwen4(version: string): boolean {
+  const match = /^(\d+)\.(\d+)\.(\d+)(?:[+-].*)?$/.exec(version)
+  if (!match) return false
+  const [major, minor, patch] = match.slice(1).map(Number)
+  return major > 0 || minor > 40 || (minor === 40 && patch >= 21)
+}

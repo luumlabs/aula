@@ -122,6 +122,15 @@
       "reasoningAuto": "Lo decide el servicio"
     },
     "localCatalog": {
+      "qwenMemory": "Qwen4-35B-A3B necesita más memoria de la que Aula puede usar en este equipo. Aula recomienda un modelo más pequeño cuando cabe.",
+      "quality": {
+        "Q2_K": "Descarga más pequeña",
+        "Q4_K_M": "Equilibrado",
+        "Q6_K": "Mayor precisión",
+        "Q8_0": "Máxima precisión"
+      },
+      "diskFull": "Poco espacio libre en el disco",
+      "useOllama": "Descargar y usar con Ollama",
       "manage": "Gestionar modelos locales de Aula",
       "download": "Descargar",
       "use": "Usar",

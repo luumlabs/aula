@@ -254,7 +254,7 @@ async function probeStatic(): Promise<Omit<HardwareProfile, 'freeDiskBytes'>> {
       efficiencyCores: eff,
       gpuCores: appleSilicon ? ioreg.gpuCores : undefined,
       gpu: appleSilicon ? { vendor: 'apple', name: cleanChipName(chip) } : undefined,
-      osVersion: version || base.osVersion
+      osVersion: version || '' // uname devuelve la versión de Darwin, que no se puede comparar con macOS
     }
   }
   // Windows y Linux

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
 import { Button, Card, Icon, ProgressBar, ProviderLogo, Spinner, TextField, cx, toast, spring, type LogoId } from '@renderer/design'
 import type { AIProviderView, AIStatus } from '@shared/ai/views'
-import type { AgentsDetection, LocalProgressEvent } from '@shared/agents'
+import { ggufDownloadBytes, supportsOllamaQwen4, type AgentsDetection, type LocalProgressEvent } from '@shared/agents'
 import { validateAPIKey } from '@shared/ai/apiKey'
 import { aiClient, guessProviderFromKey } from '@renderer/lib/aiClient'
 import { isDemo } from '@renderer/lib/demo'
@@ -101,10 +101,10 @@ export function AIPicker({ onChosen, compact, plain }: { onChosen?: (providerId:
     }
   }
 
-  const use = async (id: OptionId) => {
+  const use = async (id: OptionId, model?: string) => {
     setBusy(id)
     try {
-      await aiClient.configure({ providerId: id })
+      await aiClient.configure({ providerId: id, ...(model ? { model } : {}) })
       onChosen?.(id)
       await reload()
     } catch (e) {
@@ -132,9 +132,9 @@ export function AIPicker({ onChosen, compact, plain }: { onChosen?: (providerId:
 
   /** Modelo local: si ya está descargado se usa; si no, se descarga (motor + modelo, verificado) y después se usa. */
   const useLocal = async () => {
-    if (local.installed) return use('aula-local')
-    const ok = await local.download()
-    if (ok) await use('aula-local')
+    const modelId = detection?.recommendedModel?.id
+    if (!modelId) return
+    if (local.installed || await local.download()) await use('aula-local', modelId)
   }
 
   const saveKey = async () => {
@@ -236,9 +236,9 @@ export function AIPicker({ onChosen, compact, plain }: { onChosen?: (providerId:
           {detection?.recommendedModel && (
             <>
               <Option
-                active={activeId === 'aula-local'}
+                active={activeId === 'aula-local' && status?.resolved?.model === detection.recommendedModel.id}
                 title={detection.recommendedModel.name}
-                detail={local.installed ? t('ai.localReady') : t('ai.localModel')}
+                detail={local.installed ? t('ai.localReady') : [t('ai.localModel'), local.bytes ? fmtBytes(local.bytes) : ''].filter(Boolean).join(' · ')}
                 ready={local.installed || !!detection.engine?.running}
                 action={local.progress ? undefined : () => void useLocal()}
                 actionLabel={local.installed ? undefined : t('ai.localDownload')}
@@ -262,8 +262,8 @@ export function AIPicker({ onChosen, compact, plain }: { onChosen?: (providerId:
               </AnimatePresence>
             </>
           )}
-          {!compact && detection && (
-            <LocalCatalogDrawer open={localCatalogOpen} onToggle={() => setLocalCatalogOpen((v) => !v)} onChanged={reloadViews} />
+          {detection && api.manageAI && (
+            <LocalCatalogDrawer open={localCatalogOpen} hasOllama={supportsOllamaQwen4(ollama?.version ?? '')} onToggle={() => setLocalCatalogOpen((v) => !v)} onChanged={reloadViews} onChosen={onChosen} />
           )}
           {!detection?.recommendedModel && !ollama && !lmstudioReady && (
             <p className="t-ui text-text3 leading-relaxed">{detection ? t('ai.localNone') : t('ai.localChecking')}</p>
@@ -421,8 +421,12 @@ export function AIPicker({ onChosen, compact, plain }: { onChosen?: (providerId:
 /** Descarga del modelo recomendado para el motor propio de Aula, con su progreso ('local.progress'). */
 function useLocalDownload(modelId: string | null) {
   const [installed, setInstalled] = useState(false)
+  const [bytes, setBytes] = useState(0)
   const [progress, setProgress] = useState<LocalProgressEvent | null>(null)
   useEffect(() => {
+    setInstalled(false)
+    setBytes(0)
+    setProgress(null)
     if (!modelId) return
     let alive = true
     api
@@ -431,6 +435,7 @@ function useLocalDownload(modelId: string | null) {
         if (!alive) return
         const e = c.entries.find((x) => x.card.id === modelId)
         setInstalled(!!e?.installed)
+        setBytes(e?.card.gguf ? ggufDownloadBytes(e.card.gguf) : 0)
       })
       .catch(() => {})
     const off = api.on('local.progress', (p) => {
@@ -461,7 +466,7 @@ function useLocalDownload(modelId: string | null) {
   const cancel = () => {
     if (modelId) void api.invoke('local.cancel', { modelId }).catch(() => {})
   }
-  return { installed, progress, download, cancel }
+  return { installed, bytes, progress, download, cancel }
 }
 
 /** En qué va «Conectar con ChatGPT»: la descarga del Codex oficial, la página del navegador (con «Abrir otra vez» y la opción
@@ -600,7 +605,9 @@ export function Option({ title, detail, ready, active, action, actionLabel, seco
 }
 
 /** Catálogo completo del motor local propio de Aula: descargar, elegir y borrar modelos GGUF en el equipo host. */
-function LocalCatalogDrawer({ open, onToggle, onChanged }: { open: boolean; onToggle: () => void; onChanged: () => void }) {
+function LocalCatalogDrawer({ open, hasOllama, onToggle, onChanged, onChosen }: {
+  open: boolean; hasOllama: boolean; onToggle: () => void; onChanged: () => void; onChosen?: (id: string) => void
+}) {
   const { t } = useTranslation('settings')
   const [catalog, setCatalog] = useState<LocalCatalog | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -627,11 +634,14 @@ function LocalCatalogDrawer({ open, onToggle, onChanged }: { open: boolean; onTo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
-  const download = async (modelId: string) => {
-    setBusyId(`dl:${modelId}`)
+  const download = async (modelId: string, ollama = false) => {
+    setBusyId(ollama ? `ollama:${modelId}` : `dl:${modelId}`)
     try {
-      await api.invoke('local.download', { modelId })
+      const providerId = ollama ? 'ollama' : 'aula-local'
+      const model = ollama ? await api.invoke('local.downloadOllama', { modelId }) : (await api.invoke('local.download', { modelId })).alias
+      await aiClient.configure({ providerId, model })
       await refresh()
+      onChosen?.(providerId)
       onChanged()
     } catch (e) {
       if ((e as { code?: string }).code !== 'cancelled') toast.error(t('ai.localFailed'), (e as Error).message)
@@ -660,6 +670,7 @@ function LocalCatalogDrawer({ open, onToggle, onChanged }: { open: boolean; onTo
       const base = modelId.startsWith('hf:') ? (modelId.slice(3).split('/').pop() ?? '') : modelId
       const alias = Array.from(base.toLowerCase()).map((c) => (/[a-z0-9._-]/.test(c) ? c : '-')).join('') || 'modelo'
       await aiClient.configure({ providerId: 'aula-local', model: alias })
+      onChosen?.('aula-local')
       onChanged()
     } catch (e) {
       toast.error((e as Error).message)
@@ -679,15 +690,28 @@ function LocalCatalogDrawer({ open, onToggle, onChanged }: { open: boolean; onTo
         {open && (
           <motion.div className="overflow-hidden" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={spring.smooth}>
             <div className="mt-1.5 flex flex-col gap-1.5">
+              {catalog?.entries.find((e) => e.downloadProblem)?.downloadProblem && (
+                <p className="t-ui text-text3">{catalog.entries.find((e) => e.downloadProblem)?.downloadProblem}</p>
+              )}
+              {catalog && catalog.entries.some((e) => e.card.family === 'qwen4-35b-a3b') &&
+                catalog.entries.filter((e) => e.card.family === 'qwen4-35b-a3b').every((e) => e.fit.level === 'tooBig') && (
+                <p className="t-ui text-text3">{t('ai.localCatalog.qwenMemory')}</p>
+              )}
               {!catalog ? (
                 <div className="grid place-items-center py-3 text-text3"><Spinner size={15} /></div>
               ) : (
                 catalog.entries.filter((e) => e.fit.level !== 'tooBig' || e.installed).map((e) => {
-                  const isDownloading = e.downloading || progress?.modelId === e.card.id
+                  const ollamaID = 'ollama:' + e.card.id
+                  const currentProgress = progress?.modelId === e.card.id || progress?.modelId === ollamaID ? progress : null
+                  const isDownloading = e.downloading || !!currentProgress
                   const meta = [
-                    `${e.card.parametersB}B`,
-                    e.card.gguf?.quantization,
-                    e.card.gguf?.bytes ? fmtBytes(e.card.gguf.bytes) : undefined
+                    e.card.family ? undefined : `${e.card.parametersB}B`,
+                    e.card.family === 'qwen4-35b-a3b' && e.card.gguf
+                      ? t(`ai.localCatalog.quality.${e.card.gguf.quantization}`)
+                      : e.card.gguf?.quantization,
+                    e.card.gguf ? fmtBytes(ggufDownloadBytes(e.card.gguf)) : undefined,
+                    catalog.recommended[0] === e.card.id ? t('ai.recommended') : undefined,
+                    !e.installed && !e.fit.diskOK ? t('ai.localCatalog.diskFull') : undefined
                   ].filter(Boolean).join(' · ')
                   return (
                     <div key={e.card.id} className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-sunken/80 px-2.5 py-2">
@@ -704,18 +728,22 @@ function LocalCatalogDrawer({ open, onToggle, onChanged }: { open: boolean; onTo
                             <Button size="sm" variant="plain" loading={busyId === `rm:${e.card.id}`} icon={<Icon name="trash" size={13} />} aria-label={t('ai.localCatalog.delete')} onClick={() => void remove(e.card.id)} />
                           </>
                         ) : isDownloading ? (
-                          <Button size="sm" variant="plain" onClick={() => void api.invoke('local.cancel', { modelId: e.card.id }).catch(() => {})}>
+                          <Button size="sm" variant="plain" onClick={() => void api.invoke('local.cancel', { modelId: currentProgress?.modelId ?? e.card.id }).catch(() => {})}>
                             {t('ai.localCancel')}
                           </Button>
                         ) : (
-                          <Button size="sm" variant="secondary" loading={busyId === `dl:${e.card.id}`} icon={<Icon name="download" size={12} />} onClick={() => void download(e.card.id)}>
-                            {t('ai.localCatalog.download')}
+                          <Button size="sm" variant="secondary" disabled={!!e.downloadProblem || !e.fit.diskOK || busyId !== null} loading={busyId === `dl:${e.card.id}`} icon={<Icon name="download" size={12} />} onClick={() => void download(e.card.id)}>
+                            {t('ai.localDownload')}
                           </Button>
                         )}
                       </div>
-                      {progress?.modelId === e.card.id && (
+                      {hasOllama && e.card.family === 'qwen4-35b-a3b' && e.card.ollamaTag && !isDownloading && (
+                        <Button size="sm" variant="plain" disabled={!e.fit.diskOK || busyId !== null}
+                          loading={busyId === ollamaID} onClick={() => void download(e.card.id, true)}>{t('ai.localCatalog.useOllama')}</Button>
+                      )}
+                      {currentProgress && (
                         <div className="basis-full mt-1">
-                          <ProgressBar value={progress.fraction} height={5} label={e.card.name} />
+                          <ProgressBar value={currentProgress.fraction} height={5} label={e.card.name} />
                         </div>
                       )}
                     </div>

@@ -116,7 +116,7 @@ export function discreteGPUBandwidth(name: string): number {
  * Eficiencias de llama.cpp en Apple: ~0,78 base, ~0,72 Pro, ~0,63 Max, ~0,5 Ultra; los MoE rinden algo menos (×0,7).
  */
 export function generationSpeed(card: ModelCard, hw: HardwareProfile, policy: FitPolicy = DEFAULT_FIT_POLICY): number | undefined {
-  const weights = card.gguf?.bytes ?? Math.trunc(card.parametersB * 0.61 * 1e9)
+  const weights = weightBytes(card) - (card.gguf?.visionProjector?.bytes ?? 0)
   const activeFraction = Math.min(1, (card.activeParametersB ?? card.parametersB) / Math.max(card.parametersB, 0.01))
   const active = weights * activeFraction
   if (active <= 0) return undefined
@@ -255,6 +255,7 @@ export function recommendedModels(cards: ModelCard[], hw: HardwareProfile, polic
   const out: ModelCard[] = []
   const perPublisher = new Map<string, number>()
   for (const [card] of sorted) {
+    if (card.family && out.some((c) => c.family === card.family)) continue
     if (out.length >= limit) break
     const n = perPublisher.get(card.publisher) ?? 0
     if (n >= 2) continue
