@@ -1,4 +1,6 @@
 // The card front in review and on paper. Part names and the author's molecule source are answer-side metadata.
+import { hasUnavailableMolecule } from '@engine/drawing/molecule'
+import { UnavailableMolecule } from './UnavailableMolecule'
 import { cardFigurePromptAlt } from '@engine/content/cardFigurePrompt'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +12,15 @@ import { makeTransform } from '../lib/viewTransform'
 import { DrawingCanvas } from './DrawingCanvas'
 import { useSize } from './ui'
 
-export function CardFigureView({ figure, assetUrl, print = false }: { figure: CardFigure; assetUrl: (id: string) => string; print?: boolean }) {
+type CardFigureViewProps = { figure: CardFigure; assetUrl: (id: string) => string; print?: boolean }
+
+export function CardFigureView(props: CardFigureViewProps) {
+  const { asset, drawing } = props.figure
+  if (!asset && drawing && hasUnavailableMolecule(drawing.items)) return <UnavailableMolecule />
+  return <CardImage {...props} />
+}
+
+function CardImage({ figure, assetUrl, print = false }: CardFigureViewProps) {
   const { t } = useTranslation('study')
   const [box, size] = useSize<HTMLDivElement>()
   const [natural, setNatural] = useState<{ id: string; aspect: number }>()

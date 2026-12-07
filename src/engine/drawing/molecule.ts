@@ -2,6 +2,7 @@
 import { parseStructure, SMILES_MAX_LENGTH } from '../chem/smiles'
 import { selectStructureDepiction, type Depiction, type Segment } from '../chem/structure-depict'
 import { wedgePath } from '../chem/tetrahedral'
+import type { Block } from '@shared/schema/blocks'
 import type { DrawItem } from '@shared/schema/common'
 import { circlePath, fmt } from './geometry'
 import type { DrawShape } from './shapes'
@@ -33,6 +34,14 @@ export function drawingMolecule(input?: string): Result {
 /** Discard descriptive metadata for a question whose chemical clue cannot be drawn. */
 export function hasUnavailableMolecule(items: readonly DrawItem[]): boolean {
   return items.some(it => it.kind === 'molecule' && !drawingMolecule(it.smiles).depiction)
+}
+
+export function unavailableMoleculeFigure(block: Block): boolean {
+  if (block.type === 'drawing') return hasUnavailableMolecule(block.items)
+  if (block.type !== 'labeled') return false
+  // Vector layers can also sit on a photograph or a page, independently of the base drawing.
+  return (!!block.drawing && !block.asset && hasUnavailableMolecule(block.drawing.items))
+    || block.layers.some(layer => hasUnavailableMolecule(layer.items))
 }
 
 export function moleculeShape(item: DrawItem): DrawShape {

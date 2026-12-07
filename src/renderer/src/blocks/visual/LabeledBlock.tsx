@@ -6,7 +6,8 @@
 // https://github.com/ddkbs/sketchy, MIT © 2026 ddkbs: viewer/src/steps.ts). Sus partes llevan `data-ask-part` para
 // «Marcar y preguntar al tutor» (blocks/ask), y las líneas de los nombres, un halo de papel sobre las fotos (también de
 // Sketchy: viewer/src/render.ts, drawLabel).
-import { hasUnavailableMolecule } from '@engine/drawing/molecule'
+import { UnavailableMolecule } from './shared/UnavailableMolecule'
+import { unavailableMoleculeFigure } from '@engine/drawing/molecule'
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
@@ -35,18 +36,17 @@ type Mark = 'idle' | 'correct' | 'wrong'
 const STEP_MS = 2800
 interface LocateFeedback { x: number; y: number; ok: boolean; hitName?: string; target: string }
 
-export default function LabeledBlock({ block, ctx }: BlockProps<BlockOf<'labeled'>>) {
+export default function LabeledBlock(props: BlockProps<BlockOf<'labeled'>>) {
+  if (props.ctx.inPrompt && unavailableMoleculeFigure(props.block)) return <UnavailableMolecule />
+  return <LabeledBlockContent {...props} />
+}
+
+function LabeledBlockContent({ block, ctx }: BlockProps<BlockOf<'labeled'>>) {
   const { t } = useTranslation('visual')
   const ink = useInk(ctx.hue)
   const { reducedMotion } = useTheme()
   const printing = ctx.mode === 'print'
-  const b = useMemo(() => {
-    const layers = block.layers.slice(0, 12)
-    if (ctx.inPrompt && !block.asset && block.drawing && (hasUnavailableMolecule(block.drawing.items) || layers.some(layer => hasUnavailableMolecule(layer.items)))) {
-      return { ...block, title: undefined, caption: undefined, alt: '', parts: [], layers: [], steps: [], practice: false }
-    }
-    return { ...block, parts: block.parts.slice(0, 80), layers }
-  }, [block, ctx.inPrompt])
+  const b = useMemo(() => ({ ...block, parts: block.parts.slice(0, 80), layers: block.layers.slice(0, 12) }), [block])
   const [visible, setVisible] = useState(() => new Set(b.layers.filter((l) => l.visible).map((l) => l.id)))
   const [mode, setModeState] = useState<Mode>('explore')
   const [hovered, setHovered] = useState<string | null>(null)

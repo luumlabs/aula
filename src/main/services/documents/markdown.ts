@@ -2,7 +2,7 @@
 // Writer… Las imágenes del curso van en una carpeta al lado («<nombre> — imágenes/») con su pie; las gráficas interactivas
 // quedan descritas con palabras (y las de barras o líneas, con sus datos en una tabla).
 import { createHash } from 'node:crypto'
-import { hasUnavailableMolecule } from '@engine/drawing/molecule'
+import { unavailableMoleculeFigure } from '@engine/drawing/molecule'
 import { cardFigurePromptAlt } from '@engine/content/cardFigurePrompt'
 import type { Answer, Block, CalloutKind, FormulaGroup, TableBlock } from '@shared/schema'
 import type { DocumentItem, DocumentPlan, DocumentQuestion } from '@shared/documents'
@@ -296,7 +296,7 @@ export function block(b: Block, ctx: Ctx): Out {
       return [s, []]
     }
     case 'drawing':
-      if (ctx.inPrompt && hasUnavailableMolecule(b.items)) return [visual(w.drawing, undefined), []]
+      if (ctx.inPrompt && unavailableMoleculeFigure(b)) return [visual(w.drawing, undefined), []]
       return [visual(w.drawing, b.title ?? b.caption) + (b.steps?.length ? '\n\n' + b.steps.map((s, i) => `${i + 1}. ` + (s.title ? `**${s.title}**: ` : '') + s.md).join('\n') : ''), []]
     case 'numberline': return [visual(w.numberLine, b.caption), []]
     case 'structure': return [visual(w.structure, ctx.inPrompt ? undefined : b.title) + '\n\n' + structureMarkdown(b, { inPrompt: ctx.inPrompt }), []]
@@ -305,7 +305,7 @@ export function block(b: Block, ctx: Ctx): Out {
     // el mapa: sus marcadores y regiones, y los países con su grupo o su valor, antes del pie
     case 'map': return [interactive({ ...b, caption: undefined }, ctx.lang) + mapCountriesText(b, ctx.lang) + (b.caption ? `\n\n*${b.caption}*` : ''), []]
     case 'labeled':
-      if (ctx.inPrompt && !b.asset && b.drawing && (hasUnavailableMolecule(b.drawing.items) || b.layers.some(layer => hasUnavailableMolecule(layer.items)))) return [visual(w.labeled, undefined), []]
+      if (ctx.inPrompt && unavailableMoleculeFigure(b)) return [visual(w.labeled, undefined), []]
       return [interactive(b, ctx.lang), []]
     default: return [interactive(b, ctx.lang), []]
   }

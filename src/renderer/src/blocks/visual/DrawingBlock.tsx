@@ -3,7 +3,8 @@
 // reloj que desplazan, giran o llevan elementos por un recorrido) y construirse paso a paso (cada paso muestra su etapa,
 // lleva los deslizadores a sus valores y rodea en ladrillo lo que importa). En papel y con «Reducir movimiento», quieto:
 // la imagen en reposo (el reloj y los deslizadores siguen funcionando a mano, sin arrancar solos).
-import { hasUnavailableMolecule } from '@engine/drawing/molecule'
+import { UnavailableMolecule } from './shared/UnavailableMolecule'
+import { unavailableMoleculeFigure } from '@engine/drawing/molecule'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Icon, useTheme } from '@renderer/design'
@@ -28,7 +29,12 @@ import { DrawingSteps, PrintedDrawingSteps } from './DrawingSteps'
 /** Cada cuánto avanza un paso al pulsar «Ver». */
 const STEP_MS = 3200
 
-export default function DrawingBlock({ block, ctx }: BlockProps<BlockOf<'drawing'>>) {
+export default function DrawingBlock(props: BlockProps<BlockOf<'drawing'>>) {
+  if (props.ctx.inPrompt && unavailableMoleculeFigure(props.block)) return <UnavailableMolecule />
+  return <DrawingBlockContent {...props} />
+}
+
+function DrawingBlockContent({ block, ctx }: BlockProps<BlockOf<'drawing'>>) {
   const { t, i18n } = useTranslation('visual')
   const ink = useInk(ctx.hue)
   const { reducedMotion } = useTheme()
@@ -40,10 +46,7 @@ export default function DrawingBlock({ block, ctx }: BlockProps<BlockOf<'drawing
   const printing = ctx.mode === 'print'
   const animate = !printing && !reducedMotion
   const maxW = Math.min(W * 1.6, ctx.mode === 'chat' ? 560 : 760)
-  const hideSource = ctx.inPrompt && hasUnavailableMolecule(block.items)
-  const title = hideSource ? undefined : block.title
-  const caption = hideSource ? undefined : block.caption
-  const label = [title, caption].filter(Boolean).join('. ') || t('drawing')
+  const label = [block.title, block.caption].filter(Boolean).join('. ') || t('drawing')
   const sep = (ctx.language || i18n.language).startsWith('en') ? '.' : ','
 
   // movimiento: deslizadores y reloj (en papel, la imagen en reposo)
@@ -149,9 +152,9 @@ export default function DrawingBlock({ block, ctx }: BlockProps<BlockOf<'drawing
       {/* la imagen (role img) es lo dibujado dentro del lienzo, no la figura: así el botón «Marcar» y la zona de marcar, que
           van en el lienzo, quedan fuera de ella y los lectores de pantalla los anuncian */}
       <figure className="flex flex-col gap-2 m-0">
-        {(title || !printing) && (
+        {(block.title || !printing) && (
           <div className="flex items-start justify-between gap-3">
-            {title ? <figcaption className="font-serif text-[19px] leading-[26px] font-medium text-text"><RichText text={title} inline /></figcaption> : <span />}
+            {block.title ? <figcaption className="font-serif text-[19px] leading-[26px] font-medium text-text"><RichText text={block.title} inline /></figcaption> : <span />}
             {!printing && <FigureExportAction kind="drawing" capturePng={capturePng} />}
           </div>
         )}
@@ -171,13 +174,13 @@ export default function DrawingBlock({ block, ctx }: BlockProps<BlockOf<'drawing
                 focus={focus}
                 hand={block.style === 'hand'}
                 seed={block.id}
-                askParts={printing || hideSource ? false : ctx.inPrompt ? 'visible' : true}
+                askParts={printing ? false : ctx.inPrompt ? 'visible' : true}
                 label={label}
               />
             )}
           </div>
         </div>
-        <Caption text={caption} />
+        <Caption text={block.caption} />
       </figure>
       {hasControls && (
         <div className="flex flex-col gap-3 rounded-[16px] bg-fill1 px-4 py-3" role="group" aria-label={t('draw.controls')}>

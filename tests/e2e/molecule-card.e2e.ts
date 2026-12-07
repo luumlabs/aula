@@ -133,3 +133,70 @@ test('opposite tetrahedral bonds survive the lesson drawing, exported PNGs and t
     rmSync(home, { recursive: true, force: true })
   }
 })
+
+test('an unprojectable molecule withholds authored answers from exercises, the tutor and exam print, then reveals the explanation', async () => {
+  test.setTimeout(90_000)
+  const hidden = 'Private stereochemical explanation'
+  const drawing = { width: 260, height: 130, title: hidden, caption: hidden, steps: [{ title: hidden, md: hidden }],
+    items: [{ kind: 'molecule', smiles: 'F[C@](F)(Cl)Br', x: 15, y: 15, w: 220, h: 90, name: hidden }, { kind: 'text', x: 20, y: 90, text: hidden }] }
+  const parts = [{ id: 'group', name: hidden, x: 0.6, y: 0.5 }]
+  const blocks = [{ id: 'bad-drawing', type: 'drawing', ...drawing },
+    { id: 'bad-labeled', type: 'labeled', title: hidden, caption: hidden, alt: hidden, asset: 'photo.png', parts,
+      layers: [{ id: 'overlay', name: hidden, items: drawing.items }] }]
+  const home = courseWithFigures([], [{ id: 'bad-card', front: 'Explain this projection.', back: hidden, figure: { drawing, target: 'group', parts, alt: hidden } }])
+  const skills = join(home, 'Packs', pack, 'skills')
+  for (const name of readdirSync(skills)) {
+    const file = join(skills, name), data = JSON.parse(readFileSync(file, 'utf8'))
+    for (const exercise of data.exercises ?? []) {
+      exercise.prompt = [{ id: 'intro', type: 'text', md: 'Study the two projections.' }, ...blocks]
+      exercise.solution = [{ id: 'answer', type: 'text', md: hidden }]
+    }
+    data.templates = []
+    writeFileSync(file, JSON.stringify(data))
+  }
+  const { app, page } = await launch({ home })
+  try {
+    await go(page, { name: 'study', id: pack, mode: 'practice' })
+    for (const kind of ['drawing', 'labeled']) {
+      const figure = page.locator(`[data-block="${kind}"]`).first()
+      await expect(figure.getByText("This molecule couldn't be drawn")).toBeVisible()
+      await expect(figure.getByRole('button')).toHaveCount(0)
+      await expect(figure.locator('[data-ask-layer], [data-ask-overlay], [data-ask-label]')).toHaveCount(0)
+      expect(await figure.innerHTML()).not.toContain(hidden)
+    }
+    await page.getByRole('button', { name: /^I don’t know/ }).click()
+    await expect(page.getByText(hidden, { exact: true }).first()).toBeVisible()
+
+    await go(page, { name: 'study', id: pack, mode: 'cards', skill })
+    const front = page.getByRole('button', { name: 'Question', exact: true })
+    await expect(front.getByText("This molecule couldn't be drawn")).toBeVisible()
+    await expect(front).not.toHaveAccessibleDescription(/Private stereochemical explanation/)
+    await front.press('Enter')
+    await expect(page.getByRole('button', { name: 'Answer', exact: true })).toHaveAccessibleDescription(/Private stereochemical explanation/)
+
+    await app.evaluate(({ app: electron }) => {
+      electron.on('browser-window-created', (_event, window) => {
+        const print = window.webContents.printToPDF.bind(window.webContents)
+        window.webContents.printToPDF = async (settings) => {
+          const exams = await window.webContents.executeJavaScript(`Array.from(document.querySelectorAll('.pd-q'), q => q.innerText)`)
+          Object.assign(electron, { moleculeExamQuestions: exams })
+          return print(settings)
+        }
+      })
+    })
+    const saved = await page.evaluate(async courseID => {
+      const client = (globalThis as unknown as { aula: { invoke(m: string, a: unknown): Promise<{ ok: boolean }> } }).aula
+      return client.invoke('documents.save', { request: { kind: 'exam', courseID, format: 'pdf', style: { questionCount: 3 } }, target: 'course' })
+    }, pack)
+    expect(saved.ok).toBe(true)
+    const questions = await app.evaluate(({ app: electron }) => (electron as unknown as { moleculeExamQuestions: string[] }).moleculeExamQuestions)
+    expect(questions.length).toBeGreaterThan(0)
+    for (const question of questions) {
+      expect(question.split("This molecule couldn't be drawn")).toHaveLength(3)
+      expect(question).not.toContain(hidden)
+    }
+  } finally {
+    await app.close()
+    rmSync(home, { recursive: true, force: true })
+  }
+})
