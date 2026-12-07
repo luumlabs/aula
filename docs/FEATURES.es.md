@@ -130,8 +130,11 @@ Cada ejercicio tiene además un tutor al lado. Ve el ejercicio y tu respuesta, y
 - **Buscar**: <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>K</kbd> encuentra pantallas, cursos y herramientas, y cualquier cosa
   dentro de tus cursos.
 
-La interfaz está en español e inglés, y los cursos se pueden escribir en 12 idiomas. Tiene modo claro y oscuro, y las
-animaciones respetan el ajuste de *reducir movimiento* de tu sistema.
+La interfaz está en español e inglés. En la rama principal, el selector de idioma del curso ofrece 13 idiomas, incluido
+*Tiếng Việt*. Elígelo al crear un curso para estudiar en vietnamita un libro escrito en inglés o en vietnamita. El tutor
+puede incluir el término académico inglés entre paréntesis la primera vez que aparece. El vietnamita llegará en la versión posterior a la 0.2.12.
+
+Aula tiene modo claro y oscuro, y las animaciones respetan el ajuste de *reducir movimiento* de tu sistema.
 
 <table>
   <tr>

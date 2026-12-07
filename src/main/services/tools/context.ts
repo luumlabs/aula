@@ -127,6 +127,8 @@ export type ToolEvent =
 /** Todo lo que una herramienta puede tocar. Los permisos de escritura se limitan con `assignedSkill`. */
 export interface ToolContext {
   store: PackStore
+  /** Output language selected by the learner for this generation run. */
+  courseLanguage?: string
   /** Validador ligado al curso (comprueba de verdad las imágenes y las páginas de los materiales). */
   validator(): ContentValidator
   /** Si existe, solo se pueden modificar los contenidos de esta habilidad. */

@@ -41,6 +41,30 @@ test('crear un curso con texto pegado y pedirle cambios', async () => {
   await app.close()
 })
 
+test('crea un curso vietnamita con texto en inglés y recuerda el idioma', async () => {
+  test.setTimeout(240_000)
+  const { app, page, home } = await launch({ env: { AULA_FAKE_TEAM_DELAY_MS: '20' } })
+  try {
+    await go(page, { name: 'create' })
+    const language = page.getByTestId('create-course-language').getByRole('button')
+    await language.click()
+    await page.getByRole('option', { name: 'Tiếng Việt' }).click()
+    await page.getByPlaceholder(/Calculus I/).fill('Introduction to Psychology')
+    await page.getByRole('button', { name: 'Paste text' }).click()
+    await page.getByPlaceholder(/Paste notes/).fill('Confirmation bias is the tendency to seek or interpret evidence in ways that support existing beliefs.')
+    await page.getByRole('button', { name: 'Create course' }).click()
+    await expect(page.getByText('Course ready').first()).toBeVisible({ timeout: 180_000 })
+    const packs = readdirSync(join(home, 'Packs')).map((id) => join(home, 'Packs', id, 'pack.json')).filter((p) => existsSync(p))
+    const course = packs.map((p) => readJSON<{ language: string; sources: unknown[]; skills: unknown[] }>(p)).find((p) => p.language === 'vi-VN')
+    expect(course?.sources).toHaveLength(1)
+    expect(course?.skills.length).toBeGreaterThan(0)
+    await go(page, { name: 'create' })
+    await expect(language).toHaveText('Tiếng Việt')
+  } finally {
+    await app.close()
+  }
+})
+
 test('un archivo elegido con el selector se añade; una ruta inventada por la interfaz, no', async () => {
   const { app, page } = await launch()
   const dir = mkdtempSync(join(tmpdir(), 'aula-e2e-files-'))

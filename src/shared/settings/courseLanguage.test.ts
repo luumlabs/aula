@@ -7,7 +7,8 @@ describe('idioma de los cursos nuevos', () => {
     expect(defaultSettings().general.courseLanguage).toBe('auto')
     expect(COURSE_LANGUAGE_CHOICES).toContain('auto')
     expect(COURSE_LANGUAGE_CHOICES).toContain('de')
-    expect(COURSE_LANGUAGE_CHOICES).toHaveLength(13)
+    expect(COURSE_LANGUAGE_CHOICES).toContain('vi-VN')
+    expect(COURSE_LANGUAGE_CHOICES).toHaveLength(14)
   })
 
   it('«auto»: el primer idioma del sistema en el que Aula escribe cursos', () => {
@@ -36,6 +37,7 @@ describe('idioma de los cursos nuevos', () => {
   })
 
   it('un idioma elegido manda; «auto» o un valor desconocido se resuelven solos', () => {
+    expect(resolveCourseLanguage('vi', ['en-US'], 'en', 'en')).toBe('vi-VN')
     expect(resolveCourseLanguage('fr', ['de-DE'], 'system', 'en')).toBe('fr')
     expect(resolveCourseLanguage('pt-BR', [], 'es', 'es')).toBe('pt-BR')
     expect(resolveCourseLanguage('auto', ['de-DE'], 'system', 'en')).toBe('de')

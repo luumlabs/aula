@@ -1030,6 +1030,7 @@ export class GenerationPipeline {
       store: this.store,
       validator: () => boundValidator(this.store),
       assignedSkill: skill,
+      courseLanguage: r.language,
       search: this.services.search?.(this.store),
       web: r.allowWeb ? this.services.web : undefined,
       webGate: r.allowWeb ? (this.webGateCache ??= new RunWebGate(requestTextForGate(r), this.store)) : undefined,

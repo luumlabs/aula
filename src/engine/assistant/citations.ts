@@ -10,10 +10,10 @@ export interface Citation {
   page?: number
 }
 
-const ANY_LABEL = /(fuente|fuentes|source|sources|fonte|fontes|quelle|quellen|basado en|based on)\s*:/i
-const PAREN = /\((fuentes?|sources?|fontes?|quellen?)\s*:\s*([^()[\]\n]{2,240}?)\)/gi
+const ANY_LABEL = /(fuente|fuentes|source|sources|fonte|fontes|quelle|quellen|nguồn|basado en|based on)\s*:/i
+const PAREN = /\((fuentes?|sources?|fontes?|quellen?|nguồn)\s*:\s*([^()[\]\n]{2,240}?)\)/gi
 const BASED = /(basado en|based on)\s*:\s*([^\n_[\]]{2,300})/gi
-const PAGE = /[,\s]\s*(?:p\.|pp\.|pág\.|págs\.|pag\.|página|páginas|pagina|page|pages|s\.|seite)\s*(\d{1,4})(?:\s*[-–]\s*\d{1,4})?\s*$/i
+const PAGE = /[,\s]\s*(?:p\.|pp\.|pág\.|págs\.|pag\.|página|páginas|pagina|page|pages|s\.|seite|tr\.|trang)\s*(\d{1,4})(?:\s*[-–]\s*\d{1,4})?\s*$/i
 
 const trimChars = (s: string, chars: string): string => {
   let a = 0, b = s.length

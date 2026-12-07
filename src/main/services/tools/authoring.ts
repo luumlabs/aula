@@ -300,7 +300,7 @@ export function setCoursePlan(ctx: ToolContext): AgentTool {
           const t = a.string('title'); if (t !== undefined) p.title = t
           const sub = a.string('subject'); if (sub !== undefined) p.subject = sub
           const code = a.string('course_code', ['courseCode']); if (code !== undefined) p.courseCode = code
-          const lang = a.string('language'); if (lang !== undefined) p.language = lang
+          const lang = ctx.courseLanguage ?? a.string('language'); if (lang !== undefined) p.language = lang
           const el = a.string('exam_language', ['examLanguage']); if (el !== undefined) p.examLanguage = el
           const icon = a.string('icon'); if (icon !== undefined) p.icon = CourseIconCatalog.resolve(icon, p.subject, p.title)
           const hue = a.number('hue'); if (hue !== undefined && hue >= 0 && hue <= 1) p.hue = canonicalCourseHue(hue)

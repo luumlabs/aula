@@ -132,6 +132,27 @@ describe('DocumentAIJobs', () => {
     expect(prompt).toContain('Covers chapters 3 and 4')
   })
 
+  it('usa el idioma del curso al leer una fuente inglesa con la interfaz en inglés', async () => {
+    const store = getLibrary().openPack('exam-2-math112')!
+    const original = store.loadPack().language
+    store.updatePack((pack) => { pack.language = 'vi-VN' })
+    try {
+      script(() => 'Đường tròn đơn vị có bán kính bằng một (tr. 1).')
+      const result = await new Promise<DocumentAIUpdate>((resolve) => {
+        const jobs = new DocumentAIJobs((u) => { if (u.done) resolve(u) })
+        jobs.start({ ref: { kind: 'source', packId: store.id, sourceId: 'unit-3-notes' },
+          action: { type: 'ask', question: 'What is the unit circle?' }, language: 'en' })
+      })
+      expect(result.error).toBeUndefined()
+      expect(result.cited).toEqual([1])
+      expect(messageText(requests[0].messages.at(-1)!)).toContain('Hãy trả lời bằng tiếng Việt')
+      expect(messageText(requests[0].messages[0])).toContain('Reply in Vietnamese')
+      expect(messageText(requests[0].messages[0])).toContain('thiên kiến xác nhận (confirmation bias)')
+    } finally {
+      store.updatePack((pack) => { pack.language = original })
+    }
+  })
+
   it('un documento que no existe da un error, no una excepción', async () => {
     const u = await new Promise<DocumentAIUpdate>((ok) => {
       new DocumentAIJobs((x) => { if (x.done) ok(x) }).start({ ref: { kind: 'import', docId: 'nada' }, action: { type: 'summarizeDocument' }, language: 'es' })

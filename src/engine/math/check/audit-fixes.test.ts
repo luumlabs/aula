@@ -407,7 +407,7 @@ describe('AuditFixesTests', () => {
   // MARK: MC-19 y PQ-05 · palabras en los 12 idiomas
 
   it('undefined in every language of the app', () => {
-    const words = ['DNE', 'indefinido', 'no existe', 'undefined', 'does not exist', 'não existe', 'nao existe', 'indefinido',
+    const words = ['không xác định', 'không tồn tại', 'DNE', 'indefinido', 'no existe', 'undefined', 'does not exist', 'não existe', 'nao existe', 'indefinido',
       'indéfini', "n'existe pas", 'undefiniert', 'nicht definiert', 'indefinito', 'non esiste', 'не определено',
       'не существует', '无定义', '不存在', '未定義', '存在しない', '정의되지 않음', '존재하지 않음', 'غير معرّف',
       'غير معرف', 'अपरिभाषित', '«indefinido»', '“não existe”', ' Undefined. ', '「未定義」', 'No  existe']
@@ -425,13 +425,15 @@ describe('AuditFixesTests', () => {
       expect(AnswerChecker.checkSet(w, []).status, `«${w}»`).toBe('correct')
       expect(AnswerChecker.checkInterval(w, '∅').status, `«${w}»`).toBe('correct')
     }
-    for (const w of ['R', 'ℝ', 'todos los reales', 'all real numbers', 'todos os reais', 'tous les réels', 'alle reellen Zahlen',
+    for (const w of ['mọi số thực', 'R', 'ℝ', 'todos los reales', 'all real numbers', 'todos os reais', 'tous les réels', 'alle reellen Zahlen',
       'tutti i reali', 'все действительные числа', '全体实数', 'すべての実数', '모든 실수', 'جميع الأعداد الحقيقية', 'सभी वास्तविक संख्याएँ']) {
       expect(AnswerChecker.checkInterval(w, '(-inf, inf)').status, `«${w}»`).toBe('correct')
     }
-    for (const w of ['x = 1 o x = 2', 'x = 1 ou x = 2', 'x = 1 oder x = 2', 'x = 1 или x = 2', '1 et 2', '1 und 2', 'x = 1 或 x = 2', '1 または 2', '1 또는 2', '1 أو 2', '1 या 2']) {
+    for (const w of ['1 hoặc 2', '1 và 2', 'x = 1 o x = 2', 'x = 1 ou x = 2', 'x = 1 oder x = 2', 'x = 1 или x = 2', '1 et 2', '1 und 2', 'x = 1 或 x = 2', '1 または 2', '1 또는 2', '1 أو 2', '1 या 2']) {
       expect(AnswerChecker.checkSet(w, ['1', '2']).status, `«${w}»`).toBe('correct')
     }
+    expect(AnswerChecker.checkSet('vô nghiệm', []).status).toBe('correct')
+    expect(AnswerChecker.checkInterval('x > 1 và x < 2', '(1, 2)').status).toBe('correct')
     expect(AnswerChecker.checkSet('e, 2', ['e', '2']).status, '«e» es el número e, no «y»').toBe('correct')
     expect(AnswerChecker.checkInterval('(-inf, 1) ou (2, inf)', '(-inf, 1) U (2, inf)').status).toBe('correct')
     expect(AnswerChecker.checkInterval('x > 1 et x < 2', '(1, 2)').status).toBe('correct')

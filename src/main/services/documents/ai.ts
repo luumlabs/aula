@@ -2,6 +2,7 @@
 // resumir la página o el capítulo, explicar una selección, responder citando páginas, sacar tarjetas o ejercicios de una
 // selección y señalar lo que probablemente entra en el examen. Una sola llamada a la IA (sin herramientas) con el texto justo,
 // marcado por páginas «[p. N]» para que cite.
+import { CourseLanguages } from '@engine/base/language'
 import type { DocumentAIAction } from '@shared/documents'
 import { citedPages, parseCards } from '@shared/documents'
 import type { ImagePart } from '@shared/ai/types'
@@ -17,14 +18,15 @@ const LANGUAGE_NAMES: Record<string, string> = {
 /** «es» → «Spanish» (los prompts van en inglés, como en la app Swift). */
 export function languageName(code: string): string {
   const c = (code || 'en').toLowerCase()
-  return LANGUAGE_NAMES[c] ?? LANGUAGE_NAMES[c.split(/[-_]/)[0]] ?? 'the language of the question'
+  return LANGUAGE_NAMES[c] ?? LANGUAGE_NAMES[c.split(/[-_]/)[0]] ?? CourseLanguages.find(c)?.englishName ?? 'the language of the question'
 }
 
 const take = (s: string, n: number): string => Array.from(s).slice(0, n).join('')
 
 /** Prompt del sistema: Aula, en el idioma pedido, solo con el texto del documento y citando páginas. */
 export function documentAISystem(language: string): string {
-  return `You are **Aula**, the study companion inside the Aula app (your name is Aula). The student is reading a document in Aula's reader and asked you something about it. Reply in ${languageName(language)}. Be clear, concrete and well structured (short headings or bullets when useful). Math in LaTeX: inline $…$, display $$…$$.
+  const terminology = CourseLanguages.find(language)?.terminologyHint
+  return `You are **Aula**, the study companion inside the Aula app (your name is Aula). The student is reading a document in Aula's reader and asked you something about it. Reply in ${languageName(language)}.${terminology ? ' ' + terminology : ''} Be clear, concrete and well structured (short headings or bullets when useful). Math in LaTeX: inline $…$, display $$…$$.
 - Use ONLY the document text you are given (it is marked by pages as [p. N]). Cite pages as (p. N) right after each claim so the student can jump there.
 - If the text does not contain the answer, say so plainly; you may add general knowledge only if you flag it as "fuera del documento" (in the reply language).
 - Never invent quotes, page numbers or what the professor said.
@@ -104,7 +106,7 @@ export function documentAIPrompt(action: DocumentAIAction, doc: DocumentPages, e
     case 'cards':
       return `Document: «${title}», page ${action.page}. Make 3–6 flashcards (one idea each, question on the front, short answer on the back; $LaTeX$ for math) from this passage:\n\n«${take(action.selection, 4000)}»\n\nReply ONLY with a JSON array, no other text: [{"front": "…", "back": "…"}]`
     case 'practice':
-      return `Document: «${title}», page ${action.page}. Write 3 practice questions about this passage (one easy, one medium, one exam-like), each with its answer and a one-line explanation hidden under a «Solución» heading at the end:\n\n«${take(action.selection, 4000)}»`
+      return `Document: «${title}», page ${action.page}. Write 3 practice questions about this passage (one easy, one medium, one exam-like), each with its answer and a one-line explanation hidden under a solution heading in the reply language at the end:\n\n«${take(action.selection, 4000)}»`
     case 'examFocus': {
       let s = `Document: «${title}» (${count} pages). Which parts are most likely to be on the exam? Give a ranked list (5–10 items): what, why (definition, emphasized, formula, typical question…), and the page (p. N). Then 3 example exam questions.\n`
       if (examContext) s += `\nWhat we know about the exam:\n${examContext}\n`
@@ -139,9 +141,11 @@ export interface DocumentAIResult {
 export async function runDocumentAI(action: DocumentAIAction, doc: DocumentPages, opts: DocumentAIRunOptions): Promise<DocumentAIResult> {
   const images: ImagePart[] = opts.pageImage && actionWantsPageImage(action) && opts.model.capabilities.vision ? [{ mediaType: 'image/jpeg', base64: opts.pageImage }] : []
   let acc = ''
+  const terminology = CourseLanguages.find(opts.language)?.terminologyHint
+  const languageReminder = terminology ? '\n\n' + terminology : ''
   const res = await streamText(opts.model, {
     system: documentAISystem(opts.language),
-    prompt: documentAIPrompt(action, doc, opts.examContext),
+    prompt: documentAIPrompt(action, doc, opts.examContext) + languageReminder,
     images,
     temperature: 0.3,
     maxTokens: 2200,

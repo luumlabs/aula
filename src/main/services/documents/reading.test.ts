@@ -87,6 +87,8 @@ describe('DocumentDigest', () => {
 
 describe('Citas, tarjetas y claves', () => {
   it('lee las páginas citadas dentro del documento', () => {
+    expect(citedPages('Xem (tr. 3) và trang 7.', 10)).toEqual([3, 7])
+    expect(splitCitations('(tr. 3)', 10)).toEqual([{ text: '(tr. 3)', page: 3 }])
     expect(citedPages('Ver (p. 12) y pp. 3–4, también p. 7, 9 y [p. 50].', 20)).toEqual([3, 4, 7, 9, 12])
     expect(splitCitations('El vértice (p. 2) importa.', 4)).toEqual([{ text: 'El vértice ' }, { text: '(p. 2)', page: 2 }, { text: ' importa.' }])
   })

@@ -189,7 +189,7 @@ export function createCourseTool(env: ToolEnv): AgentTool {
     Schema.object([
       ['title', Schema.string('short course title, e.g. «Inglés · prueba del lunes»')], ['subject', Schema.string()], ['depth', Schema.string(undefined, ['quick', 'standard', 'deep'])],
       ['exam_title', Schema.string()], ['exam_date', Schema.string('ISO')], ['goal', Schema.string('what they want to achieve')], ['topics', Schema.string('syllabus / what the exam covers, as they said it')],
-      ['notes', Schema.string('format, allowed aids, preferences')], ['language', Schema.string("course language code (es, en…); default the app's")], ['search_platform', Schema.boolean()],
+      ['notes', Schema.string('format, allowed aids, preferences')], ['language', Schema.string('course language code (es, en, vi-VN…); omit to use the preferred course language')], ['search_platform', Schema.boolean()],
       ['platform_course', Schema.string('the course name/code as it appears on the platform')], ['focus', Schema.string('what to look for on the platform')], ['use_attachments', Schema.boolean('default true')]
     ], ['title']),
     async (a) => {

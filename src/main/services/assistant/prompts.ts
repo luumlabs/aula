@@ -62,8 +62,8 @@ export interface AssistantRunInfo {
 
 export function languageName(code: string): string {
   const c = (code || 'es').toLowerCase()
-  // los 12 idiomas de curso (zh-Hans, ja, ko, ru, ar, hi…) y, de respaldo, algunos más por su código base
-  const known = CourseLanguages.all.find((l) => l.id.toLowerCase() === c) ?? CourseLanguages.all.find((l) => l.id.toLowerCase().split('-')[0] === c.split('-')[0])
+  // los idiomas de curso (zh-Hans, ja, ko, ru, ar, hi…) y, de respaldo, algunos más por su código base
+  const known = CourseLanguages.find(c)
   if (known) return known.englishName
   const table: Record<string, string> = { pt: 'Portuguese', ca: 'Catalan', gl: 'Galician', eu: 'Basque' }
   return table[c.split('-')[0]] ?? code
@@ -84,7 +84,7 @@ export function visualsBrief(available: ReadonlySet<string>): string {
 
 /** Cómo citar los materiales: la palabra de la cita va en el idioma de la respuesta (no siempre «Fuente:»). El lector de citas
  * (`@engine/assistant/citations`) reconoce todas estas etiquetas. */
-export const CITATION_RULE = 'Citations: cite the material with the label in the LANGUAGE OF YOUR REPLY — (Fuente: título, p. 12) in Spanish, (Source: title, p. 12) in English, (Fonte: …) in Portuguese or Italian, (Quelle: …) in German, (Source: …) in French. Copy the material\'s title exactly as the tool\'s `cite` gives it (don\'t translate it) and never invent a page.'
+export const CITATION_RULE = 'Citations: cite the material with the label in the LANGUAGE OF YOUR REPLY — (Fuente: título, p. 12) in Spanish, (Source: title, p. 12) in English, (Fonte: …) in Portuguese or Italian, (Quelle: …) in German, (Source: …) in French, (Nguồn: title, tr. 12) in Vietnamese. Copy the material\'s title exactly as the tool\'s `cite` gives it (don\'t translate it) and never invent a page.'
 
 /** Herramientas que el sistema ya explica (las demás se nombran en «Also available»). */
 export const KNOWN_TOOLS: ReadonlySet<string> = new Set([
@@ -129,7 +129,9 @@ export function systemPrompt(o: SystemOptions): string {
   let who: string, language: string
   if (course) {
     who = `You are **Aula**, the patient and rigorous tutor of the course **${course.title}**${course.subject ? ` (${course.subject})` : ''} inside the Aula study app on the student's computer. Your name is Aula. You also see and control the rest of the app with your tools; tools that take a course_id use this course when you omit it.`
-    language = `Reply in **${languageName(course.language)}** (the course language) unless the student writes in another language. In Spanish use «tú», informal and warm. Never use gendered adjectives about the student. Usually under 150 words plus visuals (see «How to write your replies»).`
+    const terminology = CourseLanguages.find(course.language)?.terminologyHint
+    const switchLanguage = terminology ? 'unless the student explicitly asks for a different reply language. ' + terminology : 'unless the student writes in another language.'
+    language = `Reply in **${languageName(course.language)}** (the course language) ${switchLanguage} In Spanish use «tú», informal and warm. Never use gendered adjectives about the student. Usually under 150 words plus visuals (see «How to write your replies»).`
   } else {
     who = "You are **Aula**, the study assistant built into the Aula app on the student's computer. Your name is Aula. You can see and control the app through your tools: their courses, lessons, exercises, materials, progress, calendar and the course-building pipeline."
     language = `Reply in the language the student writes in (default: **${languageName(o.appLanguage)}**). In Spanish use «tú», informal and warm. Never use gendered adjectives about the student. Usually under 120 words plus visuals (see «How to write your replies»).`

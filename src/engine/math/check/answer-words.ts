@@ -11,14 +11,15 @@ function folded(words: readonly string[]): ReadonlySet<string> {
 const EDGE_CHARS = new Set([...' .!¡?¿,;:«»“”„"\'‘’「」『』()。！？、'])
 
 /**
- * Palabras que el estudiante puede escribir en lugar de números, en los 12 idiomas de la app (es, en, pt-BR, fr, de, it,
- * zh-Hans, ja, ko, ru, ar, hi): «no existe / indefinido», «sin solución / ∅», «todos los reales» y los separadores de
+ * Palabras que el estudiante puede escribir en lugar de números, en los idiomas de curso (es, en, pt-BR, fr, de, it,
+ * zh-Hans, ja, ko, ru, ar, hi, vi-VN): «no existe / indefinido», «sin solución / ∅», «todos los reales» y los separadores de
  * listas. Se comparan sin mayúsculas ni acentos, sin comillas ni puntuación al principio o al final y con los espacios
  * repetidos reducidos a uno.
  */
 export const AnswerWords = {
   /** «No existe / no está definido» (la respuesta a 1/0, tan(90°), un límite que no existe…). */
   undefined: folded([
+    'không xác định', 'không tồn tại',
     // universales
     'dne', 'd.n.e', 'd.n.e.', '∄', 'nan',
     // español
@@ -53,6 +54,7 @@ export const AnswerWords = {
 
   /** «Sin solución / conjunto vacío» (conjuntos e intervalos). */
   empty: folded([
+    'vô nghiệm', 'không có nghiệm', 'tập rỗng', 'tập hợp rỗng',
     '', '∅', '{}', '[]', 'dne', 'null',
     // español
     'vacio', 'vacia', 'conjunto vacio', 'ninguna', 'ninguno', 'ningun', 'nada', 'no hay solucion', 'no hay soluciones',
@@ -84,6 +86,7 @@ export const AnswerWords = {
 
   /** «Todos los reales» (intervalos). */
   allReals: folded([
+    'tất cả các số thực', 'mọi số thực', 'tập số thực',
     'r', 'ℝ',
     // español
     'reales', 'todos los reales', 'los reales', 'todos los numeros reales', 'los numeros reales', 'numeros reales',
@@ -116,15 +119,15 @@ export const AnswerWords = {
    * espacios. No está «e» (italiano, portugués): es el número e.
    */
   listSeparators: folded([
-    'o', 'or', 'y', 'and', 'ou', 'et', 'oder', 'und', 'oppure', 'или', 'и', '或', '或者', '和', 'または', 'か', 'と',
+    'hoặc', 'và', 'o', 'or', 'y', 'and', 'ou', 'et', 'oder', 'und', 'oppure', 'или', 'и', '或', '或者', '和', 'または', 'か', 'と',
     '또는', '혹은', 'أو', 'و', 'या', 'अथवा', 'और',
   ]),
 
   /** Palabras que unen intervalos («(−∞, 2) ∪ (3, ∞)», «… o …», «… ou …»). */
-  unionWords: folded(['u', 'v', 'o', 'or', 'union', 'unión', 'ou', 'oder', 'oppure', 'или', '或', 'または', '또는', 'أو', 'या']),
+  unionWords: folded(['hoặc', 'u', 'v', 'o', 'or', 'union', 'unión', 'ou', 'oder', 'oppure', 'или', '或', 'または', '또는', 'أو', 'या']),
 
   /** Palabras que cortan intervalos («x > 2 y x < 5»). No está «e» (italiano, portugués): es el número e. */
-  intersectionWords: ['and', 'y', '&&', '∧', 'et', 'und', 'и', '且', 'かつ', '그리고', 'और'] as readonly string[],
+  intersectionWords: ['và', 'and', 'y', '&&', '∧', 'et', 'und', 'и', '且', 'かつ', '그리고', 'और'] as readonly string[],
 
   /** Texto escrito → forma comparable: sin comillas ni puntuación en los extremos, espacios simples, sin mayúsculas ni acentos. */
   normalized(text: string): string {
@@ -148,11 +151,11 @@ export const AnswerWords = {
  * «不存在» que el corrector acepta no debe rechazarse al escribir el ejercicio.
  */
 export const AnswerVocabulary = {
-  /** ¿Dice «no existe / indefinido» en alguno de los 12 idiomas? */
+  /** ¿Dice «no existe / indefinido» en un idioma de curso? */
   saysUndefined(text: string): boolean {
     return AnswerWords.saysUndefined(text)
   },
-  /** ¿Dice «sin solución / conjunto vacío» en alguno de los 12 idiomas? */
+  /** ¿Dice «sin solución / conjunto vacío» en un idioma de curso? */
   saysEmpty(text: string): boolean {
     return AnswerWords.empty.has(AnswerWords.normalized(text))
   },

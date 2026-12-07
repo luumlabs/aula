@@ -337,6 +337,18 @@ describe('herramientas', () => {
     }
   })
 
+  it('el tutor vietnamita mantiene el idioma con material y preguntas en inglés', () => {
+    const course = makePack({ id: 'psych', title: 'Psychology', language: 'vi-VN' })
+    for (const compact of [true, false]) {
+      const sys = systemPrompt({ appLanguage: 'en', course, compact })
+      expect(sys).toContain('Reply in **Vietnamese** (the course language) unless the student explicitly asks')
+      expect(sys).toContain('thiên kiến xác nhận (confirmation bias)')
+    }
+    const citation = '(Nguồn: Principles of Psychology, tr. 12)'
+    expect(extractCitations(citation)).toEqual([{ title: 'Principles of Psychology', page: 12 }])
+    expect(linkCitations(citation)).toContain('aula-cita://abrir?t=Principles%20of%20Psychology&p=12')
+  })
+
   it('las reglas: una pregunta se responde primero (las tarjetas son un extra), citas en el idioma de la respuesta y lo ajeno se redirige', () => {
     for (const course of [undefined, makePack({ id: 'historia', title: 'La Transición', language: 'en' })]) {
       const sys = systemPrompt({ appLanguage: 'en', course })

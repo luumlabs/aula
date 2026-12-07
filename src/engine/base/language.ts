@@ -40,6 +40,8 @@ export interface CourseLanguage {
   englishName: string
   /** Se escribe de derecha a izquierda. */
   isRTL: boolean
+  /** Guidance for studying from academic sources in another language. */
+  terminologyHint?: string
   /** Título del primer «Pruébalo» de una lección y del segundo («Ponte a prueba»), en el idioma del curso. */
   tryIt: string
   checkYourself: string
@@ -57,6 +59,8 @@ const ALL: CourseLanguage[] = [
   { id: 'ko', nativeName: '한국어', englishName: 'Korean', isRTL: false, tryIt: '직접 해 보기', checkYourself: '실력 점검' },
   { id: 'ru', nativeName: 'Русский', englishName: 'Russian', isRTL: false, tryIt: 'Попробуй сам', checkYourself: 'Проверь себя' },
   { id: 'ar', nativeName: 'العربية', englishName: 'Arabic', isRTL: true, tryIt: 'جرّب بنفسك', checkYourself: 'اختبر نفسك' },
+  { id: 'vi-VN', nativeName: 'Tiếng Việt', englishName: 'Vietnamese', isRTL: false, tryIt: 'Thử sức', checkYourself: 'Tự kiểm tra',
+    terminologyHint: 'Hãy trả lời bằng tiếng Việt tự nhiên, kể cả khi câu hỏi và tài liệu đều bằng tiếng Anh. Khi giải thích một thuật ngữ học thuật lần đầu, có thể ghi tên tiếng Anh trong ngoặc, ví dụ: thiên kiến xác nhận (confirmation bias).' },
   { id: 'hi', nativeName: 'हिन्दी', englishName: 'Hindi', isRTL: false, tryIt: 'ख़ुद करके देखें', checkYourself: 'ख़ुद को परखें' }
 ]
 
@@ -73,12 +77,13 @@ const COURSE_WORDS: Record<string, { exam: string; problems: string; section: st
   ko: { exam: '시험', problems: '문제', section: '섹션' },
   ru: { exam: 'Экзамен', problems: 'Задачи', section: 'Раздел' },
   ar: { exam: 'الامتحان', problems: 'مسائل', section: 'القسم' },
+  'vi-VN': { exam: 'Bài kiểm tra', problems: 'Bài tập', section: 'Phần' },
   hi: { exam: 'परीक्षा', problems: 'प्रश्न', section: 'खंड' }
 }
 
 export const CourseLanguages = {
   all: ALL as readonly CourseLanguage[],
-  /** El idioma de un código («es-MX» → Español, «pt» → Português, «zh» → 简体中文). undefined si no es uno de los 12. */
+  /** El idioma de un código («es-MX» → Español, «pt» → Português, «zh» → 简体中文). undefined si no es un idioma admitido. */
   find(code: string): CourseLanguage | undefined {
     const c = code.replace(/_/g, '-').toLowerCase()
     const exact = ALL.find((l) => l.id.toLowerCase() === c)
@@ -87,11 +92,11 @@ export const CourseLanguages = {
     const base = c.split('-')[0]
     return ALL.find((l) => l.id.toLowerCase().split('-')[0] === base)
   },
-  /** Idioma de un curso por su código; si no es uno de los 12, español. */
+  /** Idioma de un curso por su código; si no es un idioma admitido, español. */
   of(code: string | null | undefined): CourseLanguage {
     return (code ? CourseLanguages.find(code) : undefined) ?? ALL[0]
   },
-  /** El primero de los idiomas preferidos que sea uno de los 12; si no, español. */
+  /** El primero de los idiomas preferidos que sea un idioma admitido; si no, español. */
   preferred(preferredLanguages: readonly string[]): CourseLanguage {
     for (const l of preferredLanguages) {
       const found = CourseLanguages.find(l)
