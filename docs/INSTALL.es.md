@@ -6,7 +6,7 @@ Descarga el archivo de tu sistema desde la [última versión](https://github.com
 
 | Sistema | Archivo | La primera vez |
 | --- | --- | --- |
-| macOS 13 o posterior (Apple Silicon e Intel) | `Aula-<versión>-mac.dmg` | Abre el .dmg, arrastra Aula a *Aplicaciones* y ábrela. Desde la 0.2.6 Aula va firmada con un Developer ID de Apple y notarizada, así que macOS la abre sin pasos extra. Si sustituyes Aula 0.2.5 o anterior, macOS te pide una vez la contraseña de tu Mac para «Aula Safe Storage» (mira [Actualizaciones](#actualizaciones)). |
+| macOS 13 o posterior (Apple Silicon e Intel) | `Aula-<versión>-mac.dmg` | Abre el .dmg, arrastra Aula a *Aplicaciones* y ábrela. Desde la 0.2.6 Aula va firmada con un Developer ID de Apple y notarizada. macOS identifica al desarrollador. La primera vez puede pedirte que confirmes que quieres abrir una app descargada de internet. Si sustituyes Aula 0.2.5 o anterior, macOS te pide una vez la contraseña de tu Mac para «Aula Safe Storage» (mira [Actualizaciones](#actualizaciones)). |
 | Windows 10 y 11 (x64 y ARM, un solo instalador) | `Aula-Setup-<versión>.exe` | Ejecuta el instalador (no pide permisos de administrador). Si aparece SmartScreen, pulsa *Más información → Ejecutar de todas formas*. En Windows, Aula aún no está firmada. |
 | Linux x64 | `Aula-<versión>-linux-x86_64.AppImage` o `Aula-<versión>-linux-amd64.deb` | AppImage: hazla ejecutable (`chmod +x Aula-*.AppImage`) y ábrela. Debian o Ubuntu: `sudo apt install ./Aula-<versión>-linux-amd64.deb`. |
 | Linux ARM64 | `Aula-<versión>-linux-arm64.AppImage` | Hazla ejecutable (`chmod +x`) y ábrela. |
@@ -44,9 +44,9 @@ pueda usar «Aula Safe Storage», donde se guardan tus claves y tus sesiones de 
 
 | Problema | Qué hacer |
 |---|---|
-| macOS no puede verificar al desarrollador, o no aparece *Abrir* | Descarga el último `Aula-<versión>-mac.dmg`: desde la 0.2.6 Aula está notarizada y se abre sin más. Hasta la 0.2.5 no lo estaba: en macOS 15 o posterior, intenta abrir Aula una vez, ve a *Ajustes del Sistema → Privacidad y seguridad* y pulsa *Abrir igualmente*; en macOS 13 y 14, haz clic derecho en Aula y elige *Abrir*. |
+| macOS no puede verificar al desarrollador | Abre la [última versión oficial](https://github.com/luumlabs/aula/releases/latest) y descarga el DMG cuyo número coincide con el título de la página. El DMG 0.2.5 se conserva para las actualizaciones automáticas de copias antiguas. |
 | *Aula no puede abrir el llavero* en la barra lateral (Mac) | Normalmente es que elegiste *Denegar* cuando macOS preguntó por «Aula Safe Storage». No se pierde nada: tus claves guardadas quedan bloqueadas hasta que lo permitas. Pulsa el aviso y luego *Reabrir Aula*; cuando macOS vuelva a preguntar, escribe la contraseña de tu Mac y elige *Permitir siempre*. |
-| macOS dice que la app está dañada | Mueve Aula a *Aplicaciones* e inténtalo otra vez. Si sigue sin abrir, ejecuta `xattr -dr com.apple.quarantine /Applications/Aula.app` en el Terminal. |
+| macOS dice que la app está dañada | Descarta esa descarga y vuelve a descargar el DMG de la versión actual desde GitHub. Si vuelve a aparecer el aviso, [abre una incidencia](https://github.com/luumlabs/aula/issues/new/choose) con la versión de macOS, el nombre del archivo y el mensaje exacto. |
 | macOS no instala una actualización | Comprueba que Aula está en *Aplicaciones* y no en *Descargas* ni abierta desde el .dmg. *Ajustes → Acerca de* explica qué pasó y te deja reintentarlo o descargar la actualización. |
 | La AppImage no arranca | Hazla ejecutable (`chmod +x`). Necesita FUSE 2: `sudo apt install libfuse2` (en Ubuntu 24.04 y posteriores, `libfuse2t64`). |
 | Ubuntu 23.10 o posterior, con la AppImage | Ubuntu restringe los espacios de nombres de usuario que necesita el aislamiento (*sandbox*) de Chromium, así que la AppImage arranca con ese aislamiento apagado. Aula funciona igual, pero las páginas que abre (tu plataforma de estudio, por ejemplo) quedan menos aisladas. En x64, mejor instala el `.deb`: mantiene el aislamiento porque instala el perfil de AppArmor que Ubuntu necesita. |

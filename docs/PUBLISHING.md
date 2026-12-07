@@ -102,7 +102,7 @@ A failed *automatic* check (e.g. offline) stays silent.
    ```
    (An `## Install` / `## Instalar` section is dropped inside the app.) End each language with a **Source code** line —
    the AGPL asks for clear directions to the source next to the installers (see `docs/release-notes/0.1.0.md`): the
-   *Source code* archives of the release (tag `v<version>`) are the exact source of its installers. Then point
+   *Source code* archives of the release (tag `v<version>`) are the exact source of its installers. Link the current version’s Mac DMG directly in the Install section so first-time users can pick it from the two Mac versions in the release assets. Then point
    `electron-builder.yml → releaseInfo` at it (`releaseName`, `releaseNotesFile`): electron-builder copies the notes
    into every `latest*.yml`.
 4. **Checks**:

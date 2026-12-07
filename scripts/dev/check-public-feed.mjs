@@ -45,7 +45,7 @@ const targets = [
     ['darwin', arch, null, bridge ? BRIDGE_VERSION : target],
     ...(bridge ? [['darwin', arch, 'developer-id', target]] : [])
   ]),
-  ['win32', 'x64', null, target], ['linux', 'x64', null, target], ['linux', 'arm64', null, target]
+  ...['win32', 'linux'].flatMap(platform => ['x64', 'arm64'].map(arch => [platform, arch, null, target]))
 ]
 for (const [platform, arch, channel, wanted] of targets) {
   process.env.TEST_UPDATER_ARCH = arch
