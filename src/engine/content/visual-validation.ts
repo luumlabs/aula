@@ -14,6 +14,7 @@ import { assetCredit, assetNeedsCredit, captionHasCredit } from './asset-meta'
 import { buildMolecule, ELEMENT_SYMBOLS } from './molecules'
 import { SimulationEngine } from './simulation'
 import { latexIssues, texProblems } from './tex'
+import { checkDrawing } from './drawing-validation'
 import { checkLabeledSteps } from './labeled-steps'
 import { checkMapCountries, mapQuizNames } from './map-validation'
 
@@ -275,7 +276,14 @@ export function checkSimulation(_v: ContentValidator, s: SimulationBlock, path: 
   pl.points.forEach((pt, i) => { expr(pt.x, `${path}.plot.points[${i}]`, []); expr(pt.y, `${path}.plot.points[${i}]`, []) })
   if (pl.xMin !== undefined && pl.xMax !== undefined && pl.xMin >= pl.xMax) out.push(issue('error', path + '.plot', 'xMin debe ser menor que xMax.'))
   if (pl.yMin !== undefined && pl.yMax !== undefined && pl.yMin >= pl.yMax) out.push(issue('error', path + '.plot', 'yMin debe ser menor que yMax.'))
-  if (!pl.curves.length && !s.objects.length) out.push(issue('error', path, 'La simulación no dibuja nada: añade curvas a `plot` u `objects`.'))
+  if (s.scene) {
+    if (s.scene.params?.length || s.scene.time || s.scene.steps?.length) {
+      out.push(issue('error', path + '.scene', 'La escena usa los deslizadores y el reloj de la simulación. Define params y time en la simulación y quita los pasos del dibujo.'))
+    }
+    const drawing = { ...s.scene, params: s.params, time: s.time, steps: undefined }
+    out.push(...checkDrawing(drawing, path + '.scene', false, engine))
+  }
+  if (!s.scene && !pl.curves.length && !s.objects.length) out.push(issue('error', path, 'La simulación no dibuja nada: añade curvas a `plot` u `objects`.'))
   if (!s.time && s.objects.some((o) => o.trail)) out.push(issue('warning', path + '.objects', '`trail` necesita un reloj (`time`).'))
   if ((pl.xMin === undefined || pl.xMax === undefined) && s.objects.length) out.push(issue('info', path + '.plot', 'Fija xMin/xMax/yMin/yMax para que los ejes no cambien al mover los deslizadores.'))
   s.formulas.forEach((f, i) => out.push(...texProblems(f.tex, `${path}.formulas[${i}].tex`)))

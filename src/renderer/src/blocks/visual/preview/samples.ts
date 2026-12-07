@@ -214,7 +214,17 @@ const raw: Record<string, unknown[]> = {
     { id: 's-wave', type: 'simulation', preset: 'wave' },
     { id: 's-pop', type: 'simulation', preset: 'population' },
     { id: 's-decay', type: 'simulation', preset: 'decay' },
-    { id: 's-spring', type: 'simulation', preset: 'spring' }
+    { id: 's-spring', type: 'simulation', preset: 'spring' },
+    {
+      id: 's-cart', type: 'simulation', title: 'El coche a velocidad constante',
+      params: [{ name: 'v', label: 'Velocidad', min: 0, max: 4, step: 1, value: 2, unit: 'm/s' }],
+      time: { name: 't', label: 'Tiempo', unit: 's', min: '0', max: '3' },
+      derived: [{ name: 'd', expr: 'v*t', label: 'Distancia recorrida', unit: 'm' }],
+      scene: { width: 360, height: 125, title: 'Coche que se desplaza sobre una pista recta', items: [
+        { kind: 'object', object: 'ground', x: 180, y: 92, w: 320 },
+        { kind: 'object', object: 'car', id: 'car', name: 'Coche', x: 54, y: 70, w: 52, fill: 'blue', motion: { dx: '20*d' } }
+      ] }
+    }
   ],
   map: [
     {

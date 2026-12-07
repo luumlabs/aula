@@ -67,6 +67,8 @@ En una lección de geometría, al mover un punto con el deslizador puedes ver c�
   <img src="media/screenshots/point-measurements.png" width="590" alt="El punto B se ha desplazado. La distancia AB mide 84,85 y el ángulo BAC mide 45°.">
 </p>
 
+Una simulación de física puede mostrar un dibujo que usa el mismo reloj que sus ecuaciones. En el ejemplo del coche a velocidad constante, cambiar la velocidad o el tiempo desplaza el coche y actualiza la distancia recorrida.
+
 ## Práctica
 
 Aula corrige ella misma la mayoría de las respuestas, sin preguntar a la IA. Su motor matemático entiende fracciones,

@@ -7,6 +7,9 @@ import { useTranslation } from 'react-i18next'
 import { Button, Icon, cx, useTheme } from '@renderer/design'
 import { useAmbient } from '@renderer/design/ambient'
 import type { BlockOf } from '@shared/schema/blocks'
+import type { DrawingBlock } from '@shared/schema/common'
+import { canvasSize, drawingShapes, resolveFrame } from '@engine/drawing'
+import { DrawingCanvas } from './shared/DrawingCanvas'
 import type { SimParam } from '@shared/schema/visual'
 import { RichText } from '@renderer/lib/RichText'
 import { Tex } from '@renderer/tools/shared/Tex'
@@ -101,6 +104,8 @@ export default function SimulationBlock({ block, ctx }: BlockProps<BlockOf<'simu
   const plotH = Math.round(Math.min(ctx.mode === 'chat' ? 300 : 440, Math.max(200, width * ratio)))
   const shown = b.derived.filter((d) => d.show)
   const wide = width >= 640
+  const plot = b.plot
+  const showPlot = !b.scene || !!(b.objects.length || plot.curves.length || plot.regions.length || plot.lines.length || plot.points.length || plot.labels.length)
 
   return (
     <section className="flex flex-col gap-3.5" style={ink} aria-label={b.title ?? t('sim.eyebrow')}>
@@ -122,17 +127,21 @@ export default function SimulationBlock({ block, ctx }: BlockProps<BlockOf<'simu
         </div>
       )}
       <div ref={box} className={cx(canvasWell, 'bg-surface')}>
-        {size.width > 0 && b.preset && hasScene(b.preset, env) && (
+        {size.width > 0 && b.scene && (
+          <SimulationDrawing scene={b.scene} engine={engine} env={env} width={size.width} seed={block.id}
+            label={b.scene.title || b.scene.caption || t('drawing')} askParts={interactive && (ctx.inPrompt ? 'visible' : true)} />
+        )}
+        {size.width > 0 && !b.scene && b.preset && hasScene(b.preset, env) && (
           <div className="px-3 pt-3 border-b-[0.5px] border-line-soft">
             <PresetScene preset={b.preset} env={env} width={width - 24} />
           </div>
         )}
-        {size.width > 0 && (
+        {size.width > 0 && showPlot && (
           <div className="px-1 pt-2 pb-1">
             <SimPlot engine={engine} spec={b.plot} env={env} objects={objects} range={range} width={width - 8} height={plotH} sweepX={timePlot && started ? now : undefined} decimalSep={sep} />
           </div>
         )}
-        <Legend spec={b.plot} />
+        {showPlot && <Legend spec={b.plot} />}
       </div>
       {tm && bounds && (
         <Clock
@@ -221,6 +230,24 @@ export default function SimulationBlock({ block, ctx }: BlockProps<BlockOf<'simu
       )}
       <Caption text={b.caption} />
     </section>
+  )
+}
+
+function SimulationDrawing({ scene, engine, env, width, seed, label, askParts }: {
+  scene: DrawingBlock; engine: SimulationEngine; env: Env; width: number; seed: string; label: string; askParts: boolean | 'visible'
+}) {
+  const { W, H } = canvasSize(scene.width, scene.height)
+  const pixelWidth = Math.min(width, 400 * W / H)
+  const shapes = useMemo(() => drawingShapes(scene.items), [scene.items])
+  const frame = resolveFrame(scene.items, shapes, engine, env)
+  return (
+    <figure className="m-0">
+      <div className="relative mx-auto" style={{ width: pixelWidth, aspectRatio: W / H }}>
+        <DrawingCanvas items={scene.items} W={W} H={H} pixelWidth={pixelWidth} frame={frame} hand={scene.style === 'hand'}
+          animate={false} seed={seed} askParts={askParts} label={label} />
+      </div>
+      {scene.caption && <figcaption className="px-3 pb-2 t-caption text-text2"><RichText text={scene.caption} inline /></figcaption>}
+    </figure>
   )
 }
 

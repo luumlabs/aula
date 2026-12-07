@@ -66,6 +66,8 @@ In a geometry lesson, moving a point with a slider can update both its distance 
   <img src="media/screenshots/point-measurements.png" width="590" alt="Point B has moved. The distance AB reads 84.85 and the angle BAC reads 45°.">
 </p>
 
+A physics simulation can show a drawing driven by the same clock as its equations. In the constant-speed car example, changing speed or time moves the car and updates the distance traveled.
+
 ## Practice
 
 Aula grades most answers itself, without asking the AI. Its math engine understands fractions, radicals, π and

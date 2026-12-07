@@ -566,6 +566,8 @@ export interface SimulationBlock {
   title?: string
   intro?: string
   preset?: string
+  /** Drawing animated by the parent simulation model. */
+  scene?: DrawingBlock
   params: SimParam[]
   constants: SimConstant[]
   derived: SimDerived[]
@@ -652,6 +654,7 @@ export function decodeSimulation(raw: unknown, d = 0): SimulationBlock | undefin
   const presetRaw = flexStr(c, 'preset')
   const self: SimulationBlock = prune({
     title: str(c, 'title'), intro: str(c, 'intro'), preset: presetRaw === undefined ? undefined : SimulationPresets.canonical(presetRaw),
+    scene: nested(c, 'scene', decodeDrawing, d),
     params: list(c, 'params', decodeSimParam, d).slice(0, 12), constants: list(c, 'constants', decodeSimConstant, d).slice(0, 30),
     derived: list(c, 'derived', decodeSimDerived, d).slice(0, 30), time: nested(c, 'time', decodeSimTime, d),
     plot: nested(c, 'plot', decodePlotSpec, d) ?? makePlotSpec(), objects: list(c, 'objects', decodeSimObject, d).slice(0, 60),
@@ -684,6 +687,7 @@ export function mergeSimulation(base: SimulationBlock, o: SimulationBlock): Simu
   r.params = byName(r.params, o.params)
   r.constants = byName(r.constants, o.constants)
   r.derived = byName(r.derived, o.derived)
+  if (o.scene) r.scene = o.scene
   if (o.time) r.time = o.time
   const p = o.plot
   if (p.curves.length || p.points.length || p.lines.length || p.xMin !== undefined || p.yMin !== undefined || p.title !== undefined) r.plot = p
@@ -695,6 +699,7 @@ export function mergeSimulation(base: SimulationBlock, o: SimulationBlock): Simu
 
 export function encodeSimulation(v: SimulationBlock): JSONObject {
   const out = pickKeys(v, ['title', 'intro', 'preset'])
+  if (v.scene) out.scene = encodeDrawing(v.scene)
   out.params = v.params.map(encodeSimParam)
   out.constants = v.constants.map(encodeSimConstant)
   out.derived = v.derived.map(encodeSimDerived)

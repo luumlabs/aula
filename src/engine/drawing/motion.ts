@@ -79,7 +79,7 @@ const isIdentity = (fr: ItemFrame): boolean => Math.abs(fr.dx) < 1e-9 && Math.ab
  * viajan por el contorno (ya movido) de un elemento que no viaja a su vez. Un valor que no se puede calcular deja el
  * elemento quieto en ese fotograma.
  */
-export function resolveFrame(items: readonly DrawItem[], shapes: readonly DrawShape[], engine: SimulationEngine, env: Env): Array<ItemFrame | undefined> {
+export function resolveFrame(items: readonly DrawItem[], shapes: readonly DrawShape[], engine: Pick<SimulationEngine, 'value'>, env: Env): Array<ItemFrame | undefined> {
   const n = Math.min(items.length, shapes.length)
   const frames: Array<ItemFrame | undefined> = new Array(n).fill(undefined)
   const value = (text: string | undefined, def: number): number | undefined => (text === undefined ? def : engine.value(text, env))
