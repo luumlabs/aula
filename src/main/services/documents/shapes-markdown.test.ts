@@ -12,6 +12,13 @@ const diagram = (raw: Record<string, unknown>): BlockOf<'diagram'> => {
 }
 
 describe('formas en Markdown', () => {
+  it('exporta las etiquetas y sus miembros además de las flechas entre grupos', () => {
+    const d = diagram({ nodes: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }], edges: [{ from: 'a', to: 'b' }], nodeGroups: [{ label: 'Entrada', nodes: ['a'] }, { label: 'Salida', nodes: ['b'] }] })
+    const text = block(d, { plan: {} as DocumentPlan, folder: '', lang: 'es', asset: () => undefined })[0]
+    expect(text).toContain('**Entrada** — A')
+    expect(text).toContain('**Salida** — B')
+    expect(text).toContain('A → B')
+  })
   it('Venn región por región', () => {
     const d = diagram({
       form: 'venn',

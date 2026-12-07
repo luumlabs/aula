@@ -109,6 +109,7 @@ export type DiagramKind = (typeof DIAGRAM_KINDS)[number]
 export const DIAGRAM_SHAPES = ['box', 'round', 'diamond', 'circle', 'note'] as const
 export type DiagramShape = (typeof DIAGRAM_SHAPES)[number]
 export interface DiagramNode { id: string; label: string; shape: DiagramShape; color?: string; detail?: string }
+export interface DiagramNodeGroup { label: string; nodes: string[] }
 export interface DiagramEdge { from: string; to: string; label?: string; dashed: boolean; arrow: boolean }
 /** Paso de un proceso animado: resalta nodos y flechas y explica qué pasa. */
 export interface DiagramStep {
@@ -130,6 +131,7 @@ export interface DiagramBlock {
   /** "lr" (izquierda→derecha) | "tb" (arriba→abajo) */
   direction: string
   nodes: DiagramNode[]
+  nodeGroups?: DiagramNodeGroup[]
   edges: DiagramEdge[]
   caption?: string
   /** Pasos animados (opcional). */
@@ -352,6 +354,10 @@ function decodeDiagramNode(raw: unknown): DiagramNode | undefined {
   const id = flexStr(raw, 'id') ?? IDs.short(4)
   return prune({ id, label: flexStr(raw, 'label') ?? id, shape: lowerEnum(raw, 'shape', DIAGRAM_SHAPES, 'box'), color: str(raw, 'color'), detail: str(raw, 'detail') })
 }
+function decodeDiagramNodeGroup(raw: unknown): DiagramNodeGroup | undefined {
+  if (!isObj(raw)) return undefined
+  return { label: str(raw, 'label') ?? '', nodes: strings(raw, 'nodes') }
+}
 function decodeDiagramEdge(raw: unknown): DiagramEdge | undefined {
   if (!isObj(raw)) return undefined
   return prune({ from: flexStr(raw, 'from') ?? '', to: flexStr(raw, 'to') ?? '', label: str(raw, 'label'), dashed: bool(raw, 'dashed') ?? false, arrow: bool(raw, 'arrow') ?? true })
@@ -451,6 +457,7 @@ function decodeBody(type: string, rawType: string, c: Obj, d: number): BlockBody
     case 'diagram': {
       const form = diagramForm(c, rawType)
       const nodes = list(c, 'nodes', decodeDiagramNode, d)
+      const groups = list(c, 'nodeGroups', decodeDiagramNodeGroup, d)
       const edges = list(c, 'edges', decodeDiagramEdge, d)
       // Se guardan las flechas de la cronología para que el flujo también se vea en versiones anteriores.
       if (form === 'timeline' && !edges.length) {
@@ -458,7 +465,7 @@ function decodeBody(type: string, rawType: string, c: Obj, d: number): BlockBody
       }
       return prune({
         type, kind: form ? FORM_BASE[form] : lowerEnum(c, 'kind', DIAGRAM_KINDS, 'flow'), form, build: bool(c, 'build') === true ? true : undefined, title: str(c, 'title'), direction: normalizeDiagramDirection(str(c, 'direction')),
-        nodes, edges, caption: str(c, 'caption'),
+        nodes, edges, nodeGroups: groups.length ? groups : undefined, caption: str(c, 'caption'),
         steps: list(c, 'steps', decodeDiagramStep, d).slice(0, 60)
       })
     }
@@ -597,6 +604,7 @@ function encodeBody(b: BlockBody): JSONObject {
       if (b.build) out.build = true
       out.nodes = b.nodes.map((n) => pickKeys(n, ['id', 'label', 'shape', 'color', 'detail']))
       out.edges = b.edges.map((e) => pickKeys(e, ['from', 'to', 'label', 'dashed', 'arrow']))
+      if (b.nodeGroups?.length) out.nodeGroups = b.nodeGroups.map(group => ({ label: group.label, nodes: [...group.nodes] }))
       put(out, 'caption', b.caption)
       if (b.steps.length) out.steps = b.steps.map(encodeDiagramStep)
       return out

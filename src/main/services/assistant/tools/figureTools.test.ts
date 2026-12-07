@@ -94,6 +94,8 @@ describe('block_reference del chat y del tutor', () => {
     const ref = blockReferenceFor('diagram')!
     expect(ref.schema[0]).toContain('"type":"diagram"')
     expect(ref.schema[0]).toContain('"form"')
+    expect(ref.schema[0]).toContain('"nodeGroups"')
+    expect(ref.reference).toContain('"label":"Client","nodes":["browser","cache"]')
     expect(ref.reference).toContain('"form":"pyramid"')
   })
 
