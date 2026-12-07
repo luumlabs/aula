@@ -187,6 +187,7 @@ OpenCode también funciona, si está instalado y con la sesión iniciada. Más d
   sin conexión.
 - Sin cuenta, sin anuncios y sin analíticas. Aula no recoge datos de uso.
 - Lo que sí sale de tu ordenador, y solo cuando hace falta:
+  - si un servidor personal habilita el acceso desde el navegador, este se autentica con el proveedor OIDC del administrador (por ejemplo, Pocket ID), que ve el acceso y la dirección IP.
   - lo que la IA necesita para cada tarea va al proveedor de IA que elegiste (nada, si usas un modelo local);
   - las búsquedas web van a DuckDuckGo, y las páginas que lee la IA se piden a sus sitios, pero solo con la búsqueda
     activada (*Ajustes → Privacidad y datos → Buscar en internet*, y *Buscar en internet si falta algo* al crear un

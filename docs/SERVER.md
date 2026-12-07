@@ -4,9 +4,7 @@ Aula can run without a window on a computer that is always on (a home server, a 
 be used from the student's iPhone, iPad and Android, the same way those devices use Aula on a Mac. Courses, materials,
 the AI and its keys all live on the server; the devices are only windows to it.
 
-Everything travels over **the student's own Tailscale network**: the server and each device sign in to Tailscale with the
-same personal account, and only that account's devices are let in. Nothing goes through the Aula project or anyone else,
-and the server opens no port to the internet.
+The native apps connect over **the student’s own Tailscale network**. The server and the devices sign in to the same personal account. On a headless installation, an administrator can also enable browser access over HTTPS with an OIDC provider such as Pocket ID. The server opens the browser listener only when configured.
 
 ```
 iPhone / iPad / Android                         Linux server or container
@@ -84,9 +82,68 @@ docker logs study-ana-aula
 docker exec study-ana-aula aula-server link
 ```
 
-The Docker host administrator can read these volumes. This arrangement supports separate libraries with the existing
-mobile clients. Sign-in to a shared Aula service through an OIDC provider such as Pocket ID is tracked in
-[issue #23](https://github.com/luumlabs/aula/issues/23).
+The Docker host administrator can read these volumes. Native mobile clients use the personal Tailscale connection.
+For access in a desktop or mobile browser over your LAN or WireGuard, enable the optional HTTPS listener below.
+
+### Browser sign-in with Pocket ID or another OIDC provider
+
+Use **one hostname, one library volume and one configured user per student**. For example, `ana.study.example` and
+`sam.study.example` can reach the same Docker host through WireGuard. Use distinct hostnames even if you publish different
+ports; browser cookies are scoped to the hostname. Each person gets the ordinary Aula interface, including courses, materials,
+AI and live events, from their personal server. Browser sign-in works independently of the Tailscale setup. The first browser also needs that instance’s device pairing code.
+
+1. Choose the HTTPS URL for the student, for example `https://ana.study.example:8443`. Give the browser and Aula a trusted
+   certificate chain for their respective endpoints. The server terminates TLS itself. For WireGuard, resolve the hostname
+   to the VPN address and publish the port on that address. The browser must also be able to reach the identity provider.
+2. In Pocket ID, create a **confidential** OIDC client with the exact callback URL
+   `https://ana.study.example:8443/auth/callback`. Enable PKCE and grant the student access. Copy the exact issuer identifier (the `issuer` in its discovery document), client ID,
+   client secret and the student’s **user ID** (the `sub` claim). Other providers must support authorization code flow,
+   S256 PKCE, client secret basic authentication, discovery, and signed ID tokens with a JWKS endpoint.
+   See [Pocket ID’s client setup](https://pocket-id.org/docs/setup/connect-an-app).
+3. Save the following JSON outside the checkout as `/srv/aula/ana/oidc.json`, replacing the example values.
+   Keep the file and TLS private key readable only by the operator and the container’s Aula user (UID 1000). With a
+   private issuer CA, install its root in the server trust store or point Node’s `NODE_EXTRA_CA_CERTS` to a mounted PEM file.
+
+   ```json
+   {
+     "origin": "https://ana.study.example:8443",
+     "issuer": "https://id.example",
+     "clientId": "POCKET_ID_CLIENT_ID",
+     "clientSecret": "POCKET_ID_CLIENT_SECRET",
+     "subject": "POCKET_ID_USER_ID",
+     "address": "0.0.0.0",
+     "port": 8443,
+     "certFile": "/run/secrets/aula-tls.crt",
+     "keyFile": "/run/secrets/aula-tls.key"
+   }
+   ```
+
+4. Use a server image built from this revision or a release that includes browser sign-in. To build locally, follow [Building the image yourself](#building-the-image-yourself) with an AppImage from this revision and tag the result `aula-server:oidc`. From the root of this checkout,
+   set the paths and **the private IP assigned to your host**, then start the personal project.
+
+   ```bash
+   export AULA_SERVER_IMAGE=aula-server:oidc
+   export AULA_BIND_IP=10.8.0.1 AULA_HTTPS_PORT=8443
+   export AULA_OIDC_CONFIG_FILE=/srv/aula/ana/oidc.json
+   export AULA_TLS_CERT_FILE=/srv/aula/ana/fullchain.pem AULA_TLS_KEY_FILE=/srv/aula/ana/key.pem
+   docker compose -p study-ana -f server/compose.yaml -f server/compose.personal.yaml -f server/compose.oidc.yaml up -d
+   ```
+
+   On a Linux host or in LXC, set `AULA_OIDC_CONFIG` to the JSON path before starting `aula-server run`, and use the
+   actual certificate paths in that file. The listener defaults to loopback and port 8443. Restart Aula after updating
+   certificates or configuration. To add Sam on the same private IP, use `study-sam`, a separate secret and volume,
+   `sam.study.example:8444` for the origin and callback, and `AULA_HTTPS_PORT=8444`.
+5. Open Ana’s URL, choose **Continue with my identity provider** and authenticate. On first use, enter the pairing code
+   from `docker exec study-ana-aula aula-server link`. Later visits reuse that device’s pairing. Use **Settings → Your
+   browser session → Sign out** or open `/auth/session` to end the Aula session and its live connections. A new session
+   requests authentication from the identity provider. Sessions expire with the ID token or after eight hours, whichever
+   comes first. Restarting Aula ends all its browser sessions. Signing out at the identity provider alone leaves the local session active until its deadline. Pairing can also be revoked from the owner’s device.
+
+On first configuration, the library records its exact issuer and subject under `Remote/oidc-owner.json`. Reusing the volume
+with another account fails at startup. Keep that identity record with the library in backups. Each request requires an
+active browser session, and course access still uses Aula’s device permissions. The server console stays on loopback.
+Native iOS and Android sign-in still use Tailscale. Automatic provisioning of new accounts behind one shared hostname
+is tracked in [issue #23](https://github.com/luumlabs/aula/issues/23).
 
 ### The first time
 

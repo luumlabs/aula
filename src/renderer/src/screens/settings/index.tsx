@@ -115,6 +115,9 @@ export default function SettingsScreen() {
       <div data-settings-page className="mx-auto flex max-w-[976px] gap-14">
         <SettingsIndex sections={shown} active={active} onPick={go} />
         <Stagger className="min-w-0 max-w-[720px] flex-1">
+          {document.querySelector('meta[name="aula-oidc"]') && (
+            <a className="t-callout text-accent-text underline" href="/auth/session">{t('remote.browserSession')}</a>
+          )}
           {note && <p className="t-callout text-text2 pt-4">{note}</p>}
           {shown.map((id, i) => (
             <div key={id} data-settings-section={id} className="scroll-mt-2">

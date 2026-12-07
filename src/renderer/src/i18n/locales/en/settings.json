@@ -1,6 +1,7 @@
 {
   "title": "Settings",
   "remote": {
+    "browserSession": "Your browser session",
     "subtitle": "These are Aula’s settings on your Mac: what you change here changes everywhere. Keys, platforms, devices and data are managed on the Mac.",
     "subtitleWin": "These are Aula’s settings on your Windows PC: what you change here changes everywhere. Keys, platforms, devices and data are managed on your PC.",
     "subtitleLinux": "These are Aula’s settings on your Linux computer: what you change here changes everywhere. Keys, platforms, devices and data are managed on that computer.",

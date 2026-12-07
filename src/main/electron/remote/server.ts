@@ -21,6 +21,7 @@ const gzipAsync = promisify(gzip)
 import { PairingError, type DeviceRegistry, type RemoteDeviceView } from '@main/services/remote/devices'
 import { noopValue, reachesDevices, remoteCall, rewriteAssets } from '@main/services/remote/policy'
 import { DEVICE_VIEWPORT, pairingPage, REMOTE_BRIDGE_JS, REMOTE_MANIFEST } from '@main/services/remote/bridge'
+import { OidcBrowser, type readBrowserConfig } from '@main/services/remote/oidc'
 import { UploadError, type UploadStore } from '@main/services/remote/uploads'
 import { acceptConsent, consentRefusal, consentState, type AIConsentDeps } from '@main/services/remote/ai-consent'
 import { toErrorInfo } from '@main/services/errors'
@@ -51,6 +52,8 @@ export interface RemoteServerOptions {
   version: string
   /** Clave compartida con el proceso auxiliar de Tailscale: demuestra que una conexión llega por él. */
   proxyKey: string
+  /** Dedicated TLS listener for the one OIDC subject that owns this headless library. */
+  browser?: ReturnType<typeof readBrowserConfig>
   /** Puerto fijo (pruebas); por defecto, uno libre. */
   port?: number
   /** Avisa de que cambió algo que la interfaz del Mac enseña (un dispositivo nuevo). */
@@ -67,6 +70,7 @@ export interface RemoteServerOptions {
 
 export class RemoteServer {
   private server: Server | null = null
+  private browser?: OidcBrowser
   /** Quién escucha cada flujo de eventos: el identificador de su dispositivo. El dispositivo se vuelve a mirar en cada evento
    *  (uno retirado o caducado se corta) y los de los dispositivos, `remote.*`, solo llegan a un propietario. */
   private streams = new Map<ServerResponse, string>()
@@ -101,11 +105,17 @@ export class RemoteServer {
     })
     this.server = server
     this.port = (server.address() as AddressInfo).port
+    if (this.o.browser) {
+      this.browser = new OidcBrowser(this.o.browser, (req, res) => this.route(req, res, true))
+      try { await this.browser.start() } catch (err) { await this.stop(); throw err }
+    }
     this.stopTap = onEmit((event, payload) => this.broadcast(event, payload))
     return this.port
   }
 
   async stop(): Promise<void> {
+    await this.browser?.stop()
+    this.browser = undefined
     this.stopTap?.()
     this.stopTap = null
     this.gzipCache.clear()
@@ -188,31 +198,31 @@ export class RemoteServer {
   private get cookieName(): string { return this.o.cookieName ?? DEVICE_COOKIE }
 
   /** El dispositivo que llama; `renew` si llegó con la cookie de antes (`aula_device`) y hay que darle la de esta instalación. */
-  private device(req: IncomingMessage): { device?: RemoteDeviceView; renew?: string } {
+  private device(req: IncomingMessage, browser: boolean): { device?: RemoteDeviceView; renew?: string } {
     const auth = req.headers.authorization
-    if (auth?.startsWith('Bearer ')) return { device: this.o.devices.authenticate(auth.slice(7).trim()) }
+    if (!browser && auth?.startsWith('Bearer ')) return { device: this.o.devices.authenticate(auth.slice(7).trim()) }
     const cookies = (req.headers.cookie ?? '').split(';').map((c) => c.trim())
     const read = (name: string): string | undefined => {
       const c = cookies.find((x) => x.startsWith(name + '='))
       if (!c) return undefined
       try { return decodeURIComponent(c.slice(name.length + 1)) } catch { return undefined }
     }
-    const own = read(this.cookieName)
+    const own = read(browser ? '__Host-' + this.cookieName : this.cookieName)
     const mine = own ? this.o.devices.authenticate(own) : undefined
-    if (mine || this.cookieName === DEVICE_COOKIE) return { device: mine }
+    if (browser || mine || this.cookieName === DEVICE_COOKIE) return { device: mine }
     const legacy = read(DEVICE_COOKIE)
     const device = legacy ? this.o.devices.authenticate(legacy) : undefined
     return device ? { device, renew: legacy } : {}
   }
 
-  private deviceCookie(token: string): string {
-    return `${this.cookieName}=${encodeURIComponent(token)}; Path=/; Max-Age=${COOKIE_DAYS * 86_400}; HttpOnly; SameSite=Strict`
+  private deviceCookie(token: string, browser = false): string {
+    return `${browser ? '__Host-' : ''}${this.cookieName}=${encodeURIComponent(token)}; Path=/; Max-Age=${COOKIE_DAYS * 86_400}; HttpOnly; SameSite=Strict${browser ? '; Secure' : ''}`
   }
 
   // MARK: Rutas
 
-  private async route(req: IncomingMessage, res: ServerResponse): Promise<void> {
-    if (!this.hostAllowed(req)) return this.fail(res, 421, 'forbidden')
+  private async route(req: IncomingMessage, res: ServerResponse, browser = false): Promise<void> {
+    if (!browser && !this.hostAllowed(req)) return this.fail(res, 421, 'forbidden')
     const url = new URL(req.url ?? '/', 'http://aula')
     const path = url.pathname
     const method = req.method ?? 'GET'
@@ -229,7 +239,7 @@ export class RemoteServer {
       return
     }
     if (path === '/remote-bridge.js') return this.send(res, 200, 'text/javascript; charset=utf-8', REMOTE_BRIDGE_JS, { 'cache-control': 'no-cache' }, req)
-    if (path.startsWith('/admin/')) return this.admin(req, res, path, method)
+    if (path.startsWith('/admin/')) return browser ? this.fail(res, 404, 'not_found') : this.admin(req, res, path, method)
     if (path === '/pair' && method === 'GET') {
       const nonce = randomBytes(16).toString('base64')
       return this.send(res, 200, 'text/html; charset=utf-8', pairingPage(this.o.language(), nonce, this.o.host ?? 'mac'), {
@@ -237,17 +247,17 @@ export class RemoteServer {
         'cache-control': 'no-store'
       }, req)
     }
-    if (path === '/pair/complete' && method === 'POST') return this.pair(req, res)
+    if (path === '/pair/complete' && method === 'POST') return this.pair(req, res, browser)
 
-    const { device, renew } = this.device(req)
+    const { device, renew } = this.device(req, browser)
     // llegó con la cookie de antes: se le da la de esta instalación (la vieja se queda para la otra Aula que la use)
     if (device && renew) res.setHeader('set-cookie', this.deviceCookie(renew))
     if (path === '/rpc' && method === 'POST') return device ? this.rpc(req, res, device) : this.fail(res, 401, 'forbidden')
     if (path === '/events' && method === 'GET') return device ? this.events(req, res, device) : this.fail(res, 401, 'forbidden')
-    if (path.startsWith('/asset/')) return device ? this.asset(req, res, path) : this.fail(res, 401, 'forbidden')
+    if (path.startsWith('/asset/')) return device ? this.asset(req, res, path, browser) : this.fail(res, 401, 'forbidden')
     if (path.startsWith('/upload/') && method === 'PUT') return device ? this.upload(req, res, path, device) : this.fail(res, 401, 'forbidden')
     if (method !== 'GET' && method !== 'HEAD') return this.fail(res, 405, 'invalid_args')
-    return this.page(req, res, path, device, method === 'HEAD')
+    return this.page(req, res, path, device, method === 'HEAD', browser)
   }
 
   /** La consola del servidor: `aula-server status` y `aula-server link`. Solo desde este ordenador (nunca por la red privada)
@@ -267,15 +277,15 @@ export class RemoteServer {
     return this.fail(res, 404, 'not_found')
   }
 
-  private async pair(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  private async pair(req: IncomingMessage, res: ServerResponse, browser: boolean): Promise<void> {
     const body = await this.body(req, res)
     if (body === undefined) return
     const b = (body ?? {}) as { code?: unknown; name?: unknown; platform?: unknown }
     try {
       const r = this.o.devices.completePairing(String(b.code ?? ''), String(b.name ?? ''), String(b.platform ?? 'web'))
       this.o.onChange?.()
-      this.json(res, 200, { ok: true, token: r.token, device: r.device }, {
-        'set-cookie': this.deviceCookie(r.token),
+      this.json(res, 200, { ok: true, ...(browser ? {} : { token: r.token }), device: r.device }, {
+        'set-cookie': this.deviceCookie(r.token, browser),
         'cache-control': 'no-store'
       })
     } catch (err) {
@@ -353,7 +363,7 @@ export class RemoteServer {
     res.on('error', close)
   }
 
-  private asset(req: IncomingMessage, res: ServerResponse, path: string): void {
+  private asset(req: IncomingMessage, res: ServerResponse, path: string, browser: boolean): void {
     // «/asset/pack/<curso>/…» → la misma resolución (y los mismos límites) que el protocolo aula-asset:// de la ventana
     const file = resolveAssetUrl('aula-asset://' + path.slice('/asset/'.length))
     let size: number
@@ -370,7 +380,7 @@ export class RemoteServer {
       'x-content-type-options': 'nosniff',
       'content-security-policy': ASSET_CSP,
       'referrer-policy': 'no-referrer',
-      'cache-control': 'private, max-age=60',
+      'cache-control': browser ? 'no-store' : 'private, max-age=60',
       ...(safe.attachment ? { 'content-disposition': 'attachment' } : {})
     }
     const streamFile = (opts?: { start: number; end: number }): void => {
@@ -395,7 +405,7 @@ export class RemoteServer {
   }
 
   /** La interfaz: sus archivos tal cual; la página, con el puente delante y solo para un dispositivo emparejado. */
-  private async page(req: IncomingMessage, res: ServerResponse, path: string, device: RemoteDeviceView | undefined, head: boolean): Promise<void> {
+  private async page(req: IncomingMessage, res: ServerResponse, path: string, device: RemoteDeviceView | undefined, head: boolean, browser: boolean): Promise<void> {
     const paired = !!device
     const file = resolveAppUrl('app://aula' + path, this.o.rendererRoot)
     if (!file) return this.fail(res, 404, 'not_found')
@@ -408,7 +418,7 @@ export class RemoteServer {
       // También trae su «viewport» de escritorio: se cambia por el de un dispositivo (uno solo: las apps nativas retocan el
       // primero que encuentran, y hasta entonces mandaba el último)
       const hostMeta = this.o.host && this.o.host !== 'mac' ? `<meta name="aula-host" content="${this.o.host}">` : ''
-      html = html.replace(/<meta[^>]+http-equiv=["']Content-Security-Policy["'][^>]*>/i, '').replace(/<meta[^>]+name=["']viewport["'][^>]*>/gi, '').replace(/<head>/i, '<head><meta name="viewport" content="' + DEVICE_VIEWPORT + '"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aula"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">' + hostMeta + (this.isOwner(device) ? '<meta name="aula-device" content="owner">' : '') + (device.manageAI === true ? '<meta name="aula-ai-admin" content="1">' : '') + '<script src="/remote-bridge.js"></script>')
+      html = html.replace(/<meta[^>]+http-equiv=["']Content-Security-Policy["'][^>]*>/i, '').replace(/<meta[^>]+name=["']viewport["'][^>]*>/gi, '').replace(/<head>/i, '<head><meta name="viewport" content="' + DEVICE_VIEWPORT + '"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aula"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">' + hostMeta + (browser ? '<meta name="aula-oidc" content="1">' : '') + (this.isOwner(device) ? '<meta name="aula-device" content="owner">' : '') + (device.manageAI === true ? '<meta name="aula-ai-admin" content="1">' : '') + '<script src="/remote-bridge.js"></script>')
       return this.send(res, 200, type, head ? '' : html, { 'content-security-policy': REMOTE_CSP, 'cache-control': 'no-store' }, head ? undefined : req)
     }
     let size: number
