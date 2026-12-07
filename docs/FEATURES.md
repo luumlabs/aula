@@ -50,6 +50,8 @@ don't like it.
 
 ## Lessons
 
+Programming lessons can show a snapshot of an indexed array, linked list, stack, queue, tree or graph. Each card keeps its own identity when two values are equal. Choose **Read as text** to inspect indices, endpoints or links. You can mark a card to ask the tutor about it or save the diagram as a PNG. [See an exported array](media/data-structure-array.png).
+
 You can go through a lesson step by step (Aula explains, shows an example and checks you got it before moving on),
 explore it freely, or just read it. Math is typeset with KaTeX, chemistry notation included. Lessons can have graphs
 with sliders, labeled diagrams you can practice on, 3D molecules with their real geometry, simulations, maps,
@@ -62,8 +64,6 @@ a box appears with its first member and grows as other members appear. The PNG u
 <p align="center">
   <img src="media/screenshots/learn-light-en.png" width="900" alt="A lesson step by step: reference angles explained, then a question to think about before reading on">
 </p>
-
-Programming lessons can show a snapshot of an indexed array, linked list, stack, queue, tree or graph. Each card keeps its own identity when two values are equal. Choose **Read as text** to inspect indices, endpoints or links. You can mark a card to ask the tutor about it or save the diagram as a PNG. [See an exported array](media/data-structure-array.png).
 
 ## Practice
 
