@@ -8,7 +8,7 @@ import { AssistantTurnTrust } from '@engine/assistant/trust'
 import { decodeBlock, decodeExercise, makePack, makeSkill, type Block } from '@shared/schema'
 import { Library } from '../../store'
 import type { ToolEnv } from '../host'
-import { findLessonBlock, getLessonTool, namedParts } from './read'
+import { findLessonBlock, getExerciseTool, getLessonTool, namedParts } from './read'
 import { blockReferenceFor, blockReferenceTool } from './study'
 
 const roots: string[] = []
@@ -22,18 +22,30 @@ const CELL = decodeBlock({
 }) as Block
 const DIAGRAM = decodeBlock({ id: 'fig-q', type: 'diagram', kind: 'flow', title: 'Quadrants', nodes: [{ id: 'a', label: 'Angle' }, { id: 'b', label: 'Reference angle' }], edges: [{ from: 'a', to: 'b' }] }) as Block
 
-function setup() {
+function setup(extra: Block[] = []) {
   const root = mkdtempSync(join(tmpdir(), 'aula-figures-'))
   roots.push(root)
   const lib = new Library(join(root, 'data'), { recordsHistory: false })
   const store = lib.createPack(makePack({ id: '', title: 'Biología' }))
-  const ex = decodeExercise({ id: 'ex-1', skill: 'cells', prompt: [DIAGRAM, { type: 'text', md: '¿Cuál es el ángulo de referencia?' }], answer: { kind: 'short', accepted: ['b'] } })!
-  store.saveSkill(makeSkill({ id: 'cells', title: 'Las células', lesson: [{ id: 't1', type: 'text', md: 'Intro' } as Block, CELL], exercises: [ex] }))
+  const ex = decodeExercise({ id: 'ex-1', skill: 'cells', prompt: [DIAGRAM, ...extra, { type: 'text', md: '¿Cuál es el ángulo de referencia?' }], answer: { kind: 'short', accepted: ['b'] } })!
+  store.saveSkill(makeSkill({ id: 'cells', title: 'Las células', lesson: [{ id: 't1', type: 'text', md: 'Intro' } as Block, CELL, ...extra], exercises: [ex] }))
   const env = { library: lib, trust: new AssistantTurnTrust(['hola']) } as unknown as ToolEnv
   return { env, courseID: store.id }
 }
 
 describe('get_lesson y las figuras', () => {
+  it('el tutor recibe posiciones sin los ids privados al leer un bloque, un ejercicio o sus índices', async () => {
+    const figure = decodeBlock({ id: 'buffer', type: 'datastructure', kind: 'queue', nodes: [{ id: 'SECRET_SOLUTION', value: 'job' }] })!
+    const { env, courseID } = setup([figure])
+    const lesson = getLessonTool(env, 'get_lesson'), args = { course_id: courseID, skill_id: 'cells' }
+    const full = textOf(await lesson.run({ ...args, block_id: 'buffer' } as never, call))
+    expect(JSON.parse(full).block.nodes).toEqual([{ id: 'n0', value: 'job' }])
+    const exercise = textOf(await getExerciseTool(env).run({ ...args, exercise_id: 'ex-1' } as never, call))
+    expect(JSON.parse(exercise).exercise.prompt).toContainEqual(expect.objectContaining({ id: 'buffer', nodes: [{ id: 'n0', value: 'job' }] }))
+    const outline = textOf(await lesson.run(args as never, call))
+    for (const text of [full, exercise, outline]) expect(text).not.toContain('SECRET_SOLUTION')
+  })
+
   it('el índice de la lección lleva el id de cada bloque', async () => {
     const { env, courseID } = setup()
     const out = JSON.parse(textOf(await getLessonTool(env, 'get_lesson').run({ course_id: courseID, skill_id: 'cells' } as never, call)))
@@ -69,6 +81,13 @@ describe('block_reference del chat y del tutor', () => {
     const out = JSON.parse(textOf(await blockReferenceTool().run({ type: 'Process' } as never, call)))
     expect(out.ok).toBe(true)
     expect(out.reference).toContain('"form":"mindmap"')
+  })
+
+  it('el tutor puede consultar las seis estructuras de datos y sus reglas de orden', () => {
+    const ref = blockReferenceFor('datastructure')!
+    expect(ref.schema[0]).toContain('"type":"datastructure"')
+    for (const kind of ['array', 'linked-list', 'stack', 'queue', 'tree', 'graph']) expect(ref.reference).toContain(`"kind":"${kind}"`)
+    expect(ref.reference).toContain('bottom to top')
   })
 
   it('diagram: la línea del catálogo primero (con la pista de las formas) y la referencia de process', () => {

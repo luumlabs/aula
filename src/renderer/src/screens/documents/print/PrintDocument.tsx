@@ -176,7 +176,7 @@ function Section({ section: s, first, plan, ctx }: { section: DocumentSection; f
 }
 
 /** Bloques que no se deben partir entre dos páginas (los textos largos sí pueden). */
-const AVOID = new Set(['math', 'callout', 'formulas', 'table', 'compare', 'image', 'plot', 'chart', 'diagram', 'drawing', 'numberline', 'example', 'recap', 'steps', 'predict', 'spot', 'labeled', 'map', 'model3d', 'structure', 'simulation', 'explore', 'timeline', 'code', 'quote'])
+const AVOID = new Set(['math', 'callout', 'formulas', 'table', 'compare', 'image', 'plot', 'chart', 'diagram', 'datastructure', 'drawing', 'numberline', 'example', 'recap', 'steps', 'predict', 'spot', 'labeled', 'map', 'model3d', 'structure', 'simulation', 'explore', 'timeline', 'code', 'quote'])
 
 function BlockItem({ block, ctx }: { block: Block; ctx: BlockContext }) {
   return (

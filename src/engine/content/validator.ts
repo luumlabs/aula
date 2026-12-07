@@ -14,6 +14,7 @@ import { renderCloze } from '@engine/study/cloze'
 import type { AssetMeta } from './asset-meta'
 import { latexIssues, texProblems } from './tex'
 import { approximateDataIssues, blocksPlainText, hintRevealsBlankIssues } from './answer-hygiene'
+import { checkDataStructure } from './data-structure'
 import { checkCompare, checkDiagramForm } from './diagram-checks'
 import {
   checkCardFigure, checkCredit, checkDiagramSteps, checkLabelAnswer, checkLabeled, checkMap, checkModel3D, checkSimulation, checkSlide, checkTimeline
@@ -178,6 +179,7 @@ export class ContentValidator {
         if (!b.points.length && !b.intervals.length) add(issue('warning', path, 'La recta numérica está vacía (sin puntos ni intervalos).'))
         b.points.forEach((p, i) => { const e = this.math.checkExpression(p.value, new Set()); if (e) add(issue('error', `${path}.points[${i}].value`, `Valor no válido: ${e}`)) })
         break
+      case 'datastructure': add(...checkDataStructure(b, path)); break
       case 'diagram': {
         if (b.nodes.length < 2) add(issue('warning', path + '.nodes', 'Un diagrama necesita al menos 2 nodos.'))
         const ids = b.nodes.map((n) => n.id)

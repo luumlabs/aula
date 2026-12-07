@@ -3,6 +3,14 @@
 import { decodeBlock, type Block } from '@shared/schema/blocks'
 
 const raw: Record<string, unknown[]> = {
+  datastructure: [
+    { id: 'ds-array', type: 'datastructure', kind: 'array', title: 'Índices de un vector', values: [0, 8, 8] },
+    { id: 'ds-list', type: 'datastructure', kind: 'linked-list', title: 'Cadena de tareas', nodes: [{ id: 'a', value: 'leer' }, { id: 'b', value: 'generar' }] },
+    { id: 'ds-stack', type: 'datastructure', kind: 'stack', title: 'Pila de llamadas', values: ['main', 'visitar', 'leer'] },
+    { id: 'ds-queue', type: 'datastructure', kind: 'queue', title: 'Cola de impresión', values: ['Tesis', 'Apuntes', 'Índice'] },
+    { id: 'ds-tree', type: 'datastructure', kind: 'tree', title: 'Árbol de búsqueda', nodes: [{ id: 'r', value: 4 }, { id: 'a', value: 2 }, { id: 'b', value: 6 }], edges: [{ from: 'r', to: 'a' }, { from: 'r', to: 'b' }] },
+    { id: 'ds-graph', type: 'datastructure', kind: 'graph', title: 'Rutas entre estaciones', directed: false, nodes: [{ id: 'a', value: 'Sur' }, { id: 'b', value: 'Centro' }, { id: 'c', value: 'Norte' }], edges: [{ from: 'a', to: 'b', label: '5 min' }, { from: 'b', to: 'c', label: '3 min' }] }
+  ],
   diagram: [
     {
       id: 'd-flow', type: 'flowchart', title: '¿Es primo un número $n$?', direction: 'tb',

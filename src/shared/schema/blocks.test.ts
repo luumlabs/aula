@@ -23,6 +23,7 @@ function as<T extends Block['type']>(b: Block, type: T): BlockOf<T> {
 describe('bloques: lectura y escritura', () => {
   it('todos los tipos sobreviven a un ciclo de guardado', () => {
     const json = [
+      '{"type":"datastructure","kind":"array","startIndex":1,"values":[0,false,null]}',
       '{"type":"text","md":"Hola $x$"}',
       '{"type":"math","tex":"\\\\frac{a}{b}","label":"Cociente"}',
       '{"type":"callout","kind":"definition","title":"Seno","md":"texto"}',

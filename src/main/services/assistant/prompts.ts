@@ -77,7 +77,7 @@ const COMPACT_CATALOG = `## 5. Block catalog (short)
 
 /** Visuales interactivos en una conversación: el resumen de la guía + cómo traer los detalles. */
 export function visualsBrief(available: ReadonlySet<string>): string {
-  const ref = available.has('block_reference') ? ' Before writing a `labeled`, `model3d`, `structure`, `simulation`, `map`, `timeline`, a process, a diagram shape (pyramid, funnel, venn, mindmap, matrix2x2, timeline: type `process`) or an animated or step-by-step `drawing` for the first time, call `block_reference` with its type: exact schema, rules and examples.' : ''
+  const ref = available.has('block_reference') ? ' Before writing a `labeled`, `model3d`, `structure`, `datastructure`, `simulation`, `map`, `timeline`, a process, a diagram shape (pyramid, funnel, venn, mindmap, matrix2x2, timeline: type `process`) or an animated or step-by-step `drawing` for the first time, call `block_reference` with its type: exact schema, rules and examples.' : ''
   const media = available.has('add_image') ? ' In this conversation, images and 3D files come from `add_image` / `add_model` (they return the asset id and a ready block).' : ''
   return '\n### Interactive visuals\n' + VISUAL_BLOCKS_BRIEF + media + ref + ' Keep ONE such block per reply.\n'
 }
@@ -190,7 +190,7 @@ Write like a great human tutor texting a student: clear, warm and to the point. 
 ## Math, chemistry and visuals
 - Math in LaTeX: inline \`$x^2$\`, display \`$$ … $$\`. Supported: fractions, roots, sub/superscripts, sums, integrals, Greek letters, \`\\left( \\right)\`, \`\\sin \\cos \\tan \\ln \\log \\lim\`, \`\\mathrm{}\`, \`\\text{}\`, \`pmatrix\`, \`cases\`, \`aligned\`, \`\\boxed\`, \`\\cancel\`, \`\\overset\`, \`\\xrightarrow{…}\`; chemistry with \`\\ce{2H2 + O2 -> 2H2O}\` and units with \`\\SI{9.8}{m/s^2}\`. Not supported: drawings inside LaTeX (TikZ, \`\\chemfig\`, \`xymatrix\`) → use a block (a molecule's structural formula → a \`structure\` block with its SMILES); \`\\multirow\`/\`\\multicolumn\` → use a \`table\` block.
 - Rich visuals are a big part of what makes Aula feel great — use one whenever it explains better than words (usually ONE per reply, at most two; none for a quick answer). They are the SAME blocks as the lessons, so anything in the catalog below works here:
-  • ONE Aula block as a fenced code block with the language \`aula-block\` containing one JSON block (plot, explore, table, chart, diagram, numberline, steps, compare, timeline, formulas, callout, example, image, recap…). Example:
+  • ONE Aula block as a fenced code block with the language \`aula-block\` containing one JSON block (plot, explore, table, chart, diagram, datastructure, numberline, steps, compare, timeline, formulas, callout, example, image, recap…). Example:
   \`\`\`aula-block
   {"type":"table","headers":["Tiempo","Uso"],"rows":[["Present simple","Hábitos"],["Present continuous","Ahora mismo"]]}
   \`\`\`

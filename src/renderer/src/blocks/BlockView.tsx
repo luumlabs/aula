@@ -26,6 +26,7 @@ import './blocks.css'
 type Lazy<T extends BlockType> = LazyExoticComponent<ComponentType<BlockProps<BlockOf<T>>>>
 
 const DiagramBlock: Lazy<'diagram'> = lazy(() => import('./visual/DiagramBlock'))
+const DataStructureBlock: Lazy<'datastructure'> = lazy(() => import('./visual/DataStructureBlock'))
 const DrawingBlock: Lazy<'drawing'> = lazy(() => import('./visual/DrawingBlock'))
 const LabeledBlock: Lazy<'labeled'> = lazy(() => import('./visual/LabeledBlock'))
 const Model3DBlock: Lazy<'model3d'> = lazy(() => import('./visual/Model3DBlock'))
@@ -36,7 +37,7 @@ const StructureBlock: Lazy<'structure'> = lazy(() => import('./visual/StructureB
 const SlidesBlock: Lazy<'unknown'> = lazy(() => import('./visual/SlidesBlock'))
 
 /** Tipos que ocupan el ancho de figura (más que la columna de lectura). */
-const WIDE: ReadonlySet<string> = new Set(['plot', 'explore', 'chart', 'timeline', 'diagram', 'drawing', 'labeled', 'model3d', 'simulation', 'map', 'structure', 'image', 'table', 'compare', 'formulas', 'slides'])
+const WIDE: ReadonlySet<string> = new Set(['plot', 'explore', 'chart', 'timeline', 'diagram', 'datastructure', 'drawing', 'labeled', 'model3d', 'simulation', 'map', 'structure', 'image', 'table', 'compare', 'formulas', 'slides'])
 
 function VisualFallback({ ctx }: { ctx: BlockContext }) {
   return <div className={cx('skeleton w-full', ctx.mode === 'chat' ? 'h-[180px] rounded-[16px]' : 'h-[280px] rounded-[22px]')} aria-busy />
@@ -66,6 +67,7 @@ export function BlockView({ block, ctx }: BlockProps) {
     case 'numberline': return <NumberLineBlockView block={block} ctx={ctx} />
     case 'image': return <ImageBlockView block={block} ctx={ctx} />
     case 'diagram': return <Suspense fallback={<VisualFallback ctx={ctx} />}><DiagramBlock block={block} ctx={ctx} /></Suspense>
+    case 'datastructure': return <Suspense fallback={<VisualFallback ctx={ctx} />}><DataStructureBlock block={block} ctx={ctx} /></Suspense>
     case 'drawing': return <Suspense fallback={<VisualFallback ctx={ctx} />}><DrawingBlock block={block} ctx={ctx} /></Suspense>
     case 'labeled': return <Suspense fallback={<VisualFallback ctx={ctx} />}><LabeledBlock block={block} ctx={ctx} /></Suspense>
     case 'model3d': return <Suspense fallback={<VisualFallback ctx={ctx} />}><Model3DBlock block={block} ctx={ctx} /></Suspense>

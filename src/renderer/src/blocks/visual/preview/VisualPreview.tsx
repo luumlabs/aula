@@ -10,6 +10,7 @@ type AnyBlock = ComponentType<BlockProps<Block>>
 const view = (load: () => Promise<{ default: unknown }>): AnyBlock => lazy(load as () => Promise<{ default: AnyBlock }>)
 
 const VIEWS: Record<string, AnyBlock> = {
+  datastructure: view(() => import('../DataStructureBlock')),
   diagram: view(() => import('../DiagramBlock')),
   drawing: view(() => import('../DrawingBlock')),
   labeled: view(() => import('../LabeledBlock')),

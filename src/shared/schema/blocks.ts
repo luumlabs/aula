@@ -20,6 +20,7 @@ import {
   decodeLabeled, decodeMap, decodeModel3D, decodeSimulation, encodeLabeled, encodeMap, encodeModel3D, encodeSimulation,
   type LabeledBlock, type MapBlock, type Model3DBlock, type SimulationBlock
 } from './visual'
+import { decodeDataStructure, encodeDataStructure, type DataStructure } from './dataStructure'
 import { decodeStructure, encodeStructure, routeStructureType, type StructureBlock } from './structure'
 
 // MARK: Tipos de bloque
@@ -215,6 +216,7 @@ export type BlockBody =
   | ({ type: 'chart' } & ChartBlock)
   | ({ type: 'numberline' } & NumberLineBlock)
   | ({ type: 'diagram' } & DiagramBlock)
+  | ({ type: 'datastructure' } & DataStructure)
   | ({ type: 'drawing' } & DrawingBlock)
   | ({ type: 'timeline' } & TimelineBlock)
   | ({ type: 'image' } & ImageBlock)
@@ -241,7 +243,7 @@ export type BlockOf<T extends BlockType> = Extract<Block, { type: T }>
 /** Nombres canónicos de tipo (los que usa el JSON y los que ve la IA). */
 export const BLOCK_TYPES = ['text', 'math', 'callout', 'example', 'plot', 'explore', 'table', 'chart', 'numberline', 'diagram', 'drawing',
   'timeline', 'image', 'steps', 'compare', 'formulas', 'predict', 'spot', 'tryit', 'recap', 'code', 'quote',
-  'labeled', 'model3d', 'simulation', 'map', 'structure'] as const
+  'labeled', 'model3d', 'simulation', 'map', 'structure', 'datastructure'] as const
 
 /** Nombre del tipo como se guarda (el original en los desconocidos). */
 export const blockTypeName = (b: Block): string => (b.type === 'unknown' ? b.rawType : b.type)
@@ -275,6 +277,7 @@ export function canonicalBlockType(raw: string): string {
     case 'table': case 'grid': return 'table'
     case 'timeline': case 'chronology': return 'timeline'
     case 'diagram': return 'diagram'
+    case 'datastructure': return 'datastructure'
     case 'drawing': return 'drawing'
     case 'callout': return 'callout'
     case 'example': return 'example'
@@ -485,6 +488,7 @@ function decodeBody(type: string, rawType: string, c: Obj, d: number): BlockBody
     case 'model3d': return { type, ...decodeModel3D(c, d)! }
     case 'simulation': return { type, ...decodeSimulation(c, d)! }
     case 'map': return { type, ...decodeMap(c, d)! }
+    case 'datastructure': return { type, ...decodeDataStructure(c) }
     case 'structure': return { type, ...decodeStructure(c, d)! }
     default: return undefined
   }
@@ -649,6 +653,7 @@ function encodeBody(b: BlockBody): JSONObject {
     case 'model3d': return encodeModel3D(b)
     case 'simulation': return encodeSimulation(b)
     case 'map': return encodeMap(b)
+    case 'datastructure': return encodeDataStructure(b)
     case 'structure': return encodeStructure(b)
     case 'unknown': return b.raw ? { ...b.raw } : {}
   }

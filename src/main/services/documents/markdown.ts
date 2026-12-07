@@ -5,6 +5,7 @@ import type { Answer, Block, CalloutKind, FormulaGroup, TableBlock } from '@shar
 import type { DocumentItem, DocumentPlan, DocumentQuestion } from '@shared/documents'
 import { blanks, choiceLetter, printablePrompt, stableShuffle } from './planner'
 import { longDate, pointsText, words, type DocLang } from './words'
+import { readDataStructure } from '@engine/content/data-structure'
 import { orderedDiagramForm } from '@engine/content/diagram-forms'
 import { compareCells, diagramFormMarkdown } from './shapes-markdown'
 import { structureMarkdown } from './structureText'
@@ -170,7 +171,7 @@ export function answerArea(a: Answer, order: number[], key: string, lang: DocLan
       return a.pairs.map((p, i) => `${i + 1}. ${p.left} → ____`).join('\n') + '\n\n' + rights.map((r, i) => `${choiceLetter(i)}. ${r}`).join(' · ')
     }
     case 'cloze': return blanks(a.text)
-    case 'multi': return a.parts.map((p) => `**${p.label})** ` + p.prompt.map(blockPlain).join(' ') + '\n\n' + answerArea(p.answer, [], key + p.label, lang)).join('\n\n')
+    case 'multi': return a.parts.map((p) => `**${p.label})** ` + p.prompt.map(b => blockPlain(b, lang)).join(' ') + '\n\n' + answerArea(p.answer, [], key + p.label, lang)).join('\n\n')
     case 'open': {
       const lines = Math.max(4, Math.min(14, Math.floor((a.maxWords ?? 120) / 15)))
       return Array.from({ length: lines }, () => '______________________________________________').join('\n')
@@ -180,11 +181,12 @@ export function answerArea(a: Answer, order: number[], key: string, lang: DocLan
 }
 
 /** El texto de un bloque sin formato (para los enunciados de las partes). */
-function blockPlain(b: Block): string {
+function blockPlain(b: Block, lang: DocLang): string {
   switch (b.type) {
     case 'text': return b.md
     case 'math': return `$${b.tex}$`
     case 'callout': return b.md
+    case 'datastructure': return readDataStructure(b, lang).lines.join(' · ')
     default: return ''
   }
 }
@@ -265,6 +267,11 @@ export function block(b: Block, ctx: Ctx): Out {
       const labels = b.series[0]?.points.map((p) => p.label ?? (p.x !== undefined ? String(p.x) : '')) ?? []
       const t = { headers: [b.xLabel ?? '', ...b.series.map((s) => s.name)], rows: labels.map((l, i) => [l, ...b.series.map((s) => (s.points[i] ? (s.points[i].highlight ? `**${numberText(s.points[i].y)}**` : numberText(s.points[i].y)) : ''))]) }
       return [visual(w.plot, b.title) + '\n\n' + table(t) + (b.caption ? `\n\n*${b.caption}*` : ''), []]
+    }
+    case 'datastructure': {
+      const data = readDataStructure(b, ctx.lang)
+      const title = ctx.inPrompt ? data.name : b.title ?? data.name
+      return [[visual(data.name, title === data.name ? undefined : title), ...data.lines.map(line => '- ' + line), b.caption].filter(Boolean).join('\n\n'), []]
     }
     case 'diagram': {
       let s = visual(w.diagram, b.title)

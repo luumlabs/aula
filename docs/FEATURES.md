@@ -60,6 +60,8 @@ aloud with your system's voices.
   <img src="media/screenshots/learn-light-en.png" width="900" alt="A lesson step by step: reference angles explained, then a question to think about before reading on">
 </p>
 
+Programming lessons can show a snapshot of an indexed array, linked list, stack, queue, tree or graph. Each card keeps its own identity when two values are equal. Choose **Read as text** to inspect indices, endpoints or links. You can mark a card to ask the tutor about it or save the diagram as a PNG. [See an exported array](media/data-structure-array.png).
+
 ## Practice
 
 Aula grades most answers itself, without asking the AI. Its math engine understands fractions, radicals, π and

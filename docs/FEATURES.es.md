@@ -61,6 +61,8 @@ con su autor y su licencia, y Aula puede leerte cualquier lección en voz alta c
   <img src="media/screenshots/learn-light-es.png" width="900" alt="Una lección paso a paso: los ángulos de referencia explicados y después una pregunta para pensar antes de seguir leyendo">
 </p>
 
+Las lecciones de programación pueden mostrar un arreglo indexado, una lista enlazada, una pila, una cola, un árbol o un grafo. Dos nodos con el mismo valor conservan su propia identidad. **Leer como texto** muestra sus índices, extremos o enlaces. Puedes marcar una casilla para preguntar al tutor o guardar el diagrama en PNG. [Ver un árbol de búsqueda](media/screenshots/data-structure-tree-es.png).
+
 ## Práctica
 
 Aula corrige ella misma la mayoría de las respuestas, sin preguntar a la IA. Su motor matemático entiende fracciones,

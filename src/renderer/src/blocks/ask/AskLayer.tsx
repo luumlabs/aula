@@ -25,7 +25,7 @@ import {
 } from './marks'
 
 /** Los bloques que se pueden marcar (los demás pasan tal cual). `structure` llega como tipo propio o como desconocido. */
-const ASKABLE: ReadonlySet<string> = new Set(['diagram', 'drawing', 'labeled', 'map', 'structure'])
+const ASKABLE: ReadonlySet<string> = new Set(['diagram', 'datastructure', 'drawing', 'labeled', 'map', 'structure'])
 
 export const blockKind = (b: Block): string => (b.type === 'unknown' ? b.rawType : b.type)
 

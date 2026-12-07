@@ -402,7 +402,7 @@ export function loopAround(b: Box, pad = 8, n = 40): Pt[] {
 
 /** Lo que dice el mensaje de la figura: tipo, título y pie. */
 export interface AskedBlock {
-  /** 'diagram', 'drawing', 'labeled', 'map', 'structure'… */
+  /** 'diagram', 'datastructure', 'drawing', 'labeled', 'map', 'structure'… */
   kind: string
   title?: string
   caption?: string
@@ -424,7 +424,7 @@ export function composeMarkMessage(opts: MarkMessageOptions): string {
 export function composeMarkRequest(opts: MarkMessageOptions): { message: string; markedFigure: NonNullable<TutorContext['markedFigure']> } {
   const { block, summary, t } = opts
   const question = cleanText(opts.question, MARK_LIMITS.question) || t('ask.defaultQuestion')
-  const kinds = ['diagram', 'drawing', 'labeled', 'map', 'structure']
+  const kinds = ['diagram', 'datastructure', 'drawing', 'labeled', 'map', 'structure']
   const kindWord = t(`ask.what.${kinds.includes(block.kind) ? block.kind : 'other'}`)
   const title = block.title ? cleanText(block.title, MARK_LIMITS.nameChars) : ''
   const what = title ? t('ask.titled', { what: kindWord, title }) : kindWord

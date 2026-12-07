@@ -1,4 +1,5 @@
 {
+  "dataStructure": {"text": "Leer como texto", "invalid": "La estructura contiene valores o enlaces no válidos."},
   "credit": "Crédito: {{text}}",
   "zoomIn": "Acercar",
   "zoomOut": "Alejar",
@@ -133,6 +134,7 @@
     "noParts": "Esta figura no tiene partes con nombre: marca donde quieras con el ratón o con el dedo.",
     "defaultQuestion": "Mira lo que he marcado y explícamelo.",
     "what": {
+      "datastructure": "la estructura de datos",
       "diagram": "el diagrama",
       "drawing": "el dibujo",
       "labeled": "la figura",

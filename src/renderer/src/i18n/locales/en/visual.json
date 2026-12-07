@@ -1,4 +1,5 @@
 {
+  "dataStructure": {"text": "Read as text", "invalid": "This structure has invalid values or links."},
   "credit": "Credit: {{text}}",
   "zoomIn": "Zoom in",
   "zoomOut": "Zoom out",
@@ -133,6 +134,7 @@
     "noParts": "This figure has no named parts: mark anywhere with the mouse or your finger.",
     "defaultQuestion": "Look at what I marked and explain it to me.",
     "what": {
+      "datastructure": "the data structure",
       "diagram": "the diagram",
       "drawing": "the drawing",
       "labeled": "the figure",
