@@ -20,6 +20,7 @@ import type { Depiction, DepictLabel } from '@engine/chem/structure-depict'
 import { RichText } from '@renderer/lib/RichText'
 import { captureFigure } from '@renderer/lib/figureExport/snapshot'
 import { FigureExportAction } from '@renderer/lib/figureExport/FigureExportAction'
+import { useAskTrigger } from '../ask/AskLayer'
 import type { BlockProps } from '../types'
 import { StepScrubber } from './DiagramBlock'
 import { arrowPaths, clusters, formulaCe, handStroke, ringPath, shownGroups, stepAtoms, structureView, type ShownGroup } from './lib/structureView'
@@ -112,8 +113,12 @@ export default function StructureBlock({ block, ctx }: BlockProps<BlockOf<'struc
     return (
       <section className="flex flex-col gap-3" style={ink} aria-label={[title, t('structure.broken')].filter(Boolean).join('. ')}>
         <StructureHeader eyebrow={t('structure.eyebrow')} title={title} />
-        <BrokenCard error={view.ok ? undefined : smilesErrorMessage(view.error, lang.startsWith('es') ? 'es' : 'en')} smiles={block.smiles} formula={inPrompt ? undefined : block.formula} />
-        <Caption text={block.caption} />
+        {inPrompt ? <UnavailablePromptDrawing /> : (
+          <>
+            <BrokenCard error={view.ok ? undefined : smilesErrorMessage(view.error, lang.startsWith('es') ? 'es' : 'en')} smiles={block.smiles} formula={block.formula} />
+            <Caption text={block.caption} />
+          </>
+        )}
       </section>
     )
   }
@@ -583,8 +588,14 @@ function StepsBar({ steps, step, onGo, onAll, reduced }: { steps: { md: string }
 
 // MARK: Sin dibujo
 
+/** An unsolved question can use the original SMILES, name or caption as its answer. */
+function UnavailablePromptDrawing() {
+  useAskTrigger(false)
+  return <BrokenCard />
+}
+
 /** Ficha tranquila cuando la SMILES no se puede leer: el motivo, la SMILES y, si la hay, la fórmula. */
-function BrokenCard({ error, smiles, formula }: { error?: string; smiles: string; formula?: string }) {
+function BrokenCard({ error, smiles, formula }: { error?: string; smiles?: string; formula?: string }) {
   const { t } = useTranslation('visual')
   return (
     <div className={cx(canvasWell, 'grid place-items-center text-center px-6 py-8')} data-structure-broken>

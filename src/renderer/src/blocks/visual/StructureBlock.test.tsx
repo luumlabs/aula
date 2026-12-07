@@ -111,7 +111,7 @@ describe('dibujo portable de STRUCTURE', () => {
     expect(getWedges(drawing('F[C@@](Cl)(Br)I'))).not.toEqual(drawn)
   })
   it('keeps the SMILES visible and suppresses diagram export for unverified configurations', () => {
-    for (const smiles of ['[Pt@SP1](Cl)(Br)(I)F', 'C[C@@H](O)C', 'F[C@](O)(c1ccccc1)C1=CC=CC=C1']) {
+    for (const smiles of ['[Pt@SP1](Cl)(Br)(I)F', 'C[C@@H](O)C', 'F[C@](O)(c1ccccc1)C1=CC=CC=C1', 'F[C@](O)(CC*)CCC']) {
       const screen = renderToStaticMarkup(<StructureBlock block={block({ smiles })} ctx={makeBlockContext(null, 'en')} />)
       expect(screen).toContain(smiles)
       expect(screen).toContain('data-structure-broken')
@@ -161,6 +161,15 @@ describe('en el enunciado de un ejercicio sin resolver', () => {
     // la molécula sí se dibuja y se recorre
     expect(prompt).toContain('data-ask-canvas')
     expect(prompt).toMatch(/Fórmula estructural|Structural formula/)
+  })
+  it.each(['C[C@@H](O)C', 'ethanol.C[C@@H](O)C'])('hides unverified source %s throughout the unsolved question, including its accessible name', smiles => {
+    const b = block({ smiles, title: 'MoleculeName', formula: 'C3H8O', alt: 'AltAnswer', caption: 'CaptionAnswer' })
+    const prompt = render(b, true)
+    expect(prompt).toContain('data-structure-broken')
+    expect(prompt).toMatch(/be drawn|no se pudo dibujar/i)
+    for (const secret of [smiles, 'ethanol', 'C[C@@H](O)C', 'MoleculeName', 'C3H8O', 'AltAnswer', 'CaptionAnswer']) expect(prompt).not.toContain(secret)
+    const lesson = render(b, false)
+    for (const shown of [smiles, 'MoleculeName', 'C3H8O', 'CaptionAnswer']) expect(lesson).toContain(shown)
   })
   it('la fórmula del aria-label tampoco', () => {
     expect(render(block({ smiles: 'CCO', alt: 'Una molécula' }), true)).not.toContain('C2H6O')

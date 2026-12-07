@@ -57,8 +57,6 @@ lecciones pueden llevar gráficas con controles deslizantes, diagramas con etiqu
 con su geometría real, simulaciones, mapas, diagramas de flujo y diapositivas. Las imágenes vienen de Wikimedia Commons
 con su autor y su licencia, y Aula puede leerte cualquier lección en voz alta con las voces de tu sistema.
 
-En las fórmulas estructurales 2D, una cuña sólida apunta hacia el lector y una cuña rayada se aleja. Aula puede mostrar la configuración de carbonos tetraédricos a partir de SMILES, incluidos los cierres de anillo. Si no puede verificar una proyección, muestra la notación original.
-
 <p align="center">
   <img src="media/screenshots/learn-light-es.png" width="900" alt="Una lección paso a paso: los ángulos de referencia explicados y después una pregunta para pensar antes de seguir leyendo">
 </p>
@@ -70,6 +68,8 @@ radicales, π y expresiones equivalentes, y hay 16 tipos de respuesta, desde opc
 etiquetar una figura o ajustar una reacción. Las respuestas abiertas se corrigen con una rúbrica. Cuando cometes un
 error típico, Aula lo reconoce y te explica por qué está mal. En los cursos de idiomas cuentan las tildes, así que
 *murio* no es *murió*. Lo que fallas va a un cuaderno de errores y vuelve a los 1, 3, 7, 16 y 35 días.
+
+En un ejercicio de química, una cuña sólida en una fórmula estructural apunta hacia el lector y una cuña rayada se aleja. Aula comprueba la configuración del carbono tetraédrico según el orden de la notación SMILES, incluidos los cierres de anillo. Si la proyección es ambigua, el ejercicio sin resolver oculta la notación de origen para que puedas deducir la respuesta. En una lección se muestra la notación original.
 
 Las tarjetas usan repaso espaciado con FSRS. Los simulacros copian la estructura de tu examen real (secciones, puntos,
 dificultad), van con cronómetro y terminan con un informe por tema y un botón para practicar lo que fallaste. La

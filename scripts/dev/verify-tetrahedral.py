@@ -19,7 +19,7 @@ SEEDS = [
     'N[C@@H](Cc1ccccc1)C(=O)O', '[2H][C@H](F)Cl',
     'OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@@H]1O',
 ]
-OMIT = {'F[C@](O)(c1ccccc1)C1=CC=CC=C1', 'C[C@H](O)C', '[Pt@SP1](Cl)(Br)(I)F'}
+OMIT = {'F[C@](O)(CC*)CCC', 'F[C@](O)(c1ccccc1)C1=CC=CC=C1', 'C[C@H](O)C', '[Pt@SP1](Cl)(Br)(I)F'}
 EXTRA = {'[H][C@@](N)(C)C(=O)O', 'O[C@H]%12COCC%12', 'O[C@TH1]1(C)COCC1', 'CC>>N[C@@H](C)C(=O)O'}
 DRIVER = """
 import { readFileSync } from 'node:fs'
