@@ -6,8 +6,9 @@ import type { HomeCourse } from '@shared/ipc/home'
 import { daysUntil, fmtPercent } from '@renderer/lib/format'
 import { navigate } from '@renderer/app/router'
 import { courseBuilding, courseRunIssue, coursePartial } from '../course/failure'
-import { useLatestRunsMap } from '../course/runs'
+import { useLatestRunsMap, withRunModel } from '../course/runs'
 import { showsAsSample } from '@renderer/lib/sample'
+import { ModelBadgePill } from '../course/ModelColophon'
 
 export function CourseCards({ courses, catalog = false }: { courses: HomeCourse[]; catalog?: boolean }) {
   const { t } = useTranslation(['home', 'common', 'course'])
@@ -22,7 +23,8 @@ export function CourseCards({ courses, catalog = false }: { courses: HomeCourse[
       )}
       {catalog && courses.length === 0 && <p className="t-body py-6 text-text3">{t('common:nav.noCourses')}</p>}
       <div className={cx('grid gap-4 mt-3 grid-cols-1 @xl:grid-cols-2 @4xl:grid-cols-3', !catalog && '@6xl:grid-cols-4')}>
-        {courses.map((c, i) => {
+        {courses.map((course, i) => {
+          const c = withRunModel(course, runs[course.id])
           const tone = toneForHue(c.hue)
           const fill = dark ? tone.fillDark : tone.fillLight
           const ink = dark ? tone.inkDark : tone.inkLight
@@ -60,6 +62,11 @@ export function CourseCards({ courses, catalog = false }: { courses: HomeCourse[
               <div className="px-5 pt-4 pb-5">
                 <div className="font-serif text-[20px] leading-[26px] tracking-[-0.2px] truncate">{c.title}</div>
                 <div className="t-ui text-text3 truncate">{c.subject}</div>
+                {!sample && c.generatedBy && (
+                  <div className="mt-1.5">
+                    <ModelBadgePill label={c.generatedBy} detail={c.generatedByDetail} models={c.generatedModels} hybrid={c.generatedHybrid} />
+                  </div>
+                )}
                 {problem ? (
                   <div className={cx('flex items-center gap-2 mt-4 t-ui font-medium', problem === 'failed' ? 'text-danger' : 'text-warning')}>
                     <Icon name="alert-circle" size={13} /> {t(`course:failure.marker.${problem}`)}

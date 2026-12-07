@@ -7,6 +7,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
 import { Button, DrawnTile, Icon, IconButton, Menu, PixelIcon, cx, toneForHue, useTheme } from '@renderer/design'
+import { resolveCourseColophon } from '@shared/schema/modelBadge'
 import type { Pack } from '@shared/schema/pack'
 import { daysUntil, fmtDate, fmtTime } from '@renderer/lib/format'
 import { navigate, type CourseView } from '@renderer/app/router'
@@ -15,6 +16,8 @@ import { RequestChangesDialog } from './RequestChanges'
 import { SampleTag, showsAsSample } from '@renderer/lib/sample'
 import { api } from '@renderer/lib/api'
 import { canFrom } from '@renderer/lib/device'
+import { useCourseRun } from './runs'
+import { ModelColophonButton } from './ModelColophon'
 
 export function CourseHeader({ pack, view }: { pack: Pack; view: CourseView }) {
   const { t } = useTranslation(['course', 'common'])
@@ -29,6 +32,12 @@ export function CourseHeader({ pack, view }: { pack: Pack; view: CourseView }) {
     return () => window.removeEventListener(COURSE_EDIT_EVENT, open)
   }, [])
   const facts = useCourseFacts(pack)
+  const latestRun = useCourseRun(pack.id)
+  const sample = showsAsSample(pack.id)
+  const fromPack = sample ? undefined : resolveCourseColophon(pack.generation)
+  const fromRun = sample ? undefined : latestRun?.colophon
+  // Los datos de ejecuciones distintas no se mezclan. El registro del curso sobrevive a la exportación.
+  const colophon = fromPack ?? fromRun
   return (
     // estrecha: una rejilla con sus zonas (el texto y las acciones se deshacen en ella con `contents`); ancha, una fila
     <div className={cx('flex items-center gap-4', view === 'overview' ? NARROW_GRID_CTA : NARROW_GRID)}>
@@ -52,6 +61,11 @@ export function CourseHeader({ pack, view }: { pack: Pack; view: CourseView }) {
               {f}
             </span>
           ))}
+          {colophon && (
+            <span className="inline-flex items-center pl-4">
+              <ModelColophonButton colophon={colophon} onRequestChanges={() => setChanges(true)} />
+            </span>
+          )}
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-2 @max-xl:contents">
