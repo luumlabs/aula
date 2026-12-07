@@ -189,6 +189,8 @@ already have.
 3. In *Rented GPU*, enter local port `19434`, find the models through the tunnel, and select the model to use. For vLLM, forward the port serving the OpenAI-compatible API on the instance. Its private VRAMfarm access link contains a credential. For other hosts with a standard HTTPS inference endpoint and a separate API key, use *Another OpenAI-compatible service*.
 4. When finished, close the tunnel and stop the instance in the provider dashboard. The host receives the course material included in requests and bills for instance uptime, including idle time. Aula’s daily API budget cannot stop rental charges. [VRAMfarm’s connection and billing documentation](https://vramfarm.com/en/docs/api/)
 
+**Find a GPU for a model.** In the offers list, choose a GGUF quantization from Aula’s catalog and a context size. Aula includes all weight files, the vision projector when present, an estimated FP16 KV cache for one request, and memory for the engine and driver. It compares this estimate with each card’s advertised VRAM, using 1 GB = 1 billion bytes. The lowest advertised whole-server rate among available matches is marked first. You can set an hourly price limit. Check that the host’s inference engine supports your quantization and context before renting. [llama.cpp context and cache settings](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md)
+
 OpenCode works too, if it's installed and signed in.
 
 <p align="center">

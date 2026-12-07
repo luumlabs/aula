@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ggufDownloadBytes } from '@shared/agents'
+import { catalogCard } from '../local-ai/catalog'
 import { rentalCatalog, tunnelModels } from './rentedGPU'
 import { checkCustomBaseURL } from '@shared/ai/customProvider'
 import { aiRecipientOf } from '@shared/ai/recipient'
@@ -20,9 +22,24 @@ describe('public GPU offers and existing inference tunnels', () => {
       { gpu: 'RTX 3090', cards: 2, vramPerCard: 24, hourlyEUR: 0.95, available: 13 }])
   })
   it('distinguishes offline and empty catalogs from changed or invalid prices', async () => {
-    for (const live of [true, false]) expect(await catalog({ live, updated: 1000, types: [] })).toEqual({ live, updated: 1000, offers: [] })
+    for (const live of [true, false]) expect(await catalog({ live, updated: 1000, types: [] })).toMatchObject({ live, updated: 1000, offers: [] })
     await expect(catalog({ live: true, updated: 1000, types: [{ ...row, price: 'unknown' }] })).rejects.toThrow()
     await expect(catalog({})).rejects.toThrow()
+  })
+  it('presupuesta los fragmentos y el proyector, una caché FP16 por petición y margen por GPU', async () => {
+    const result = await catalog({ live: true, updated: 1000, types: [row] })
+    for (const id of ['qwen4-35b-a3b-q2-k', 'qwen4-35b-a3b-q4-k-m', 'qwen4-35b-a3b-q6-k', 'qwen4-35b-a3b-q8-0']) {
+      const card = catalogCard(id)!
+      const model = result.models.find((m) => m.id === id)!
+      expect(model.weightsBytes).toBe(ggufDownloadBytes(card.gguf!))
+      const short = model.contexts.find((c) => c.tokens === 32_768)!
+      const long = model.contexts.find((c) => c.tokens === 131_072)!
+      expect(short.kvBytes).toBe(2 * 2 * 10 * 2 * 256 * 32_768)
+      expect(long.kvBytes).toBe(short.kvBytes * 4)
+      expect(short.minimumVRAMBytes).toBeGreaterThan(model.weightsBytes + short.kvBytes)
+      expect(long.minimumVRAMBytes).toBeGreaterThan(short.minimumVRAMBytes)
+    }
+    for (const m of result.models) expect(m.contexts.at(-1)!.tokens).toBeLessThanOrEqual(catalogCard(m.id)!.contextLength)
   })
   it('aborts a catalog request that never answers', async () => {
     vi.useFakeTimers()
