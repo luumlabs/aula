@@ -80,6 +80,11 @@ export const DIAGRAM_FIXTURES: DiagramFixture[] = [
   ...(['flow', 'concept', 'tree', 'cycle', 'layers'] as const).map(graph),
   pyramid('pyramid'), pyramid('funnel'), venn(2), venn(3), mindmap(),
   dense(40), dense(41), pyramid('pyramid', true), pyramid('funnel', true), ordered('matrix2x2'), ordered('timeline'),
+  { key: 'node-groups', family: 'flow', block: steps(block('node-groups', {
+    nodes: [node('read', 'Read $x$'), node('parse', 'Parse expression'), node('solve', 'Evaluate $x^2$'), node('write', 'Display result')],
+    edges: [edge('read', 'parse'), edge('parse', 'solve'), edge('solve', 'write')],
+    nodeGroups: [{ label: 'Source text', nodes: ['PRIVATE_ID_read', 'PRIVATE_ID_parse'] }, { label: 'Calculation', nodes: ['PRIVATE_ID_solve', 'PRIVATE_ID_write'] }]
+  }), ['PRIVATE_ID_read']) },
   { key: 'fallback', family: 'concept', block: block('fallback', { kind: 'flow', form: 'venn', nodes: [node('a', 'One set', 'circle'), node('b', 'No second set')], edges: [edge('a', 'b')] }) }
 ]
 

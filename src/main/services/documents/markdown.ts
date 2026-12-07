@@ -5,6 +5,7 @@ import type { Answer, Block, CalloutKind, FormulaGroup, TableBlock } from '@shar
 import type { DocumentItem, DocumentPlan, DocumentQuestion } from '@shared/documents'
 import { blanks, choiceLetter, printablePrompt, stableShuffle } from './planner'
 import { longDate, pointsText, words, type DocLang } from './words'
+import { diagramNodeGroups } from '@engine/content/diagram-groups'
 import { orderedDiagramForm } from '@engine/content/diagram-forms'
 import { compareCells, diagramFormMarkdown } from './shapes-markdown'
 import { structureMarkdown } from './structureText'
@@ -282,6 +283,9 @@ export function block(b: Block, ctx: Ctx): Out {
       const form = diagramFormMarkdown(b, ctx.lang)
       if (form !== undefined) return [s + '\n\n' + form, []]
       const names = new Map(b.nodes.map((n) => [n.id, n.label]))
+      for (const group of diagramNodeGroups(b)) {
+        s += `\n\n**${group.label}** — ${group.nodes.map(id => names.get(id)).join(', ')}`
+      }
       s += '\n\n' + (b.edges.length
         ? b.edges.map((e) => `- ${names.get(e.from) ?? e.from} → ${names.get(e.to) ?? e.to}` + (e.label ? ` (${e.label})` : '')).join('\n')
         : b.nodes.map((n) => `- ${n.label}`).join('\n'))

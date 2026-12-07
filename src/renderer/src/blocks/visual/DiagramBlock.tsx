@@ -6,7 +6,7 @@
 // diagramas grandes se amplían y se mueven (Ctrl + rueda o pellizco, arrastrar).
 // El rodeo de cada paso y las flechas a tinta están adaptados de Sketchy (https://github.com/ddkbs/sketchy), MIT © 2026
 // ddkbs: viewer/src/steps.ts drawHighlights() y viewer/src/render.ts drawEdge().
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
 import { Button, Icon, IconButton, cx, useTheme, type IconName } from '@renderer/design'
@@ -20,7 +20,7 @@ import { FigureExportAction } from '@renderer/lib/figureExport/FigureExportActio
 import { captureDiagramPng } from '@renderer/lib/figureExport/diagram'
 import { freezeDiagramExportState, type DiagramCommittedState } from '@renderer/lib/figureExport/diagramState'
 import type { BlockProps } from '../types'
-import { cappedDiagram, layoutDiagram, stepHighlight, type EdgeRoute, type NodeBox } from './lib/diagramLayout'
+import { cappedDiagram, layoutDiagram, stepHighlight, visibleNodeGroups, type EdgeRoute, type NodeBox } from './lib/diagramLayout'
 import { layoutForm, type FormLayout } from './lib/diagramForms'
 import { DIM, MindmapView, PenRing, PyramidView, VennView } from './diagram/FormViews'
 import { MAX_INK_EDGES, diagramNodePresentation } from './diagram/presentation'
@@ -196,6 +196,9 @@ interface GraphProps {
 
 function GraphCanvas({ layout, b, blockId, hl, revealed, step, hover, onHover, animate, run, printing }: GraphProps) {
   const { t } = useTranslation('visual')
+  const groupId = useId()
+  const groups = visibleNodeGroups(layout, revealed, hl)
+  const descriptions = new Map(groups.flatMap(group => group.members.map(node => [node.id, `${groupId}-${group.index}`] as const)))
   const order = (n: number): number => Math.min(n, 14) * 0.09
   const incident = (e: EdgeRoute): boolean => hover !== null && (e.from === hover || e.to === hover)
   const shown = (id: string): boolean => !revealed || revealed.has(id)
@@ -206,6 +209,9 @@ function GraphCanvas({ layout, b, blockId, hl, revealed, step, hover, onHover, a
   return (
     <>
       <svg width={layout.width} height={layout.height} className="absolute inset-0 overflow-visible" aria-hidden>
+        {groups.map(group => (
+          <path key={group.index} d={group.outline} fill="none" stroke="var(--text3)" strokeWidth={1.25} strokeDasharray="5 4" strokeLinecap="round" opacity={group.dim ? DIM : 1} />
+        ))}
         {layout.cycle && (
           <ellipse cx={layout.cycle.cx} cy={layout.cycle.cy} rx={layout.cycle.rx} ry={layout.cycle.ry} fill="none" stroke="var(--line)" strokeWidth={1.2} strokeDasharray="2 7" strokeLinecap="round" />
         )}
@@ -255,12 +261,18 @@ function GraphCanvas({ layout, b, blockId, hl, revealed, step, hover, onHover, a
           </motion.div>
         ) : null
       )}
+      {groups.map(({ index, label, title, dim }) => (
+        <div key={index} id={`${groupId}-${index}`} className="viz-label absolute pointer-events-none truncate bg-sunken text-text2" style={{
+          left: title.x, top: title.y, width: title.w, height: title.h, fontSize: 12, lineHeight: '16px', fontWeight: 600, textAlign: 'left', opacity: dim ? DIM : 1
+        }}><span data-diagram-group-title>{label}</span></div>
+      ))}
       {layout.nodes.map((n) => (
         <Node
           key={n.id}
           n={n}
           on={hl?.nodes.has(n.id) ?? false}
           dim={hl !== undefined && !hl.nodes.has(n.id)}
+          description={descriptions.get(n.id)}
           hidden={!shown(n.id)}
           hovered={hover === n.id}
           layers={b.kind === 'layers'}
@@ -314,7 +326,7 @@ function Edge({ e, on, dim, near, animate, run, delay }: { e: EdgeRoute; on: boo
  * Un nodo del diagrama. Con `hidden` (aún no ha salido en un paso que construye la figura) no se ve, no recibe el puntero y
  * no se puede señalar ni nombrar (sin `data-ask-*` y oculto para los lectores de pantalla).
  */
-export function Node({ n, on, dim, hidden, hovered, layers, animate, run, delay, onHover }: { n: NodeBox; on: boolean; dim: boolean; hidden: boolean; hovered: boolean; layers: boolean; animate: boolean; run: boolean; delay: number; onHover: (h: boolean) => void }) {
+export function Node({ n, on, dim, description, hidden, hovered, layers, animate, run, delay, onHover }: { n: NodeBox; on: boolean; dim: boolean; description?: string; hidden: boolean; hovered: boolean; layers: boolean; animate: boolean; run: boolean; delay: number; onHover: (h: boolean) => void }) {
   const { ring, background: bg, diamond, radius, detail } = diagramNodePresentation(n.node, on)
   // al ocultarse, la visibilidad espera al fundido de 300 ms
   return (
@@ -326,6 +338,7 @@ export function Node({ n, on, dim, hidden, hovered, layers, animate, run, delay,
       transition={{ duration: 0.45, delay, ease: [0.2, 0.7, 0.2, 1] }}
       onPointerEnter={() => onHover(true)}
       onPointerLeave={() => onHover(false)}
+      {...(description && !hidden ? { role: 'group', 'aria-label': n.node.label, 'aria-describedby': description } : {})}
       {...(hidden ? { 'aria-hidden': true } : { 'data-ask-part': n.id, 'data-ask-label': n.node.label })}
     >
       <div className="absolute inset-0" style={{ opacity: hidden ? 0 : dim ? DIM : 1, transition: 'opacity 300ms' }}>

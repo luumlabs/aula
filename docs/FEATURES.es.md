@@ -57,6 +57,10 @@ lecciones pueden llevar gráficas con controles deslizantes, diagramas con etiqu
 con su geometría real, simulaciones, mapas, diagramas de flujo y diapositivas. Las imágenes vienen de Wikimedia Commons
 con su autor y su licencia, y Aula puede leerte cualquier lección en voz alta con las voces de tu sistema.
 
+Los diagramas de flujo, árboles y mapas conceptuales pueden agrupar nodos en cajas con título. Si la lección revela los
+nodos por pasos, la caja aparece con su primer miembro y crece al mostrarse otros. El PNG recoge el paso actual.
+[Ver un ejemplo exportado](media/diagram-node-groups.png).
+
 <p align="center">
   <img src="media/screenshots/learn-light-es.png" width="900" alt="Una lección paso a paso: los ángulos de referencia explicados y después una pregunta para pensar antes de seguir leyendo">
 </p>

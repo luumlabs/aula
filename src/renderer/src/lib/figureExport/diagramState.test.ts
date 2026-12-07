@@ -22,6 +22,17 @@ const nodes = [{ id: 'a', label: 'Alpha $x_1$', detail: 'detalle **A**' }, { id:
 const edges = [{ from: 'a', to: 'b', label: 'transforma', arrow: true }, { from: 'b', to: 'c', dashed: true, arrow: true }]
 
 describe('proyección completa Diagram desde el commit', () => {
+  it('pinta las cajas detrás de las tarjetas, omite etiquetas futuras y atenúa el grupo anterior', () => {
+    const raw = { nodes, edges, build: true, nodeGroups: [{ label: 'Lectura', nodes: ['a', 'b'] }, { label: 'Resultado', nodes: ['c'] }],
+      steps: [{ nodes: ['a'], md: 'Leer' }, { nodes: ['c'], md: 'Resultado final' }] }
+    const first = validateDiagramRenderScene(freeze(committed(raw, 0)))
+    expect(first.primitives[0]).toMatchObject({ kind: 'path', opacity: 1, dash: [5, 4] })
+    expect(labels(first)[0]).toMatchObject({ lines: [{ text: 'Lectura' }] })
+    expect(JSON.stringify(first)).not.toContain('Resultado')
+    const next = validateDiagramRenderScene(freeze(committed(raw, 1)))
+    expect(next.primitives[0]).toMatchObject({ kind: 'path', opacity: 0.24 })
+    expect(labels(next)).toContainEqual(expect.objectContaining({ opacity: 1, lines: [expect.objectContaining({ text: 'Resultado' })] }))
+  })
   it.each([1.75, 1.8])('congela el contexto de zoom %s sin cambiar el layout ni la fase visible', cssZoom => {
     const state = committed({ nodes, edges, steps: [{ nodes: ['a', 'b'], edges: [['a', 'b']], md: 'Paso' }] }, 0)
     const phases = new Map((state.layout?.edges ?? []).map(edge => [edge.key, -19.5]))
