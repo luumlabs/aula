@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { CodexLoginEvent, HardwareProfile } from '@shared/agents'
 import { FakeServer, reply } from '../local-ai/__fixtures__/fake-server'
 import { Downloader } from '../local-ai/downloader'
+import { ENGINE_BUILD } from '../local-ai/engine'
 import { LocalAIService } from '../local-ai/service'
 import { ManagedCodex, prepareCodexExecutable } from './codex-installer'
 import { findExecutable, locatorOverrides } from './locator'
@@ -90,7 +91,7 @@ else if (a === 'auth status') console.log('{"loggedIn": true, "authMethod": "cla
     expect(d.hardware.chip).toBe('Apple M4 Pro')
     expect(d.hardware.budgetBytes).toBeGreaterThan(10 * GB)
     expect(d.recommendedModel?.id).toBe('qwen3.5-9b')
-    expect(d.engine).toEqual({ installed: false, build: 'b11429' })
+    expect(d.engine).toEqual({ installed: false, build: ENGINE_BUILD })
     expect(d.codexManagedLoggedIn).toBe(false)
     expect(Array.isArray(d.installedApps)).toBe(true)
     expect(await service.detect()).toBe(d) // de la caché
