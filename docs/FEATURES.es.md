@@ -59,6 +59,8 @@ con su autor y su licencia, y Aula puede leerte cualquier lección en voz alta c
 
 Una estructura esquelética puede formar parte de un dibujo, una figura etiquetada o una tarjeta. En esta [tarjeta sobre grupos funcionales](examples/functional-group-card.json), el extremo O–H resaltado es la pista. El reverso explica por qué es un grupo hidroxilo.
 
+En las fórmulas estructurales 2D, una cuña sólida apunta hacia el lector y una cuña rayada se aleja. Aula puede mostrar la configuración de carbonos tetraédricos a partir de SMILES, incluidos los cierres de anillo. Si no puede verificar una proyección, muestra la notación original.
+
 <p align="center">
   <img src="media/screenshots/learn-light-es.png" width="900" alt="Una lección paso a paso: los ángulos de referencia explicados y después una pregunta para pensar antes de seguir leyendo">
 </p>

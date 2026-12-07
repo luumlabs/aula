@@ -37,6 +37,17 @@ const GLUCOSE_RING = 'OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@@H]1O'
 const CHOLESTEROL = 'C[C@H](CCCC(C)C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC=C4[C@@]3(CC[C@@H](C4)O)C)C'
 
 describe('SMILES: lectura (como en Sketchy)', () => {
+  it('keeps incoming, bracket H, ring slots and branches in SMILES order', () => {
+    expect(parseSmiles('O[C@H]1COCC1').atoms[1].stereoOrder).toEqual([0, -1, 5, 2])
+    expect(parseSmiles('C1COC[C@@H]1O').atoms[4].stereoOrder).toEqual([3, -1, 0, 5])
+    expect(parseSmiles('[C@@H](F)(Cl)Br').atoms[0].stereoOrder).toEqual([-1, 1, 2, 3])
+    const mol = parseStructure('CC>>O[C@H]%12COCC%12').molecule
+    expect(mol.atoms[3].stereoOrder).toEqual([2, -1, 7, 4])
+    const expanded = withExplicitHydrogens(mol)
+    expect(expanded.atoms[expanded.atoms[3].stereoOrder![1]].element).toBe('H')
+    expect(mol.atoms[3].stereoOrder).toEqual([2, -1, 7, 4])
+  })
+
   it('lee ramas, anillos, cargas y partes', () => {
     expect(parseSmiles('CC(=O)O').bonds.map((b) => b.order)).toEqual([1, 2, 1])
     expect(parseSmiles('c1ccccc1').bonds.filter((b) => b.order === 1.5)).toHaveLength(6)

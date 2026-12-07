@@ -58,6 +58,8 @@ aloud with your system's voices.
 
 A skeletal molecule can appear inside a drawing, labeled figure or flashcard. In this [functional-group card](examples/functional-group-card.json), the highlighted O–H end of a two-carbon chain is the clue. The back explains why it is a hydroxyl group.
 
+In 2D structural formulas, a solid wedge points toward the reader and a hashed wedge points away. Aula can show tetrahedral carbon configurations from SMILES, including ring closures. If it cannot verify a projection, it shows the original notation.
+
 <p align="center">
   <img src="media/screenshots/learn-light-en.png" width="900" alt="A lesson step by step: reference angles explained, then a question to think about before reading on">
 </p>

@@ -229,6 +229,9 @@
     }
   },
   "structure": {
+    "wedges": "A solid wedge points toward you. A hashed wedge points away.",
+    "bondToward": "From atom {{center}}, the bond to atom {{ligand}} points toward you.",
+    "bondAway": "From atom {{center}}, the bond to atom {{ligand}} points away.",
     "eyebrow": "Structural formula",
     "reactionEyebrow": "Reaction",
     "style": "Kind of formula",

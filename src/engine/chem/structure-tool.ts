@@ -7,7 +7,7 @@ import { detectFunctionalGroups, type FunctionalGroupKind } from './functional-g
 import { resolveStructureInput, searchMolecules } from './molecule-library'
 import { EXPANDED_MAX_HEAVY, SmilesError, heavyAtomCount, parseStructure, smilesComposition, smilesFormulaParts, type SmilesMolecule } from './smiles'
 import { smilesErrorHint, smilesErrorMessage } from './smiles-messages'
-import { drawableStyles } from './structure-depict'
+import { drawableStyles, selectStructureDepiction } from './structure-depict'
 import { layoutQuality, layoutStructure } from './structure-layout'
 import type { ChemToolResult } from './types'
 
@@ -112,7 +112,7 @@ export function structureInfo(input: string): ChemToolResult {
   else if (!parsed.species && heavyAtomCount(mol) <= EXPANDED_MAX_HEAVY && !drawableStyles(mol, false).includes('expanded')) {
     warn.push('la fórmula desarrollada (style expanded) sale con H encimados: no se ofrece; usa skeletal o condensed')
   }
-  if (mol.atoms.some((a) => a.chirality)) warn.push('@ y @@ (R/S) no se dibujan todavía (sin cuñas): para estereoquímica usa model3d o explícalo en el texto')
+  if (mol.atoms.some(a => a.chirality) && !selectStructureDepiction(mol, 'skeletal', { species: parsed.species })) warn.push('La configuración indicada no se puede proyectar con cuñas inequívocas. Aula mostrará la SMILES; usa una figura verificada si hace falta el dibujo.')
   const exocyclic = mol.rings.some((r) => r.every((a) => mol.atoms[a].aromatic) && mol.bonds.some((b) => b.order === 2 && r.includes(b.a) !== r.includes(b.b)))
   if (exocyclic) warn.push('anillo aromático con C=O hacia fuera: se dibuja en forma de Kekulé (dobles alternos), no con círculo')
   if (mol.atoms.length > 60) warn.push(`${mol.atoms.length} átomos es mucho para leerlo: dibuja la parte que importa`)

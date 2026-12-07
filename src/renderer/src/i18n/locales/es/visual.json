@@ -229,6 +229,9 @@
     }
   },
   "structure": {
+    "wedges": "Una cuña sólida apunta hacia ti. Una cuña rayada se aleja de ti.",
+    "bondToward": "Desde el átomo {{center}}, el enlace al átomo {{ligand}} apunta hacia ti.",
+    "bondAway": "Desde el átomo {{center}}, el enlace al átomo {{ligand}} se aleja de ti.",
     "eyebrow": "Fórmula estructural",
     "reactionEyebrow": "Reacción",
     "style": "Tipo de fórmula",
