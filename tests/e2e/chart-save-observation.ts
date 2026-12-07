@@ -13,7 +13,7 @@ export async function installChartSaveObservation(app: ElectronApplication): Pro
     type InvokeMap = { _invokeHandlers: Map<string, Handler> }
     const global = globalThis as unknown as { chartSaveObservation?: ChartSaveObservation }
     if (global.chartSaveObservation) throw new Error('Chart save observation already installed')
-    if (process.versions.electron !== '44.11.6') throw new Error('Chart save observation requires its reviewed Electron version')
+    if (process.versions.electron !== '44.12.1') throw new Error('Chart save observation requires its reviewed Electron version')
     const windows = BrowserWindow.getAllWindows()
     if (windows.length !== 1) throw new Error('Chart save observation requires one source window')
     const source = windows[0].webContents, channel = 'aula:rpc'
