@@ -56,6 +56,8 @@ with sliders, labeled diagrams you can practice on, 3D molecules with their real
 flowcharts and slides. Images come from Wikimedia Commons with their author and license, and Aula can read any lesson
 aloud with your system's voices.
 
+In 2D structural formulas, a solid wedge points toward the reader and a hashed wedge points away. Aula can show tetrahedral carbon configurations from SMILES, including ring closures. If it cannot verify a projection, it shows the original notation.
+
 <p align="center">
   <img src="media/screenshots/learn-light-en.png" width="900" alt="A lesson step by step: reference angles explained, then a question to think about before reading on">
 </p>

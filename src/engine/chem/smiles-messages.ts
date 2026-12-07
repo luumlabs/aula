@@ -5,6 +5,7 @@ import { getChemLanguage } from './l10n'
 
 export type SmilesErrorKind =
   | { type: 'empty' }
+  | { type: 'stereoProjection' }
   | { type: 'tooLong'; limit: number }
   | { type: 'tooManyAtoms'; limit: number }
   | { type: 'unexpectedChar'; char: string; pos: number }
@@ -33,6 +34,7 @@ type Lang = 'es' | 'en'
 const atomList = (atoms: readonly number[]): string => atoms.slice(0, 8).join(', ') + (atoms.length > 8 ? '…' : '')
 
 const ES: { [K in SmilesErrorKind['type']]: (k: Extract<SmilesErrorKind, { type: K }>) => string } = {
+  stereoProjection: () => 'La configuración indicada no puede mostrarse con cuñas inequívocas en esta vista. Se conserva la SMILES original.',
   empty: () => 'La SMILES está vacía.',
   tooLong: (k) => `La SMILES es demasiado larga (máximo ${k.limit} caracteres).`,
   tooManyAtoms: (k) => `La molécula es demasiado grande para dibujarla (máximo ${k.limit} átomos sin contar los H).`,
@@ -59,6 +61,7 @@ const ES: { [K in SmilesErrorKind['type']]: (k: Extract<SmilesErrorKind, { type:
 }
 
 const EN: typeof ES = {
+  stereoProjection: () => 'The specified configuration cannot be shown unambiguously with wedges in this view. The original SMILES is preserved.',
   empty: () => 'The SMILES is empty.',
   tooLong: (k) => `The SMILES is too long (at most ${k.limit} characters).`,
   tooManyAtoms: (k) => `The molecule is too big to draw (at most ${k.limit} atoms, not counting H).`,

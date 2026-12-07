@@ -15,6 +15,7 @@ import type { StructureStyle } from '@shared/schema/structure'
 import { ALL_ELEMENTS, localizedElementName } from '@engine/chem/elements'
 import { smilesErrorMessage } from '@engine/chem/smiles-messages'
 import type { SmilesMolecule } from '@engine/chem/smiles'
+import { wedgePath } from '@engine/chem/tetrahedral'
 import type { Depiction, DepictLabel } from '@engine/chem/structure-depict'
 import { RichText } from '@renderer/lib/RichText'
 import { captureFigure } from '@renderer/lib/figureExport/snapshot'
@@ -219,6 +220,14 @@ export default function StructureBlock({ block, ctx }: BlockProps<BlockOf<'struc
           )}
         </div>
       </div>
+      {d.bonds.some(b => b.wedge) && <p className="t-footnote text-text2">
+        {t('structure.wedges')}
+        <span className="sr-only">{d.bonds.flatMap(b => b.wedge ? [
+          t(b.wedge.kind === 'solid' ? 'structure.bondToward' : 'structure.bondAway', {
+            center: b.wedge.center + 1, ligand: (b.wedge.center === b.a ? b.b : b.a) + 1
+          })
+        ] : []).join(' ')}</span>
+      </p>}
       {groups.length > 0 && !inPrompt && (
         <GroupChips groups={groups} groupColor={groupColor} groupLabel={groupLabel} active={step === null ? activeGroup : null} onPick={pickGroup} printing={printing} />
       )}
@@ -367,7 +376,10 @@ export function StructureDrawing({ d, mol, width, height, dark, groups, groupCol
           const delay = drawAt.get(b.index) ?? 0
           return (
             <g key={b.index} opacity={dimmed(on)} style={fade}>
-              {b.segments.map((seg, k) => {
+              {b.wedge ? (
+                <path d={wedgePath(b, d.bondPx)} data-stereo={b.wedge.kind} fill={b.wedge.kind === 'solid' ? 'var(--text)' : 'none'}
+                  stroke={b.wedge.kind === 'hashed' ? 'var(--text)' : 'none'} strokeWidth={1.2} />
+              ) : b.segments.map((seg, k) => {
                 const common = { d: handStroke(seg, b.index * 7 + k), fill: 'none', stroke: 'var(--text)', strokeWidth: 1.6, strokeLinecap: 'round' as const }
                 if (!animate) return <path key={k} {...common} />
                 return <motion.path key={k} {...common} initial={{ pathLength: 0 }} animate={run ? { pathLength: 1 } : undefined} transition={{ duration: 0.3, delay: delay + k * 0.07, ease: [0.4, 0, 0.2, 1] }} />

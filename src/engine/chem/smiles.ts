@@ -30,8 +30,10 @@ export interface SmilesAtom {
   isotope?: number
   /** Clase del átomo ([*:1] → 1): numera los grupos R. */
   atomClass?: number
-  /** «@» o «@@» (se guarda; aún no se dibuja). */
+  /** Etiqueta literal de quiralidad SMILES. */
   chirality?: string
+  /** Vecinos en orden de lectura SMILES; -1 es el H del corchete. */
+  stereoOrder?: number[]
   /** Posición en el texto (desde 1). */
   pos: number
   /** Hidrógeno añadido para la fórmula desarrollada (no estaba en la SMILES). */
@@ -105,7 +107,7 @@ export function parseSmiles(input: string, maxAtoms = SMILES_MAX_ATOMS): SmilesM
   const atoms: SmilesAtom[] = []
   const bonds: SmilesBond[] = []
   const branches: number[] = []
-  const open = new Map<number, { atom: number; order?: BondOrder }>()
+  const open = new Map<number, { atom: number; order?: BondOrder; stereoSlot?: number }>()
   let prev = -1
   let pending: { order: BondOrder; dir?: 'up' | 'down'; pos: number } | undefined
 
@@ -119,7 +121,14 @@ export function parseSmiles(input: string, maxAtoms = SMILES_MAX_ATOMS): SmilesM
   const addAtom = (atom: SmilesAtom): void => {
     if (atoms.length >= maxAtoms) fail({ type: 'tooManyAtoms', limit: maxAtoms })
     const index = atoms.push(atom) - 1
-    if (prev >= 0) addBond(prev, index, pending?.order ?? defaultOrder(prev, index), false, pending?.dir)
+    if (atom.chirality) {
+      atom.stereoOrder = prev >= 0 ? [prev] : []
+      if (atom.hCount === 1) atom.stereoOrder.push(-1)
+    }
+    if (prev >= 0) {
+      addBond(prev, index, pending?.order ?? defaultOrder(prev, index), false, pending?.dir)
+      atoms[prev].stereoOrder?.push(index)
+    }
     else if (pending) fail({ type: 'danglingBond', pos: pending.pos })
     pending = undefined
     prev = index
@@ -166,9 +175,15 @@ export function parseSmiles(input: string, maxAtoms = SMILES_MAX_ATOMS): SmilesM
       if (opened) {
         if (opened.atom === prev) fail({ type: 'ringOnItself', ring, pos })
         addBond(opened.atom, prev, pending?.order ?? opened.order ?? defaultOrder(opened.atom, prev), true)
+        // El primer dígito ya ocupaba su puesto al abrir el anillo.
+        const order = atoms[opened.atom].stereoOrder
+        if (order && opened.stereoSlot !== undefined) order[opened.stereoSlot] = prev
+        atoms[prev].stereoOrder?.push(opened.atom)
         open.delete(ring)
       } else {
-        open.set(ring, { atom: prev, order: pending?.order })
+        const order = atoms[prev].stereoOrder
+        open.set(ring, { atom: prev, order: pending?.order, stereoSlot: order?.length })
+        order?.push(-2)
       }
       pending = undefined
     } else if (c === '[') {
@@ -512,6 +527,7 @@ export function withExplicitHydrogens(mol: SmilesMolecule): SmilesMolecule {
     for (let k = 0; k < mol.hydrogens[i]; k++) {
       const h = atoms.push({ element: 'H', aromatic: false, bracket: false, charge: 0, pos: a.pos, added: true }) - 1
       bonds.push({ a: i, b: h, order: 1, closure: false })
+      if (a.stereoOrder?.includes(-1)) atoms[i].stereoOrder = a.stereoOrder.map(n => n === -1 ? h : n)
       hydrogens.push(0)
     }
     hydrogens[i] = 0
@@ -560,7 +576,8 @@ export function parseStructure(input: string): ParsedStructure {
     if (part) {
       const mol = parseShifted(part, offset)
       const base = atoms.length
-      for (const a of mol.atoms) atoms.push({ ...a, pos: a.pos + offset })
+      for (const a of mol.atoms) atoms.push({ ...a, pos: a.pos + offset,
+        ...(a.stereoOrder && { stereoOrder: a.stereoOrder.map(n => n < 0 ? n : n + base) }) })
       for (const b of mol.bonds) bonds.push({ ...b, a: b.a + base, b: b.b + base })
       for (const r of mol.rings) rings.push(r.map((x) => x + base))
       hydrogens.push(...mol.hydrogens)

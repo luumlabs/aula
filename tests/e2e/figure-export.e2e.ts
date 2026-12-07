@@ -145,6 +145,38 @@ async function inspectPair(page: Page, svgPath: string, pngPath: string, info: T
   await info.attach(`${name}-pixels.json`, { body: JSON.stringify(result), contentType: 'application/json' })
 }
 
+test('stereochemistry survives saving the lesson drawing as SVG and PNG', async () => {
+  const info = test.info()
+  const home = prepare('en', 'light')
+  const lesson = join(home, 'Packs', PACK, 'skills', SKILL + '.json')
+  const data = JSON.parse(readFileSync(lesson, 'utf8'))
+  data.lesson = [{ id: 'stereo-export', type: 'structure', title: 'Tetrahedral carbon', smiles: 'F[C@](Cl)(Br)I' }]
+  writeFileSync(lesson, JSON.stringify(data))
+  const { app, page } = await start(home)
+  try {
+    await go(page, { name: 'study', id: PACK, mode: 'learn', skill: SKILL })
+    const figure = page.locator('[data-block="structure"]').first()
+    const wedges = figure.locator('svg path[data-stereo]')
+    await expect(wedges).toHaveCount(2)
+    const svg = join(home, 'stereo.svg'), png = join(home, 'stereo.png')
+    await save(app, page, figure, svg, 'SVG')
+    await save(app, page, figure, png, 'PNG')
+    const xml = readFileSync(svg, 'utf8')
+    const portable = [...xml.matchAll(/<path d="([^"]+)"/g)].map(match => match[1])
+    for (const live of await wedges.evaluateAll(paths => paths.map(p => p.getAttribute('d')!))) {
+      const marks = live.endsWith('Z') ? /^M[^M]+Z$/ : /^(?:M[^M]+){6}$/
+      const [saved] = portable.filter(d => marks.test(d))
+      expect(saved).toBeDefined()
+      // Font measurement can move the clipped wide end by a fraction of a pixel.
+      const coordinates = (d: string) => (d.match(/-?[\d.]+/g) ?? []).map(Number)
+      const src = coordinates(live), dst = coordinates(saved)
+      expect(dst).toHaveLength(src.length)
+      expect(Math.max(...dst.map((x, i) => Math.abs(x - src[i])))).toBeLessThan(1)
+    }
+    await inspectPair(page, svg, png, info, 'tetrahedral-carbon')
+  } finally { await app.close() }
+})
+
 for (const theme of ['light', 'dark'] as const) {
   test(`SVG y PNG portátiles: química, reacción y grupo activo en ${theme}`, async ({}, info) => {
     test.setTimeout(150_000)

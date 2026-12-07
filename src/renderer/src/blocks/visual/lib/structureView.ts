@@ -2,18 +2,16 @@
 // muestran (los escritos y los que reconoce Aula), los conjuntos de átomos de un paso, los trazos con un temblor de mano
 // y el rodeado a mano del grupo activo. Sin React: se prueban solas.
 import {
-  SmilesError, depictStructure, detectFunctionalGroups, heavyAtomCount, layoutStructure, parseStructure, smilesComposition,
-  withExplicitHydrogens, type Depiction, type FunctionalGroupKind, type Measure, type ParsedStructure, type SmilesErrorKind, type SmilesMolecule
+  SmilesError, detectFunctionalGroups, heavyAtomCount, parseStructure, smilesComposition,
+  type Depiction, type FunctionalGroupKind, type Measure, type ParsedStructure, type SmilesErrorKind, type SmilesMolecule
 } from '@engine/chem'
 import { Formula } from '@engine/chem/formula'
 import { smilesFormulaParts } from '@engine/chem/smiles'
-import { drawableStyles } from '@engine/chem/structure-depict'
+import { selectStructureDepiction } from '@engine/chem/structure-depict'
 import { handLoop } from '@renderer/design/paint/brush'
 import { rngFrom, seedOf } from '@renderer/design/paint/random'
 import type { StructureBlock, StructureStyle } from '@shared/schema/structure'
 
-/** Largo de un enlace en píxeles según el estilo (las letras de la semidesarrollada necesitan más aire). */
-export const BOND_PX: Record<StructureStyle, number> = { skeletal: 40, condensed: 54, expanded: 46 }
 export const LABEL_PX = 15
 
 export type StructureView =
@@ -33,15 +31,11 @@ export function structureView(b: Pick<StructureBlock, 'smiles' | 'aromatic' | 'n
     throw e
   }
   const heavy = heavyAtomCount(parsed.molecule)
-  const styles = drawableStyles(parsed.molecule, !!parsed.species)
-  const style = styles.includes(wanted) ? wanted : styles.includes('condensed') ? 'condensed' : 'skeletal'
-  const mol = style === 'expanded' ? withExplicitHydrogens(parsed.molecule) : parsed.molecule
-  const layout = layoutStructure(mol, { straight: style !== 'skeletal' })
-  const depiction = depictStructure(mol, layout, {
-    style, aromatic: b.aromatic, bondPx: BOND_PX[style], fontPx: LABEL_PX, measure, species: parsed.species, reversible: b.reversible,
-    conditions: b.conditions, notes: b.notes.map((n) => ({ atom: n.atom - 1, text: n.text }))
+  const drawing = selectStructureDepiction(parsed.molecule, wanted, {
+    aromatic: b.aromatic, fontPx: LABEL_PX, measure, species: parsed.species, reversible: b.reversible,
+    conditions: b.conditions, notes: b.notes.map(n => ({ atom: n.atom - 1, text: n.text }))
   })
-  return { ok: true, parsed, mol, depiction, style, styles, heavy }
+  return drawing ? { ok: true, parsed, heavy, ...drawing } : { ok: false, error: { type: 'stereoProjection' } }
 }
 
 /** Fórmula molecular para mhchem (de una molécula) o la ecuación (de una reacción); undefined si no hay nada que decir. */

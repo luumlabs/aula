@@ -57,6 +57,8 @@ lecciones pueden llevar gráficas con controles deslizantes, diagramas con etiqu
 con su geometría real, simulaciones, mapas, diagramas de flujo y diapositivas. Las imágenes vienen de Wikimedia Commons
 con su autor y su licencia, y Aula puede leerte cualquier lección en voz alta con las voces de tu sistema.
 
+En las fórmulas estructurales 2D, una cuña sólida apunta hacia el lector y una cuña rayada se aleja. Aula puede mostrar la configuración de carbonos tetraédricos a partir de SMILES, incluidos los cierres de anillo. Si no puede verificar una proyección, muestra la notación original.
+
 <p align="center">
   <img src="media/screenshots/learn-light-es.png" width="900" alt="Una lección paso a paso: los ángulos de referencia explicados y después una pregunta para pensar antes de seguir leyendo">
 </p>

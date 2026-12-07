@@ -100,6 +100,24 @@ describe('dibujo portable de STRUCTURE', () => {
     expect(inkPaths(html)).toHaveLength(inkPaths(drawing('CC(=O)OCC')).length)
     expect(html).toContain('viewBox="0 0 400 300"')
   })
+  it('draws the same tapered solid and hashed paths on screen and in the portable SVG', () => {
+    const getWedges = (html: string) => [...html.matchAll(/<path d="([^"]+)" data-stereo="(solid|hashed)"/g)].map(m => [m[1], m[2]])
+    const smiles = 'F[C@](Cl)(Br)I'
+    const drawn = getWedges(drawing(smiles))
+    expect(drawn.map(([, k]) => k).sort()).toEqual(['hashed', 'solid'])
+    expect(getWedges(drawing(smiles, { portable: true }))).toEqual(drawn)
+    expect(drawn.find(([, k]) => k === 'solid')![0]).toMatch(/^M[^M]+Z$/)
+    expect(drawn.find(([, k]) => k === 'hashed')![0].match(/M/g)).toHaveLength(6)
+    expect(getWedges(drawing('F[C@@](Cl)(Br)I'))).not.toEqual(drawn)
+  })
+  it('keeps the SMILES visible and suppresses diagram export for unverified configurations', () => {
+    for (const smiles of ['[Pt@SP1](Cl)(Br)(I)F', 'C[C@@H](O)C', 'F[C@](O)(c1ccccc1)C1=CC=CC=C1']) {
+      const screen = renderToStaticMarkup(<StructureBlock block={block({ smiles })} ctx={makeBlockContext(null, 'en')} />)
+      expect(screen).toContain(smiles)
+      expect(screen).toContain('data-structure-broken')
+      expect(screen).not.toContain('data-figure-export')
+    }
+  })
   it('conserva isótopos, cargas y subíndices en sus posiciones, y las notas visibles', () => {
     const html = drawing('[13CH3][NH3+].[Cl-]', { portable: true, style: 'condensed', notes: [{ atom: 1, text: 'α' }] })
     for (const text of ['13', 'C', 'H', '3', 'N', '+', 'Cl', '−']) expect(html).toContain(`>${text}</tspan>`)
