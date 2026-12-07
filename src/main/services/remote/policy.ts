@@ -222,7 +222,7 @@ const METHODS_NARROWED: ReadonlyMap<string, (args: unknown) => unknown | null> =
 const AI_ADMIN_METHODS: ReadonlySet<string> = new Set([
   'ai.providers', 'ai.configure', 'ai.setKey', 'ai.removeKey', 'ai.test', 'ai.costs',
   'agents.detect', 'agents.codexLoginCancel', 'agents.codexLogout',
-  'local.catalog', 'local.download', 'local.cancel', 'local.delete', 'local.start', 'local.stop',
+  'local.catalog', 'local.download', 'local.downloadOllama', 'local.cancel', 'local.delete', 'local.start', 'local.stop',
   'lmstudio.status', 'lmstudio.load', 'lmstudio.unload', 'lmstudio.setPort', 'lmstudio.server',
   'lmstudio.download', 'lmstudio.downloadStatus', 'lmstudio.search'
 ])

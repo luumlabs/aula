@@ -84,6 +84,22 @@ describe('AulaEngine · arrancar y apagar', () => {
     expect(existsSync(engine.pidFile)).toBe(false)
   })
 
+  it.skipIf(windows)('abre un modelo registrado con b11429 sin red y reserva el motor nuevo para Qwen4', async () => {
+    const engine = new AulaEngine({ folder, preferredPort: 0, pollIntervalMs: 50, verifySignature: false,
+      fetch: async () => { throw new Error('offline') } })
+    engines.push(engine)
+    const old = join(folder, 'b11429')
+    mkdirSync(old)
+    writeExecutable(join(old, 'llama-server'), `#!/bin/sh\nexec '${process.execPath}' '${FAKE}' "$@"\n`)
+    writeFileSync(join(old, '.installed'), 'llama-server')
+    const model = join(folder, 'old.gguf')
+    writeFileSync(model, 'GGUF')
+    expect(engine.isInstalled).toBe(false)
+    expect(engine.availableBuild).toBe('b11429')
+    expect(await engine.healthy(await engine.start({ alias: 'old', model, context: 8192 }))).toBe(true)
+    await expect(engine.start({ alias: 'qwen4', model, context: 8192, requiresCurrentBuild: true })).rejects.toMatchObject({ kind: 'notInstalled' })
+  })
+
   it('sin GPU, --n-gpu-layers 0 (y el proyector de visión con --mmproj)', () => {
     const cpu = new AulaEngine({ folder, variant: 'ubuntu-x64' })
     const args = cpu.serverArguments({ model: '/m.gguf', projector: '/p.gguf', alias: 'x', context: 16_384, parallel: 2, port: 1, keyFile: '/k' })

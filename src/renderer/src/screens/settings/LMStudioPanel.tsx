@@ -634,6 +634,7 @@ export function LMStudioPanel({
                               <Button
                                 size="sm"
                                 variant="secondary"
+                                disabled={!!quant && !!item.quantizations && !item.quantizations.includes(quant)}
                                 loading={busyAction === `dl:${item.id}`}
                                 icon={<Icon name="download" size={12} />}
                                 onClick={() => void handleDownload(item.id)}

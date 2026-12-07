@@ -43,7 +43,12 @@ describe('Catálogo integrado', () => {
       expect(g, c.id).toBeDefined()
       expect(/^[0-9a-f]{64}$/.test(g.sha256), c.id).toBe(true)
       expect(/^[0-9a-f]{40}$/.test(g.revision), c.id).toBe(true)
-      expect(g.bytes, c.id).toBeGreaterThan(500_000_000)
+      const weights = g.bytes + (g.additionalShards ?? []).reduce((total, f) => total + f.bytes, 0)
+      expect(weights, c.id).toBeGreaterThan(500_000_000)
+      for (const shard of g.additionalShards ?? []) {
+        expect(shard.bytes).toBeGreaterThan(0)
+        expect(shard.sha256).toMatch(/^[0-9a-f]{64}$/)
+      }
       expect(c.capabilities, `${c.id}: Aula necesita herramientas`).toContain('tools')
       expect(c.capabilities.includes('vision'), `${c.id}: visión solo con proyector`).toBe(!!g.visionProjector)
       if (g.visionProjector) expect(/^[0-9a-f]{64}$/.test(g.visionProjector.sha256)).toBe(true)
@@ -51,9 +56,9 @@ describe('Catálogo integrado', () => {
       expect(c.rank, c.id).toBeDefined()
       expect(c.blurb && c.blurbEn, c.id).toBeTruthy()
       expect(ggufFileName(g.path).endsWith('.gguf')).toBe(true)
-      const bits = (g.bytes * 8) / (c.parametersB * 1e9) // entre 3,5 y 6 bits por parámetro
+      const bits = (weights * 8) / (c.parametersB * 1e9) // entre 3,5 y 6 bits por parámetro
       expect(bits, `${c.id}: ${bits}`).toBeGreaterThanOrEqual(3.5)
-      expect(bits, `${c.id}: ${bits}`).toBeLessThanOrEqual(6)
+      expect(bits, `${c.id}: ${bits}`).toBeLessThanOrEqual(g.quantization === 'Q8_0' ? 9 : g.quantization === 'Q6_K' ? 8 : 6)
       expect(modelAlias(c)).toMatch(/^[a-z0-9._-]+$/)
     }
   })
@@ -150,7 +155,10 @@ describe('Estimador de encaje', () => {
     expect(ids8.length).toBeGreaterThan(0)
     expect(ids8.every((id) => (card(id).gguf?.bytes ?? 0) < 4 * GB)).toBe(true)
     const ids64 = recommendedModels(BUILTIN_CATALOG, M3MAX_64).map((c) => c.id)
-    expect(ids64.slice(0, 2)).toEqual(['qwen3.6-35b-a3b', 'qwen3.8-27b']) // el MoE grande primero, después el denso de 27 B
+    expect(ids64[0]).toBe('qwen4-35b-a3b-q4-k-m')
+    expect(ids64.filter((id) => id.startsWith('qwen4-'))).toHaveLength(1)
+    expect(ids24.some((id) => id.startsWith('qwen4-'))).toBe(false)
+    expect(recommendedModels(BUILTIN_CATALOG, M2ULTRA_192)[0].id).toBe('qwen4-35b-a3b-q8-0')
     expect(ids64.filter((id) => id.startsWith('qwen')).length).toBeLessThanOrEqual(2) // como mucho dos por editor
     expect(recommendedModels(BUILTIN_CATALOG, INTEL_16)).toEqual([])
   })

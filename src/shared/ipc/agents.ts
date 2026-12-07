@@ -21,6 +21,7 @@ declare module './contract' {
     'local.catalog': { args: void; result: LocalCatalog }
     /** Descarga (motor si falta + modelo, verificado). El progreso llega por 'local.progress'. */
     'local.download': { args: { modelId: string }; result: InstalledLocalModel }
+    'local.downloadOllama': { args: { modelId: string }; result: string }
     'local.cancel': { args: { modelId: string }; result: void }
     'local.delete': { args: { modelId: string }; result: void }
     'local.start': { args: { modelId: string; contextTokens?: number }; result: LocalEngineStatus }
