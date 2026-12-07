@@ -2,7 +2,7 @@
 // falso), registro, progreso, cancelación, borrado, apagado por inactividad, los modelos de la app Swift y el proveedor
 // `aula-local` contestando de verdad por la API compatible con OpenAI.
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { rmSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { HardwareProfile, LocalProgressEvent, ModelCard } from '@shared/agents'
@@ -11,6 +11,7 @@ import { FakeServer, reply } from './__fixtures__/fake-server'
 import { Downloader } from './downloader'
 import { AulaEngine } from './engine'
 import { createAulaLocalChatModel, pickInstalledModel, probeAulaLocal, registerLocalProviders } from './provider'
+import { supportsOllamaQwen4 } from '@shared/agents'
 import { LocalAIService } from './service'
 
 const FAKE = join(__dirname, '__fixtures__', 'fake-llama-server.cjs')
@@ -113,6 +114,50 @@ describe('LocalAIService', () => {
     expect(service.installed()).toEqual([])
   })
 
+  it('descarga y comprueba todos los fragmentos antes de registrar un GGUF repartido', async () => {
+    const card = cardFor('split', { vision: true })
+    card.gguf!.additionalShards = [{ path: 'split-00002.gguf', bytes: weights.length, sha256: sha(weights) }]
+    const service = makeService([card])
+    const installed = await service.download(card.id)
+    expect(installed.shards).toEqual(['split/split-00002.gguf'])
+    expect(installed.projector).toBe('split/mmproj-F16.gguf')
+    expect(service.installedModel(card.id)).toBeDefined()
+    rmSync(join(service.root, installed.shards![0]))
+    expect(service.installedModel(card.id)).toBeUndefined()
+    await service.download(card.id)
+    expect(service.installedModel(card.id)).toBeDefined()
+  })
+  it('instala la etiqueta de Ollama publicada y espera a que el servidor finalice', async () => {
+    const card = { ...cardFor('qwen-test'), family: 'qwen4-35b-a3b', ollamaTag: 'qwen4:35b-a3b-q4_K_M' }
+    const ollama = new FakeServer((r) => r.path === '/api/version' ? reply.json({ version: '0.40.21' })
+      : r.path === '/api/show' ? reply.json({ capabilities: ['completion', 'tools', 'vision'] })
+      : r.path === '/api/pull' ? reply.ndjson([{ status: 'downloading', digest: 'layer', completed: 1, total: 2 }, { status: 'success' }]) : reply.notFound())
+    await ollama.start()
+    try {
+      const service = new LocalAIService({ root: join(folder, 'Ollama'), catalog: [card], hardware: async () => M4PRO, serverOrigins: { ollama: ollama.origin } })
+      services.push(service)
+      const events: string[] = []
+      service.onProgress((e) => events.push(e.state))
+      await expect(service.downloadOllama(card.id)).resolves.toBe(card.ollamaTag)
+      expect(ollama.requestsTo('/api/pull')).toHaveLength(1)
+      expect(events).toEqual(['running', 'running', 'done'])
+    } finally { await ollama.stop() }
+  })
+  it('muestra el mínimo del motor en macOS 13.2 antes de descargar un solo archivo', async () => {
+    const card = { ...cardFor('qwen-test'), family: 'qwen4-35b-a3b' }
+    const service = new LocalAIService({ root: folder, hub: hub.origin, catalog: [card], hardware: async () => ({ ...M4PRO, osVersion: '13.2.1' }) })
+    services.push(service)
+    expect((await service.localCatalog()).entries[0].downloadProblem).toContain('13.3')
+    expect(await service.recommended()).toBeUndefined()
+    await expect(service.download(card.id)).rejects.toMatchObject({ code: 'local_engine_unsupported' })
+    expect(hub.requests).toHaveLength(0)
+  })
+  it('comprueba la versión de Ollama que incorporó Qwen4', () => {
+    expect(supportsOllamaQwen4('0.40.20')).toBe(false)
+    expect(supportsOllamaQwen4('0.40.21')).toBe(true)
+    expect(supportsOllamaQwen4('0.41.0')).toBe(true)
+    expect(supportsOllamaQwen4('unknown')).toBe(false)
+  })
   it('dos descargas del mismo modelo comparten una; cancelar deja lo bajado', async () => {
     const service = makeService()
     slow = true

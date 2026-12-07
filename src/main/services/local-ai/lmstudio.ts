@@ -732,19 +732,24 @@ export class LMStudioService {
     // 1. Catálogo curado de Aula (GGUF verificados y MLX)
     for (const card of BUILTIN_CATALOG) {
       const repo = card.gguf?.repo ?? card.mlxRepo
-      if (!repo) continue
+      if (!repo || seen.has(repo.toLowerCase())) continue
+      // LM Studio publica las variantes de su propio repositorio para esta familia.
+      if (card.family === 'qwen4-35b-a3b' && !repo.startsWith('lmstudio-community/')) continue
       const haystack = `${card.name} ${card.publisher} ${repo} ${card.blurb ?? ''} ${card.blurbEn ?? ''}`.toLowerCase()
-      if (q && !haystack.includes(q)) continue
+      if (q && !q.split(/\s+/).every((word) => haystack.includes(word))) continue
       seen.add(repo.toLowerCase())
+      const verifiedQuants = card.family === 'qwen4-35b-a3b'
+        ? BUILTIN_CATALOG.filter((other) => other.gguf?.repo === repo).map((other) => other.gguf!.quantization)
+        : undefined
       results.push(compact<LMStudioSearchResult>({
         id: repo,
-        name: card.name,
+        name: verifiedQuants ? 'Qwen4-35B-A3B' : card.name,
         publisher: card.publisher,
         source: 'catalog',
         format: card.gguf ? 'gguf' : 'mlx',
         parameters: `${card.parametersB}B`,
-        quantizations: card.gguf?.quantization ? [card.gguf.quantization, ...LMSTUDIO_QUANTIZATIONS.filter((x) => x !== card.gguf?.quantization)] : [...LMSTUDIO_QUANTIZATIONS],
-        sizeBytes: card.gguf?.bytes,
+        quantizations: verifiedQuants ?? (card.gguf?.quantization ? [card.gguf.quantization, ...LMSTUDIO_QUANTIZATIONS.filter((x) => x !== card.gguf?.quantization)] : [...LMSTUDIO_QUANTIZATIONS]),
+        sizeBytes: verifiedQuants ? undefined : card.gguf?.bytes,
         blurb: locale === 'en' ? (card.blurbEn ?? card.blurb) : (card.blurb ?? card.blurbEn),
         installed: installedIds.has(repo.toLowerCase()) || installedIds.has(card.id.toLowerCase())
       }))

@@ -58,6 +58,11 @@ export function register(): void {
     changed()
     return model
   })
+  handle('local.downloadOllama', async (args) => {
+    const tag = await local.downloadOllama(modelIdArg(args))
+    changed()
+    return tag
+  })
   handle('local.cancel', (args) => local.cancel(modelIdArg(args)))
   handle('local.delete', (args) => {
     local.delete(modelIdArg(args))

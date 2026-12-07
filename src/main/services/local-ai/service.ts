@@ -8,6 +8,7 @@
 //   installed.json                 qué hay descargado y con qué contexto (mismo formato que `LocalAI/installed.json` de Swift)
 import { existsSync, mkdirSync, renameSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
+import { ggufFiles, ggufDownloadBytes, supportsOllamaQwen4 } from '@shared/agents'
 import { tr } from '@shared/ai/i18n'
 import type {
   DownloadPhase,
@@ -33,7 +34,7 @@ import { AulaEngine, type RunningServer } from './engine'
 import { DEFAULT_FIT_POLICY, F16_FIT_POLICY, estimateFit, fitBudget, recommendedModels } from './fit'
 import { probeHardware } from './hardware'
 import { LoopbackHTTP } from './loopback'
-import { DEFAULT_ORIGINS, detectLocalServers, type ServerOrigins } from './servers'
+import { DEFAULT_ORIGINS, detectLocalServers, OllamaClient, type ServerOrigins } from './servers'
 
 export interface LocalAIServiceOptions {
   /** Carpeta de los modelos (`<datos>/Models`). */
@@ -65,6 +66,8 @@ export class LocalAIService {
   idleShutdownMs: number
   private readonly downloads = new Map<string, { controller: AbortController; promise: Promise<InstalledLocalModel> }>()
   private readonly listeners = new Set<ProgressListener>()
+  private ollamaDownload?: { modelId: string; controller: AbortController; promise: Promise<string> }
+  private engineLifetime = new AbortController()
   private startTask?: { key: string; promise: Promise<RunningServer> }
   private activeUses = 0
   private lastUse = Date.now()
@@ -121,7 +124,8 @@ export class LocalAIService {
     this.migrateLegacy()
     const list = readJSON<unknown>(this.registryFile)
     if (!Array.isArray(list)) return []
-    return list.filter((m): m is InstalledLocalModel => isInstalledModel(m) && existsSync(join(this.root, ...m.file.split('/'))))
+    return list.filter((m): m is InstalledLocalModel => isInstalledModel(m)
+      && [m.file, ...(m.shards ?? []), ...(m.projector ? [m.projector] : [])].every((file) => existsSync(join(this.root, ...file.split('/')))))
   }
 
   private saveRegistry(list: InstalledLocalModel[]): void {
@@ -161,15 +165,30 @@ export class LocalAIService {
 
   // MARK: Catálogo
 
+  private canRunCurrentEngine(hw: HardwareProfile): boolean {
+    if (hw.platform !== 'darwin') return true
+    const [major, minor = 0] = hw.osVersion.split('.').map(Number)
+    return major > 13 || (major === 13 && minor >= 3)
+  }
+
+  /** Ambos binarios Mach-O de b12977 requieren macOS 13.3. Los modelos del motor instalado antes siguen disponibles. */
+  private runtimeProblem(card: ModelCard, hw: HardwareProfile): string | undefined {
+    if (this.canRunCurrentEngine(hw)) return
+    if (card.family !== 'qwen4-35b-a3b' && this.engine.availableBuild === 'b11429') return
+    return tr('El motor nuevo de Aula necesita macOS 13.3 o posterior. También puedes elegir otro proveedor de IA.', 'Aula’s new engine needs macOS 13.3 or later. You can also choose another AI provider.')
+  }
+
   async localCatalog(): Promise<LocalCatalog> {
     const hardware = await this.hardware()
     const installed = new Set(this.installed().map((m) => m.id))
-    const recommended = recommendedModels(this.catalog, hardware).map((c) => c.id)
+    const compatible = this.catalog.filter((c) => !this.runtimeProblem(c, hardware))
+    const recommended = recommendedModels(compatible, hardware).map((c) => c.id)
     const entries: LocalCatalogEntry[] = this.catalog.map((card) => ({
       card,
       fit: this.estimate(card, hardware),
       installed: installed.has(card.id),
       downloading: this.downloads.has(card.id),
+      downloadProblem: this.runtimeProblem(card, hardware),
       recommended: recommended.includes(card.id)
     }))
     return { hardware, entries, recommended, engine: this.engineStatus() }
@@ -178,8 +197,8 @@ export class LocalAIService {
   engineStatus(): LocalEngineStatus {
     const running = this.engine.running
     return {
-      installed: this.engine.isInstalled,
-      build: this.engine.build,
+      installed: !!this.engine.availableBuild,
+      build: this.engine.availableBuild ?? this.engine.build,
       ...(running ? { running: { modelId: running.modelId, alias: running.alias, port: running.port, contextTokens: running.contextTokens, baseURL: running.baseURL } } : {})
     }
   }
@@ -198,12 +217,50 @@ export class LocalAIService {
     return promise
   }
 
+  /** Ollama verifica sus capas y conserva las descargas parciales. Solo un modelo curado y un servidor en loopback. */
+  downloadOllama(modelId: string): Promise<string> {
+    if (this.ollamaDownload?.modelId === modelId) return this.ollamaDownload.promise
+    if (this.ollamaDownload) throw new AulaError('busy', tr('Hay otra descarga en Ollama.', 'An Ollama download is already running.'))
+    const card = catalogCard(modelId, this.catalog)
+    if (!card?.ollamaTag) throw new AulaError('not_found', tr('Esa variante no está disponible en Ollama.', 'This variant is unavailable in Ollama.'))
+    const tag = card.ollamaTag
+    const controller = new AbortController()
+    const id = 'ollama:' + modelId
+    const report = (state: LocalProgressEvent['state'], done = 0, total = 0) => this.emit({
+      modelId: id, phase: 'model', state, fraction: total > 0 ? done / total : 0, bytesDone: done, bytesTotal: total
+    })
+    const promise = (async () => {
+      const hardware = await this.hardwareProbe()
+      const fit = this.estimate(card, hardware, 'other')
+      if (fit.level === 'tooBig' || !fit.diskOK) throw new AulaError('local_fit', tr('Este modelo necesita más memoria o espacio libre.', 'This model needs more memory or free disk space.'))
+      const origin = this.serverOrigins?.ollama ?? getSettings().ai.providers.find((p) => p.id === 'ollama')?.baseURL ?? DEFAULT_ORIGINS.ollama
+      const client = OllamaClient.create(origin)
+      if (!client) throw new AulaError('local_server', tr('Elige un servidor Ollama en este ordenador.', 'Choose an Ollama server on this computer.'))
+      if (card.family === 'qwen4-35b-a3b' && !supportsOllamaQwen4(await client.version())) {
+        throw new AulaError('local_server', tr('Actualiza Ollama a 0.40.21 o posterior para usar Qwen4.', 'Update Ollama to 0.40.21 or later to use Qwen4.'))
+      }
+      await client.pull(tag, (done, total) => report('running', done, total), controller.signal)
+      if (controller.signal.aborted) throw new CancelledError()
+      if (!await client.details(tag)) throw new AulaError('local_server', tr('Ollama aún no tiene el modelo. Puedes reanudar la descarga.', 'Ollama does not have the model yet. You can resume the download.'))
+      report('done')
+      return tag
+    })().catch((err) => {
+      report(controller.signal.aborted ? 'cancelled' : 'error')
+      if (controller.signal.aborted) throw new CancelledError()
+      throw err
+    }).finally(() => { this.ollamaDownload = undefined })
+    this.ollamaDownload = { modelId, controller, promise }
+    return promise
+  }
+
   /** Cancela una descarga (lo bajado se queda para continuar). */
   cancel(modelId: string): void {
+    if (this.ollamaDownload && modelId === 'ollama:' + this.ollamaDownload.modelId) this.ollamaDownload.controller.abort()
     this.downloads.get(modelId)?.controller.abort()
   }
 
   cancelAll(): void {
+    this.ollamaDownload?.controller.abort()
     for (const d of this.downloads.values()) d.controller.abort()
   }
 
@@ -217,12 +274,12 @@ export class LocalAIService {
     if (!gguf) throw DownloadError.missingChecksum(card.name)
     const alias = modelAlias(card)
     const folder = join(this.root, alias)
-    const files: FileDownload[] = [
-      { url: hubDownloadURL(gguf.repo, gguf.path, gguf.revision, this.hub), destination: join(folder, ggufFileName(gguf.path)), bytes: gguf.bytes, sha256: gguf.sha256 }
-    ]
-    const p = gguf.visionProjector
-    if (p) files.push({ url: hubDownloadURL(gguf.repo, p.path, gguf.revision, this.hub), destination: join(folder, ggufFileName(p.path)), bytes: p.bytes, sha256: p.sha256 })
-    return files
+    return ggufFiles(gguf).map((file) => ({
+      url: hubDownloadURL(gguf.repo, file.path, gguf.revision, this.hub),
+      destination: join(folder, ggufFileName(file.path)),
+      bytes: file.bytes,
+      sha256: file.sha256
+    }))
   }
 
   private async runDownload(card: ModelCard, signal: AbortSignal): Promise<InstalledLocalModel> {
@@ -241,7 +298,10 @@ export class LocalAIService {
     let phase: DownloadPhase = 'engine'
     let last: TransferProgress | undefined
     try {
-      if (!this.engine.isInstalled) {
+      const hw = await this.hardwareProbe()
+      const problem = this.runtimeProblem(card, hw)
+      if (problem) throw new AulaError('local_engine_unsupported', problem)
+      if (!this.engine.isInstalled && this.canRunCurrentEngine(hw)) {
         await this.engine.install((p) => {
           last = p
           report('engine', 'running', p)
@@ -256,7 +316,6 @@ export class LocalAIService {
       }, signal)
       phase = 'preparing'
       report('preparing', 'running', last)
-      const hw = await this.hardwareProbe()
       const fit = this.estimate(card, hw)
       const alias = modelAlias(card)
       const model: InstalledLocalModel = {
@@ -264,7 +323,8 @@ export class LocalAIService {
         alias,
         card,
         file: `${alias}/${ggufFileName(card.gguf!.path)}`,
-        ...(files.length > 1 ? { projector: `${alias}/${ggufFileName(card.gguf!.visionProjector!.path)}` } : {}),
+        ...(card.gguf!.additionalShards ? { shards: card.gguf!.additionalShards.map((f) => `${alias}/${ggufFileName(f.path)}`) } : {}),
+        ...(card.gguf!.visionProjector ? { projector: `${alias}/${ggufFileName(card.gguf!.visionProjector.path)}` } : {}),
         contextTokens: fit.contextTokens,
         installedAt: new Date().toISOString()
       }
@@ -300,22 +360,33 @@ export class LocalAIService {
    * la vez comparten un solo arranque: nunca se lanzan dos servidores.
    */
   async ensureServer(idOrAlias: string, context?: number, signal?: AbortSignal): Promise<RunningServer> {
+    if (signal?.aborted) throw new CancelledError()
     const m = this.installedModel(idOrAlias)
     if (!m) throw new AulaError('not_found', tr(`El modelo «${idOrAlias}» no está descargado.`, `The model “${idOrAlias}” isn’t downloaded.`))
     const ctx = context && context > 0 ? Math.min(Math.trunc(context), m.card.contextLength || context) : m.contextTokens
     const key = `${m.alias}#${ctx}`
     if (this.startTask?.key !== key) {
-      const bytes = (m.card.gguf?.bytes ?? 0) + (m.card.gguf?.visionProjector?.bytes ?? 0)
+      const bytes = m.card.gguf ? ggufDownloadBytes(m.card.gguf) : 0
       // un modelo grande tarda en leerse del disco y subir a la GPU (≈ 150 MB/s como peor caso + margen)
       const loadTimeoutMs = Math.max(240_000, (bytes / 150e6 + 60) * 1000)
-      const promise = this.engine.start({
+      // Si el modelo ya está registrado, reparar únicamente el motor. Los modelos anteriores pueden seguir sin red.
+      const lifetime = this.engineLifetime.signal
+      const requiresCurrentBuild = m.card.family === 'qwen4-35b-a3b'
+      const ready = (requiresCurrentBuild ? this.engine.isInstalled : this.engine.availableBuild)
+        ? Promise.resolve() : this.hardwareProbe().then((hw) => {
+          const problem = this.runtimeProblem(m.card, hw)
+          if (problem) throw new AulaError('local_engine_unsupported', problem)
+          return this.engine.install(undefined, lifetime)
+        })
+      const promise = ready.then(() => this.engine.start({
         model: join(this.root, ...m.file.split('/')),
         projector: m.projector ? join(this.root, ...m.projector.split('/')) : undefined,
         alias: m.alias,
         modelId: m.id,
         context: ctx,
+        requiresCurrentBuild,
         loadTimeoutMs
-      })
+      }, lifetime))
       const task = { key, promise }
       this.startTask = task
       promise.then(
@@ -387,6 +458,8 @@ export class LocalAIService {
   }
 
   stopEngine(): void {
+    this.engineLifetime.abort()
+    this.engineLifetime = new AbortController()
     this.startTask = undefined
     this.engine.stop()
     this.stopIdleWatcher()
@@ -419,7 +492,7 @@ export class LocalAIService {
   /** El recomendado para este ordenador (el primero de la lista), con su encaje. */
   async recommended(): Promise<{ id: string; name: string; fit: FitEstimate } | undefined> {
     const hw = await this.hardwareProbe()
-    const card = recommendedModels(this.catalog, hw)[0]
+    const card = recommendedModels(this.catalog.filter((c) => !this.runtimeProblem(c, hw)), hw)[0]
     return card ? { id: card.id, name: card.name, fit: this.estimate(card, hw) } : undefined
   }
 }
@@ -427,14 +500,15 @@ export class LocalAIService {
 function isInstalledModel(m: unknown): m is InstalledLocalModel {
   if (typeof m !== 'object' || m === null) return false
   const v = m as Record<string, unknown>
+  const alias = v.alias
+  const safeFile = (file: unknown): file is string => typeof file === 'string' && !file.startsWith('/') && !file.includes('\\')
+    && file.split('/').every((part) => part !== '.' && part !== '..' && part !== '')
   return (
     typeof v.id === 'string' &&
-    typeof v.alias === 'string' &&
-    /^[a-z0-9._-]+$/.test(v.alias) &&
-    typeof v.file === 'string' &&
-    !v.file.split('/').includes('..') &&
-    !v.file.startsWith('/') &&
-    (v.projector === undefined || v.projector === null || (typeof v.projector === 'string' && !v.projector.split('/').includes('..') && !v.projector.startsWith('/'))) &&
+    typeof alias === 'string' && alias !== 'engine' && /^[a-z0-9][a-z0-9._-]*$/.test(alias) &&
+    safeFile(v.file) &&
+    (v.projector == null || safeFile(v.projector)) &&
+    (v.shards === undefined || (Array.isArray(v.shards) && v.shards.every((file) => safeFile(file) && file.startsWith(alias + '/')))) &&
     typeof v.contextTokens === 'number' &&
     typeof v.card === 'object' &&
     v.card !== null
