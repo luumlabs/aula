@@ -27,6 +27,7 @@ import type { MemoryService } from '../memory/service'
 import { conversationDeleted, conversationEnded, observeTurn, type MemoryCourse } from '../memory/hook'
 import type { VectorSearcher } from '../search/hybrid'
 import { getSettings } from '../settings'
+import { defaultCourseLanguage } from '../settings/courseLanguage'
 import { LiveWebAccess, type WebAccess } from '../tools'
 import { ChangeContext } from '../store/history/context'
 import type { Library } from '../store/library'
@@ -699,11 +700,15 @@ export class AssistantService {
       appInfo: async (): Promise<AssistantAppInfo> => {
         const s = this.settings()
         let accounts: Array<{ label: string; baseURL: string; calendarSecretRef?: string; tokenSecretRef?: string }> = []
-        try { accounts = getSettings().platforms.accounts } catch { accounts = [] }
+        let courseLanguage = s.appLanguage
+        try {
+          accounts = getSettings().platforms.accounts
+          courseLanguage = defaultCourseLanguage()
+        } catch { /* standalone sessions may have no settings store */ }
         const host = (u: string): string => { try { return new URL(u).hostname } catch { return u } }
         return {
           platforms: accounts.map((a) => `${a.label} · ${host(a.baseURL)}`), computerUseEnabled: !!this.opts.platform?.()?.ready(),
-          platformDatesConnected: accounts.some((a) => !!a.calendarSecretRef || !!a.tokenSecretRef), dailyMinutes: s.dailyMinutes, courseLanguage: s.appLanguage,
+          platformDatesConnected: accounts.some((a) => !!a.calendarSecretRef || !!a.tokenSecretRef), dailyMinutes: s.dailyMinutes, courseLanguage,
           provider: model.providerName, webSearch: s.allowWeb
         }
       }

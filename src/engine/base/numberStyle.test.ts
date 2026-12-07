@@ -69,11 +69,16 @@ describe('AppLanguage', () => {
 })
 
 describe('CourseLanguages', () => {
-  it('encuentra los 12 idiomas por su código', () => {
-    expect(CourseLanguages.all).toHaveLength(12)
+  it('encuentra los idiomas por su código', () => {
+    expect(CourseLanguages.all).toHaveLength(13)
     expect(CourseLanguages.find('pt')?.id).toBe('pt-BR')
     expect(CourseLanguages.find('zh-Hant-TW')?.id).toBe('zh-Hans')
     expect(CourseLanguages.find('es-MX')?.nativeName).toBe('Español')
+    expect(CourseLanguages.preferred(['vi_VN', 'en']).nativeName).toBe('Tiếng Việt')
+    const vi = CourseLanguages.of('vi')
+    expect(CourseLanguages.speechLanguage(vi)).toBe('vi-VN')
+    expect([vi.tryIt, vi.checkYourself, CourseLanguages.examTitle(vi), CourseLanguages.problemsTitle(vi), CourseLanguages.sectionTitle(vi, 2)])
+      .toEqual(['Thử sức', 'Tự kiểm tra', 'Bài kiểm tra', 'Bài tập', 'Phần 2'])
     expect(CourseLanguages.find('xx')).toBeUndefined()
     expect(CourseLanguages.of(undefined).id).toBe('es')
     expect(CourseLanguages.preferred(['xx', 'fr-CA', 'en']).id).toBe('fr')

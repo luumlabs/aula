@@ -129,8 +129,11 @@ answer away.
 - **Search**: <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>K</kbd> finds screens, courses and tools, and anything inside your
   courses.
 
-The interface is in English and Spanish, and courses can be written in 12 languages. There's a light and a dark mode,
-and animations follow your system's *reduce motion* setting.
+The interface is in English and Spanish. On the main branch, the course language picker offers 13 languages, including
+*Tiếng Việt*. Choose it when creating a course to study an English or Vietnamese textbook in Vietnamese. The tutor
+can include English academic terms in parentheses on first use. Vietnamese will ship in the release after 0.2.12.
+
+There's a light and a dark mode, and animations follow your system's *reduce motion* setting.
 
 <table>
   <tr>

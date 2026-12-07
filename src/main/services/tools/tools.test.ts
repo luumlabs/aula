@@ -43,6 +43,13 @@ beforeEach(async () => {
 afterEach(() => rmSync(root, { recursive: true, force: true }))
 
 describe('set_course_plan', () => {
+  it('el idioma elegido prevalece sobre la propuesta del planificador', async () => {
+    const planner = tools({ kind: 'all' }, { courseLanguage: 'vi-VN' })
+    const result = await call(planner, 'set_course_plan', { ...PLAN, language: 'en', exam_language: 'fr' })
+    expect(result.ok, result.text).toBe(true)
+    expect(store.loadPack()).toMatchObject({ language: 'vi-VN', examLanguage: 'fr' })
+  })
+
   it('guarda unidades, habilidades y el examen', () => {
     const p = store.loadPack()
     expect(p.title).toBe('Aritmética')

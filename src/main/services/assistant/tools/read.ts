@@ -304,7 +304,7 @@ export function withCitations(o: JSONObject): JSONObject {
       if (!title) return x
       return { ...x, cite: typeof x.page === 'number' ? `${title.replace(/\.(pdf|docx?|pptx?|txt|md)$/i, '')}, p. ${x.page}` : title.replace(/\.(pdf|docx?|pptx?|txt|md)$/i, '') }
     }),
-    tip: 'Answer the question in your own words from these passages and cite what you use with <cite>, labelled in the language of your reply: (Fuente: <cite>) in Spanish, (Source: <cite>) in English. Never invent a page.'
+    tip: 'Answer the question in your own words from these passages and cite what you use with <cite>, labelled in the language of your reply: (Fuente: <cite>) in Spanish, (Source: <cite>) in English, (Nguồn: <cite>) in Vietnamese. Never invent a page.'
   }
 }
 

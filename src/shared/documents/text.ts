@@ -72,7 +72,7 @@ export function sameRef(a: DocumentRef, b: DocumentRef): boolean {
 
 /** Las páginas citadas en una respuesta («(p. 12)», «pp. 3–4», «p. 7, 9», «[p. 5]»), sin repetir y dentro del documento. */
 export function citedPages(text: string, maxPage: number): number[] {
-  const re = /\bpp?\.\s*(\d{1,4})(?:\s*[–-]\s*(\d{1,4}))?((?:\s*,\s*\d{1,4})*)/g
+  const re = /\b(?:pp?\.|tr\.|trang)\s*(\d{1,4})(?:\s*[–-]\s*(\d{1,4}))?((?:\s*,\s*\d{1,4})*)/g
   const out: number[] = []
   for (const m of text.matchAll(re)) {
     out.push(Number(m[1]))
@@ -85,7 +85,7 @@ export function citedPages(text: string, maxPage: number): number[] {
 
 /** Partes de un texto con sus citas de página separadas (para hacerlas pulsables). */
 export function splitCitations(text: string, maxPage: number): Array<{ text: string; page?: number }> {
-  const re = /[([]?\bpp?\.\s*(\d{1,4})(?:\s*[–-]\s*\d{1,4})?[)\]]?/g
+  const re = /[([]?\b(?:pp?\.|tr\.|trang)\s*(\d{1,4})(?:\s*[–-]\s*\d{1,4})?[)\]]?/g
   const out: Array<{ text: string; page?: number }> = []
   let last = 0
   for (const m of text.matchAll(re)) {

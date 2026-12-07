@@ -11,6 +11,7 @@ describe('la fuente, una sola vez (en la píldora, no en el texto)', () => {
 
   it('dentro de una frase se va con su espacio, en cualquier idioma', () => {
     expect(stripCitedSources('El coseno es negativo (Fuente: Apuntes del tema 3, p. 12).', [{ title: 'Apuntes del tema 3', page: 12 }])).toBe('El coseno es negativo.')
+    expect(stripCitedSources('Xem ví dụ (Nguồn: Psychology, tr. 2).', [{ title: 'Psychology', page: 2 }])).toBe('Xem ví dụ.')
     expect(stripCitedSources('Siehe Kapitel 2 (Quelle: Skript, S. 4).', [{ title: 'Skript', page: 4 }])).toBe('Siehe Kapitel 2.')
   })
 

@@ -78,11 +78,12 @@ export class DocumentAIJobs {
       const doc = locate(req.ref)
       const pages = await loadPages(doc)
       const courseID = doc.store?.id
+      const language = doc.pack?.language || req.language
       const result = await withAIUse({ purpose: 'documents', ...(courseID ? { courseID } : {}), label: doc.title }, async () => {
         // la IA simulada (pruebas, vídeo) responde con el texto del documento
-        const model = withDocumentFake(await resolveActiveModel(), req.action, pages, req.language)
+        const model = withDocumentFake(await resolveActiveModel(), req.action, pages, language)
         return runDocumentAI(req.action, pages, {
-          model, language: req.language, examContext: examContext(doc.pack), pageImage: req.pageImage, signal,
+          model, language, examContext: examContext(doc.pack), pageImage: req.pageImage, signal,
           onText: (t) => {
             text = t
             // a trozos, sin inundar el IPC (cada 60 ms como mucho)

@@ -8,7 +8,7 @@ export interface CitedSource {
   page?: number
 }
 
-const PAREN = /\((?:fuentes?|sources?|fontes?|quellen?)\s*:\s*([^()[\]\n]{2,240}?)\)/gi
+const PAREN = /\((?:fuentes?|sources?|fontes?|quellen?|nguồn)\s*:\s*([^()[\]\n]{2,240}?)\)/gi
 
 const keyOf = (c: CitedSource): string => `${normTitle(c.title)}#${c.page ?? ''}`
 

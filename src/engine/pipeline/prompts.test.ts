@@ -3,12 +3,24 @@
 import { describe, expect, it } from 'vitest'
 import { makePack, type Pack } from '@shared/schema'
 import { makeRequest, type GenerationRequest } from './model'
-import { courseContext, learnedLanguageOf, planPrompt, type PromptCourse } from './prompts'
+import { courseContext, learnedLanguageOf, planPrompt, systemPrompt, type PromptCourse } from './prompts'
 
 const course = (pack: Pack): PromptCourse => ({ pack, firstChunk: () => undefined, digests: [] })
 const request = (p: Partial<GenerationRequest> & { title: string }): GenerationRequest => makeRequest({ packID: 'p', allowWeb: false, topics: 'x', ...p })
 
 describe('el idioma que se aprende en los prompts', () => {
+  it('genera material en vietnamita aunque el libro y la interfaz estén en inglés', () => {
+    const r = request({ title: 'Introduction to Psychology', language: 'vi-VN' })
+    for (const role of ['planner', 'author', 'crossCutting', 'extender'] as const) {
+      const prompt = systemPrompt(role, r)
+      expect(prompt).toContain('Student-facing text language: **Vietnamese**')
+      expect(prompt).toContain('thiên kiến xác nhận (confirmation bias)')
+    }
+    expect(systemPrompt('planner', r)).toContain('Keep mock exams in the course language')
+    const context = courseContext(r, course(makePack({ id: 'psych', title: r.title })))
+    expect(context).toContain('Hãy trả lời bằng tiếng Việt')
+  })
+
   it('un curso de idiomas lo dice en el contexto, aparte del idioma de las explicaciones', () => {
     const r = request({ title: 'Deutsch A2', language: 'tr' })
     const s = courseContext(r, course(makePack({ id: 'p', title: 'Deutsch A2', language: 'tr' })), false)
@@ -16,7 +28,7 @@ describe('el idioma que se aprende en los prompts', () => {
     expect(s).toMatch(/- Language being learned \(the TARGET language[^)]*\): German \(`de`\)/)
   })
 
-  it('lo que guardó el plan manda sobre el nombre, también fuera de los 12 idiomas de curso', () => {
+  it('lo que guardó el plan manda sobre el nombre, también fuera de los idiomas de curso', () => {
     const r = request({ title: 'Mi curso de idiomas de verano', language: 'es', goalKind: 'language' })
     const pack = makePack({ id: 'p', title: r.title, examLanguage: 'nl' })
     expect(learnedLanguageOf(r, pack)).toBe('nl')
