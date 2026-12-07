@@ -97,7 +97,7 @@ export default function SimulationBlock({ block, ctx }: BlockProps<BlockOf<'simu
   const objects = engine.resolve(values, tm ? now : undefined)
   const timePlot = useMemo(() => isTimePlot(engine), [engine])
   const trace = useMemo(() => (interactive ? chooseTrace(engine, values) : undefined), [engine, values, interactive])
-  const changed = b.params.some((p) => Math.abs((values[p.name] ?? p.value) - p.value) > 1e-12)
+  const changed = playing || Math.abs(now - lo) > 1e-9 || b.params.some((p) => Math.abs((values[p.name] ?? p.value) - p.value) > 1e-12)
 
   const width = Math.max(200, size.width)
   const ratio = b.plot.aspectRatio !== undefined && b.plot.aspectRatio > 0.2 && b.plot.aspectRatio < 2 ? b.plot.aspectRatio : 0.62
@@ -114,7 +114,7 @@ export default function SimulationBlock({ block, ctx }: BlockProps<BlockOf<'simu
         eyebrow={t('sim.eyebrow')}
         title={b.title}
         actions={
-          interactive && b.params.length > 0 ? (
+          interactive && (b.params.length > 0 || !!tm) ? (
             <Button size="sm" variant="ghost" icon={<Icon name="undo" size={13} />} onClick={reset} disabled={!changed} title={t('resetHint')}>
               {t('reset')}
             </Button>

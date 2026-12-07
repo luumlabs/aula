@@ -222,7 +222,7 @@ const raw: Record<string, unknown[]> = {
       derived: [{ name: 'd', expr: 'v*t', label: 'Distancia recorrida', unit: 'm' }],
       scene: { width: 360, height: 125, title: 'Coche que se desplaza sobre una pista recta', items: [
         { kind: 'object', object: 'ground', x: 180, y: 92, w: 320 },
-        { kind: 'object', object: 'car', id: 'car', name: 'Coche', x: 54, y: 70, w: 52, fill: 'blue', motion: { dx: '20*d' } }
+        { kind: 'object', object: 'car', id: 'car', name: 'Coche', x: 54, y: 79, w: 52, fill: 'blue', motion: { dx: '20*d' } }
       ] }
     }
   ],

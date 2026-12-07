@@ -15,7 +15,7 @@ test('the simulation clock, slider and drawing agree about the distance traveled
     derived: [{ name: 'd', expr: 'v*t', label: 'Distance traveled', unit: 'm' }],
     scene: { title: 'Car on a straight track', width: 360, height: 125, items: [
       { kind: 'object', object: 'ground', x: 180, y: 92, w: 320 },
-      { kind: 'object', object: 'car', id: 'car', name: 'Car', x: 54, y: 70, w: 52, fill: 'blue', motion: { dx: 'scale*d' } }
+      { kind: 'object', object: 'car', id: 'car', name: 'Car', x: 54, y: 79, w: 52, fill: 'blue', motion: { dx: 'scale*d' } }
     ] }
   }
   const data = readJSON<Record<string, unknown>>(file)
@@ -34,6 +34,7 @@ test('the simulation clock, slider and drawing agree about the distance traveled
     await expect(sim.getByRole('slider')).toHaveCount(2)
     await sim.getByRole('slider', { name: 'Time' }).press('End')
     await expect(car).toHaveAttribute('transform', 'translate(120.00 0.00)')
+    await expect(sim.getByRole('button', { name: 'Reset' })).toBeEnabled()
     await sim.getByRole('slider', { name: 'Speed' }).press('End')
     await expect(car).toHaveAttribute('transform', 'translate(240.00 0.00)')
     await expect(sim.getByText('12', { exact: true })).toBeVisible()

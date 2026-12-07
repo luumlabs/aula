@@ -306,6 +306,11 @@ export function interactive(b: Block, lang: DocLang): string {
   const str = (k: string): string | undefined => (typeof v[k] === 'string' && (v[k] as string).trim() ? (v[k] as string) : undefined)
   let s = visual(name, str('title') ?? str('formula'))
   if (str('intro')) s += '\n\n' + str('intro')
+  if (b.type === 'simulation' && b.scene) {
+    for (const line of new Set([b.scene.title, b.scene.caption])) {
+      if (line && line !== b.title && line !== b.caption) s += '\n\n' + line
+    }
+  }
   const labels: string[] = []
   for (const k of ['parts', 'markers', 'labels', 'regions']) {
     const arr = v[k]
