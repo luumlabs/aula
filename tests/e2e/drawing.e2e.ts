@@ -67,7 +67,9 @@ test('dibujo: «Marcar» fuera de la imagen, marcar una parte y un paso que rode
   await expect(image).toHaveCount(1)
   // Cada objeto tiene un grupo propio dentro del que anima su entrada o salida. Los grupos interiores animan trazos.
   const items = image.locator(':scope > svg > g > g')
-  const itemOpacities = () => items.evaluateAll(groups => groups.map(g => [g.getAttribute('data-ask-part'), Number(getComputedStyle(g).opacity)]))
+  const itemOpacities = () => items.evaluateAll(groups => groups.map(g => [
+    g.getAttribute('data-ask-part'), Number(g.ownerDocument.defaultView!.getComputedStyle(g).opacity)
+  ]))
   const dim = await image.evaluate(e => e.ownerDocument.documentElement.classList.contains('dark')) ? 0.42 : 0.3
   const trigger = cell.getByRole('button', { name: 'Mark and ask the tutor' })
   await expect(trigger).toBeVisible()
