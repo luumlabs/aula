@@ -16,6 +16,8 @@ iPhone and iPad app.
 - **What leaves your computer, and only when it is needed:**
   - what the AI needs for each task goes to the AI provider **you** chose and configured (nothing does with a local
     model). That provider's own privacy policy applies to it;
+  - when you choose *Show GPU offers*, Aula asks VRAMfarm for its public catalog. VRAMfarm receives the connection’s IP
+    address. A later inference request through a rental tunnel sends its prompts and included course material to your rented server.
   - web searches go to DuckDuckGo and the pages the AI reads are fetched from their sites, only while web search is on;
   - pictures come from Wikimedia Commons; the pages of your study platform come from that platform;
   - calendar links you subscribe to and links you add as course materials are fetched from those sites;
@@ -94,6 +96,8 @@ escritorio ni en la de iPhone y iPad.
 - **Qué sale de tu ordenador, y solo cuando hace falta:**
   - lo que la IA necesita para cada tarea va al proveedor de IA que **tú** elegiste y configuraste (con un modelo
     local no sale nada). A eso se le aplica la política de privacidad de ese proveedor;
+  - cuando eliges *Ver ofertas de GPU*, Aula consulta el catálogo público de VRAMfarm. VRAMfarm recibe la dirección IP de la
+    conexión. Al usar después un túnel para inferencia, las consultas y el material del curso que incluyan se envían al servidor alquilado.
   - las búsquedas web van a DuckDuckGo y las páginas que lee la IA se piden a sus sitios, solo con la búsqueda web
     activada;
   - las imágenes vienen de Wikimedia Commons; las páginas de tu plataforma de estudio, de esa plataforma;

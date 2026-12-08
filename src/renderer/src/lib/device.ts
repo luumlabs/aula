@@ -59,6 +59,8 @@ export function keySafeNote(role: DeviceRole, protection: 'os' | 'basic' | 'unav
  * se puede hacer desde Aula en tu Mac». device.test.ts comprueba que la tabla dice lo mismo que la política.
  */
 export const ONLY_FROM = {
+  'ai.rentalCatalog': 'owner',
+  'ai.tunnelModels': 'owner',
   'courses.export': 'window',
   'courses.delete': 'owner',
   'calendar.exportICS': 'window',

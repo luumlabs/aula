@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
+import { VRAMFARM_TUNNEL_ID, tunnelBaseURL } from '@shared/ai/rentedGPU'
 import { setAILocale } from '@shared/ai/i18n'
 import type { ModelCatalog, Usage } from '@shared/ai/types'
 import { emptyUsage } from '@shared/ai/types'
@@ -53,6 +54,24 @@ describe('precios', () => {
     expect(listPriceFor('claude-opus-5')?.price.inputPerMillion).toBe(5)
     expect(listPriceFor('claude-opus-5-6')).toBeUndefined()
     expect(listPriceFor('deepseek/deepseek-v4.1-flash')?.price.cacheReadPerMillion).toBe(0.006)
+  })
+  it('el alquiler por horas tiene un coste externo, también al reabrir el libro de cuentas', () => {
+    const file = join(root, 'rental-ledger.json')
+    const meter = meterWith(() => limit(0), undefined, file)
+    const server: BillingProvider = { id: VRAMFARM_TUNNEL_ID, kind: 'openai-compatible', baseURL: tunnelBaseURL(19434), model: 'deepseek-flash' }
+    const quote = meter.quote(server)
+    expect(quote).toMatchObject({ billing: 'rental', exact: false })
+    expect(quote.price).toBeUndefined()
+    expect(quoteExplanation(quote)).toContain('alquiler')
+    expect(() => meter.checkBudget(server)).not.toThrow()
+    const call = meter.begin(server).finish(u(125, 20))
+    expect(call).toMatchObject({ billing: 'rental', usd: null, exact: false })
+    meter.ledger.flush()
+    const reopened = new CostLedger(file)
+    expect(reopened.entries()[0].billing).toBe('rental')
+    const total = reopened.summaryForDay(call.day)
+    expect(total).toMatchObject({ calls: 1, unknownCalls: 1, freeCalls: 0 })
+    expect(formatSummary(total)).toContain('desconocido')
   })
   it('la tabla de lista tiene fecha, referencia y precios válidos (cada modelo en una fila)', () => {
     for (const row of LIST_PRICES) {

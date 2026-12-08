@@ -205,7 +205,7 @@ export class CostMeter {
   checkBudget(provider?: BillingProvider, model?: string): void {
     if (provider) {
       const q = this.quote(provider, model)
-      if (!quoteIsPaid(q) && quoteIsKnown(q)) return
+      if (q.billing === 'rental' || (!quoteIsPaid(q) && quoteIsKnown(q))) return
     }
     const st = this.status()
     if (st.level === 'reached' && committedOf(st) > 0) {
@@ -215,7 +215,7 @@ export class CostMeter {
 
   /** Lo que se reserva hasta saber el coste real (o lanza). */
   private admission(q: PriceQuote, purpose: AIUsePurpose): number {
-    if (!quoteIsPaid(q) && quoteIsKnown(q)) return 0 // gratis: siempre
+    if (q.billing === 'rental' || (!quoteIsPaid(q) && quoteIsKnown(q))) return 0 // gratis: siempre
     const s = this.settings
     if (!limitIsValid(s)) throw new BudgetError({ type: 'invalidLimit' })
     const estimate = quoteIsKnown(q) ? this.typicalCost(purpose, q.model) : 0

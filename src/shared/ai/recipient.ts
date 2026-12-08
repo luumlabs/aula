@@ -1,6 +1,7 @@
 // A quién manda Aula los datos cuando usa la IA: la empresa detrás de cada proveedor (para el aviso de la IA de terceros en
 // los dispositivos, guía 5.1.2(i) del App Store). Puro: sin Node ni DOM.
 import type { AIProviderKind } from '../settings/ai'
+import { isVRAMfarmTunnel } from './rentedGPU'
 import { isLoopbackHost } from './customProvider'
 
 /** Para qué recibe datos: responder (chat, corrección, cursos) o transcribir grabaciones. */
@@ -79,6 +80,7 @@ export function aiRecipientOf(
   use: AIRecipientUse
 ): AIRecipient | null {
   if (p.kind === 'aula-local' || p.id === 'fake') return null
+  if (isVRAMfarmTunnel(p)) return { id: 'host:vramfarm.com', name: 'VRAMfarm', uses: [use] }
   const viaOpenCode = p.kind === 'opencode-cli' ? opencodeCompany(p.model) : null
   if (viaOpenCode) return { ...viaOpenCode, uses: [use] }
   const host = hostOf(p.baseURL)

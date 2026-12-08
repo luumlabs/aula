@@ -203,6 +203,30 @@
       "downloadFailed": "Download failed: {{message}}",
       "noSearchResults": "No matching models found."
     },
+    "rental": {
+      "title": "Rented GPU · VRAMfarm",
+      "providerGuide": "VRAMfarm connection and billing guide",
+      "catalogHint": "Compare available GPUs before renting. VRAMfarm reports hourly prices for the whole server and refreshes its catalog about every 10 minutes. Extra disk and traffic may cost more.",
+      "browse": "Show GPU offers",
+      "refresh": "Refresh offers",
+      "offers": "Available GPU offers",
+      "updated": "Provider update: {{date}}",
+      "offer": "{{vram}} GB per GPU · from {{rate}}/h · available: {{available}}",
+      "empty": "There are currently no offers. Check again later.",
+      "offline": "VRAMfarm has paused its catalog. Check again later.",
+      "catalogError": "Could not reach the GPU catalog or read its response. Try refreshing the offers.",
+      "tunnel": "Connect a running instance",
+      "instructions": "For VRAMfarm Chat, open a terminal on the computer running Aula. Replace PORT, USER and HOST with the SSH details from the instance dashboard. Keep the terminal open.",
+      "vllm": "For vLLM, forward the port where your instance serves its OpenAI-compatible API instead of 11434. The private VRAMfarm access link contains a credential. Use the local tunnel port here.",
+      "port": "Local tunnel port",
+      "listModels": "Find models through the tunnel",
+      "noModels": "The server responded but has no models ready. Wait for the model to load, then try again.",
+      "tunnelError": "Could not list models. Check the SSH tunnel, its local port and the inference server, then try again.",
+      "consent": "Prompts and course material used in requests go to the rented server. The provider bills while the instance runs, even when idle. Stop it in the provider dashboard when finished.",
+      "connect": "Use this remote model",
+      "saveError": "Could not save this model. Try again.",
+      "active": "Active remote model: {{model}}"
+    },
     "custom": {
       "title": "Another OpenAI-compatible service",
       "edit": "Change your own service",
@@ -217,6 +241,7 @@
       "url": {
         "empty": "Enter the service’s base URL.",
         "invalid": "That URL isn’t valid. It should look like https://api.example.com/v1.",
+        "secretLink": "This VRAMfarm link contains a credential. Connect through an SSH tunnel under Rented GPU.",
         "insecure": "Use https://. http:// only works for a server on this computer (localhost)."
       }
     },

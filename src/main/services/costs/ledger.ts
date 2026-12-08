@@ -117,7 +117,7 @@ const nonNegInt = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) &
 const nonNegNum = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0)
 const optStr = (v: unknown) => (typeof v === 'string' && v ? v : undefined)
 
-const BILLINGS: BillingKind[] = ['perToken', 'subscription', 'local', 'unknown']
+const BILLINGS: BillingKind[] = ['perToken', 'subscription', 'local', 'rental', 'unknown']
 const SOURCES: PriceSource[] = ['user', 'live', 'list', 'free']
 const OUTCOMES: CostOutcome[] = ['ok', 'cut', 'failed', 'cancelled']
 

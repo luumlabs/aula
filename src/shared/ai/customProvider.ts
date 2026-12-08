@@ -5,7 +5,7 @@ import { defaultScheme } from './urlScheme'
 /** Id del preset «Personalizado (compatible con OpenAI)». */
 export const CUSTOM_PROVIDER_ID = 'custom'
 
-export type CustomURLProblem = 'empty' | 'invalid' | 'insecure'
+export type CustomURLProblem = 'empty' | 'invalid' | 'insecure' | 'secretLink'
 
 /** ¿Es el preset personalizado o uno de los `custom-…`? */
 export function isCustomProviderID(id: string): boolean {
@@ -38,6 +38,7 @@ export function checkCustomBaseURL(raw: string): { ok: true; url: string } | { o
   const scheme = url.protocol.toLowerCase()
   if ((scheme !== 'http:' && scheme !== 'https:') || !url.hostname || url.username || url.password || /\s/.test(s)) return { ok: false, problem: 'invalid' }
   if (scheme === 'http:' && !isLoopbackHost(url.hostname)) return { ok: false, problem: 'insecure' }
+  if (url.hostname.toLowerCase().replace(/\.$/, '') === 'u.vramfarm.com' && /^\/api\/a\/[^/]+(?:\/|$)/.test(url.pathname)) return { ok: false, problem: 'secretLink' }
   let path = url.pathname
   while (path.endsWith('/')) path = path.slice(0, -1)
   return { ok: true, url: `${url.protocol}//${url.host}${path}${url.search}` }

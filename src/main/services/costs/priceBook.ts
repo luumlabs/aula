@@ -1,5 +1,6 @@
 // Los precios que conoce Aula: la tabla de lista (con fecha), lo aprendido del catálogo de cada proveedor y lo que ponga la
 // persona (port de StudyEngine/Costs/PriceBook.swift). Lo aprendido se guarda en <datos>/Cache/prices.json.
+import { isVRAMfarmTunnel } from '@shared/ai/rentedGPU'
 import type { AIProviderKind } from '@shared/settings/ai'
 import type { ModelCatalog } from '@shared/ai/types'
 import { readJSON, writeJSONAtomic } from '../fs'
@@ -113,6 +114,7 @@ export function isLocalProvider(p: BillingProvider): boolean {
 
 /** Cómo cobra un proveedor. */
 export function billingFor(p: BillingProvider): BillingKind {
+  if (isVRAMfarmTunnel(p)) return 'rental'
   switch (p.kind) {
     case 'claude-cli':
     case 'codex-cli':
@@ -197,6 +199,7 @@ export class PriceBook {
   quote(provider: BillingProvider, rawModel?: string, userPrices: Record<string, ModelPrice> = {}, nowMs = Date.now()): PriceQuote {
     const model = (rawModel ? rawModel : provider.model ?? '').trim()
     const billing = billingFor(provider)
+    if (billing === 'rental') return { billing, exact: false, model }
     if (billing === 'subscription' || billing === 'local') return { billing, price: FREE(), source: 'free', exact: true, model }
     // 1. lo que puso la persona: «proveedor:modelo» o solo «modelo» (también normalizado)
     for (const key of [provider.id + ':' + model, model, normalizeModel(model)]) {
