@@ -5,15 +5,17 @@
   <img src="docs/media/landing/icon-176.png" width="88" height="88" alt="El icono de Aula: un arco pintado a pincel con un sol de ladrillo asomando sobre papel de algodón cálido">
 </p>
 
-<h1 align="center">Aula</h1>
-
-<h3 align="center">Convierte tus apuntes en un curso, con una tutora de IA que lo estudia contigo.</h3>
+<h1 align="center">Aula · Una app de estudio con IA local para preparar exámenes</h1>
 
 <p align="center">
-  Una app de estudio gratuita y de código abierto para tu ordenador. Dale tus apuntes, diapositivas o exámenes de
-  otros años, tráelos de Moodle o Canvas, o dale solo un tema, y tendrás lecciones, ejercicios que se corrigen al
-  momento, tarjetas y simulacros de examen. Usa el plan de ChatGPT o Claude que ya pagas, o una IA local gratis (un
-  LLM en tu ordenador) que funciona sin internet.
+  Convierte tus apuntes en lecciones, tarjetas de repaso y simulacros cronometrados. Aula es una aplicación gratuita
+  y de código abierto para Windows, macOS y Linux. Empieza con un PDF, unas diapositivas o un examen de otro año,
+  o trae materiales de Moodle o Canvas. Estudia sin conexión con un modelo local o conecta tu plan de ChatGPT o Claude.
+</p>
+
+<p align="center">
+  <a href="https://github.com/luumlabs/aula/releases/latest"><b>Descarga la última versión</b></a>
+  &nbsp;·&nbsp; <a href="#mírala-en-90-segundos">Mira la demo de 90 segundos</a>
 </p>
 
 <p align="center">
@@ -33,25 +35,26 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/luumlabs/aula/releases/latest"><b>Descargar para Windows, macOS o Linux</b></a>
-  &nbsp;·&nbsp; gratis, sin cuenta ni rastreo
+  Gratis, sin cuenta de Aula ni rastreo. <a href="https://github.com/luumlabs/aula/releases">Ver todas las versiones y sus novedades</a>.
 </p>
 
-## Lo que puedes hacer
+## Cómo estudiar con Aula
 
-### Tutora de IA
+### Una alternativa a NotebookLM para estudiar con tus fuentes
 
-Pregúntale cualquier duda de lo que estudias. Aula lo busca en tus propios apuntes, te dice la página y dibuja lo que
-explica. Junto a cada ejercicio te da pistas sin soltarte la respuesta.
+Si usas Gemini Notebook (antes NotebookLM) para hacer preguntas sobre tus lecturas, prueba a abrir un capítulo en
+Aula. La tutora busca en los materiales del curso y cita la página para que puedas comprobar la respuesta.
+Al pasar a los ejercicios, puede dibujar una explicación o darte una pista a partir de lo que has contestado.
 
 ![El chat de Aula responde «¿Por qué cos 210° es negativo?»: cita los apuntes de la unidad 3 del estudiante, dice la página 3 y dibuja y = cos x con 210° marcado](docs/media/landing/tutor-es.jpg)
 
 <sub>Esta respuesta es de la IA simulada que usan las pruebas de Aula, sobre el curso de ejemplo (en inglés). Tu IA escribe la suya.</sub>
 
-### Cursos
+### Una alternativa a Anki con tarjetas y repetición espaciada
 
-Lecciones cortas que te hacen pensar antes de darte la explicación, con figuras trazadas a partir de las matemáticas de
-verdad, ejemplos resueltos, ejercicios que se corrigen al momento y tarjetas con repetición espaciada.
+Convierte los apuntes de una clase en tarjetas de repaso (*flashcards*). El algoritmo de repetición espaciada FSRS
+programa la próxima revisión según cuánto te cueste recordar cada respuesta. Si una tarjeta se te resiste, puedes
+volver a la lección, ver un ejemplo resuelto y practicar con ejercicios del mismo curso.
 
 <p>
   <picture>
@@ -68,7 +71,7 @@ página.
 
 ![El principio de una chuleta que Aula preparó para un examen de trigonometría: fórmulas a la izquierda y, a la derecha, errores típicos, cada uno con la respuesta mal, la buena y el porqué](docs/media/landing/notes-es.jpg)
 
-### Exámenes
+### Preparación de exámenes con simulacros cronometrados
 
 Un simulacro cronometrado con las mismas secciones, minutos y puntos que el examen de verdad. Al acabar tienes un informe
 por temas y un botón para practicar lo que fallaste. También puedes imprimir un examen de práctica.
@@ -86,13 +89,19 @@ https://github.com/user-attachments/assets/dfe84366-3f26-4372-8cc0-7e7ef3b6e00f
 un error típico, el cuaderno de errores, las tarjetas, un simulacro y el plan de hoy. Sin voz y con rótulos en inglés.
 ¿No carga el reproductor? <a href="https://github.com/luumlabs/aula/raw/main/docs/media/demo/aula-demo-90s.mp4">Descarga el MP4 (9 MB)</a>.</sub>
 
+## Cómo traer materiales de Moodle o Canvas
+
+Inicia sesión en tu plataforma educativa desde el navegador de Aula. En **Nuevo curso**, activa **Buscar mis
+materiales** para esa plataforma. Aula busca el temario, las diapositivas y los enunciados de tu curso y añade lo
+que encuentra a tus materiales de estudio. Tú sigues haciendo las entregas.
+
 ## Por qué Aula
 
 - **Cualquier asignatura, tu temario.** Cálculo, química orgánica, anatomía, un idioma, el examen de conducir. Con tus
   materiales de clase, el curso sigue tu temario. Sin ellos, basta con algo como *Estadística para Psicología, final en
   mayo*.
-- **Lee lo que ya tienes.** PDF, Word, PowerPoint, fotos de la pizarra, grabaciones de clase, enlaces o tu plataforma:
-  Moodle, Canvas, Blackboard, Google Classroom, Brightspace y más. Solo lee: nunca entrega nada por ti.
+- **Trae algo más que libros.** Añade documentos de Word, presentaciones, fotos de la pizarra o grabaciones de clase.
+  Aula también puede leer materiales de Blackboard, Google Classroom y Brightspace.
 - **Tu IA, o una gratis que funciona sin conexión.** La suscripción a Claude o ChatGPT que ya pagas, una clave de API o
   un modelo local (llama.cpp, Ollama, LM Studio) en tu propio ordenador.
 - **Se acuerda por ti.** Tarjetas con repetición espaciada (FSRS), un cuaderno que te devuelve tus errores a los 1, 3,

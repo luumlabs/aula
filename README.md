@@ -5,14 +5,17 @@
   <img src="docs/media/landing/icon-176.png" width="88" height="88" alt="Aula's app icon: a hand-brushed arch with a rising terracotta sun over warm cotton paper">
 </p>
 
-<h1 align="center">Aula</h1>
-
-<h3 align="center">Turn your class notes into a course, with an AI tutor that studies it with you.</h3>
+<h1 align="center">Aula · A local AI study app for exam prep</h1>
 
 <p align="center">
-  A free, open-source desktop study app. Drop in your lecture notes, slides or past exams, bring them from Moodle or
-  Canvas, or just name a topic, and get lessons, exercises checked as you answer, flashcards and mock exams. Works with
-  the ChatGPT or Claude plan you already have, or a free local LLM that runs offline.
+  Turn your class notes into lessons, flashcards and timed mock exams. Aula is a free, open-source study app for
+  Windows, macOS and Linux. Start with a PDF, slides or past exam, or bring in materials from Moodle or Canvas.
+  Study offline with a local model, or connect the ChatGPT or Claude plan you already use.
+</p>
+
+<p align="center">
+  <a href="https://github.com/luumlabs/aula/releases/latest"><b>Download the latest release</b></a>
+  &nbsp;·&nbsp; <a href="#see-it-in-90-seconds">Watch the 90-second demo</a>
 </p>
 
 <p align="center">
@@ -32,25 +35,26 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/luumlabs/aula/releases/latest"><b>Download for Windows, macOS or Linux</b></a>
-  &nbsp;·&nbsp; free, no account, no tracking
+  Free to use, with no Aula account or tracking. <a href="https://github.com/luumlabs/aula/releases">Browse releases and changelogs</a>.
 </p>
 
-## What you can do
+## How to study with Aula
 
-### AI tutor
+### A NotebookLM alternative for studying from your sources
 
-Ask about anything you're studying. Aula looks it up in your own notes, tells you the page and draws what it explains.
-Next to every exercise, it gives you hints without giving the answer away.
+If you use Gemini Notebook (formerly NotebookLM) to ask questions about readings, try opening a chapter in Aula.
+The tutor looks up your question in your course materials and cites the page so you can check the answer. When you
+move on to exercises, it can draw an explanation or give you a hint based on the answer you entered.
 
 ![Aula's chat answering “Why is cos 210° negative?”: it quotes the student's Unit 3 lecture notes, cites page 3 and plots y = cos x with 210° marked](docs/media/landing/tutor-en.jpg)
 
 <sub>This answer comes from the simulated AI that Aula's tests use, on the example course. Your AI writes its own.</sub>
 
-### Courses
+### An Anki alternative for flashcards and spaced repetition
 
-Short lessons that ask you to guess before they explain, with figures plotted from the real math, worked examples,
-exercises checked as you answer and flashcards with spaced repetition.
+Turn a lecture into flashcards, then use FSRS spaced repetition to schedule each review based on how easily you
+recalled the answer. When a card is hard to remember, you can revisit the lesson, work through an example and
+practice with exercises from the same course.
 
 <p>
   <picture>
@@ -66,7 +70,7 @@ mistakes to avoid, as PDF or Word. Your own PDFs open in a reader where you can 
 
 ![The top of a cheat sheet Aula made for a trigonometry exam: formulas on the left and, on the right, common mistakes, each with the wrong answer, the right one and why](docs/media/landing/notes-en.jpg)
 
-### Exams
+### Exam prep with timed mock exams
 
 A timed mock exam with the same sections, minutes and points as your real one. When you finish, you get a report by
 topic and a button to practice what you missed. You can also print a practice exam.
@@ -84,14 +88,19 @@ https://github.com/user-attachments/assets/dfe84366-3f26-4372-8cc0-7e7ef3b6e00f
 mistakes notebook, flashcards, a mock exam and the plan for today. No voice. Player not loading?
 <a href="https://github.com/luumlabs/aula/raw/main/docs/media/demo/aula-demo-90s.mp4">Download the MP4 (9 MB)</a>.</sub>
 
+## Bring in materials from Moodle or Canvas
+
+Sign in to your school platform in Aula’s browser. In **New course**, turn on **Find my materials** for that
+platform. Aula looks for the syllabus, slides and assignments for your course and adds what it finds to your study
+materials. You still submit assignments yourself.
+
 ## Why Aula
 
 - **Any subject, your syllabus.** Calculus, organic chemistry, anatomy, a language, a driving test. With your class
   materials the course follows your syllabus. Without them, a line like *Statistics for psychology, final in May* is
   enough.
-- **It reads what you already have.** PDFs, Word, PowerPoint, photos of the whiteboard, recordings of a class, links, or
-  your school platform: Moodle, Canvas, Blackboard, Google Classroom, Brightspace and more. It only reads: it never
-  submits anything for you.
+- **Bring more than textbooks.** Add Word documents, PowerPoint slides, photos of the whiteboard or class recordings.
+  Aula can also read materials from Blackboard, Google Classroom and Brightspace.
 - **Your AI, or a free one that runs offline.** The Claude or ChatGPT subscription you already pay for, an API key, or a
   local LLM (llama.cpp, Ollama, LM Studio) on your own computer.
 - **It remembers for you.** Flashcards with spaced repetition (FSRS), a notebook that brings your mistakes back after 1,
