@@ -20,7 +20,7 @@ import { FigureExportAction } from '@renderer/lib/figureExport/FigureExportActio
 import { captureDiagramPng } from '@renderer/lib/figureExport/diagram'
 import { freezeDiagramExportState, type DiagramCommittedState } from '@renderer/lib/figureExport/diagramState'
 import type { BlockProps } from '../types'
-import { cappedDiagram, layoutDiagram, stepHighlight, visibleNodeGroups, type EdgeRoute, type NodeBox } from './lib/diagramLayout'
+import { cappedDiagram, layoutDiagram, stepHighlight, visibleNodeGroups, type DiagramLayout, type Measure, type EdgeRoute, type NodeBox } from './lib/diagramLayout'
 import { layoutForm, type FormLayout } from './lib/diagramForms'
 import { DIM, MindmapView, PenRing, PyramidView, VennView } from './diagram/FormViews'
 import { MAX_INK_EDGES, diagramNodePresentation } from './diagram/presentation'
@@ -34,7 +34,10 @@ const STEP_MS = 2800
 /** Por debajo de este ancho, las explicaciones de una pirámide van dentro de cada fila. */
 const DETAILS_BESIDE_MIN = 560
 
-export default function DiagramBlock({ block, ctx }: BlockProps<BlockOf<'diagram'>>) {
+export default function DiagramBlock({ block, ctx, kindLabel, arrange = layoutDiagram }: BlockProps<BlockOf<'diagram'>> & {
+  kindLabel?: string
+  arrange?: (block: DiagramData, measure: Measure) => DiagramLayout
+}) {
   const { t, i18n } = useTranslation('visual')
   const ink = useInk(ctx.hue)
   const { reducedMotion, dark } = useTheme()
@@ -46,7 +49,7 @@ export default function DiagramBlock({ block, ctx }: BlockProps<BlockOf<'diagram
   // una forma ya hecha (si se puede dibujar como tal); si no, el diagrama de su tipo de base
   const form: FormLayout | undefined = useMemo(() => (fonts ? layoutForm(b, canvasMeasure, { detailsBeside: beside }) : layoutForm(b, canvasMeasure, { detailsBeside: beside })), [b, fonts, beside])
   // se vuelve a medir cuando cargan las letras
-  const layout = useMemo(() => (form ? undefined : fonts ? layoutDiagram(b, canvasMeasure) : layoutDiagram(b, canvasMeasure)), [b, fonts, form])
+  const layout = useMemo(() => (form ? undefined : fonts ? arrange(b, canvasMeasure) : arrange(b, canvasMeasure)), [b, fonts, form, arrange])
   const [step, setStep] = useState<number | null>(null)
   const [playing, setPlaying] = useState(false)
   const [hover, setHover] = useState<string | null>(null)
@@ -128,7 +131,7 @@ export default function DiagramBlock({ block, ctx }: BlockProps<BlockOf<'diagram
   const s = fit * pz.t.scale
   const showZoom = !printing && (fit < 0.98 || pz.t.scale > 1.001)
   const displayedForm = form?.form ?? layout?.form
-  const eyebrow = displayedForm ? t(`diagram.form.${displayedForm}`) : b.steps.length ? t('diagram.process') : t(`diagram.kind.${b.kind}`)
+  const eyebrow = kindLabel ?? (displayedForm ? t(`diagram.form.${displayedForm}`) : b.steps.length ? t('diagram.process') : t(`diagram.kind.${b.kind}`))
   const icon = displayedForm ? FORM_ICON[displayedForm] : KIND_ICON[b.kind]
   const formProps = { b, blockId: block.id, hl, revealed, step, animate, run, printing }
   return (
@@ -339,7 +342,7 @@ export function Node({ n, on, dim, description, hidden, hovered, layers, animate
       onPointerEnter={() => onHover(true)}
       onPointerLeave={() => onHover(false)}
       {...(description && !hidden ? { role: 'group', 'aria-label': n.node.label, 'aria-describedby': description } : {})}
-      {...(hidden ? { 'aria-hidden': true } : { 'data-ask-part': n.id, 'data-ask-label': n.node.label })}
+      {...(hidden ? { 'aria-hidden': true } : { 'data-ask-part': n.id, 'data-ask-label': n.askLabel ?? n.node.label })}
     >
       <div className="absolute inset-0" style={{ opacity: hidden ? 0 : dim ? DIM : 1, transition: 'opacity 300ms' }}>
       {diamond && (

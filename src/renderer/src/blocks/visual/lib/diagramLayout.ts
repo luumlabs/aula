@@ -13,7 +13,7 @@ export type Pt = [number, number]
 /** Ancho en px de un texto con la letra dada (`size` en px, `bold`). */
 export type Measure = (text: string, size: number, bold: boolean) => number
 
-export interface NodeBox { id: string; node: DiagramNode; x: number; y: number; w: number; h: number; /** orden de aparición */ order: number }
+export interface NodeBox { id: string; askLabel?: string; node: DiagramNode; x: number; y: number; w: number; h: number; /** orden de aparición */ order: number }
 export interface EdgeRoute {
   key: string
   from: string

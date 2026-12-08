@@ -5,6 +5,9 @@ import { dailyPlan, dueCardCount, dueMistakes, readiness, skillMastery } from '@
 import type { AssistantCalendarEvent } from '@engine/calendar'
 import type { AssistantRefKind } from '@shared/assistant/types'
 import type { JSONObject, JSONValue } from '@shared/ai/json'
+import { dataPositionID, positionalDataKind } from '@shared/schema/dataStructure'
+import { readDataStructure } from '@engine/content/data-structure'
+import { isJSONObject } from '@engine/base/json'
 import { encodeBlock, encodeExercise, orderedSkills, type Block, type Pack, type Skill, type SkillRef, type StudyProgress } from '@shared/schema'
 import type { AgentTool } from '../../ai/model'
 import type { PackStore } from '../../store/packStore'
@@ -156,13 +159,24 @@ export function namedParts(v: JSONValue, out: JSONObject[] = [], max = 80): JSON
   return out
 }
 
+/** El tutor ve las mismas posiciones que el alumno, incluso en apartados anidados de un ejercicio. */
+function tutorFigureData(raw: JSONObject): JSONObject {
+  if (raw.type === 'datastructure' && positionalDataKind(raw.kind) && Array.isArray(raw.nodes)) {
+    return { ...raw, nodes: raw.nodes.map((node, i) => isJSONObject(node) ? { ...node, id: dataPositionID(i) } : node) }
+  }
+  const visit = (v: JSONValue): JSONValue => Array.isArray(v) ? v.map(visit) : isJSONObject(v) ? tutorFigureData(v) : v
+  return Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, visit(value)]))
+}
+
 /** Un bloque para la IA: entero si es pequeño; si no, lo esencial y sus partes con nombre. */
 function blockForAI(b: Block): JSONObject {
-  const full = encodeBlock(b)
+  const full = tutorFigureData(encodeBlock(b))
   if (JSON.stringify(full).length <= 12_000) return full
   const o: JSONObject = { id: full.id ?? null, type: full.type ?? null }
   for (const k of ['title', 'alt', 'caption', 'kind', 'form']) if (typeof full[k] === 'string') o[k] = clip(full[k] as string, 400)
-  o.parts = namedParts(full)
+  o.parts = b.type === 'datastructure'
+    ? [...readDataStructure(b, 'en').partNames].map(([id, name]) => ({ id, name: clip(name, 160) }))
+    : namedParts(full)
   o.note = 'Large block: only its named parts are listed.'
   return o
 }
@@ -226,7 +240,7 @@ export function getExerciseTool(env: ToolEnv): AgentTool {
           const e = skill.exercises.find((x) => x.id === eid)
           if (e) {
             if (store.wasImported) env.trust.noteExternalContent()
-            return outJSON({ ok: true, course_id: store.id, skill_id: sid, exercise: encodeExercise(e) })
+            return outJSON({ ok: true, course_id: store.id, skill_id: sid, exercise: tutorFigureData(encodeExercise(e)) })
           }
         }
       }

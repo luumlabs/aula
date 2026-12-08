@@ -204,7 +204,7 @@ function summary(c: Ctx): DocumentSection[] {
 }
 
 const KEY_CALLOUTS = new Set(['definition', 'theorem', 'remember', 'examTip', 'mistake', 'warning', 'note', 'tip'])
-const KEY_TYPES = new Set(['math', 'formulas', 'table', 'compare', 'recap', 'steps', 'diagram', 'image', 'timeline'])
+const KEY_TYPES = new Set(['math', 'formulas', 'table', 'compare', 'recap', 'steps', 'diagram', 'datastructure', 'image', 'timeline'])
 
 /**
  * Los bloques que hacen falta para repasar: definiciones, teoremas, «recuerda», fórmulas, tablas, comparaciones, esquemas,

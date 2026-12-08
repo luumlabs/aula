@@ -1,3 +1,4 @@
+import { readDataStructure } from '@engine/content/data-structure'
 // Utilidades de texto del chat con Aula (port de AssistantText y AssistantCatalog.readable/text de StudyEngine/Assistant).
 import type { Block } from '@shared/schema/blocks'
 import { tr } from '@shared/ai/i18n'
@@ -75,6 +76,7 @@ export function textOfBlocks(blocks: readonly Block[]): string {
       case 'math': parts.push(`$${b.tex}$`); break
       case 'callout': parts.push([b.title, b.md].filter((x): x is string => !!x).join(': ')); break
       case 'example': parts.push(b.problem); break
+      case 'datastructure': parts.push(b.title ?? b.kind, ...readDataStructure(b, 'en').lines); break
       default: break
     }
   }

@@ -6,7 +6,7 @@ import type { BlockContext } from '@renderer/blocks/types'
 import { cx } from '@renderer/design'
 import { CompactCode } from '@renderer/lib/code/CodeSurface'
 
-const WIDE = new Set(['plot', 'explore', 'chart', 'timeline', 'diagram', 'drawing', 'labeled', 'model3d', 'simulation', 'map', 'structure', 'image', 'table', 'compare', 'formulas'])
+const WIDE = new Set(['plot', 'explore', 'chart', 'timeline', 'diagram', 'datastructure', 'drawing', 'labeled', 'model3d', 'simulation', 'map', 'structure', 'image', 'table', 'compare', 'formulas'])
 
 export function StaticBlocks({ blocks, ctx, className }: { blocks: Block[]; ctx: BlockContext; className?: string }) {
   const compact = ctx.mode === 'chat'

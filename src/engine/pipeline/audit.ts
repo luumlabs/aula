@@ -66,7 +66,7 @@ export function auditSkill(skill: Skill | undefined, depth: GenerationDepth, val
 }
 
 /** Bloques que enseñan con una figura (no cuentan las tablas ni las fórmulas: son texto ordenado). */
-export const VISUAL_BLOCK_TYPES: readonly string[] = ['plot', 'explore', 'chart', 'diagram', 'drawing', 'image', 'labeled', 'model3d', 'simulation', 'map', 'timeline', 'numberline', 'structure']
+export const VISUAL_BLOCK_TYPES: readonly string[] = ['plot', 'explore', 'chart', 'diagram', 'datastructure', 'drawing', 'image', 'labeled', 'model3d', 'simulation', 'map', 'timeline', 'numberline', 'structure']
 /** Bloques que piden algo al estudiante o le enseñan a hacerlo paso a paso: antes tiene que venir la explicación. */
 const PRACTICE_BLOCK_TYPES: readonly string[] = ['example', 'tryit', 'predict', 'spot']
 /** Texto seguido que una lección aguanta sin nada que mirar o hacer. */

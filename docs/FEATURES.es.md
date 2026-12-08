@@ -51,6 +51,8 @@ un cambio si no te convence.
 
 ## Lecciones
 
+Las lecciones de programación pueden mostrar un arreglo indexado, una lista enlazada, una pila, una cola, un árbol o un grafo. Dos nodos con el mismo valor conservan su propia identidad. **Leer como texto** muestra sus índices, extremos o enlaces. Puedes marcar una casilla para preguntar al tutor o guardar el diagrama en PNG. [Ver un árbol de búsqueda](media/screenshots/data-structure-tree-es.png).
+
 Puedes hacer una lección paso a paso (Aula explica, enseña un ejemplo y comprueba que lo has entendido antes de
 seguir), explorarla a tu aire o solo leerla. Las matemáticas se componen con KaTeX, también la notación química. Las
 lecciones pueden llevar gráficas con controles deslizantes, diagramas con etiquetas para practicar, moléculas en 3D
