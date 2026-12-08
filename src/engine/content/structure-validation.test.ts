@@ -60,7 +60,8 @@ describe('validación del bloque structure', () => {
     expect(find({ type: 'structure', alt: 'x', smiles: 'Cn1cnc2c1c(=O)n(C)c(=O)n2C', aromatic: 'circle' }, 'warning', 'Kekulé')).toBeDefined()
   })
   it('info: estereoquímica tetraédrica, una etiqueta que no casa, sin fórmula', () => {
-    expect(find({ type: 'structure', alt: 'x', smiles: 'C[C@@H](O)CC' }, 'info', 'no se dibujan')).toBeDefined()
+    expect(find({ type: 'structure', alt: 'x', smiles: 'C[C@@H](O)CC' }, 'warning', 'cuñas')).toBeUndefined()
+    expect(find({ type: 'structure', alt: 'x', smiles: 'F[C@](O)(c1ccccc1)C1=CC=CC=C1' }, 'warning', 'cuñas')).toBeDefined()
     expect(find({ type: 'structure', alt: 'x', smiles: 'C/C=C\\C', formula: 'C4H8' }, 'info', 'no se dibujan')).toBeUndefined()
     expect(find({ type: 'structure', alt: 'x', smiles: 'CC(=O)OCC', groups: [{ atoms: [1, 2], label: 'cetona' }] }, 'info', 'Aula reconoce: éster')).toBeDefined()
     expect(find({ type: 'structure', alt: 'x', smiles: 'CC(=O)OCC', groups: [{ atoms: [2, 3, 4], label: 'Éster' }] }, 'info', 'Aula reconoce')).toBeUndefined()

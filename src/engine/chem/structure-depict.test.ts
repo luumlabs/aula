@@ -153,3 +153,37 @@ describe('molécula sola', () => {
     expect(depictStructure(mol, layoutStructure(mol)).labels).toHaveLength(1)
   })
 })
+
+describe('tetrahedral SMILES projections', () => {
+  it('reverses the face of the same bond for the enantiomer or a mirrored page', () => {
+    const face = (smiles: string, reflect: boolean) => {
+      const mol = parseSmiles(smiles)
+      const layout = layoutStructure(mol)
+      if (reflect) layout.pos = layout.pos.map(([x, y]) => [-x, y])
+      const drawing = depictStructure(mol, layout)
+      expect(drawing.unresolvedStereo).toEqual([])
+      return drawing.bonds.filter(b => b.wedge).map(b => [b.index, b.wedge!.kind])
+    }
+    const forward = face('N[C@@H](C)C(=O)O', false)
+    const opposite = face('N[C@H](C)C(=O)O', false)
+    expect(forward).toHaveLength(1)
+    expect(forward[0][0]).toBe(opposite[0][0])
+    expect(forward[0][1]).not.toBe(opposite[0][1])
+    expect(face('N[C@@H](C)C(=O)O', true)).toEqual(opposite)
+  })
+
+  it('resolves a center when a wildcard belongs to a separate component', () => {
+    const mol = parseSmiles('*.N[C@@H](C)C(=O)O')
+    const d = depictStructure(mol, layoutStructure(mol))
+    expect(d.unresolvedStereo).toEqual([])
+    expect(d.bonds.some(b => b.wedge?.center === 2)).toBe(true)
+  })
+  it('withholds near-collinear projections even when the SMILES has a real center', () => {
+    const mol = parseSmiles('N[C@@H](C)C(=O)O')
+    const layout = layoutStructure(mol)
+    layout.pos = layout.pos.map((_, i) => [i, 0])
+    const drawing = depictStructure(mol, layout)
+    expect(drawing.unresolvedStereo).toEqual([1])
+    expect(drawing.bonds.every(b => !b.wedge)).toBe(true)
+  })
+})

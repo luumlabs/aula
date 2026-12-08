@@ -8,7 +8,7 @@ import {
   EXPANDED_MAX_HEAVY, SmilesError, heavyAtomCount, parseStructure, smilesComposition, smilesFormulaParts, type ParsedStructure, type SmilesComposition, type SmilesMolecule
 } from '@engine/chem/smiles'
 import { smilesErrorHint, smilesErrorMessage } from '@engine/chem/smiles-messages'
-import { drawableStyles } from '@engine/chem/structure-depict'
+import { drawableStyles, selectStructureDepiction } from '@engine/chem/structure-depict'
 import { layoutQuality, layoutStructure } from '@engine/chem/structure-layout'
 import { GROUP_NAMES_ES, atomRange } from '@engine/chem/structure-tool'
 import type { ContentValidator } from './validator'
@@ -94,7 +94,7 @@ export function checkStructure(v: ContentValidator, s: StructureBlock, path: str
       out.push(issue('warning', path + '.style', `La fórmula ${name} de esta molécula sale con átomos encimados: se verá ${fallback}. Usa "style":"skeletal" o una molécula más sencilla.`))
     }
   }
-  if (mol.atoms.some((a) => a.chirality)) out.push(issue('info', path + '.smiles', '@ y @@ (R/S) no se dibujan todavía (sin cuñas): si la estereoquímica importa, explícala en el texto o usa model3d.'))
+  if (mol.atoms.some(a => a.chirality) && !selectStructureDepiction(mol, s.style, { species: parsed.species })) out.push(issue('warning', path + '.smiles', 'La configuración indicada no se puede proyectar con cuñas inequívocas. Aula mostrará la SMILES; usa una figura verificada si hace falta el dibujo.'))
   const exocyclic = mol.rings.some((r) => r.every((a) => mol.atoms[a].aromatic) && mol.bonds.some((b) => b.order === 2 && r.includes(b.a) !== r.includes(b.b)))
   if (exocyclic && s.aromatic === 'circle') out.push(issue('warning', path + '.aromatic', 'Un anillo con C=O hacia fuera (cafeína, uracilo) no es un benceno: quita `aromatic: "circle"` para que se dibuje en forma de Kekulé.'))
   if (s.style === 'expanded' && !reaction && heavyAtomCount(mol) > EXPANDED_MAX_HEAVY) out.push(issue('warning', path + '.style', `La fórmula desarrollada solo se dibuja hasta ${EXPANDED_MAX_HEAVY} átomos (sin contar H): se verá semidesarrollada.`))

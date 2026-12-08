@@ -83,6 +83,8 @@ etiquetar una figura o ajustar una reacción. Las respuestas abiertas se corrige
 error típico, Aula lo reconoce y te explica por qué está mal. En los cursos de idiomas cuentan las tildes, así que
 *murio* no es *murió*. Lo que fallas va a un cuaderno de errores y vuelve a los 1, 3, 7, 16 y 35 días.
 
+En un ejercicio de química, una cuña sólida en una fórmula estructural apunta hacia el lector y una cuña rayada se aleja. Aula comprueba la configuración del carbono tetraédrico según el orden de la notación SMILES, incluidos los cierres de anillo. Si la proyección es ambigua, el ejercicio sin resolver oculta la notación de origen para que puedas deducir la respuesta. En una lección se muestra la notación original.
+
 Las tarjetas usan repaso espaciado con FSRS. Los simulacros copian la estructura de tu examen real (secciones, puntos,
 dificultad), van con cronómetro y terminan con un informe por tema y un botón para practicar lo que fallaste. La
 pantalla *Hoy* junta todo lo pendiente de tus cursos en un solo plan, empezando por lo que más sube tu nota.

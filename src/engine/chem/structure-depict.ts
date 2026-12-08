@@ -10,6 +10,7 @@
 // recorte de los enlaces contra la caja de cada letra, estilos semidesarrollado y desarrollado, Kekulé o círculo por
 // sistema aromático, R con su número, isótopos, notas y reacciones.
 import { Formula } from './formula'
+import { assignTetrahedral, type StereoWedge } from './tetrahedral'
 import { EXPANDED_MAX_HEAVY, heavyAtomCount, smilesComposition, withExplicitHydrogens, type SmilesMolecule, type SmilesSpecies } from './smiles'
 import { layoutQuality, layoutStructure, type Pt, type StructureLayout } from './structure-layout'
 
@@ -28,6 +29,22 @@ export function drawableStyles(mol: SmilesMolecule, reaction: boolean): Structur
   if (!reaction && heavyAtomCount(mol) <= EXPANDED_MAX_HEAVY && clean(withExplicitHydrogens(mol))) out.push('expanded')
   return out
 }
+/** Select a style that can actually depict every visible stereo mark, including after font clipping. */
+export function selectStructureDepiction(molecule: SmilesMolecule, wanted: StructureStyle, opts: DepictOptions = {}) {
+  const styles = drawableStyles(molecule, !!opts.species)
+  const preferred = styles.includes(wanted) ? wanted : styles.includes('condensed') ? 'condensed' : 'skeletal'
+  const draw = (style: StructureStyle) => {
+    const mol = style === 'expanded' ? withExplicitHydrogens(molecule) : molecule
+    const bondPx = { skeletal: 40, condensed: 54, expanded: 46 }[style]
+    const depiction = depictStructure(mol, layoutStructure(mol, { straight: style !== 'skeletal' }), { ...opts, style, bondPx })
+    return { mol, depiction, style }
+  }
+  if (!molecule.atoms.some(a => a.chirality)) return { ...draw(preferred), styles }
+  const complete = styles.map(draw).filter(v => !v.depiction.unresolvedStereo.length)
+  const selected = complete.find(v => v.style === preferred) ?? complete[0]
+  return selected && { ...selected, styles: complete.map(v => v.style) }
+}
+
 export type AromaticMode = 'auto' | 'circle' | 'kekule'
 /** Ancho de un texto en píxeles con la letra de la interfaz. */
 export type Measure = (text: string, sizePx: number, bold?: boolean) => number
@@ -67,6 +84,7 @@ export interface DepictBond {
   /** Anillo al que pertenece (el menor). */
   ring?: number
   segments: Segment[]
+  wedge?: StereoWedge
 }
 
 export interface DepictCircle { cx: number; cy: number; r: number; ring: number }
@@ -111,6 +129,7 @@ export interface DepictSymbol {
 }
 
 export interface Depiction {
+  unresolvedStereo: number[]
   /** Posición de cada átomo en píxeles; `shown`: lleva letra; `hidden`: no se dibuja (agentes de una reacción). */
   atoms: { x: number; y: number; shown: boolean; hidden: boolean }[]
   bonds: DepictBond[]
@@ -263,7 +282,10 @@ export function depictStructure(mol: SmilesMolecule, layout: StructureLayout, op
     if (s.above) bounds = unionBox(bounds, { x: (s.x + x2) / 2 - measure(s.above, f * 0.8) / 2, y: s.y - f * 1.9, w: measure(s.above, f * 0.8), h: f })
     if (s.below) bounds = unionBox(bounds, { x: (s.x + x2) / 2 - measure(s.below, f * 0.8) / 2, y: s.y + f * 0.6, w: measure(s.below, f * 0.8), h: f * 1.2 })
   }
-  return { atoms, bonds, circles, labels: labelList, notes, symbols, drawOrder, bounds: bounds ?? { x: 0, y: 0, w: 0, h: 0 }, bondPx, fontPx: f }
+  // A valid local ordering still cannot make a globally overlapping projection readable.
+  const marked = mol.atoms.flatMap((a, i) => a.chirality && !hidden.has(i) ? [i] : [])
+  const unresolvedStereo = marked.length && layoutQuality(mol, layout).deformed ? marked : assignTetrahedral(mol, at, bonds, hidden)
+  return { atoms, bonds, unresolvedStereo, circles, labels: labelList, notes, symbols, drawOrder, bounds: bounds ?? { x: 0, y: 0, w: 0, h: 0 }, bondPx, fontPx: f }
 }
 
 // MARK: Etiquetas

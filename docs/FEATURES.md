@@ -81,6 +81,8 @@ balancing a reaction. Open answers are graded against a rubric. When you make a 
 tells you why it's wrong. In language courses accents count, so *murio* is not *murió*. Whatever you miss goes into a
 mistakes notebook and comes back after 1, 3, 7, 16 and 35 days.
 
+In a chemistry exercise, a solid wedge in a structural formula points toward the reader and a hashed wedge points away. Aula checks the tetrahedral carbon configuration against the SMILES order, including ring closures. When it cannot draw an unambiguous projection, an open exercise hides the source notation so you can still work out the answer. A lesson shows the original notation.
+
 Flashcards use FSRS spaced repetition. Mock exams copy the structure of your real one (sections, points, difficulty),
 run on a timer and end with a report by topic and a button to practice what you missed. The *Today* screen puts
 everything that's due across your courses into one plan, starting with what will raise your grade the most.
