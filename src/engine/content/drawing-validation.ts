@@ -4,6 +4,7 @@
 // Adaptado de drawIssues de Sketchy (https://github.com/ddkbs/sketchy), MIT © 2026 ddkbs.
 // Los mensajes son en español: los lee la IA que escribe el dibujo para corregirlo.
 import type { ContentIssue, DrawingBlock, DrawItem, IssueSeverity } from '@shared/schema'
+import { drawingPointMarkers, pointMarkerItem, pointMarkerStages } from '@shared/schema/drawingPoints'
 import { freeVariables } from '@engine/math/core/expr'
 import { OBJECT_NAMES, PATH_KINDS, drawingEngine, drawingIssues, isObjectName, saneDrawParams, stepState, validPoints, visibleAt } from '@engine/drawing'
 import { SimulationEngine } from './simulation'
@@ -70,9 +71,13 @@ export function checkDrawing(b: DrawingBlock, path: string, embedded: boolean): 
   if (!b.items.length) add(issue('error', path + '.items', 'El dibujo está vacío.'))
   if (b.width < 50 || b.height < 50 || b.width > 1200 || b.height > 900) add(issue('warning', path, 'Tamaño de lienzo raro (usa por ejemplo 400×300).'))
   const limit = Math.max(b.width, b.height) + 50
+  const markers = drawingPointMarkers(b.items)
   b.items.forEach((it, i) => {
     const p = `${path}.items[${i}]`
-    add(...itemFieldIssues(it, p))
+    const targets = markers.get(i)
+    if (it.pointRefs !== undefined && !targets) add(issue('error', p + '.pointRefs', 'Usa dos ids distintos de puntos (dot) para una cota, o tres para un ángulo (brazo, vértice, brazo). Cada punto necesita id único y coordenadas. Mueve los puntos, no la marca.'))
+    if (it.showValue && !targets) add(issue('error', p + '.showValue', 'showValue necesita una cota o un ángulo con pointRefs válidos.'))
+    add(...itemFieldIssues(targets ? pointMarkerItem(it, targets.map(t => t.position)) : it, p))
     for (const v of [it.x1, it.y1, it.x2, it.y2, it.x, it.y, it.cx, it.cy]) {
       if (v !== undefined && (v < -50 || v > limit)) { add(issue('warning', p, `Coordenada fuera del lienzo (${v}).`)); break }
     }
@@ -92,7 +97,7 @@ export function checkDrawing(b: DrawingBlock, path: string, embedded: boolean): 
     if (moving || hasDriver || b.steps?.length) add(issue('warning', path, 'Aquí el dibujo es fijo: se ignoran `motion`, `params`, `time` y `steps` (se ve la imagen en reposo).'))
   } else {
     add(...motionIssues(b, path, ids))
-    add(...stepIssues(b, path, ids))
+    add(...stepIssues({ ...b, items: pointMarkerStages(b.items, markers) }, path, ids))
   }
   if (moving > MAX_MOVING) add(issue('warning', path, `${moving} elementos se mueven: son muchos para animar con soltura (como mucho ${MAX_MOVING}).`))
   // textos que se pisan y formas que se salen, con la geometría de la interfaz

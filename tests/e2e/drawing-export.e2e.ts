@@ -50,8 +50,8 @@ const MOVING: BlockOf<'drawing'> = {
   steps: [{ title: 'First', md: 'First position', params: { x: -20 }, highlight: ['rope'] }, { title: 'Second', md: 'Second position', params: { x: 80 }, highlight: ['bob'] }]
 }
 
-function prepare(theme: 'light' | 'dark', fullMotion = false): string {
-  const home = homeWithDemoCourse(), fixtures = [STATIC, OVERFLOW, MOVING]
+function prepare(theme: 'light' | 'dark', fullMotion = false, first = STATIC): string {
+  const home = homeWithDemoCourse(), fixtures = [first, OVERFLOW, MOVING]
   writeFileSync(join(home, 'settings.json'), JSON.stringify({ version: 2, onboarded: true, general: { language: theme === 'light' ? 'en' : 'es', theme, ...(fullMotion ? { motion: 'full' } : {}) } }))
   const dir = join(home, 'Packs', PACK, 'skills')
   for (const file of readdirSync(dir)) {
@@ -549,4 +549,49 @@ test('Drawing PNG conserva prosa RTL y fórmulas LTR del idioma del curso', asyn
     expect(readFileSync(skillPath, 'utf8')).toBe(JSON.stringify(skill))
     expect(errors).toEqual([])
   } finally { await audit(app, info, home, 'rtl'); await app.close() }
+})
+
+test('Drawing PNG follows both the length and angle of moving points', async () => {
+  const info = test.info()
+  const home = prepare('light', false, {
+    id: 'triangle', type: 'drawing', width: 220, height: 180, title: 'Measure a moving point',
+    steps: [{ md: 'Find the vertex.', show: 0 }, { md: 'Reveal the moving point.', show: 1 }],
+    params: [{ name: 's', label: 'Shift', min: 0, max: 60, step: 60, value: 0 }],
+    items: [
+      { kind: 'measure', pointRefs: ['A', 'B'], offset: 0, showValue: true },
+      { kind: 'angle', pointRefs: ['B', 'A', 'C'], showValue: true },
+      { kind: 'dot', id: 'A', cx: 65, cy: 40, label: 'A' }, { kind: 'dot', id: 'B', stage: 1, cx: 125, cy: 40, label: 'B', motion: { dy: 's' } },
+      { kind: 'line', x1: 65, y1: 40, x2: 65, y2: 140, stroke: 'gray' },
+      { kind: 'dot', id: 'C', cx: 65, cy: 140, label: 'C', anchor: 'auto' }
+    ]
+  })
+  const { app, page, errors } = await start(home, false)
+  try {
+    await go(page, { name: 'study', id: PACK, mode: 'learn', skill: SKILLS[0] })
+    const figure = page.locator('[data-block="drawing"]').first()
+    const image = figure.getByRole('img', { name: 'Measure a moving point' })
+    await expect(image.getByText('60', { exact: true })).toBeVisible()
+    await expect(image.getByText('90°', { exact: true })).toBeVisible()
+    await figure.getByRole('button', { name: 'Next step' }).click()
+    await expect(image.getByText('90°', { exact: true })).toHaveCount(0)
+    await save(app, page, figure, join(home, 'before-reveal.png'))
+    expect((await rendered(app, 0)).items.filter(item => item.sourceIndex < 2)).toHaveLength(0)
+    await figure.getByRole('button', { name: 'Next step' }).click()
+    await expect(image.getByText('90°', { exact: true })).toBeVisible()
+    await figure.getByRole('slider', { name: 'Shift' }).press('End')
+    await expect(image.getByText('84.85', { exact: true })).toBeVisible()
+    await expect(image.getByText('45°', { exact: true })).toBeVisible()
+    await expect(image.locator('.viz-label').filter({ hasText: '84.85' })).toHaveCSS('opacity', '1')
+    await expect(image.locator('.viz-label').filter({ hasText: '45°' })).toHaveCSS('opacity', '1')
+    const screenshot = info.outputPath('moving-triangle.png')
+    await figure.screenshot({ path: screenshot })
+    await info.attach('moving-triangle.png', { path: screenshot, contentType: 'image/png' })
+    const file = join(home, 'triangle.png')
+    await save(app, page, figure, file)
+    const scene = await rendered(app, 1)
+    expect(scene.items[0].labels.map(label => label.text)).toEqual(['84.85'])
+    expect(scene.items[1].labels.map(label => label.text)).toEqual(['45°'])
+    expect(readFileSync(file).subarray(1, 4).toString()).toBe('PNG')
+    expect(errors).toEqual([])
+  } finally { await app.close() }
 })

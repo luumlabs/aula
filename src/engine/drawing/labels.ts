@@ -58,7 +58,7 @@ export function placeLabel(size: { w: number; h: number }, shape: DrawShape, tak
 }
 
 /** Las formas con sus etiquetas automáticas ya colocadas (los textos a mano y las etiquetas fijas se respetan primero). */
-export function placeAutoLabels(shapes: readonly DrawShape[], W: number, H: number, ctx: ShapeContext = DEFAULT_SHAPE_CONTEXT): DrawShape[] {
+export function placeAutoLabels(shapes: readonly DrawShape[], W: number, H: number, ctx: ShapeContext = DEFAULT_SHAPE_CONTEXT, changed?: ReadonlySet<number>): DrawShape[] {
   if (!shapes.some((s) => s.auto)) return shapes.slice()
   const taken: Box[] = []
   for (const s of shapes) for (const l of s.labels) taken.push(labelBox(l, ctx))
@@ -73,8 +73,8 @@ export function placeAutoLabels(shapes: readonly DrawShape[], W: number, H: numb
   }
   const k = ctx.unitsPerPx
   const gaps: [number, number] = [6 * k + 2, 28 * k + 4]
-  return shapes.map((s) => {
-    if (!s.auto) return s
+  return shapes.map((s, i) => {
+    if (!s.auto || (changed && !changed.has(i))) return s
     const size = { w: labelWidth(s.auto.text, s.auto.size, ctx.measure) * k + 4 * k, h: labelHeight(s.auto.text, s.auto.size) * k }
     const { box, leader } = placeLabel(size, s, taken, outline, { w: W, h: H }, gaps, s.auto.prefer)
     taken.push(box)

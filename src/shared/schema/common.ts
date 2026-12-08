@@ -1,5 +1,6 @@
 // Tipos compartidos por bloques, ejercicios y cursos: citas de fuentes, avisos de calidad, dibujos y fórmulas
 // (de StudyModel/Coding.swift y Blocks.swift).
+import { drawingPointMarkers, pointMarkerItem, pointMarkerStages } from './drawingPoints'
 import type { JSONObject } from '@engine/base/json'
 import {
   bool, enumOf, flexStr, int, isObj, list, num, pickKeys, prune, str, strictPoints, vInt, vStr, type ItemID, type Obj
@@ -127,6 +128,20 @@ export function decodeDrawItem(raw: unknown): DrawItem | undefined {
 export const encodeDrawItem = (v: DrawItem): JSONObject =>
   withOldVersionFallbacks(v, { ...pickKeys(v, ['kind', ...DRAW_NUMBERS, 'points', 'text', 'anchor', 'stroke', 'fill', 'dashed', 'label']), ...encodeDrawItemMore(v) })
 
+export function encodeDrawingItems(items: DrawItem[]): JSONObject[] {
+  const marks = drawingPointMarkers(items)
+  const staged = pointMarkerStages(items, marks)
+  return items.map((item, i) => {
+    const targets = marks.get(i)
+    if (!targets) return encodeDrawItem(item)
+    const geometry = pointMarkerItem(item, targets.map(target => target.position))
+    const encoded = encodeDrawItem({ ...geometry, label: item.label, stage: staged[i].stage })
+    // Older readers use the effective stage. Current readers can still edit the authored stage independently.
+    if (staged[i] !== item) encoded.pointMarkStage = item.stage ?? null
+    return encoded
+  })
+}
+
 export interface DrawingBlock extends DrawingMore {
   width: number
   height: number
@@ -142,7 +157,7 @@ export function decodeDrawing(raw: unknown, d = 0): DrawingBlock | undefined {
 
 export function encodeDrawing(v: DrawingBlock): JSONObject {
   const out = pickKeys(v, ['width', 'height', 'caption', 'title'])
-  out.items = v.items.map(encodeDrawItem)
+  out.items = encodeDrawingItems(v.items)
   return Object.assign(out, encodeDrawingMore(v))
 }
 

@@ -5,6 +5,8 @@
 // destacado rodeado en ladrillo y el resto atenuado) y las partes con nombre marcadas para «marcar y preguntar».
 import { memo, useEffect, useId, useMemo, useRef, useLayoutEffect, type CSSProperties, type RefObject } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
+import { drawingPointMarkers, pointMarkerStages } from '@shared/schema/drawingPoints'
+import { updatePointMarkers } from '@engine/drawing/pointMarkers'
 import type { DrawItem } from '@shared/schema/common'
 import { RichText } from '@renderer/lib/RichText'
 import { useTheme } from '@renderer/design'
@@ -89,7 +91,7 @@ function paperBehind(el: HTMLElement, dark: boolean): string | undefined {
 }
 
 export const DrawingCanvas = memo(function DrawingCanvas({
-  items, W, H, pixelWidth, animate, play = true, textScale = 1, className, frame, show, focus, hand = false, seed = 'drawing', askParts = false, label, exportRef
+  items: inputItems, W, H, pixelWidth, animate, play = true, textScale = 1, className, frame, show, focus, hand = false, seed = 'drawing', askParts = false, label, exportRef
 }: DrawingCanvasProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const fonts = useFontsReady()
@@ -100,10 +102,16 @@ export const DrawingCanvas = memo(function DrawingCanvas({
   // unidades del lienzo que ocupa un px de texto (para colocar las etiquetas automáticas); redondeado: no se recoloca a cada px
   const unitsPerPx = Math.round((textK / k) * 50) / 50
   const measureCtx = useMemo((): ShapeContext => ({ measure: (text, size) => canvasMeasure(text, size, false), unitsPerPx }), [unitsPerPx])
-  const prepared = useMemo(
+  const markers = useMemo(() => drawingPointMarkers(inputItems), [inputItems])
+  const items = useMemo(() => pointMarkerStages(inputItems, markers), [inputItems, markers])
+  const base = useMemo(
     () => prepareDrawingLayout(items, W, H, measureCtx, hand, seed),
     [items, W, H, measureCtx, fonts, hand, seed] // eslint-disable-line react-hooks/exhaustive-deps
   )
+  const prepared = useMemo(() => {
+    const shapes = updatePointMarkers(items, markers, base.shapes, frame, W, H, measureCtx)
+    return shapes === base.shapes ? base : { ...base, shapes }
+  }, [items, markers, base, frame, W, H, measureCtx])
   const { shapes, order, handD } = prepared
   const hatches = useMemo(() => {
     const colors = new Set<string>()
@@ -130,7 +138,10 @@ export const DrawingCanvas = memo(function DrawingCanvas({
   const dimStyle = (i: number): CSSProperties => ({ opacity: dimmed(i) ? dim : 1, transition: 'opacity 300ms ease' })
   const ink = (i: number): { 'data-ask-part'?: string; 'data-ask-label'?: string } => {
     if (!askParts) return {}
-    const label = askLabel(items[i], askParts === 'visible')
+    const item = items[i]
+    const label = item.showValue && markers.has(i)
+      ? askLabel({ ...item, label: shapes[i].labels[0]?.text }, askParts === 'visible')
+      : askLabel(item, askParts === 'visible')
     return label ? { 'data-ask-part': items[i].id ?? `item-${i}`, 'data-ask-label': label } : {}
   }
   // el papel de los objetos y los rayados, el mismo que el del fondo (se mira al montar y al cambiar de tema)
