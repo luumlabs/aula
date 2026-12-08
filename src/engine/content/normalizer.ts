@@ -216,6 +216,8 @@ function blockAt(v: JSONValue, depth: number): JSONValue {
       break
     }
     case 'simulation': {
+      const scene = obj(o.scene)
+      if (scene) o.scene = normalizeDrawingJSON(scene)
       move(o, ['sliders', 'parameters', 'variables', 'inputs'], 'params'); move(o, ['graph', 'chart'], 'plot'); move(o, ['outputs', 'results', 'computed', 'quantities'], 'derived')
       move(o, ['model', 'template'], 'preset'); move(o, ['clock', 'animation'], 'time')
       if (o.plot === undefined) {

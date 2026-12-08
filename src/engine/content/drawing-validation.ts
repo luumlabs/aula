@@ -5,6 +5,7 @@
 // Los mensajes son en español: los lee la IA que escribe el dibujo para corregirlo.
 import type { ContentIssue, DrawingBlock, DrawItem, IssueSeverity } from '@shared/schema'
 import { drawingPointMarkers, pointMarkerItem, pointMarkerStages } from '@shared/schema/drawingPoints'
+import { simulationSymbolNames } from '@shared/schema/visual'
 import { freeVariables } from '@engine/math/core/expr'
 import { OBJECT_NAMES, PATH_KINDS, drawingEngine, drawingIssues, isObjectName, saneDrawParams, stepState, validPoints, visibleAt } from '@engine/drawing'
 import { SimulationEngine } from './simulation'
@@ -65,7 +66,7 @@ function itemFieldIssues(it: DrawItem, p: string): ContentIssue[] {
  * Avisos de un dibujo. `embedded`: está dentro de otra figura (etiquetada, ejercicio o tarjeta), donde el dibujo es fijo:
  * el movimiento y los pasos se ignoran.
  */
-export function checkDrawing(b: DrawingBlock, path: string, embedded: boolean): ContentIssue[] {
+export function checkDrawing(b: DrawingBlock, path: string, embedded: boolean, model?: SimulationEngine): ContentIssue[] {
   const out: ContentIssue[] = []
   const add = (...xs: ContentIssue[]): void => { out.push(...xs) }
   if (!b.items.length) add(issue('error', path + '.items', 'El dibujo está vacío.'))
@@ -96,27 +97,27 @@ export function checkDrawing(b: DrawingBlock, path: string, embedded: boolean): 
   if (embedded) {
     if (moving || hasDriver || b.steps?.length) add(issue('warning', path, 'Aquí el dibujo es fijo: se ignoran `motion`, `params`, `time` y `steps` (se ve la imagen en reposo).'))
   } else {
-    add(...motionIssues(b, path, ids))
+    add(...motionIssues(b, path, ids, model))
     add(...stepIssues({ ...b, items: pointMarkerStages(b.items, markers) }, path, ids))
   }
   if (moving > MAX_MOVING) add(issue('warning', path, `${moving} elementos se mueven: son muchos para animar con soltura (como mucho ${MAX_MOVING}).`))
   // textos que se pisan y formas que se salen, con la geometría de la interfaz
-  for (const d of drawingIssues(embedded ? { ...b, steps: undefined, params: undefined, time: undefined } : b)) add(issue('warning', d.item === undefined ? path : `${path}.items[${d.item}]`, d.message))
+  for (const d of drawingIssues(embedded ? { ...b, steps: undefined, params: undefined, time: undefined } : b, undefined, model)) add(issue('warning', d.item === undefined ? path : `${path}.items[${d.item}]`, d.message))
   return out
 }
 
 /** Expresiones del movimiento, recorridos y deslizadores. */
-function motionIssues(b: DrawingBlock, path: string, ids: ReadonlyMap<string, number>): ContentIssue[] {
+function motionIssues(b: DrawingBlock, path: string, ids: ReadonlyMap<string, number>, model?: SimulationEngine): ContentIssue[] {
   const out: ContentIssue[] = []
   const params = saneDrawParams(b.params ?? [])
   const moving = b.items.some((it) => it.motion)
-  if (moving && !b.params?.length && !b.time) out.push(issue('warning', path, 'Hay elementos con `motion` pero nada que los mueva: añade `params` (deslizadores) o `time` (reloj).'))
-  if (!moving && (b.params?.length || b.time) && !b.steps?.length) out.push(issue('warning', path, '`params`/`time` no mueven nada: ningún elemento tiene `motion`.'))
-  if (b.params?.length || b.time) {
+  if (moving && !model && !b.params?.length && !b.time) out.push(issue('warning', path, 'Hay elementos con `motion` pero nada que los mueva: añade `params` (deslizadores) o `time` (reloj).'))
+  if (!model && !moving && (b.params?.length || b.time) && !b.steps?.length) out.push(issue('warning', path, '`params`/`time` no mueven nada: ningún elemento tiene `motion`.'))
+  if (!model && (b.params?.length || b.time)) {
     for (const pr of drawingEngine({ params: b.params, time: b.time }).problems()) out.push(issue(pr.isError ? 'error' : 'warning', `${path}.${pr.path}`, pr.message))
   }
-  const engine = drawingEngine({ params, time: b.time })
-  const allowed = new Set([...params.map((p) => SimulationEngine.key(p.name)), ...(b.time ? [SimulationEngine.key(b.time.name)] : [])])
+  const engine = model ?? drawingEngine({ params, time: b.time })
+  const allowed = new Set(simulationSymbolNames(engine.block).map(SimulationEngine.key))
   const expr = (text: string, p: string): void => {
     const c = engine.compile(text)
     if (!c.ok) { out.push(issue('error', p, `Expresión «${text}» no válida: ${c.message}. Usa sintaxis de calculadora: 40*v, 30*sin(rad(theta)), t/T.`)); return }
