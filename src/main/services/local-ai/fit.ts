@@ -34,6 +34,8 @@ export const DEFAULT_FIT_POLICY: FitPolicy = {
 export const F16_FIT_POLICY: FitPolicy = { ...DEFAULT_FIT_POLICY, kvBytesPerElement: 2 }
 
 const GB = 1_073_741_824
+const GPU_USABLE_FRACTION = 0.92
+const GPU_RESERVE_BYTES = 0.5 * GB
 const LEVEL_ORDER: FitLevel[] = ['tooBig', 'tight', 'works', 'ideal']
 const rank = (l: FitLevel): number => LEVEL_ORDER.indexOf(l)
 
@@ -48,7 +50,12 @@ export function kvShapeBytes(kv: NonNullable<ModelCard['kv']>, context: number, 
 /** Memoria propia de la GPU dedicada que puede usar el modelo (0 si no hay). */
 export function gpuBudget(hw: HardwareProfile): number {
   if (hw.isAppleSilicon || !hw.gpu?.vramBytes) return 0
-  return Math.max(0, Math.trunc(hw.gpu.vramBytes * 0.92 - 0.5 * GB))
+  return Math.max(0, Math.trunc(hw.gpu.vramBytes * GPU_USABLE_FRACTION - GPU_RESERVE_BYTES))
+}
+
+/** Inversa del presupuesto de GPU: VRAM física mínima para alojar estos pesos, caché y búferes. */
+export function minimumGPUBytes(workingBytes: number): number {
+  return Math.ceil((workingBytes + GPU_RESERVE_BYTES) / GPU_USABLE_FRACTION)
 }
 
 /** Memoria de la CPU que se puede dedicar a un modelo sin quitar a Aula y al sistema lo suyo. */

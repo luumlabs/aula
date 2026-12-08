@@ -191,6 +191,8 @@ Al crear un curso con una ventana pequeña, la IA puede consultar el encargo com
 3. En *GPU alquilada*, introduce el puerto local `19434`, busca los modelos por el túnel y selecciona el que quieras usar. Para vLLM, reenvía el puerto de la instancia que sirve la API compatible con OpenAI. El enlace privado de VRAMfarm contiene una credencial. Con otros proveedores que ofrecen una URL de inferencia HTTPS y una clave por separado, usa *Otro servicio compatible con OpenAI*.
 4. Al terminar, cierra el túnel y detén la instancia en el panel del proveedor. El proveedor recibe el material del curso incluido en las peticiones y factura mientras la instancia esté en marcha, incluso en reposo. El tope diario de API de Aula no detiene el alquiler. [Documentación de conexión y facturación de VRAMfarm](https://vramfarm.com/en/docs/api/)
 
+**Encontrar GPU para un modelo.** En la lista de ofertas, elige una cuantización GGUF del catálogo de Aula y el tamaño del contexto. Aula cuenta todos los archivos de pesos, el proyector de visión si existe, una estimación de la caché KV en FP16 para una petición y memoria para el motor y el controlador. Compara el resultado con la VRAM anunciada por tarjeta, tomando 1 GB como mil millones de bytes. Entre los servidores disponibles que cumplen, destaca el de menor precio inicial por hora. Puedes fijar un precio máximo. Comprueba que el motor del proveedor admita la cuantización y el contexto antes de alquilar. [Opciones de contexto y caché de llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md)
+
 OpenCode también funciona, si está instalado y con la sesión iniciada.
 
 <p align="center">

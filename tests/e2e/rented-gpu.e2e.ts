@@ -81,3 +81,57 @@ test('browses public GPU offers on demand and connects a model through an existi
     rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
   }
 })
+
+test('filters public rental offers by quantization, context, per-card VRAM and hourly price', async () => {
+  const { app, page, home } = await launch()
+  try {
+    await app.evaluate(() => {
+      const state = globalThis as typeof globalThis & { offerReads: number }
+      const realFetch = globalThis.fetch
+      state.offerReads = 0
+      globalThis.fetch = (url, init) => {
+        if (String(url) !== 'https://vramfarm.com/api/offer-types') return realFetch(url, init)
+        state.offerReads++
+        return Promise.resolve(Response.json({ live: true, updated: 1700000000000, types: [
+          { gpu_name: 'A100', num_gpus: 1, vram: 80, price: 2, available: 3 },
+          { gpu_name: 'A40', num_gpus: 1, vram: 48, price: 0.8, available: 2 },
+          { gpu_name: 'RTX 3090', num_gpus: 2, vram: 24, price: 0.45, available: 1 },
+          { gpu_name: 'Cheap H100', num_gpus: 1, vram: 80, price: 0.1, available: 0 }
+        ] }))
+      }
+    })
+    await go(page, { name: 'settings', section: 'ai' })
+    await page.getByRole('button', { name: /GPU alquilada|Rented GPU/i }).click()
+    await page.getByRole('button', { name: /Ver ofertas de GPU|Show GPU offers/i }).click()
+    const list = page.getByRole('list', { name: /Available GPU offers|Ofertas de GPU disponibles/i })
+    const chooseModel = async (name: RegExp) => {
+      await page.getByRole('button', { name: /Filtrar ofertas por modelo|Filter offers by GGUF/i }).click()
+      await page.getByRole('option', { name }).click()
+    }
+    await expect(list.getByRole('listitem')).toHaveCount(4)
+    await chooseModel(/Qwen4-35B-A3B · Q4_K_M/)
+    const cheapest = /Lowest starting price|Menor precio inicial/i
+    await expect(list.getByRole('listitem')).toHaveCount(2)
+    await expect(list.getByText(cheapest).locator('..')).toContainText('A40')
+    await chooseModel(/Qwen4-35B-A3B · Q8_0/)
+    await expect(list.getByRole('listitem')).toHaveCount(1)
+    await expect(list.getByText(cheapest).locator('..')).toContainText('A100')
+    await chooseModel(/Qwen3\.8 27B/)
+    await expect(list.getByText(cheapest).locator('..')).toContainText('2 × RTX 3090')
+    await page.getByRole('button', { name: /Context per request|Contexto por petición/i }).click()
+    await page.getByRole('option', { name: /131[., ]?072/ }).click()
+    await expect(list.getByText(cheapest).locator('..')).toContainText('A40')
+    const ceiling = page.getByRole('textbox', { name: /Maximum server price|Precio máximo del servidor/i })
+    await ceiling.fill('0,70')
+    await expect(page.getByRole('status').filter({ hasText: /No available server|Ningún servidor disponible/i })).toBeVisible()
+    await ceiling.fill('0.80')
+    await expect(list.getByRole('listitem')).toHaveCount(1)
+    await expect(list).toContainText('A40')
+    await chooseModel(/All GPU offers|Todas las ofertas de GPU/i)
+    await expect(list.getByRole('listitem')).toHaveCount(4)
+    expect(await app.evaluate(() => (globalThis as typeof globalThis & { offerReads: number }).offerReads)).toBe(1)
+  } finally {
+    await app.close()
+    rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
+  }
+})

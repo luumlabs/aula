@@ -18,8 +18,23 @@ export interface RentalOffer {
   available: number
 }
 
+export interface RentalModelPlan {
+  id: string
+  label: string
+  weightsBytes: number
+  contexts: { tokens: number; kvBytes: number; minimumVRAMBytes: number }[]
+}
+
 export interface RentalCatalog {
+  /** Los hosts anteriores al filtro de modelos solo devuelven las ofertas. */
+  models?: RentalModelPlan[]
   live: boolean
   updated: number
   offers: RentalOffer[]
+}
+
+/** El proveedor declara GB por tarjeta y el precio por el servidor completo. No se suman las tarjetas. */
+export function matchingRentalOffers(offers: RentalOffer[], minimumVRAMBytes: number, hourlyLimit: number | null): RentalOffer[] {
+  return offers.filter((offer) => offer.available > 0 && offer.vramPerCard * 1e9 >= minimumVRAMBytes &&
+    (hourlyLimit === null || offer.hourlyEUR <= hourlyLimit)).sort((a, b) => a.hourlyEUR - b.hourlyEUR)
 }

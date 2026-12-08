@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { Button, Icon, Select, TextField } from '@renderer/design'
 import { api } from '@renderer/lib/api'
 import { canFrom } from '@renderer/lib/device'
+import { RentalOffers } from './RentalOffers'
 import { tunnelBaseURL, VRAMFARM_TUNNEL_ID, type RentalCatalog } from '@shared/ai/rentedGPU'
 import type { AIProviderView } from '@shared/ai/views'
 
 export function RentedGPU({ current, onConfigured }: { current?: AIProviderView; onConfigured: () => void }) {
-  const { t, i18n } = useTranslation('settings')
+  const { t } = useTranslation('settings')
   const [open, setOpen] = useState(false)
   const [catalog, setCatalog] = useState<RentalCatalog>()
   const [catalogStatus, setCatalogStatus] = useState<'idle' | 'loading' | 'error'>('idle')
@@ -52,7 +53,6 @@ export function RentedGPU({ current, onConfigured }: { current?: AIProviderView;
   }
 
   if (!canFrom(api.role, 'ai.tunnelModels')) return null
-  const eur = new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 4 })
   return (
     <div>
       <button type="button" className="flex w-full items-center gap-2 py-1 t-headline text-text hover:text-accent-text" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -64,14 +64,7 @@ export function RentedGPU({ current, onConfigured }: { current?: AIProviderView;
           {t(catalog || catalogStatus === 'error' ? 'ai.rental.refresh' : 'ai.rental.browse')}
         </Button>
         {catalogStatus === 'error' && <p role="alert" className="t-footnote text-danger">{t('ai.rental.catalogError')}</p>}
-        {catalog && <div className="w-full">
-          <p className="t-footnote text-text3" role="status">{t('ai.rental.updated', { date: new Date(catalog.updated).toLocaleString(i18n.language) })}</p>
-          {catalog.offers.length > 0 ? <ul className="max-h-52 overflow-auto divide-y divide-fill1" aria-label={t('ai.rental.offers')}>
-            {catalog.offers.map((offer, i) => <li key={i} className="py-1.5 t-footnote">
-              <strong>{offer.cards} × {offer.gpu}</strong> · {t('ai.rental.offer', { vram: offer.vramPerCard, rate: eur.format(offer.hourlyEUR), available: offer.available })}
-            </li>)}
-          </ul> : <p role="status" className="t-footnote text-text2">{t(catalog.live ? 'ai.rental.empty' : 'ai.rental.offline')}</p>}
-        </div>}
+        <RentalOffers catalog={catalog} />
         <a className="t-footnote text-accent-text underline" href="https://vramfarm.com/en/docs/api/" target="_blank" rel="noreferrer">{t('ai.rental.providerGuide')}</a>
         <h4 className="t-ui font-semibold mt-2">{t('ai.rental.tunnel')}</h4>
         <p className="t-footnote text-text2">{t('ai.rental.instructions')}</p>
