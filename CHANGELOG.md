@@ -5,6 +5,13 @@ All notable changes to Aula. Versions follow `MAJOR.MINOR.PATCH`; each one is a
 
 ## [Unreleased]
 
+## [0.2.13] - 2026-12-07
+
+- Course figures can group diagram nodes, measure moving points, animate a drawing from a simulation and step through six data structures. Chemistry lessons and flashcards can embed molecules and show verified tetrahedral bond orientations. [Figure roadmap](https://github.com/luumlabs/aula/issues/28)
+- Compare GPU rental offers by model, quantization, context and hourly budget. Connect a running inference server through an SSH tunnel. LM Studio course requests now fit smaller loaded contexts. [GPU setup](https://github.com/luumlabs/aula/pull/120), [model sizing](https://github.com/luumlabs/aula/pull/121) and [LM Studio](https://github.com/luumlabs/aula/pull/119).
+- Aula Server supports browser sign-in with Pocket ID and other configured OIDC providers, with a separate library, volume and HTTPS hostname for each learner. [Server setup](https://github.com/luumlabs/aula/pull/124)
+- Create courses in Vietnamese from Vietnamese or English materials. The English and Spanish guides link directly to downloads and the demo. Desktop builds use Electron 44.12.1. [Vietnamese courses](https://github.com/luumlabs/aula/pull/116), [guides](https://github.com/luumlabs/aula/pull/117) and [runtime updates](https://github.com/luumlabs/aula/pull/118).
+
 ## [0.2.12] - 2026-12-07
 
 - Aula can set up Qwen4-35B-A3B locally and suggest a download size for the computer's available memory and storage. LM Studio now respects the loaded context and can handle one request at a time. [Qwen4 setup](https://github.com/luumlabs/aula/pull/112) and [LM Studio changes](https://github.com/luumlabs/aula/pull/108).

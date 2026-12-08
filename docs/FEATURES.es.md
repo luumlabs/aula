@@ -150,7 +150,7 @@ Cada ejercicio tiene además un tutor al lado. Ve el ejercicio y tu respuesta, y
 
 La interfaz está en español e inglés. En la rama principal, el selector de idioma del curso ofrece 13 idiomas, incluido
 *Tiếng Việt*. Elígelo al crear un curso para estudiar en vietnamita un libro escrito en inglés o en vietnamita. El tutor
-puede incluir el término académico inglés entre paréntesis la primera vez que aparece. El vietnamita llegará en la versión posterior a la 0.2.12.
+puede incluir el término académico inglés entre paréntesis la primera vez que aparece.
 
 Aula tiene modo claro y oscuro, y las animaciones respetan el ajuste de *reducir movimiento* de tu sistema.
 
