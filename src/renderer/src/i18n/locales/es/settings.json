@@ -1,6 +1,7 @@
 {
   "title": "Ajustes",
   "remote": {
+    "browserSession": "Tu sesión en este navegador",
     "subtitle": "Son los ajustes de Aula en tu Mac: lo que cambies aquí cambia en todas partes. Las claves, las plataformas, los dispositivos y los datos se gestionan en el Mac.",
     "subtitleWin": "Son los ajustes de Aula en tu PC con Windows: lo que cambies aquí cambia en todas partes. Las claves, las plataformas, los dispositivos y los datos se gestionan en el PC.",
     "subtitleLinux": "Son los ajustes de Aula en tu equipo Linux: lo que cambies aquí cambia en todas partes. Las claves, las plataformas, los dispositivos y los datos se gestionan en ese equipo.",

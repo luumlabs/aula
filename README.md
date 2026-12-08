@@ -193,6 +193,7 @@ OpenCode works too, if it's installed and signed in. More detail: [docs/FEATURES
   offline.
 - No account, no ads, no analytics. Aula doesn't collect usage data.
 - What does leave your computer, and only when it's needed:
+  - when a personal server enables browser sign-in, the browser authenticates with its administrator’s OIDC provider (such as Pocket ID). That provider sees the sign-in and IP address.
   - what the AI needs for each task goes to the AI provider you picked (nothing does if you use a local model);
   - when you choose *Show GPU offers*, Aula asks VRAMfarm for its public catalog. VRAMfarm receives the connection’s IP
     address. A later inference request through a rental tunnel sends its prompts and included course material to your rented server.

@@ -11,6 +11,7 @@ import type { RemoteStatus } from '@shared/ipc/remote'
 import { aiLocale, tr } from '@shared/ai/i18n'
 import { DeviceRegistry, type RemoteDeviceView } from '@main/services/remote/devices'
 import { UploadStore } from '@main/services/remote/uploads'
+import { readBrowserConfig } from '@main/services/remote/oidc'
 import { isServerMode, serverHostname } from '@main/services/remote/server-mode'
 import { userFiles } from '@main/services/userFiles'
 import { writeFileAtomic } from '@main/services/fs'
@@ -57,6 +58,7 @@ class RemoteAccess {
   private readonly server = new RemoteServer({
     devices: this.devices, uploads: this.uploads, rendererRoot: rendererRoot(), icon: join(__dirname, '../../resources/icon.png'), language: () => aiLocale(), version: app.getVersion(), proxyKey: this.proxyKey,
     cookieName: `aula_device_${installId(this.dir)}`,
+    browser: this.headless && process.env.AULA_OIDC_CONFIG ? readBrowserConfig(process.env.AULA_OIDC_CONFIG, this.dir) : undefined,
     host: this.headless ? 'server' : process.platform === 'win32' ? 'windows' : process.platform === 'linux' ? 'linux' : 'mac',
     // el aviso de la IA de terceros en los dispositivos (guía 5.1.2(i))
     aiRecipients: () => currentAIRecipients(),

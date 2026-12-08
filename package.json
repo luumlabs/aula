@@ -38,6 +38,7 @@
     "electron-log": "5.4.4",
     "electron-updater": "6.8.12",
     "jszip": "3.10.2",
+    "openid-client": "6.9.1",
     "pdfjs-dist": "5.4.296",
     "tesseract.js": "7.0.0"
   },

@@ -28,6 +28,14 @@ iPhone and iPad app.
 - **Keys and sessions.** API keys, study-platform sessions and private calendar links are encrypted with your system's
   keychain and never leave the app's main process.
 
+## Browser sign-in to a personal Aula server
+
+If your administrator enables OIDC, the browser connects to the identity provider they configured (for example, Pocket ID)
+to sign in. That provider sees your sign-in and IP address. Aula sends the client ID, callback URL, and login protocol
+parameters. Course materials and AI provider credentials stay out of that exchange. The server stores the configured
+issuer and account ID with its library. Your browser receives an HTTPS-only session cookie and its Aula device pairing.
+Signing out of Aula ends that browser session and its live connections.
+
 ## Aula for iPhone, iPad and Android
 
 The app is a window to the Aula on your own computer (Mac, Windows or Linux) or server. It has no content of its own except an example course for the demo.
@@ -108,6 +116,15 @@ escritorio ni en la de iPhone y iPad.
     (GitHub ve tu dirección IP, como en cualquier descarga).
 - **Claves y sesiones.** Las claves de API, las sesiones de tus plataformas y los enlaces privados de calendario se
   cifran con el llavero del sistema y nunca salen del proceso principal de la app.
+
+### Acceso desde el navegador a un servidor personal de Aula
+
+Si el administrador habilita OIDC, el navegador se conecta al proveedor de identidad que ha configurado (por ejemplo,
+Pocket ID) para iniciar sesión. Ese proveedor ve tu acceso y tu dirección IP. Aula envía el identificador de cliente,
+la dirección de retorno y los parámetros del protocolo. Los materiales del curso y las claves de la IA quedan fuera de
+ese intercambio. El servidor guarda junto a la biblioteca el emisor y el identificador de la cuenta asignada. El
+navegador recibe una cookie de sesión para HTTPS y su vinculación como dispositivo de Aula. Al cerrar sesión en Aula,
+se cierran la sesión de ese navegador y sus conexiones en directo.
 
 ### Aula para iPhone, iPad y Android
 
