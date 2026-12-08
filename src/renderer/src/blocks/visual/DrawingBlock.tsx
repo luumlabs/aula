@@ -3,6 +3,8 @@
 // reloj que desplazan, giran o llevan elementos por un recorrido) y construirse paso a paso (cada paso muestra su etapa,
 // lleva los deslizadores a sus valores y rodea en ladrillo lo que importa). En papel y con «Reducir movimiento», quieto:
 // la imagen en reposo (el reloj y los deslizadores siguen funcionando a mano, sin arrancar solos).
+import { UnavailableMolecule } from './shared/UnavailableMolecule'
+import { unavailableMoleculeFigure } from '@engine/drawing/molecule'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Icon, useTheme } from '@renderer/design'
@@ -27,7 +29,12 @@ import { DrawingSteps, PrintedDrawingSteps } from './DrawingSteps'
 /** Cada cuánto avanza un paso al pulsar «Ver». */
 const STEP_MS = 3200
 
-export default function DrawingBlock({ block, ctx }: BlockProps<BlockOf<'drawing'>>) {
+export default function DrawingBlock(props: BlockProps<BlockOf<'drawing'>>) {
+  if (props.ctx.inPrompt && unavailableMoleculeFigure(props.block)) return <UnavailableMolecule />
+  return <DrawingBlockContent {...props} />
+}
+
+function DrawingBlockContent({ block, ctx }: BlockProps<BlockOf<'drawing'>>) {
   const { t, i18n } = useTranslation('visual')
   const ink = useInk(ctx.hue)
   const { reducedMotion } = useTheme()

@@ -89,6 +89,8 @@ Las tarjetas usan repaso espaciado con FSRS. Los simulacros copian la estructura
 dificultad), van con cronómetro y terminan con un informe por tema y un botón para practicar lo que fallaste. La
 pantalla *Hoy* junta todo lo pendiente de tus cursos en un solo plan, empezando por lo que más sube tu nota.
 
+Una estructura esquelética puede formar parte de un dibujo, una figura etiquetada o una tarjeta. En esta [tarjeta sobre grupos funcionales](examples/functional-group-card.json), el extremo O–H resaltado es la pista. El reverso explica por qué es un grupo hidroxilo.
+
 <table>
   <tr>
     <td width="50%"><img src="media/screenshots/cards-light-es.png" alt="Repasando una tarjeta"></td>

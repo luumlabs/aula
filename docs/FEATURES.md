@@ -87,6 +87,8 @@ Flashcards use FSRS spaced repetition. Mock exams copy the structure of your rea
 run on a timer and end with a report by topic and a button to practice what you missed. The *Today* screen puts
 everything that's due across your courses into one plan, starting with what will raise your grade the most.
 
+A skeletal molecule can appear inside a drawing, labeled figure or flashcard. In this [functional-group card](examples/functional-group-card.json), the highlighted O–H end of a two-carbon chain is the clue. The back explains why it is a hydroxyl group.
+
 <table>
   <tr>
     <td width="50%"><img src="media/screenshots/cards-light-en.png" alt="Reviewing a flashcard"></td>

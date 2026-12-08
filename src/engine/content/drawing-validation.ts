@@ -3,6 +3,7 @@
 // textos que se pisan y formas que se salen del lienzo (ver engine/drawing/issues.ts).
 // Adaptado de drawIssues de Sketchy (https://github.com/ddkbs/sketchy), MIT © 2026 ddkbs.
 // Los mensajes son en español: los lee la IA que escribe el dibujo para corregirlo.
+import { drawingMolecule } from '../drawing/molecule'
 import type { ContentIssue, DrawingBlock, DrawItem, IssueSeverity } from '@shared/schema'
 import { drawingPointMarkers, pointMarkerItem, pointMarkerStages } from '@shared/schema/drawingPoints'
 import { simulationSymbolNames } from '@shared/schema/visual'
@@ -51,6 +52,12 @@ function itemFieldIssues(it: DrawItem, p: string): ContentIssue[] {
       else if (!((it.w ?? 0) > 0 && (it.h ?? 0) > 0)) out.push(issue('error', p, 'axes necesita w y h mayores que 0 (largo del eje x hacia la derecha y del eje y hacia arriba).'))
       break
     case 'grid': if (!has(it.x, it.y) || !((it.w ?? 0) > 0 && (it.h ?? 0) > 0)) out.push(issue('error', p, 'grid necesita x, y (esquina de arriba a la izquierda), w y h mayores que 0 (y step).')); break
+    case 'molecule': {
+      if (![it.x, it.y, it.w, it.h].every(n => n !== undefined && Number.isFinite(n) && Math.abs(n) <= 1e5) || !((it.w ?? 0) > 0 && (it.h ?? 0) > 0)) out.push(issue('error', p, 'molecule necesita x, y (esquina superior izquierda) y w, h positivos, dentro del lienzo.'))
+      const { error } = drawingMolecule(it.smiles)
+      if (error) out.push(issue('error', p + '.smiles', error))
+      break
+    }
     case 'object':
       if (!it.object) out.push(issue('error', p, `object necesita "object" (qué objeto). Objetos: ${OBJECT_NAMES.join(', ')}.`))
       else if (!isObjectName(it.object)) out.push(issue('error', p, `Objeto «${it.object}» desconocido. Objetos: ${OBJECT_NAMES.join(', ')}.`))

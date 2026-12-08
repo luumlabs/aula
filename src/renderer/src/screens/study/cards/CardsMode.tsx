@@ -1,7 +1,7 @@
 // Tarjetas: repaso espaciado (FSRS). La tarjeta gira en 3D (espacio); se califica con Otra vez · Difícil · Bien · Fácil
 // (1–4) y cada botón dice cuándo volverá. «Otra vez» la devuelve al final de la sesión. Deshacer la última (⌘Z),
 // «Escuchar» en los cursos de idiomas y, al terminar, la medalla con lo repasado y lo que espera mañana.
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Flashcard, StudyProgress } from '@shared/schema'
@@ -10,6 +10,7 @@ import type { Rating } from '@engine/learn'
 import { isLanguageCourse } from '@engine/grading'
 import { learnedSpeechLanguage } from '@engine/pipeline/learnedLanguage'
 import { Button, cx, EmptyState, Icon, IconButton, Tooltip, useTheme, useTouchOnly } from '@renderer/design'
+import { CardFigureView } from '@renderer/blocks/visual/shared/CardFigureView'
 import { RichText } from '@renderer/lib/RichText'
 import { navigate } from '@renderer/app/router'
 import { isTypingTarget } from '@renderer/exercises/normalize'
@@ -275,17 +276,11 @@ function RatingButton({ rating, interval, onClick }: { rating: Rating; interval:
 export function FlipCard({ card, flipped, onFlip, assetUrl }: { card: Flashcard; flipped: boolean; onFlip: () => void; assetUrl: (a: string) => string }) {
   const { t } = useTranslation('study')
   const { reducedMotion } = useTheme()
+  const faceId = useId()
   const front = card.kind === 'cloze' ? clozeText(card.front, false) : card.front
   const revealedFront = card.kind === 'cloze' ? clozeText(card.front, true) : card.front
   const face = 'absolute inset-0 isolate overflow-hidden flex flex-col items-center justify-center gap-4 rounded-[28px] border-[0.5px] border-line bg-surface px-10 py-10 text-center [backface-visibility:hidden]'
-  const figure = card.figure?.asset ? (
-    <div className="relative w-full max-w-[420px] overflow-hidden rounded-[16px] bg-sunken" style={{ aspectRatio: String(card.figure.aspect ?? 4 / 3) }}>
-      <img src={assetUrl(card.figure.asset)} alt={card.figure.alt} className="absolute inset-0 h-full w-full object-contain" />
-      {card.figure.parts.filter((p) => p.id === card.figure!.target).map((p) => (
-        <span key={p.id} className="absolute h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px]" style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%`, borderColor: 'var(--accent)', boxShadow: '0 0 0 4px var(--accent-wash)' }} />
-      ))}
-    </div>
-  ) : null
+  const figure = card.figure && <CardFigureView figure={card.figure} assetUrl={assetUrl} />
   // las dos caras están siempre, una encima de la otra: la que no se ve (de espaldas) no se selecciona, ni entra en «Seleccionar
   // todo» o en lo que se copia o se traduce (sería la respuesta), ni la lee el lector de pantalla
   const hidden = (isHidden: boolean): { 'aria-hidden'?: true; inert?: boolean } => (isHidden ? { 'aria-hidden': true, inert: true } : {})
@@ -295,6 +290,7 @@ export function FlipCard({ card, flipped, onFlip, assetUrl }: { card: Flashcard;
         role="button"
         tabIndex={0}
         aria-pressed={flipped}
+        aria-describedby={`${faceId}-${flipped ? 'back' : 'front'}`}
         aria-label={flipped ? t('cards.back') : t('cards.front')}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -315,12 +311,12 @@ export function FlipCard({ card, flipped, onFlip, assetUrl }: { card: Flashcard;
         className="relative min-h-[340px] w-full cursor-pointer outline-none [transform-style:preserve-3d] focus-visible:ring-2 focus-visible:ring-accent-line rounded-[28px]"
         style={{ boxShadow: 'var(--e3)' }}
       >
-        <div className={cx(face, flipped && 'select-none')} {...hidden(flipped)}>
+        <div id={`${faceId}-front`} className={cx(face, flipped && 'select-none')} {...hidden(flipped)}>
           <span className="t-eyebrow">{t('cards.front')}</span>
           {figure}
           <div className="t-reading max-w-full text-[22px] leading-[32px] text-text"><RichText text={front} /></div>
         </div>
-        <div className={cx(face, !flipped && 'select-none')} {...hidden(!flipped)} style={{ transform: 'rotateY(180deg)' }}>
+        <div id={`${faceId}-back`} className={cx(face, !flipped && 'select-none')} {...hidden(!flipped)} style={{ transform: 'rotateY(180deg)' }}>
           <span className="t-eyebrow">{t('cards.back')}</span>
           {card.kind === 'cloze' ? (
             <div className="t-reading max-w-full text-[22px] leading-[32px] text-text"><RichText text={revealedFront} /></div>

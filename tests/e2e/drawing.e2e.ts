@@ -63,22 +63,30 @@ test('dibujo: «Marcar» fuera de la imagen, marcar una parte y un paso que rode
   await go(page, { name: 'study', id: PACK, mode: 'learn', skill: 'reference-angles' })
   const cell = page.locator('[data-block="drawing"]').first()
   await cell.scrollIntoViewIfNeeded()
-  await expect(cell.getByRole('img', { name: 'Inscribed angle' })).toHaveCount(1)
+  const image = cell.getByRole('img', { name: 'Inscribed angle' })
+  await expect(image).toHaveCount(1)
+  // Cada objeto tiene un grupo propio dentro del que anima su entrada o salida. Los grupos interiores animan trazos.
+  const items = image.locator(':scope > svg > g > g')
+  const itemOpacities = () => items.evaluateAll(groups => groups.map(g => [
+    g.getAttribute('data-ask-part'), Number(g.ownerDocument.defaultView!.getComputedStyle(g).opacity)
+  ]))
+  const dim = await image.evaluate(e => e.ownerDocument.documentElement.classList.contains('dark')) ? 0.42 : 0.3
   const trigger = cell.getByRole('button', { name: 'Mark and ask the tutor' })
   await expect(trigger).toBeVisible()
   // lo de dentro de una imagen no llega a los lectores de pantalla
   await expect(trigger.locator('xpath=ancestor::*[@role="img"]')).toHaveCount(0)
-  // el segundo paso rodea P, que aún no está: nada se atenúa
+  // El círculo no tiene nombre; A y B sí. El primer paso destaca A.
   await cell.getByRole('button', { name: 'Next step' }).click()
+  await expect.poll(itemOpacities).toEqual([[null, dim], ['A', 1], ['B', dim]])
+  // El segundo paso rodea P, que aún no está: los tres objetos deben volver a su opacidad completa.
   await cell.getByRole('button', { name: 'Next step' }).click()
   await expect(cell.getByText('P is not there yet.')).toBeVisible()
-  await page.waitForTimeout(400)
-  expect(await cell.locator('svg g[style*="opacity: 0.3"]').count()).toBe(0)
+  await expect.poll(itemOpacities).toEqual([[null, 1], ['A', 1], ['B', 1]])
   await expect(cell.locator('.ink-fixed')).toHaveCount(0)
   // el tercero sí rodea (el ángulo) y atenúa el resto
   await cell.getByRole('button', { name: 'Next step' }).click()
   await expect(cell.locator('.ink-fixed')).toHaveCount(1)
-  await expect.poll(async () => cell.locator('svg g[style*="opacity: 0.3"]').count()).toBeGreaterThan(0)
+  await expect.poll(itemOpacities).toEqual([[null, dim], ['A', dim], ['B', dim], ['P', dim], ['ins', 1]])
   // marcar con el ratón: la zona de marcar queda encima del dibujo y fuera de la imagen
   await trigger.click()
   const overlay = cell.locator('[data-ask-overlay]')

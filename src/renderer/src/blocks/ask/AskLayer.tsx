@@ -7,6 +7,7 @@
 // marcas se guardan en fracciones de lo que se amplía, así que siguen al zoom; al enviarse, se desvanecen.
 // Adaptado de Sketchy (https://github.com/ddkbs/sketchy), MIT © 2026 ddkbs: viewer/src/annotate.ts (createAnnotator) y
 // viewer/src/scene-view.ts (drawbar y ask), reescrito como componente de React con el estilo de Aula.
+import { unavailableMoleculeFigure } from '@engine/drawing/molecule'
 import {
   createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
   type KeyboardEvent as RKeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode
@@ -37,6 +38,7 @@ export function blockInfo(b: Block, inPrompt = false): AskedBlock {
   const o = b as unknown as Record<string, unknown>
   const s = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v : undefined)
   const kind = blockKind(b)
+  if (inPrompt && unavailableMoleculeFigure(b)) return { kind }
   // lo que la figura no enseña en pantalla tampoco va en el mensaje (si no, el estudiante vería la respuesta en el chat)
   const title = inPrompt && TITLE_HIDDEN_IN_PROMPT.has(kind) ? undefined : (s(o.title) ?? s(o.alt))
   return { kind, title, caption: s(o.caption) }
@@ -72,7 +74,7 @@ export function useAskTrigger(enabled: boolean): AskControl | null {
 /** El envoltorio de cada bloque (en `SafeBlockView`): sin tutor, en papel o en bloques no visuales, nada. */
 export function AskLayer({ block, ctx, children }: { block: Block; ctx: BlockContext; children: ReactNode }) {
   const onAsk = ctx.onAskTutor
-  if (!onAsk || ctx.mode === 'print' || !ASKABLE.has(blockKind(block))) return <>{children}</>
+  if (!onAsk || ctx.mode === 'print' || !ASKABLE.has(blockKind(block)) || (ctx.inPrompt && unavailableMoleculeFigure(block))) return <>{children}</>
   return (
     <AskHost block={block} ctx={ctx} onAsk={onAsk}>
       {children}

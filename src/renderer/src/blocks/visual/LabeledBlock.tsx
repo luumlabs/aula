@@ -6,6 +6,8 @@
 // https://github.com/ddkbs/sketchy, MIT © 2026 ddkbs: viewer/src/steps.ts). Sus partes llevan `data-ask-part` para
 // «Marcar y preguntar al tutor» (blocks/ask), y las líneas de los nombres, un halo de papel sobre las fotos (también de
 // Sketchy: viewer/src/render.ts, drawLabel).
+import { UnavailableMolecule } from './shared/UnavailableMolecule'
+import { unavailableMoleculeFigure } from '@engine/drawing/molecule'
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
@@ -34,7 +36,12 @@ type Mark = 'idle' | 'correct' | 'wrong'
 const STEP_MS = 2800
 interface LocateFeedback { x: number; y: number; ok: boolean; hitName?: string; target: string }
 
-export default function LabeledBlock({ block, ctx }: BlockProps<BlockOf<'labeled'>>) {
+export default function LabeledBlock(props: BlockProps<BlockOf<'labeled'>>) {
+  if (props.ctx.inPrompt && unavailableMoleculeFigure(props.block)) return <UnavailableMolecule />
+  return <LabeledBlockContent {...props} />
+}
+
+function LabeledBlockContent({ block, ctx }: BlockProps<BlockOf<'labeled'>>) {
   const { t } = useTranslation('visual')
   const ink = useInk(ctx.hue)
   const { reducedMotion } = useTheme()

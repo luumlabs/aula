@@ -1,6 +1,8 @@
 // Un documento de Aula en Word (port de DocumentDocx.swift, con el paquete `docx`): estilos de título, texto con negrita y
 // cursiva, listas, tablas, imágenes del curso con su pie, fórmulas como ecuaciones nativas de Word (Swift las ponía como
 // imagen), saltos de página y pie con el número de página. Las gráficas interactivas se describen (como en Markdown).
+import { cardFigurePromptAlt } from '@engine/content/cardFigurePrompt'
+import { cardTargetPart } from '@shared/schema/cards'
 import {
   AlignmentType, BorderStyle, Document, Footer, ImageRun, Math as DocxMath, Packer, PageNumber, Paragraph, ShadingType, Table, TableCell,
   TableRow, TabStopType, TextRun, WidthType, type IRunOptions, type ParagraphChild
@@ -213,8 +215,9 @@ class DocxBuilder {
     for (const c of cards) {
       let front = `${c.number}. ${c.front.replace(/\n/g, ' ')}`
       if (c.figure) {
-        const target = c.figure.parts.find((p) => p.id === c.figure?.target)
-        front += `  [${w.figure}${target ? `: ${target.name}` : c.figure.alt ? `: ${c.figure.alt}` : ''}]`
+        const target = cardTargetPart(c.figure)
+        const desc = cardFigurePromptAlt(c.figure) || w.figure
+        front += `  [${desc}${target ? ` (${Math.round(target.x * 100)}%, ${Math.round(target.y * 100)}%)` : ''}]`
       }
       rows.push(this.row([parseInline(front), parseInline(c.back.replace(/\n/g, ' '))], false))
     }
