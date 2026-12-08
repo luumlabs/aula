@@ -5,12 +5,14 @@ import type { AgentEvent, AgentResult } from '@shared/ai/types'
 import type { PipelineRole } from '@engine/pipeline'
 import { tr } from '@shared/ai/i18n'
 import { AIError, costMeter, runToolLoop, type AgentTool, type ChatModel } from '../ai'
+import { compactCourseInput } from './compactCourseInput'
 import { isMetered } from '../costs'
 
 /** Una tarea para un agente. */
 export interface AgentTask {
   role: PipelineRole
   system: string
+  compactSystem?: string
   prompt: string
   /** Contexto que comparten muchas tareas (va delante, para la caché de prompts). */
   sharedContext?: string
@@ -26,6 +28,7 @@ export interface PipelineAgents {
   provider(): string
   /** Tope de agentes a la vez que aguanta el proveedor (p. ej. un modelo local). */
   readonly maxConcurrency?: number
+  readonly compactWindow?: number
   run(task: AgentTask): Promise<AgentResult>
   /** ¿Se llegó al tope de gasto de hoy? Lanza `BudgetError` (se mira entre etapas). */
   checkBudget?(): void
@@ -35,13 +38,22 @@ const LOCAL_KINDS = new Set(['ollama', 'lmstudio', 'aula-local'])
 
 /** Los agentes con un modelo de la capa de IA. */
 export function modelAgents(model: ChatModel): PipelineAgents {
+  const window = model.capabilities.contextWindow
+  const compactWindow = model.kind === 'lmstudio' && window > 0 && window <= 16_384 ? window : undefined
   return {
+    compactWindow,
     provider: () => `${model.providerName} · ${model.model || tr('modelo predeterminado', 'default model')}`,
     // un modelo en este equipo no aguanta muchos agentes a la vez
     maxConcurrency: model.capabilities.maxConcurrentRequests ?? (LOCAL_KINDS.has(model.kind) ? 2 : undefined),
     async run(task) {
+      const input = compactWindow ? compactCourseInput(task, compactWindow, model.capabilities.tools) : task
       const result = await runToolLoop({
-        model, system: task.system, prompt: task.prompt, sharedContext: task.sharedContext || undefined, tools: task.tools, maxSteps: task.maxSteps,
+        model, system: input.system, prompt: input.prompt, sharedContext: input.sharedContext, tools: input.tools, maxSteps: task.maxSteps,
+        ...(compactWindow ? {
+          enforceInputBudget: true,
+          maxOutputTokens: Math.min(model.capabilities.maxOutputTokens ?? Infinity, Math.max(1, Math.floor(compactWindow / 4))),
+          maxToolResultChars: Math.min(2400, Math.floor(compactWindow / 3))
+        } : {}),
         timeoutSec: task.timeoutSec, signal: task.signal, onEvent: task.onEvent
       })
       if (task.signal.aborted || result.stopReason === 'cancelled') throw new AIError('cancelled', 'Cancelado.', { code: 'cancelled' })

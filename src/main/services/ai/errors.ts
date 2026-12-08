@@ -110,6 +110,13 @@ export class AIError extends AulaError {
 }
 
 /** El error de cancelación que usan el transporte y el bucle (la interfaz lo trata como «sin error»). */
+export function lmStudioContextError(window: number): AIError {
+  return new AIError('other', tr(
+    `Esta tarea no cabe en la ventana de trabajo de ${window} tokens de LM Studio. Aumenta el contexto cargado o desactiva «Peticiones más pequeñas» si el modelo admite más contexto.`,
+    `This task does not fit LM Studio’s ${window}-token working window. Increase the loaded context or turn off “Smaller requests” if the model supports a larger window.`
+  ), { code: 'ai_context_length' })
+}
+
 export function cancelledError(): AIError {
   return new AIError('cancelled', tr('Cancelado.', 'Cancelled.'), { code: 'cancelled' })
 }

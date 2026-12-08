@@ -181,6 +181,7 @@ already have.
 | An API key | A key from Anthropic, OpenAI, Google Gemini, OpenRouter, DeepSeek, Mistral, Groq, xAI, Xiaomi MiMo, OpenCode Zen or any OpenAI-compatible service | You pay the provider directly. Aula shows what you've spent and can stop at a daily limit. Keys are encrypted with your system's keychain. |
 
 **LM Studio on a small GPU.** Open *Settings → Your AI → LM Studio → Manage models & port*. Turn on *Smaller requests* to give Aula a working window of at most 8,192 tokens, or *One request at a time* to share the GPU between courses and chats. You can enable either independently. For a model that already fits, Aula reads the context of its loaded instance. The *Low memory* load preset also reduces the model’s memory allocation when you load it again.
+When creating a course with a small working window, Aula keeps the full assignment, source list and tool instructions available to the AI in short pages. Planning and writing can work at 4,096 tokens. Extending a course or enabling several research tools together can require 8,192 or more. If the tools for a task cannot fit alongside a reply, Aula asks you to increase the loaded context before sending the request.
 
 **Using a rented GPU.** In *Settings → Your AI → Another OpenAI-compatible service*, enter the HTTPS inference base URL, the model ID and the inference key supplied by your host. Course material used in a request goes to that host. With a VRAMfarm Chat instance, you can also use the Ollama server through SSH:
 
