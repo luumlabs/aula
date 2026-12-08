@@ -273,6 +273,12 @@ for (const theme of ['light', 'dark'] as const) for (const fixture of DIAGRAM_FI
         const input = await scene(app, captureIndex++)
         expect(input.family).toBe(fixture.family)
         expect(JSON.stringify(input)).not.toContain('PRIVATE_')
+        for (const group of fixture.block.nodeGroups ?? []) {
+          const members = group.nodes.filter(id => shown.has(id))
+          await expect(figure.getByText(group.label, { exact: true })).toHaveCount(members.length ? 1 : 0)
+          expect(texts(input.primitives).includes(group.label)).toBe(members.length > 0)
+          for (const id of members) await expect(figure.locator(`[data-ask-part="${id}"]`)).toHaveAccessibleDescription(group.label)
+        }
         for (const node of fixture.block.nodes.filter(node => !shown.has(node.id))) {
           expect(texts(input.primitives)).not.toContain(node.label)
           if (node.detail) expect(texts(input.primitives)).not.toContain(node.detail)
@@ -287,6 +293,10 @@ for (const theme of ['light', 'dark'] as const) for (const fixture of DIAGRAM_FI
       expect(dimensions.width).toBeGreaterThanOrEqual(Math.min(4096, Math.ceil(natural.width)))
       expect(dimensions.height).toBeGreaterThanOrEqual(Math.min(4096, Math.ceil(natural.height)))
       expect(input.canvas).toEqual(natural)
+      for (const group of fixture.block.nodeGroups ?? []) {
+        await expect(figure.getByText(group.label, { exact: true })).toBeVisible()
+        expect(texts(input.primitives)).toContain(group.label)
+      }
       const results = await audit(app, info, `${theme}-${fixture.key}-verified`)
       expect(results).toHaveLength(captureIndex)
       for (const result of results) {

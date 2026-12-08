@@ -56,6 +56,9 @@ with sliders, labeled diagrams you can practice on, 3D molecules with their real
 flowcharts and slides. Images come from Wikimedia Commons with their author and license, and Aula can read any lesson
 aloud with your system's voices.
 
+Flowcharts, trees and concept maps can enclose related nodes in labeled boxes. If a lesson reveals its nodes step by step,
+a box appears with its first member and grows as other members appear. The PNG uses the current step. [See an exported example](media/diagram-node-groups.png).
+
 <p align="center">
   <img src="media/screenshots/learn-light-en.png" width="900" alt="A lesson step by step: reference angles explained, then a question to think about before reading on">
 </p>

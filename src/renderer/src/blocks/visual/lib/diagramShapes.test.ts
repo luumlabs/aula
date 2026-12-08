@@ -3,10 +3,48 @@
 import { describe, expect, it } from 'vitest'
 import { decodeBlock, type BlockOf } from '@shared/schema/blocks'
 import { boxInCircle, boxOutCircle, fitText, layoutMindmap, layoutPyramid, layoutVenn, type Box } from './diagramForms'
-import { estimateMeasure, stepHighlight, wrapLines } from './diagramLayout'
+import { estimateMeasure, layoutDiagram, stepHighlight, visibleNodeGroups, wrapLines } from './diagramLayout'
 
 const diagram = (raw: Record<string, unknown>): BlockOf<'diagram'> => decodeBlock({ type: 'diagram', ...raw }) as BlockOf<'diagram'>
 const overlaps = (a: Box, b: Box): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+describe('cajas de grupos', () => {
+  const ids = ['aula-group-0', 'b', 'c', 'd', 'otro']
+  const data = {
+    nodes: ids.map(id => ({ id, label: id })),
+    nodeGroups: [{ label: 'Entrada', nodes: [ids[0], 'c'] }, { label: 'Etapa de transformación', nodes: ['b', 'd'] }],
+    edges: [{ from: ids[0], to: 'c' }, { from: 'c', to: 'b' }, { from: 'b', to: 'd' }, { from: 'c', to: 'otro' }]
+  }
+  it.each(['flow', 'tree', 'concept'])('separa los miembros de cada caja y conserva las flechas en %s', kind => {
+    for (const direction of ['tb', 'lr', 'auto']) {
+      const layout = layoutDiagram(diagram({ ...data, kind, direction }))
+      const groups = visibleNodeGroups(layout)
+      expect(layout.edges).toHaveLength(4)
+      expect(groups).toHaveLength(2)
+      expect(overlaps(groups[0].bounds, groups[1].bounds)).toBe(false)
+      for (const group of groups) {
+        const b = group.bounds
+        expect(b.x).toBeGreaterThanOrEqual(0)
+        expect(b.y).toBeGreaterThanOrEqual(0)
+        expect(b.x + b.w).toBeLessThanOrEqual(layout.width)
+        expect(b.y + b.h).toBeLessThanOrEqual(layout.height)
+        for (const node of layout.nodes) {
+          const box = { x: node.x - node.w/2, y: node.y - node.h/2, w: node.w, h: node.h }
+          if (group.members.includes(node)) {
+            expect(box.x).toBeGreaterThan(b.x)
+            expect(box.y).toBeGreaterThan(group.title.y + group.title.h)
+            expect(box.x + box.w).toBeLessThan(b.x + b.w)
+            expect(box.y + box.h).toBeLessThan(b.y + b.h)
+          } else expect(overlaps(box, b)).toBe(false)
+        }
+      }
+      const first = visibleNodeGroups(layout, new Set([ids[0]]))
+      expect(first).toHaveLength(1)
+      expect(first[0].bounds.w * first[0].bounds.h).toBeLessThan(groups[0].bounds.w * groups[0].bounds.h)
+      expect(visibleNodeGroups(layout, new Set())).toEqual([])
+    }
+  })
+})
+
 const LONG = 'Esta explicación es deliberadamente larga: describe con detalle el rango de la norma, quién la dicta, cómo se aprueba, qué mayoría exige, qué la puede derogar y qué pasa si contradice a una norma de rango superior, con ejemplos de cada caso y de las excepciones que reconoce la jurisprudencia.'
 /** Lo que mide una caja de más de 8 líneas de 16 px (antes se cortaba ahí y el texto se salía). */
 const PAST_CAP = 8 * 16

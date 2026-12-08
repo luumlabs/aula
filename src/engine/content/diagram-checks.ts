@@ -3,6 +3,7 @@
 // Reglas de las plantillas adaptadas de Sketchy (https://github.com/ddkbs/sketchy), MIT © 2026 ddkbs: src/scene/builder.ts.
 import type { CompareBlock, ContentIssue, DiagramBlock, IssueSeverity } from '@shared/schema'
 import { DIAGRAM_MAX_EDGES, DIAGRAM_MAX_NODES, mindmapTree, orderedDiagramForm, revealedAt, vennModel, vennRegions } from './diagram-forms'
+import { diagramNodeGroups } from './diagram-groups'
 
 const issue = (severity: IssueSeverity, path: string, message: string): ContentIssue => ({ severity, path, message })
 
@@ -11,6 +12,7 @@ const FORM_DETAIL_CHARS = 200
 
 export function checkDiagramForm(b: DiagramBlock, path: string): ContentIssue[] {
   const out: ContentIssue[] = []
+  diagramNodeGroups(b, (field, message) => out.push(issue('warning', path + '.nodeGroups' + field, message)))
   // lo que pasa del tope no se dibuja: que no se pierda sin avisar (vale para todos los diagramas). Aviso y no error: el chat
   // y las diapositivas descartan los bloques con errores, y estos se dibujaban (con el tope) en los chats ya guardados
   if (b.nodes.length > DIAGRAM_MAX_NODES) out.push(issue('warning', path + '.nodes', `${b.nodes.length} nodos: solo se dibujan los ${DIAGRAM_MAX_NODES} primeros; divide el diagrama.`))

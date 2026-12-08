@@ -4,7 +4,7 @@ import type { FigureTypography } from '@shared/figuresTypography'
 import type { DiagramCircle, DiagramEllipse, DiagramInk, DiagramLabel, DiagramLeaf, DiagramPath, DiagramPrimitive, DiagramRenderSceneV1, DiagramTextLine } from '@shared/figuresDiagram'
 import type { InkDrawing } from '@renderer/design/paint/drawings'
 import { circleLoopInk, circleLoopPad, edgeInk, encircleInk, encirclePad, outlineInk, ovalInk } from '@renderer/design/paint/penInk'
-import type { DiagramLayout, StepLight } from '@renderer/blocks/visual/lib/diagramLayout'
+import { visibleNodeGroups, type DiagramLayout, type StepLight } from '@renderer/blocks/visual/lib/diagramLayout'
 import type { Box, FormLayout, MindmapLayout, PyramidLayout, VennLayout } from '@renderer/blocks/visual/lib/diagramForms'
 import { DIAGRAM_DIM, MAX_INK_EDGES, VENN_COLORS, diagramCurvePath, diagramNodePresentation, pyramidFill } from '@renderer/blocks/visual/diagram/presentation'
 import { INK, vizColor, wash } from '@renderer/blocks/visual/shared/colors'
@@ -62,6 +62,8 @@ export function projectDiagramScene(state: DiagramCommittedState, appearance: Di
   }
 
   function graph(l: DiagramLayout): void {
+    const groups = visibleNodeGroups(l, state.revealed, hl)
+    for (const group of groups) primitives.push(path(group.outline, { stroke: color('var(--text3)'), strokeWidth: 1.25, dash: [5, 4], opacity: group.dim ? DIAGRAM_DIM : 1 }))
     const edges = l.edges.filter((e) => shown(e.from) && shown(e.to))
     // El umbral depende del layout comprometido completo, igual que en el lienzo vivo.
     const inked = l.edges.length <= MAX_INK_EDGES
@@ -97,6 +99,10 @@ export function projectDiagramScene(state: DiagramCommittedState, appearance: Di
     for (const e of edges) if (e.label && e.labelAt) {
       const on = edgeLit(e.key)
       primitives.push(label({ x: e.labelAt[0], y: e.labelAt[1], w: 0, h: 0 }, [line(e.label, { ...caption, color: color(on ? 'var(--accent-text)' : 'var(--text2)') })], { width: null, height: null, maxWidth: 200, anchor: 'center', paddingX: rootFontPx * 0.5, paddingY: 1, wrap: 'nowrap', truncate: true, shape: 'round', background: color(on ? 'var(--accent-wash)' : 'var(--surface)'), border: color(on ? 'var(--accent-line)' : 'var(--line)'), borderWidth: 0.5, opacity: hl && !on ? 0.3 : 1 }))
+    }
+    for (const group of groups) {
+      const title = line(group.label, { content: 'plain', size: 12, lineHeight: 16, weight: 600, color: color('var(--text2)') })
+      primitives.push(label(group.title, [title], { wrap: 'nowrap', truncate: true, background: appearance.palette.paper, opacity: group.dim ? DIAGRAM_DIM : 1 }))
     }
     for (const n of l.nodes.filter((node) => shown(node.id))) {
       const on = lit(n.id), p = diagramNodePresentation(n.node, on)

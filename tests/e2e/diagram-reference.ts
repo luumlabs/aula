@@ -38,7 +38,7 @@ export async function liveGeometry(figure: Locator, expectedEmpty = false): Prom
       return right > left && bottom > top ? { x: left - box.left, y: top - box.top, width: right - left, height: bottom - top } : undefined;
     };
     const labels = [];
-    for (const element of canvas.querySelectorAll('.aula-rich-inline, .katex-html')) {
+    for (const element of canvas.querySelectorAll('.aula-rich-inline, .katex-html, [data-diagram-group-title]')) {
       if (!visible(element)) continue;
       const kind = element.classList.contains('katex-html') ? 'math' : 'text', text = (element.textContent || '').trim().slice(0, 400);
       if (!text) continue;
