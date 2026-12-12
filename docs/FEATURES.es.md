@@ -100,6 +100,10 @@ Una estructura esquelética puede formar parte de un dibujo, una figura etiqueta
 
 ## Hablar con Aula
 
+Prueba «Explícame con un vídeo animado cómo funciona un panel solar». El reproductor de Aula dibuja cada escena en acuarela y muestra su explicación. Pulsa una miniatura para repasar esa parte o usa la barra para recorrer el vídeo en ambos sentidos. **Ver todo** abre el dibujo completo y sus pasos. Las lecciones también admiten estas [animaciones en 2D](VISUALS.md).
+
+Pide una secuencia ilustrada, una gráfica o unas diapositivas y ábrelas en el chat. Aula comprueba los datos y muestra las fórmulas con notación matemática. Puedes practicar ahí mismo y decidir después si guardas las tarjetas o los ejercicios en una lección.
+
 <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>2</kbd> abre un chat que conoce tus cursos, tu calendario y cómo vas. Dile *tengo un
 examen de inglés el lunes a las 10* y se ofrece a añadirlo a tu calendario y a montarte un curso. Ves cada paso según
 ocurre, y lo que vaya a cambiar algo espera a que lo apruebes. Puede ponerte cuestionarios y tarjetas en el propio chat,

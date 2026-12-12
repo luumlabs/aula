@@ -72,7 +72,9 @@ mac:
   # `icon: build/icon.icon` porque electron-builder rehace entonces el .icns a partir de él y se pierde el dibujo propio
   # de los tamaños pequeños.
   extendInfo:
-    CFBundleIconName: Icon
+    # Identidad nueva para ambas generaciones de macOS. El identificador y la ruta de Aula no cambian.
+    CFBundleIconName: AulaWatercolor
+    CFBundleIconFile: AulaWatercolor.icns
   # Developer ID. Sin `identity`: scripts/release-local.sh pasa -c.mac.identity=<SHA-1> de la única «Developer ID
   # Application: … (87BM9KFJZW)» válida (un nombre podría acabar en «Apple Distribution» del mismo equipo). Nunca
   # `identity: "-"`, null ni un `sign` propio: las copias 0.2.5 solo aceptan ese equipo (updates/mac-trust.ts).
@@ -89,6 +91,7 @@ mac:
   extraResources:
     - { from: native/tsnet/bin, to: bin, filter: ["aula-tsnet"] }
     - { from: build, to: ".", filter: ["Assets.car"] }
+    - { from: build/icon.icns, to: AulaWatercolor.icns }
   # el .zip (lo que descargan las actualizaciones) se llama como el .dmg: Aula-<v>-mac.zip
   artifactName: Aula-${version}-mac.${ext}
   target:
@@ -143,5 +146,5 @@ publish:
   releaseType: draft
 # título y notas de la versión (inglés y español); al publicar otra versión, apuntar a sus notas
 releaseInfo:
-  releaseName: Aula 0.2.13
-  releaseNotesFile: docs/release-notes/0.2.13.md
+  releaseName: Aula 0.3.0
+  releaseNotesFile: docs/release-notes/0.3.0.md

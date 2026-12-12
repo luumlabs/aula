@@ -553,6 +553,15 @@ The retired local certificate (`~/.aula-signing/aula-signing.p12` and `p12.pass`
 and every later release carries its original bytes, checked by hash. Keep its backup as the record of that pin
 (`LEGACY_PIN` in `scripts/release-common.mjs`).
 
+### Refreshing the Mac icon
+
+The icon catalog and the legacy ICNS use the name `AulaWatercolor` in the bundle. Keep
+`electron-builder.yml` and `scripts/dev/icon/build-icons.mjs` in sync when changing the artwork.
+On the first successful window load of a new installation, Aula updates the timestamp of its outer
+bundle and requests a Launch Services refresh for that bundle only. The marker lives in
+`Updates/mac-icon.json` and records the version, location and filesystem identity. A failed registration
+is retried at the next launch. The installer preserves the bundle ID, Dock preferences and pinned positions.
+
 ## The macOS signing bridge
 
 An installed 0.2.4 checks the certificate of its replacement. It cannot install a Developer ID build directly, and

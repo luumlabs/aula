@@ -1,7 +1,7 @@
 {
   "name": "aula",
   "productName": "Aula",
-  "version": "0.2.13",
+  "version": "0.3.0",
   "description": "Aula — your study companion: turns your notes, slides and past exams, or any topic, into an interactive course and studies it with you.",
   "author": "Luum Labs",
   "license": "AGPL-3.0-only",
@@ -24,6 +24,7 @@
     "preview": "electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "test": "vitest run",
+    "test:visuals": "vitest run src/engine/drawing/objects.test.ts src/renderer/src/design/paint/frames.test.ts src/engine/assistant/graph.test.ts src/engine/assistant/parser.test.ts src/engine/content/map-chart.test.ts src/main/services/tools/composeVisual.test.ts src/main/services/assistant/assistant.test.ts src/renderer/src/lib/RichText.code.test.tsx src/renderer/src/screens/chat/InlineBlock.test.ts src/renderer/src/screens/chat/smoothText.test.ts",
     "test:watch": "vitest",
     "e2e": "npm run build && playwright test -c tests/e2e/playwright.config.ts",
     "dist": "npm run build && electron-builder",

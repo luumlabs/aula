@@ -98,6 +98,10 @@ A skeletal molecule can appear inside a drawing, labeled figure or flashcard. In
 
 ## Talking to Aula
 
+Try “Show me how a solar panel works in an animated video.” Aula draws each scene in watercolor and shows a caption. Select any thumbnail to review that scene or drag the playhead in either direction. **Show all** opens the complete diagram and its steps. Lessons also support these [2D animations](VISUALS.md).
+
+Ask for an illustrated sequence, chart or slides and open them directly in chat. Aula checks the data and typesets the math. Practise there and decide later whether to save your cards or exercises to a lesson.
+
 <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>2</kbd> opens a chat that knows your courses, your calendar and how you're doing.
 Tell it *I have an English test on Monday at 10* and it offers to add the test to your calendar and build a course for
 it. You see each step as it happens, and anything that would change something waits for you to approve it. It can put

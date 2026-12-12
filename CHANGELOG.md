@@ -5,6 +5,15 @@ All notable changes to Aula. Versions follow `MAJOR.MINOR.PATCH`; each one is a
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-12
+
+- **A new watercolor icon.** Aula’s arch now frames a blue sky and a golden sunrise. The same drawing appears inside the app. Lighter navigation keeps Today, Aula, Courses and Calendar in their usual places. On Mac the app refreshes its registration after an update to help the Dock pick up the new artwork.
+- **Animated explanations.** Ask Aula to show a process as a short watercolor film in chat or in a lesson. Play, pause, scrub or jump to a scene. Open the complete diagram for review. Drawings and charts appear in a few strokes. Reduced motion keeps each scene still.
+- **Quick chat.** Ask for a diagram, function plot, deck or set of flashcards and work with it directly in the conversation. Models can use a shared illustration tool that checks the drawing or chart before showing it.
+- **Math and charts.** Square roots render in formulas and graph labels. Charts understand more ways of writing labels and values and catch missing measurements before plotting them.
+- **Course creation.** Aula waits for materials to finish processing, checks that they are present and protects your draft during submission.
+- **Review.** Continue with the next batch of due cards and see what is due later today or tomorrow. Flashcards in chat can show drawings. Saving the same set twice to the same lesson no longer creates a second copy.
+
 ## [0.2.13] - 2026-12-07
 
 - Course figures can group diagram nodes, measure moving points, animate a drawing from a simulation and step through six data structures. Chemistry lessons and flashcards can embed molecules and show verified tetrahedral bond orientations. [Figure roadmap](https://github.com/luumlabs/aula/issues/28)
