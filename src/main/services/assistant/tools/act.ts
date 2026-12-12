@@ -86,8 +86,8 @@ export function showItemsTool(env: ToolEnv): AgentTool {
 // MARK: Navegar
 
 /** Las herramientas de la app (ids de tools/registry.ts en la interfaz). */
-const APP_TOOLS = ['calculator', 'grapher', 'periodic', 'chemistry', 'molecules', 'units', 'timer', 'stats', 'matrix', 'geometry', 'physics', 'formulas'] as const
-const TOOL_ALIASES: Record<string, string> = { graphing: 'grapher', graph: 'grapher', calc: 'calculator', table: 'periodic', unit: 'units', converter: 'units', pomodoro: 'timer', statistics: 'stats', matrices: 'matrix' }
+const APP_TOOLS = ['calculator', 'intuition', 'grapher', 'periodic', 'chemistry', 'molecules', 'units', 'timer', 'stats', 'matrix', 'geometry', 'physics', 'formulas'] as const
+const TOOL_ALIASES: Record<string, string> = { 'intuición': 'intuition', intuicion: 'intuition', graphing: 'grapher', graph: 'grapher', calc: 'calculator', table: 'periodic', unit: 'units', converter: 'units', pomodoro: 'timer', statistics: 'stats', matrices: 'matrix' }
 /** El id de la herramienta que entiende la interfaz (acepta los nombres parecidos que use el modelo). */
 export function appTool(raw: string): string {
   const k = raw.trim().toLowerCase()
@@ -113,7 +113,7 @@ export function settingsPane(raw: string): SettingsSection | undefined {
 
 export function openScreenTool(env: ToolEnv): AgentTool {
   return tool('open_screen',
-    "Open a screen of the app for the student (this takes them out of the chat): home, today (what's due), stats, calendar, settings (optionally scrolled to one section with `settings_pane`, e.g. appearance for the theme or the cursor), create_course (the course wizard), a course (overview), a lesson (optionally at a `step`), practice (a lesson or their weakest), cards (flashcard review), exam (mock exam), mistakes, materials, reference (glossary/formulas), exercise (practise one exercise), tool (one of the app's tools: calculator, grapher, periodic table, chemistry, molecules, units, timer, stats, matrix, geometry, physics, formulas) or run (progress of a course being created). Only when they ask to go somewhere or to start studying; otherwise prefer show_items.",
+    "Open a screen of the app for the student (this takes them out of the chat): home, today (what's due), stats, calendar, settings (optionally scrolled to one section with `settings_pane`, e.g. appearance for the theme or the cursor), create_course (the course wizard), a course (overview), a lesson (optionally at a `step`), practice (a lesson or their weakest), cards (flashcard review), exam (mock exam), mistakes, materials, reference (glossary/formulas), exercise (practise one exercise), tool (one of the app's tools: calculator, intuition, grapher, periodic table, chemistry, molecules, units, timer, stats, matrix, geometry, physics, formulas) or run (progress of a course being created). Only when they ask to go somewhere or to start studying; otherwise prefer show_items.",
     Schema.object([
       ['screen', Schema.string(undefined, ASSISTANT_SCREENS)], ['course_id', Schema.string()], ['skill_id', Schema.string()], ['exercise_id', Schema.string()],
       ['tool', Schema.string(undefined, [...APP_TOOLS])], ['settings_pane', Schema.string(SETTINGS_PANES_HINT, SETTINGS_PANES)],

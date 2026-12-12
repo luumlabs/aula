@@ -1,0 +1,55 @@
+[
+  {
+    "kind": "prediction",
+    "world": "solar",
+    "title": "Luz e inclinación"
+  },
+  {
+    "kind": "prediction",
+    "world": "lamp",
+    "title": "Distancia e iluminación"
+  },
+  {
+    "kind": "prediction",
+    "world": "garden",
+    "title": "Lado y superficie"
+  },
+  {
+    "kind": "prediction",
+    "world": "cone",
+    "title": "Llenar una copa"
+  },
+  {
+    "kind": "prediction",
+    "title": "Raíz cuadrada",
+    "formula": "sqrt(x)",
+    "xMin": 0,
+    "xMax": 9
+  },
+  {
+    "kind": "prediction",
+    "title": "De ida y vuelta",
+    "formula": "sin(x)",
+    "xMin": 0,
+    "xMax": 6.2831853
+  },
+  {
+    "kind": "film",
+    "title": "Del viento a la luz",
+    "labels": [
+      "Turbina",
+      "Batería",
+      "Lámpara"
+    ],
+    "assets": [
+      "turbine",
+      "battery",
+      "bulb"
+    ],
+    "captions": [
+      "El viento mueve las palas y el generador produce electricidad.",
+      "Un controlador de carga permite almacenar parte de esa energía en la batería.",
+      "Por la noche, la batería alimenta la lámpara a través de un circuito cerrado."
+    ]
+  }
+]

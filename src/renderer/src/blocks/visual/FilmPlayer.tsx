@@ -2,6 +2,7 @@
 // en escena. La tinta, la luz y el gesto dependen del mismo fotograma, también al retroceder.
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { SplitMix64 } from '@engine/learn/seededRandom'
 import { objectShape, DEFAULT_SHAPE_CONTEXT } from '@engine/drawing'
 import { filmFrame, FILM_FPS, type Film } from '@engine/drawing/film'
 import { Icon, IconButton, useTheme } from '@renderer/design'
@@ -77,6 +78,60 @@ function Stage({ film, pose }: { film: Film; pose: Frame }) {
   )
 }
 
+// El orden se compara exclusivamente con la película. Dos escenas con el mismo
+// título podrían confundirse y se dejan fuera de este modo.
+function Recall({ film, back }: { film: Film; back: (i?: number) => void }) {
+  const { t } = useTranslation('visual')
+  const [round, setRound] = useState(0)
+  const [picked, setPicked] = useState<number[]>([])
+  const [checked, setChecked] = useState(false)
+  const order = useMemo(() => {
+    const all = film.shots.map((_, i) => i)
+    const shuffled = new SplitMix64(seedOf(film.shots.map(s => s.title).join('|')) + round).shuffled(all)
+    if (shuffled.every((i, j) => i === j)) shuffled.push(shuffled.shift()!)
+    return shuffled
+  }, [film, round])
+  const miss = picked.findIndex((i, j) => i !== j)
+  const complete = picked.length === order.length
+  const restart = () => { setPicked([]); setChecked(false); setRound(r => r + 1) }
+  return <div className="film-recall">
+    <h3>{t('recall.title')}</h3>
+    <p>{t('recall.hint')}</p>
+    <ol aria-live="polite" className="film-recall-track">
+      {order.map((_, i) => {
+        const shot = film.shots[picked[i]]
+        return <li key={i} data-miss={checked && i === miss}>
+          <b>{i + 1}</b>
+          {shot && <span><RichText text={shot.title} inline/></span>}
+        </li>
+      })}
+    </ol>
+    {!checked && <div className="film-recall-pool">
+      {order.map(i => {
+        const s = film.shots[i]
+        return <button type="button" key={i} disabled={picked.includes(i)} onClick={() => setPicked(a => [...a, i])}>
+          <svg viewBox="-60 -60 120 120" width="66" height="66" aria-hidden><Actor asset={s.asset}/></svg>
+          <span><RichText text={s.title} inline/></span>
+        </button>
+      })}
+    </div>}
+    {checked && <div role="status" className="film-recall-feedback">{miss < 0 ? t('recall.solved') : <>
+      <strong>{t('recall.first', { n: miss + 1 })}</strong>
+      <div><RichText text={film.shots[miss].caption} inline/></div>
+    </>}</div>}
+    <div className="film-recall-actions">
+      {!checked ? <>
+        <button type="button" disabled={!picked.length} onClick={() => setPicked(a => a.slice(0,-1))}>{t('recall.undo')}</button>
+        <button type="button" disabled={!complete} onClick={() => setChecked(true)}>{t('recall.check')}</button>
+      </> : <>
+        <button type="button" onClick={restart}>{t('recall.retry')}</button>
+        <button type="button" onClick={() => back(miss < 0 ? 0 : miss)}>{miss < 0 ? t('film.replay') : t('recall.review',{ n: miss + 1 })}</button>
+      </>}
+    </div>
+    <button type="button" className="film-memory" onClick={() => back()}>{t('recall.close')}</button>
+  </div>
+}
+
 const stamp = (f: number) => {
   const s = Math.floor(f / FILM_FPS)
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')
@@ -87,6 +142,8 @@ export function FilmPlayer({ film, title, onInteract }: { film: Film; title: str
   const { reducedMotion } = useTheme()
   const root = useRef<HTMLDivElement>(null)
   const visible = useInView(root)
+  const [recall, setRecall] = useState(false)
+  const canRecall = new Set(film.shots.map(s => s.title.trim().toLowerCase())).size === film.shots.length
   const [at, setAt] = useState(0)
   const [playing, setPlaying] = useState(false)
   const end = film.frames - 1
@@ -122,6 +179,10 @@ export function FilmPlayer({ film, title, onInteract }: { film: Film; title: str
   const current = t('diagram.stepOf', { k: index + 1, n: film.shots.length })
   return (
     <div ref={root} role="group" aria-label={title} className="aula-film" data-scene={index} data-playing={playing}>
+      {recall && canRecall ? <Recall film={film} key={film.shots.map(s => s.title).join('|')} back={i => {
+        setRecall(false)
+        if (i !== undefined) jump(i)
+      }}/> : <>
       <div className="relative" data-ask-canvas onPointerDownCapture={() => setPlaying(false)}>
         <Stage film={film} pose={pose} />
       </div>
@@ -147,6 +208,12 @@ export function FilmPlayer({ film, title, onInteract }: { film: Film; title: str
         </div>
         <div className="mt-1"><RichText text={shot.caption} inline /></div>
       </div>
+      {canRecall && <button type="button" className="film-memory" onClick={() => {
+        setPlaying(false)
+        setRecall(true)
+        onInteract()
+      }}>{t('recall.open')}</button>}
+      </>}
     </div>
   )
 }

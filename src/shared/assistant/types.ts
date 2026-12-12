@@ -205,7 +205,7 @@ export interface AssistantNavigateTarget {
   courseID?: string
   skillID?: string
   exerciseID?: string
-  /** id de una herramienta de la app (tools/registry.ts): calculator · grapher · periodic · chemistry · units · timer…  */
+  /** id de una herramienta de la app (tools/registry.ts): calculator · intuition · grapher · periodic · chemistry · units · timer…  */
   tool?: string
   settingsPane?: string
   /** Lección: paso en el que abrirla (0 = el primero). */

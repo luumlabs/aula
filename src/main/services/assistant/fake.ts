@@ -209,6 +209,12 @@ export function streamingFake(base: ChatModel, delayMs = 35): ChatModel {
       }
 
       // Recorrido de extremo a extremo por las mismas herramientas que usa un proveedor real.
+      if (/draw my prediction|dibujar mi hip[oó]tesis/i.test(asked) && has('compose_visual')) {
+        if (can('compose_visual')) return call('fake-prediction', 'compose_visual', {
+          kind: 'prediction', world: 'solar', title: tr('El ángulo del panel', 'The angle of the panel')
+        }, delayMs * 4)
+        return say(tr('Prueba a dibujarlo antes de ver la solución.', 'Try sketching it before revealing the model.'))
+      }
       if (/animated video|v[ií]deo animado/i.test(asked) && has('compose_visual')) {
         if (can('compose_visual')) return call('fake-film', 'compose_visual', {
           kind: 'film', title: tr('De la luz a la electricidad', 'From light to electricity'),

@@ -1,0 +1,70 @@
+/* Solo las ilustraciones reciben textura. La tinta que se compara con el modelo
+   conserva las coordenadas exactas y se distingue también por su discontinuidad. */
+.intuition-tool, .intuition { width: 100%; max-width: 680px; margin-inline: auto; color: var(--text); }
+.intuition-tool { container-type: inline-size; }
+.intuition-tabs, .intuition-tool form, .intuition-row, .intuition-readout, .intuition-pair {
+  display: flex; align-items: center; gap: 8px;
+}
+.intuition-tabs { flex-wrap: wrap; margin-bottom: 20px; justify-content: center; gap: 4px; }
+.intuition-tabs button, .intuition-tool form button, .intuition-row button {
+  border-radius: 22px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 550;
+  min-height: 40px; line-height: 1.2; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.intuition-tabs button, .intuition-row button { color: var(--text2); }
+.intuition-tabs button[aria-pressed=true], .intuition-row .primary, .intuition-tool form button {
+  background-color: var(--accent); color: var(--on-accent);
+}
+.intuition-row button:not(:disabled):hover, .intuition-tabs button:hover { background-color: var(--fill2); color: var(--text); }
+.intuition-row button:disabled { opacity: .52; }
+.intuition-tool form { align-items: end; flex-wrap: wrap; margin-block: 0 20px; }
+.intuition-tool form label { font-size: 13px; color: var(--text2); min-width: 60px; flex: 1 1 64px; }
+.intuition-tool form label:first-child { flex: 3 1 190px; }
+.intuition-tool form input {
+  display: block; width: 100%; margin-top: 4px; background-color: var(--field); color: var(--text);
+  font-size: 16px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line);
+}
+.intuition {
+  --im: color-mix(in srgb, var(--wc-slate) 45%, var(--text));
+  --ig: color-mix(in srgb, var(--wc-brick) 65%, var(--text));
+  container-type: inline-size; padding: clamp(14px, 4%, 28px); font-size: 15px;
+  line-height: 1.5; background-color: var(--wc-paper); border: 1px solid var(--line); border-radius: 22px; overflow-wrap: anywhere;
+}
+.intuition h3 { font: 500 clamp(22px, 4cqw, 28px)/1.13 var(--font-serif); letter-spacing: -.025em; margin: 0 0 8px; }
+.intuition p { font-size: 14px; line-height: 1.45; color: var(--text2); margin: 6px 0; }
+.intuition-pair { justify-content: center; gap: 10px; margin-block: 8px 14px; }
+.intuition-pair > div { flex: 1; max-width: 250px; text-align: center; }
+.intuition-pair svg { margin-inline:auto; width: 100%; max-width: 212px; display: block; }
+.intuition-badge { font-size: 13px; font-weight: 550; font-variant-numeric: tabular-nums; }
+.intuition-badge b { font: 500 23px/1.1 var(--font-serif); margin-inline-start: 5px; display: inline-block; }
+.intuition .is-guess { color: var(--ig); }
+.intuition .is-model { color: var(--im); }
+.intuition-readout,.intuition-row { justify-content: space-between; font-size: 14px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.intuition-row { margin-top: 12px; }
+.intuition-row input { flex:1; min-width: 56px; accent-color:var(--ig); cursor: pointer; height: 34px; }
+.intuition-readout { margin-bottom: 17px; color: var(--text2); }
+.intuition-graph { position: relative; margin: 0 12px 38px 60px; height: clamp(144px, 36cqw, 220px); font-size: 12px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.intuition-graph svg { width: 100%; height: 100%; overflow: visible; fill: none; cursor: crosshair; touch-action: none; user-select: none; }
+.intuition-graph svg * { vector-effect: non-scaling-stroke; pointer-events: none; }
+.intuition-graph span,.intuition-graph i { position: absolute; pointer-events: none; }
+.intuition-graph .iy-max,.intuition-graph .iy-min { right: calc(100% + 10px); width: 56px; transform: translateY(-50%); text-align: right; }
+.intuition-graph .iy-max { top: 0; }
+.intuition-graph .iy-min { top: 100%; }
+.intuition-graph .ix-min,.intuition-graph .ix-max,.intuition-graph .ix-title { top: calc(100% + 8px); max-width: 32%; }
+.intuition-graph .ix-min { left: 0; }
+.intuition-graph .ix-max { right: 0; text-align: right; }
+.intuition-graph .ix-title { left: 50%; transform: translateX(-50%); text-align:center; max-width: 46%; }
+.intuition-graph i { transform: translate(-50%, -50%); background-color: currentColor; color: var(--ig); width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 2px var(--wc-paper); }
+.intuition-graph .is-model { border-radius: 2px; }
+.intuition .intuition-focus { visibility: hidden; }
+.intuition:has(svg:focus-visible) .intuition-focus { visibility: visible; }
+.intuition:not(:has(svg:focus-visible)) .intuition-keys { position:absolute; width:1px; height:1px; clip-path: inset(50%); overflow:hidden; }
+.intuition [role=status] { margin-block: 10px 6px; font-size: 15px; }
+.intuition-formula { margin: 8px 0; max-width:100%; overflow-x:auto; overflow-y:hidden; padding-block:5px; text-align: center; }
+@container (width < 410px) {
+  .intuition h3 { font-size: 22px; }
+  .intuition-badge b { display:block; font-size:20px; margin:2px 0 0; }
+  .intuition-graph { margin-left:54px; }
+  .intuition-graph .iy-max,.intuition-graph .iy-min { width: 52px; }
+  .intuition-row button,.intuition-tabs button { padding-inline: 9px; font-size: 13px; }
+  .intuition-row { gap:4px; }
+}

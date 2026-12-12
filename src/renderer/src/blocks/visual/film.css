@@ -1,3 +1,19 @@
+.film-memory { display:block; width:100%; border-top:1px solid var(--line); color:var(--text2); padding:12px; font-size:14px; font-weight:550; }
+.film-memory:hover,.film-recall-pool button:hover:not(:disabled) { background-color:var(--fill2); }
+.film-recall { padding:20px 16px 0; font-size:15px; }
+.film-recall h3 { font:500 23px/1.2 var(--font-serif); }
+.film-recall p { color:var(--text2); margin-top:6px; }
+.film-recall-track, .film-recall-pool, .film-recall-actions { display:flex; gap:8px; flex-wrap:wrap; padding:0; margin-block:16px; }
+.film-recall-track li { list-style:none; flex:1 1 76px; border-bottom:1px solid var(--line); min-height:46px; font-size:14px; overflow-wrap:anywhere; }
+.film-recall-track b { display:block; color:var(--text2); font-weight:500; font-size:12px; }
+.film-recall-track [data-miss=true] { border-bottom:3px solid var(--wc-brick); }
+.film-recall-pool button { flex:1 1 82px; background:var(--fill1); border-radius:14px; padding:8px; overflow-wrap:anywhere; font-size:14px; }
+.film-recall-pool svg { display:block; margin:auto; }
+.film-recall button:disabled {opacity:.45;}
+.film-recall-actions { align-items:center; justify-content:space-between; }
+.film-recall-actions button { padding:10px 14px; font-size:14px; border-radius:24px; }
+.film-recall-actions button:last-child { background-color:var(--accent); color:var(--on-accent); }
+.film-recall-feedback { padding-block:14px; }
 /* El papel conserva su color al cambiar de plano. Solo se anima el interior de la escena. */
 .aula-film {
   --film-paper: var(--wc-paper);

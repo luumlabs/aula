@@ -48,6 +48,7 @@ const SCREENS: Array<[string, Record<string, unknown>]> = [
   ['chat', { name: 'chat' }],
   ['create', { name: 'create' }],
   ['tools', { name: 'tools' }],
+  ['tool-intuition', { name: 'tools', tool: 'intuition' }],
   ['tool-chemistry', { name: 'tools', tool: 'chemistry' }],
   ['tool-molecules', { name: 'tools', tool: 'molecules' }],
   ['tool-physics', { name: 'tools', tool: 'physics' }],

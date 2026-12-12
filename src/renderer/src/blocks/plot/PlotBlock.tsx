@@ -1,6 +1,8 @@
 // Gráfica de funciones y «Explora» (la misma gráfica con deslizadores para sus parámetros: se redibuja en vivo con los ejes
 // quietos, y los valores van en serif tabular).
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { trialFor } from '@engine/learn/intuition'
 import { Button, cx, Icon, useTheme } from '@renderer/design'
 import type { BlockOf } from '@shared/schema/blocks'
 import type { ExploreParam } from '@shared/schema/plot'
@@ -11,10 +13,22 @@ import { PlotCanvas } from './PlotCanvas'
 import { paramValues, saneParams, stableRange } from './compile'
 import { formatNumber } from './ticks'
 
+const Prediction = lazy(() => import('../../tools/intuition/Board').then(m => ({ default: m.Board })))
+
 export function PlotBlockView({ block, ctx }: BlockProps<BlockOf<'plot'>>) {
+  const { t } = useTranslation('tools')
+  const enabled = ctx.mode !== 'print' && !ctx.inPrompt
+  const trial = useMemo(() => enabled ? trialFor(block) : undefined, [block, enabled])
+  const [practice, setPractice] = useState(!!block.prediction)
+  const active = trial && practice
   return (
-    <Figure ctx={ctx} title={block.title} caption={<Caption text={block.caption} />}>
-      <PlotCanvas spec={block} ctx={ctx} />
+    <Figure ctx={ctx} title={block.title} caption={active ? undefined : <Caption text={block.caption} />}>
+      {active && trial ? <Suspense fallback={<div aria-busy="true" className="min-h-64"/>}>
+        <Prediction key={JSON.stringify([block.id, trial.expr, trial.x[0], trial.x.at(-1), trial.world, block.curves[0].degrees])} trial={trial} degrees={block.curves[0].degrees} onInteract={() => ctx.onInteract?.(block.id, 'plot.prediction')}/>
+      </Suspense> : <PlotCanvas spec={block} ctx={ctx} />}
+      {trial && <div className="mt-2 text-center">
+        <Button size="sm" variant="ghost" onClick={() => setPractice(!practice)}>{t(active ? 'intuition.plot' : 'intuition.draw')}</Button>
+      </div>}
     </Figure>
   )
 }

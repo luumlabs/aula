@@ -4,6 +4,18 @@
   "zoomIn": "Acercar",
   "zoomOut": "Alejar",
   "zoomFit": "Ver entero",
+  "recall": {
+    "open": "Reconstruir de memoria",
+    "close": "Volver al vídeo",
+    "title": "¿Qué pasó primero?",
+    "hint": "Toca las escenas en el orden en que aparecieron en el vídeo.",
+    "undo": "Deshacer",
+    "check": "Comprobar",
+    "retry": "Otra vez",
+    "first": "El primer cambio está en la escena {{n}}.",
+    "review": "Ver escena {{n}}",
+    "solved": "Recordaste todas las escenas en orden."
+  },
   "film": { "watch": "Ver vídeo", "replay": "Volver a reproducir", "seek": "Posición del vídeo" },
   "play": "Reproducir",
   "pause": "Pausar",

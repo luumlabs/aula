@@ -95,6 +95,9 @@ export interface PlotLabel {
 }
 
 export interface PlotSpec {
+  /** Si hay una sola curva apta, se ofrece trazarla antes de revelar la gráfica. */
+  prediction?: boolean
+  predictionWorld?: string
   title?: string
   xMin?: number
   xMax?: number
@@ -215,7 +218,7 @@ export function decodePlotSpec(raw: unknown, d = 0): PlotSpec | undefined {
   if (!isObj(raw)) return undefined
   const c: Obj = raw
   return prune({
-    title: str(c, 'title'), xMin: num(c, 'xMin'), xMax: num(c, 'xMax'), yMin: num(c, 'yMin'), yMax: num(c, 'yMax'),
+    prediction: bool(c, 'prediction'), predictionWorld: str(c, 'predictionWorld'), title: str(c, 'title'), xMin: num(c, 'xMin'), xMax: num(c, 'xMax'), yMin: num(c, 'yMin'), yMax: num(c, 'yMax'),
     xLabel: str(c, 'xLabel'), yLabel: str(c, 'yLabel'), xPi: bool(c, 'xPi') ?? false,
     xTickStep: num(c, 'xTickStep'), yTickStep: num(c, 'yTickStep'),
     grid: bool(c, 'grid') ?? true, axes: bool(c, 'axes') ?? true, equalAspect: bool(c, 'equalAspect') ?? false,
@@ -248,7 +251,7 @@ export const encodePlotLabel = (v: PlotLabel): JSONObject => pick(v, ['x', 'y', 
 export const encodeExploreParam = (v: ExploreParam): JSONObject => pick(v, ['name', 'label', 'min', 'max', 'step', 'value'])
 
 export function encodePlotSpec(v: PlotSpec): JSONObject {
-  const out = pick(v, ['title', 'xMin', 'xMax', 'yMin', 'yMax', 'xLabel', 'yLabel', 'xPi', 'xTickStep', 'yTickStep', 'grid', 'axes', 'equalAspect', 'caption', 'aspectRatio'])
+  const out = pick(v, ['prediction', 'predictionWorld', 'title', 'xMin', 'xMax', 'yMin', 'yMax', 'xLabel', 'yLabel', 'xPi', 'xTickStep', 'yTickStep', 'grid', 'axes', 'equalAspect', 'caption', 'aspectRatio'])
   out.curves = v.curves.map(encodePlotCurve)
   out.parametric = v.parametric.map(encodePlotParametric)
   out.polar = v.polar.map(encodePlotPolar)

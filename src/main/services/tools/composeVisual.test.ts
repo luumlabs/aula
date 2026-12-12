@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { trialFor } from '@engine/learn/intuition'
 import { describe, expect, it } from 'vitest'
 import { chatParts, parseBlock } from '@engine/assistant/parser'
 import { ContentValidator } from '@engine/content/validator'
@@ -7,6 +9,7 @@ import { filmFromDrawing, filmFrame } from '@engine/drawing/film'
 import { Segment } from '../assistant/session'
 import { composeVisualTool } from './composeVisual'
 
+const examples = JSON.parse(readFileSync('.agents/skills/aula-experiments/references/requests.json', 'utf8')) as JSONObject[]
 const validator = () => ContentValidator.withMath()
 const sequence = { kind: 'sequence', title: 'Energía solar', labels: ['Sol', 'Panel', 'Bombilla'], assets: ['sun', 'panel', 'bulb'], highlight: 2 }
 
@@ -53,7 +56,33 @@ describe('compose_visual · el mismo contrato para agentes y API', () => {
     expect(reply, JSON.stringify(reply)).toMatchObject({ ok: true, shown: true })
     expect(chatParts(seg.cut().text)).toMatchObject([{ kind: 'block', block: { playback: 'film', height: 300 } }])
   })
+  it.each(examples)('la receta $title funciona en chat y curso', async (args) => {
+    const seg = new Segment()
+    expect(await run(args, seg)).toMatchObject({ ok: true, shown: true })
+    expect(chatParts(seg.cut().text)).toHaveLength(1)
+    const reply = await run(args)
+    expect(reply).toMatchObject({ ok: true })
+    const saved = decodeBlock(encodeBlock(decodeBlock(reply.block)!))!
+    if (args.kind === 'film') {
+      expect(saved.type === 'drawing' && filmFromDrawing(saved)?.shots.length).toBe(Array.isArray(args.labels) && args.labels.length)
+    } else {
+      expect(saved.type).toBe('plot')
+      if (saved.type !== 'plot') return
+      const trial = trialFor(saved)
+      expect(trial).toBeDefined()
+      expect(trial?.world).toBe(args.world)
+    }
+  })
+  it('conserva la predicción en el chat y en cursos que se vuelven a abrir', async () => {
+    const args = { kind: 'prediction', title: 'Panel solar', world: 'solar' }
+    const seg = new Segment()
+    expect(await run(args, seg)).toMatchObject({ ok: true, shown: true })
+    expect(chatParts(seg.cut().text)).toMatchObject([{ kind: 'block', block: { type: 'plot', prediction: true, xMin: 0, xMax: 90 } }])
+    const r = await run(args)
+    expect(encodeBlock(decodeBlock(r.block)!)).toMatchObject({ prediction: true, curves: [{ expr: '100*cos(x*pi/180)' }] })
+  })
   it.each<JSONObject>([
+    { kind: 'prediction', title: 'Raíz', formula: 'sqrt(x)', xMin: 0, xMax: 9 },
     sequence,
     movie,
     { kind: 'comparison', title: 'Balance', labels: ['Norte', 'Sur'], values: [-4, 0], unit: 'kg', highlight: 1 },
@@ -65,6 +94,10 @@ describe('compose_visual · el mismo contrato para agentes y API', () => {
     expect(parseBlock(JSON.stringify(r.block))).toBeDefined()
   })
   it.each<JSONObject>([
+    { kind: 'custom', block: { type: 'plot', prediction: true, xMin: -2, xMax: 3, curves: [{ expr: '1/x' }] } },
+    { kind: 'prediction', title: 'Prueba', formula: '1/x', xMin: -1, xMax: 1 },
+    { kind: 'prediction', title: 'Prueba', world: 'solar', formula: 'x' },
+    { kind: 'prediction', title: 'Prueba', world: '__proto__' },
     { ...sequence, assets: ['sun', 'invalid', 'house'] },
     { ...sequence, highlight: 0 },
     { ...movie, actions: ['spin', 'script', 'fall'] },

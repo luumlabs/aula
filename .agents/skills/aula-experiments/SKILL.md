@@ -1,0 +1,16 @@
+---
+name: aula-experiments
+description: Design or test a draw-first prediction, reverse problem or reconstructable watercolor sequence for Aula chat, tutoring or course authoring. Use when an Aula activity should let a student predict an outcome or recall a process.
+---
+
+# Aula experiments
+
+Identify one relationship a student can test. Preserve their language and the assumptions in their materials. Choose an entry in [the tested requests](references/requests.json) and adapt it to the question.
+
+- For direct sunlight, a cone filling from its tip, square area or illumination from a point source, use a `prediction` world. Each world owns its units, formula and interval. Use a different representation if the source describes a different setup.
+- For a given smooth function use `prediction` with `formula`, `xMin` and `xMax` instead of a world. Use radians. Aula supplies both endpoints, compares the sketch locally and offers a reverse question on strictly monotone samples. Choose an interval with one trend for inverse practice. For a discontinuity or several curves use an ordinary plot.
+- For a process with meaningful order, use `film`. Pair each asset with a distinct short title and a single caption explaining the transition. Leave ordering cues like “first” and “3.” out of the titles. The player shuffles these for recall and can return to the first difference.
+
+With Aula tools, pass one request to `compose_visual`. Read the returned problems and correct the indicated fields. When `shown` is true, invite a prediction, then wait for the student's observation. Keep the answer out of the title and the surrounding prose. In course authoring, insert the returned `block` as a lesson block and use the course checker. A sketch stays local. Never claim to see or grade it without a student report.
+
+Without the tool, prepare a request for the author and describe the expected interaction. To validate a new example in the Aula repository, add the request to the reference array and run `npm run test:visuals`. This exercises the actual tool, course codec and playback engine. Validate the subject matter separately.

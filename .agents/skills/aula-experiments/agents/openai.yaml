@@ -1,0 +1,4 @@
+interface:
+  display_name: "Aula Experiments"
+  short_description: "Build tested prediction and recall activities in Aula"
+  default_prompt: "Use $aula-experiments to turn this idea into a hands-on Aula activity."

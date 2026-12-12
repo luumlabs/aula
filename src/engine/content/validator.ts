@@ -6,6 +6,7 @@ import {
   type Answer, type Block, type ContentIssue, type Deck, type Exercise, type ExerciseTemplate, type Flashcard, type IssueSeverity, type Pack, type PlotSpec,
   type Skill, type SourceRef
 } from '@shared/schema'
+import { trialFor } from '@engine/learn/intuition'
 import { compactJSON } from '@engine/base/json'
 import { findEmoji } from '@engine/base/emoji'
 import { MAX_TEMPLATE_BYTES, MathKitChecker, NoMathChecker, chemNumber, gradeChem, type MathChecking } from '@engine/grading'
@@ -264,6 +265,7 @@ export class ContentValidator {
 
   checkPlot(p: PlotSpec, path: string, params: ReadonlySet<string>): ContentIssue[] {
     const out: ContentIssue[] = []
+    if (p.prediction && (params.size || !trialFor(p))) out.push(issue('error', path + '.prediction', 'Para predecir, usa una función continua de x en un intervalo cerrado con xMin y xMax. Si no es posible, quita prediction para ver la gráfica normal.'))
     if (!p.curves.length && !p.parametric.length && !p.polar.length && !p.points.length && !p.lines.length && !p.regions.length) out.push(issue('error', path, 'La gráfica está vacía: añade curves, points, lines…'))
     if (p.xMin !== undefined && p.xMax !== undefined && p.xMin >= p.xMax) out.push(issue('error', path, 'xMin debe ser menor que xMax.'))
     if (p.yMin !== undefined && p.yMax !== undefined && p.yMin >= p.yMax) out.push(issue('error', path, 'yMin debe ser menor que yMax.'))

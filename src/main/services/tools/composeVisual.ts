@@ -3,6 +3,7 @@
 import { isJSONObject, type JSONObject, type JSONValue } from '@engine/base/json'
 import { decodeAIBlock } from '@engine/assistant/parser'
 import { isObjectName, OBJECT_NAMES } from '@engine/drawing/objects'
+import { sampleCurve, worldIds, WORLDS } from '@engine/learn/intuition'
 import { SHOT_ACTIONS } from '@shared/schema/drawing'
 import type { AgentTool } from '../ai/model'
 import { defineTool, ToolOut, type ToolContext } from './context'
@@ -10,7 +11,10 @@ import { defineTool, ToolOut, type ToolContext } from './context'
 const schema: JSONObject = {
   type: 'object', additionalProperties: false,
   properties: {
-    kind: { type: 'string', enum: ['sequence', 'film', 'comparison', 'trend', 'custom'] },
+    kind: { type: 'string', enum: ['sequence', 'film', 'comparison', 'trend', 'prediction', 'custom'] },
+    world: { type: 'string', enum: worldIds, description: 'Prediction preset. Or supply formula, xMin and xMax instead.' },
+    formula: { type: 'string', description: 'One smooth function of x, in radians.' },
+    xMin: { type: 'number' }, xMax: { type: 'number' },
     title: { type: 'string', description: 'One short, specific title in the student’s language.' },
     labels: { type: 'array', items: { type: 'string' }, description: 'In reading order. Keep each short.' },
     assets: { type: 'array', items: { type: 'string', enum: [...OBJECT_NAMES] }, description: 'Sequence or film. One object per label.' },
@@ -37,6 +41,18 @@ function compose(a: JSONObject): JSONObject {
   const n = labels.length, film = a.kind === 'film', sequence = a.kind === 'sequence' || film
   if (typeof a.title !== 'string' || !a.title.trim() || a.title.length > 100) throw new Error('Provide a title of 1–100 characters.')
   const title = a.title.trim()
+  if (a.kind === 'prediction') {
+    const id = worldIds.find((id) => id === a.world)
+    const world = id && WORLDS[id]
+    if ((world && [a.formula, a.xMin, a.xMax].some((v) => v !== undefined)) || (!world && a.world !== undefined)) {
+      throw new Error('Choose one world (solar, cone, garden or lamp) without other parameters, or omit world.')
+    }
+    const expr = world?.expr ?? a.formula, xMin = world?.lo ?? a.xMin, xMax = world?.hi ?? a.xMax
+    if (typeof expr !== 'string' || typeof xMin !== 'number' || typeof xMax !== 'number' || !sampleCurve(expr, xMin, xMax, false, id)) {
+      throw new Error('Use a smooth, varying formula in x on a finite closed interval, e.g. formula="sqrt(x)", xMin=0, xMax=9. For jumps or poles use graph_function instead.')
+    }
+    return { type: 'plot', prediction: true, ...(id ? { predictionWorld: id } : {}), title, xMin, xMax, curves: [{ expr }] }
+  }
   const limit = film ? 6 : sequence ? 4 : 16
   if (n < 2 || n > limit || labels.some((s) => !s || s.length > (sequence ? 14 : 36) || /[\r\n]/.test(s))) {
     throw new Error('Use 2–' + limit + ' nonempty labels, up to ' + (sequence ? 14 : 36) + ' characters each.')
@@ -66,7 +82,7 @@ function compose(a: JSONObject): JSONObject {
       } : {})
     }
   }
-  if (a.kind !== 'comparison' && a.kind !== 'trend') throw new Error('Choose sequence, film, comparison, trend or custom.')
+  if (a.kind !== 'comparison' && a.kind !== 'trend') throw new Error('Choose prediction, sequence, film, comparison, trend or custom.')
   const values = a.values
   if (!Array.isArray(values) || values.length !== n || !values.every((v) => typeof v === 'number' && Number.isFinite(v))) throw new Error('Provide exactly one finite number for each label.')
   if (new Set(labels).size !== n) throw new Error('Give each category or time step a distinct label.')
@@ -83,7 +99,7 @@ export type ShowVisual = (block: JSONObject) => void
 export function composeVisualTool(ctx: Pick<ToolContext, 'validator' | 'bind'>, show?: ShowVisual): AgentTool {
   const destination = show ? 'On success Aula inserts the visual here. Explain the takeaway without copying JSON.' : 'Use the returned block inside your lesson or exercise.'
   return defineTool(ctx, 'compose_visual',
-    'Make and check one offline visual. For sequence give title, labels and assets (e.g. ["Sun","Panel","Lamp"] and ["sun","panel","bulb"]). For a step-by-step animated explanation use kind=film: title, 2–6 short labels, matching assets and captions in order. E.g. labels=["Seed","Plant"], assets=["seed","leaf"], captions=["The seed absorbs water.","Leaves open to the light."]. No timing or code needed. For comparison (bars) or trend (equally spaced observations), give title, labels and values in the same unit. Never invent measurements. For custom give a native block. ' + destination,
+    'Make and check one offline visual. For a draw-first experiment use kind=prediction with title and world (solar: panel angle, cone: filling, garden: square area, lamp: distance), or title and formula,xMin,xMax. For sequence give title, labels and assets (e.g. ["Sun","Panel","Lamp"] and ["sun","panel","bulb"]). For a step-by-step animated explanation use kind=film: title, 2–6 short labels, matching assets and captions in order. E.g. labels=["Seed","Plant"], assets=["seed","leaf"], captions=["The seed absorbs water.","Leaves open to the light."]. No timing or code needed. For comparison (bars) or trend (equally spaced observations), give title, labels and values in the same unit. Never invent measurements. For custom give a native block. ' + destination,
     schema, (a) => {
       const block = compose(a.v)
       const json = JSON.stringify(block)

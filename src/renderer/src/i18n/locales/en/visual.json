@@ -4,6 +4,18 @@
   "zoomIn": "Zoom in",
   "zoomOut": "Zoom out",
   "zoomFit": "Fit to view",
+  "recall": {
+    "open": "Rebuild from memory",
+    "close": "Back to the video",
+    "title": "What came first?",
+    "hint": "Tap the scenes in the order they appeared in the video.",
+    "undo": "Undo",
+    "check": "Check order",
+    "retry": "Try again",
+    "first": "Your order first differs at scene {{n}}.",
+    "review": "View scene {{n}}",
+    "solved": "You recalled every scene in order."
+  },
   "film": { "watch": "Watch video", "replay": "Replay", "seek": "Video position" },
   "play": "Play",
   "pause": "Pause",
