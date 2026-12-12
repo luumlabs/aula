@@ -2,6 +2,8 @@
 
 <p align="right"><b>English</b> · <a href="FEATURES.es.md">Español</a></p>
 
+[Watch the 2:09 film by chapter](https://luumlabs.github.io/aula/) · [Watch the Mac, iPhone and iPad previews](https://luumlabs.github.io/aula/#mac)
+
 The full tour. For the short version and the download, see the [README](../README.md).
 
 You get short lessons, exercises that are checked as you answer them, flashcards and a mock exam shaped like the real
@@ -228,6 +230,33 @@ already have.
 | ChatGPT subscription (Plus or Pro) | *Connect with ChatGPT* in Aula | Uses the official Codex CLI. Aula can download it for you and checks its SHA-256. |
 | A model on your computer | Nothing. Aula checks how much RAM your computer has and suggests a model that fits | One click downloads the official `llama.cpp` server and a verified model (from about 1 GB to tens of GB, depending on your computer). After that it's free and works offline. Ollama and LM Studio are detected too, with built-in LM Studio control (load/unload models, context presets, custom port and model downloads). |
 | An API key | A key from Anthropic, OpenAI, Google Gemini, OpenRouter, DeepSeek, Mistral, Groq, xAI, Xiaomi MiMo, OpenCode Zen or any OpenAI-compatible service | You pay the provider directly. Aula shows what you've spent and can stop at a daily limit. Keys are encrypted with your system's keychain. |
+
+### Qwen4-35B-A3B
+
+Aula has supported [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) since
+[0.2.12](release-notes/0.2.12.md). Open **Settings → Your AI → Manage Aula local models** to see which
+downloads fit your computer. You only need one. Each includes the files for images.
+
+| GGUF | Total download | Choose it for |
+| --- | ---: | --- |
+| Q2_K | 28.5 GB | Smallest download |
+| Q4_K_M | 37.0 GB | Balance of size and precision |
+| Q6_K | 52.2 GB | Higher precision |
+| Q8_0 | 60.9 GB | Highest precision in this catalog |
+
+**Disk space and working memory are different.** These are download sizes in decimal GB. The engine and
+conversation context also need memory. Aula checks both resources and may recommend a lighter model.
+On an iPhone, iPad or Android device, the [host](DEVICES.md) runs the model.
+
+- **Built-in engine.** Choose **Download and use**. Aula installs `llama.cpp` and checks each file against
+  the SHA-256 in the [catalog](../src/main/services/local-ai/catalog.ts). Keep the connection open during setup.
+- **Ollama.** Aula requires version 0.40.21 or later for Qwen4. Use the Q4_K_M entry to download through Ollama.
+- **LM Studio.** Load the model in LM Studio and select it under **Settings → Your AI**. Check the context of the loaded instance.
+
+To test offline study, turn off web search, open a local PDF and ask for two practice questions.
+Check the answers against the page. [See the local AI settings in the video](https://luumlabs.github.io/aula/#local).
+
+### Other AI options
 
 **LM Studio on a small GPU.** Open *Settings → Your AI → LM Studio → Manage models & port*. Turn on *Smaller requests* to give Aula a working window of at most 8,192 tokens, or *One request at a time* to share the GPU between courses and chats. You can enable either independently. For a model that already fits, Aula reads the context of its loaded instance. The *Low memory* load preset also reduces the model’s memory allocation when you load it again.
 When creating a course with a small working window, Aula keeps the full assignment, source list and tool instructions available to the AI in short pages. Planning and writing can work at 4,096 tokens. Extending a course or enabling several research tools together can require 8,192 or more. If the tools for a task cannot fit alongside a reply, Aula asks you to increase the loaded context before sending the request.

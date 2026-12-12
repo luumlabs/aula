@@ -4,45 +4,94 @@
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/icon-176.png">
-    <img src="docs/media/landing/arch.gif" width="88" height="88" alt="El arco de Aula pintado en acuarela, con un sol dorado al amanecer">
+    <img src="docs/media/landing/arch.gif" width="72" height="72" alt="El arco de Aula pintado en acuarela, con un sol dorado al amanecer">
   </picture>
 </p>
 
-<h1 align="center">Aula · Una tutora de IA que dibuja contigo</h1>
+<h1 align="center">Aula · Tu tutora de IA de código abierto</h1>
 
 <p align="center">
-  Convierte tus apuntes en un curso. Sigue una explicación en acuarela, dibuja tu predicción y practica lo que te costó.
-  <br>
-  Gratis y de código abierto para Windows, macOS y Linux. Estudia sin conexión con un modelo local o conecta tu IA.
+  Convierte tus apuntes en un curso, descubre qué estudiar hoy y practica con un simulacro contrarreloj.<br>
+  Gratis para Windows, macOS y Linux. Sin cuenta de Aula.
+</p>
+
+<p align="center">
+  <strong>Ahora compatible con <a href="#qwen4-35b-a3b">Qwen4-35B-A3B</a></strong> para estudiar sin conexión en equipos con suficiente memoria.
 </p>
 
 <p align="center">
   <a href="https://github.com/luumlabs/aula/releases/latest"><b>Descargar Aula</b></a>
-  &nbsp;·&nbsp; <a href="#aula-en-acción">Ver el recorrido de 55 segundos</a>
-  &nbsp;·&nbsp; <a href="docs/FEATURES.es.md">Ver todas las funciones</a>
+  &nbsp;·&nbsp; <a href="#para-empezar">Instalación</a>
+  &nbsp;·&nbsp; <a href="https://luumlabs.github.io/aula/es.html">Ver el vídeo (2:09)</a>
+  &nbsp;·&nbsp; <a href="docs/FEATURES.es.md">Funciones</a>
+  &nbsp;·&nbsp; <a href="#privacidad">Privacidad</a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/luumlabs/aula/releases/latest"><img src="https://img.shields.io/github/v/release/luumlabs/aula?style=flat-square&label=descargar&color=B8502D" alt="Última versión"></a>
-  <a href="LICENSE.md"><img src="https://img.shields.io/badge/c%C3%B3digo%20abierto-AGPL--3.0-1d1d1f?style=flat-square" alt="Código abierto con licencia AGPL-3.0"></a>
-</p>
+[![Ver Cuarenta minutos con Aula. El examen de trigonometría es el viernes. ¿Qué puedes hacer en cuarenta minutos?](docs/media/landing/tour-es.jpg)](https://luumlabs.github.io/aula/es.html)
 
-<p align="center"><em>«Explícame con un vídeo animado cómo funciona un panel solar».</em></p>
+**Ir al capítulo** [Crear un curso](https://luumlabs.github.io/aula/es.html#course) ·
+[Práctica y repaso](https://luumlabs.github.io/aula/es.html#review) ·
+[Chat y vídeos](https://luumlabs.github.io/aula/es.html#chat) ·
+[IA local](https://luumlabs.github.io/aula/es.html#local)
+
+**En 27 segundos** [Mac](https://luumlabs.github.io/aula/es.html#mac) ·
+[iPhone](https://luumlabs.github.io/aula/es.html#iphone) · [iPad](https://luumlabs.github.io/aula/es.html#ipad)
+
+<sub>Vídeo en inglés con subtítulos en español. Grabado en Aula con cursos de ejemplo y respuestas de IA simuladas.
+Algunos pasos se han acelerado. <a href="https://github.com/luumlabs/aula/releases/download/v0.3.2/Aula-Forty-Minutes-EN.mp4">Descargar en 1080p</a> ·
+<a href="https://luumlabs.github.io/aula/tour-es.vtt">Subtítulos en español</a></sub>
+
+## Qwen4-35B-A3B
+
+Puedes usar [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) en tu propio ordenador con el motor
+`llama.cpp` que instala Aula. Tras la descarga podrás crear lecciones y hacer preguntas sin conexión y sin clave de API.
+
+1. Abre **Ajustes → Tu IA → Gestionar modelos locales de Aula**.
+2. Busca **Qwen4-35B-A3B** y pulsa **Descargar y usar**. Aula comprueba los archivos antes de cargar el modelo.
+3. Pruébalo en el chat con algo como *«Hazme un test sobre la circunferencia unidad. Si me equivoco de signo, dame una pista»*.
+
+**¿Por qué no me aparece?** Aula comprueba la memoria disponible y el espacio en disco. La descarga más pequeña ocupa unos 28,5 GB.
+Si Qwen4 necesita más memoria de la que puede usar tu equipo, Aula te recomienda un modelo más ligero que quepa.
+[Compara las cuatro descargas y consulta cómo usar Ollama o LM Studio](docs/FEATURES.es.md#qwen4-35b-a3b).
+
+Si ya usas ChatGPT, Claude u otro proveedor, puedes [elegir tu IA](#elige-una-ia). También puedes estudiar los cursos de ejemplo sin configurar ningún modelo.
+
+## ¿Qué estudio hoy?
+
+| Si tienes… | Prueba esto |
+| --- | --- |
+| Una duda puntual | Pide una gráfica, un test o tarjetas en el chat. Practica ahí y guarda solo lo que te interese. |
+| Una fecha de examen | Pulsa **Preparar este examen** en el calendario. Añade diapositivas, PDF, fotos de la pizarra o grabaciones. Aula crea lecciones y ejercicios con ese material. |
+| Un rato entre clases | En **Hoy** tienes un plan para todos tus cursos. Puntúa una tarjeta para que FSRS programe el próximo repaso. |
+| Una respuesta incorrecta | Pide una pista al tutor. El cuaderno de errores vuelve a plantearte el problema al cabo de 1, 3, 7, 16 y 35 días. |
+| Tiempo para un simulacro | Haz el examen contrarreloj. Abre el informe por temas y practica lo que fallaste. |
+
+**Moodle y Canvas.** Inicia sesión desde el navegador de Aula. En **Nuevo curso**, activa **Buscar mis materiales**
+para importar los archivos de clase. Puedes programar una consulta de tareas nuevas. Tú decides cuándo entregarlas.
+
+**Móvil y tableta.** Conecta tu [iPhone, iPad o Android](docs/DEVICES.md) al ordenador o [servidor](docs/SERVER.md)
+que aloja tus cursos.
+
+## Aula en acción
+
+Aquí puedes ver la demostración de 55 segundos en español, sin sonido.
+
+https://github.com/user-attachments/assets/c3a28f64-7293-4616-9f38-4d10d4239116
+
+<sub><a href="https://github.com/luumlabs/aula/raw/main/docs/media/demo/aula-es.mp4">Descargar esta demo (~3 MB)</a>
+· <a href="https://github.com/luumlabs/aula/releases">Historial de versiones</a></sub>
+
+### De una pregunta a un vídeo en acuarela
+
+*«Enséñame cómo funciona un panel solar»*. En el chat o en una lección puedes pausar el vídeo, volver a un paso
+o pulsar **Ver todo** para ver el diagrama completo. El modelo describe los pasos y Aula los dibuja en tu dispositivo.
 
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/solar-es.jpg">
     <img src="docs/media/landing/solar-es.gif" width="660" alt="El sol, un panel solar y una bombilla aparecen en tres pasos. Cada escena explica cómo se transfiere la energía.">
   </picture>
-  <br>
-  <sub>Reproductor de Aula grabado con la IA simulada de las pruebas.</sub>
 </p>
-
-El motor 2D de Aula pinta vídeos cortos en stop motion dentro del chat y de las lecciones. Puedes pausar en
-un fotograma, retroceder o pulsar **Ver todo** para estudiar el esquema completo. El modelo propone los objetos
-y los textos. Aula dibuja las escenas en tu dispositivo.
-
-## Practica con los dibujos
 
 ### Reconstruye la explicación de memoria
 
@@ -74,28 +123,10 @@ Prueba también la inclinación de un panel, el área de un jardín, la iluminac
 En gráficas compatibles puedes **Dibujar de memoria**. Para crear actividades, consulta la
 [guía del motor visual](docs/VISUALS.md) y los [ejemplos para modelos](.agents/skills/aula-experiments/references/requests.json).
 
-## Aula en acción
+<details>
+<summary><b>Más capturas del tutor, los apuntes y el simulacro</b></summary>
 
-https://github.com/user-attachments/assets/c3a28f64-7293-4616-9f38-4d10d4239116
-
-<sub>Recorrido sin sonido con la IA simulada y un curso de ejemplo en inglés.
-<a href="https://github.com/luumlabs/aula/raw/main/docs/media/demo/aula-es.mp4">Descargar el MP4 (~3 MB)</a>
-· <a href="https://github.com/luumlabs/aula/releases">Versiones y novedades</a></sub>
-
-## Cómo estudiar con Aula
-
-### De una consulta rápida a un curso
-
-Pide un cuestionario, tarjetas o una gráfica en el chat. Practica ahí y decide después qué guardar. Para
-crear un curso, añade un PDF, diapositivas, un examen anterior o materiales de Moodle o Canvas. Aula organiza
-el temario, escribe las lecciones y verifica las respuestas. **Hoy** reúne el trabajo pendiente de tus cursos.
-Sin cuenta de Aula ni rastreo.
-
-<p align="center">
-  <img src="docs/media/screenshots/home-light-es.png" width="950" alt="El plan de estudio de hoy, el próximo examen y el calendario de Aula">
-</p>
-
-### Una alternativa a NotebookLM para estudiar con tus fuentes
+### Pregunta por una página de tus apuntes
 
 Pregunta por qué un coseno es negativo. La tutora puede buscar la página de tus apuntes, mostrar el valor
 exacto **−√3/2** y marcar el ángulo en la curva. Abre la cita para comprobarlo o pide una pista.
@@ -104,15 +135,14 @@ exacto **−√3/2** y marcar el ángulo en la curva. Abre la cita para comproba
 
 <sub>Respuesta de ejemplo de la IA simulada de las pruebas. Tu modelo redacta la suya.</sub>
 
-### Una alternativa a Anki con tarjetas y repetición espaciada
+### Repetición espaciada con FSRS
 
 Convierte los apuntes de clase en tarjetas de repaso. FSRS programa cada repaso según cuánto te cueste
 recordar la respuesta. Si una tarjeta se te resiste, vuelve a la lección, mira un ejemplo o practica con un ejercicio.
 
 ### Apuntes
 
-Aula convierte un curso en apuntes para imprimir: una guía de estudio, un resumen o una chuleta con las fórmulas y los
-errores que no debes cometer, en PDF o Word. Tus PDF se abren en un lector donde puedes subrayar y preguntar por una
+Imprime una guía de estudio, un resumen o una hoja con fórmulas y errores frecuentes. Puedes exportar a PDF o Word. Tus PDF se abren en un lector donde puedes subrayar y preguntar por una
 página.
 
 ![El principio de una chuleta que Aula preparó para un examen de trigonometría: fórmulas a la izquierda y, a la derecha, errores típicos, cada uno con la respuesta mal, la buena y el porqué](docs/media/landing/notes-es.jpg)
@@ -124,30 +154,7 @@ por temas y un botón para practicar lo que fallaste. También puedes imprimir u
 
 ![El simulacro de Aula para un examen de trigonometría: 15 preguntas, 75 minutos y 100 puntos, secciones con los puntos del examen real y el botón para empezar](docs/media/landing/exam-es.jpg)
 
-## Cómo traer materiales de Moodle o Canvas
-
-Inicia sesión en tu plataforma educativa desde el navegador de Aula. En **Nuevo curso**, activa **Buscar mis
-materiales** para esa plataforma. Aula busca el temario, las diapositivas y los enunciados de tu curso y añade lo
-que encuentra a tus materiales de estudio. Tú sigues haciendo las entregas.
-
-## Por qué Aula
-
-- **Cualquier asignatura, tu temario.** Cálculo, química orgánica, anatomía, un idioma, el examen de conducir. Con tus
-  materiales de clase, el curso sigue tu temario. Sin ellos, basta con algo como *Estadística para Psicología, final en
-  mayo*.
-- **Trae algo más que libros.** Añade documentos de Word, presentaciones, fotos de la pizarra o grabaciones de clase.
-  Aula también puede leer materiales de Blackboard, Google Classroom y Brightspace.
-- **Tu IA, o una gratis que funciona sin conexión.** La suscripción a Claude o ChatGPT que ya pagas, una clave de API o
-  un modelo local (llama.cpp, Ollama, LM Studio) en tu propio ordenador.
-- **Se acuerda por ti.** Tarjetas con repetición espaciada (FSRS), un cuaderno que te devuelve tus errores a los 1, 3,
-  7, 16 y 35 días, y un plan para hoy que empieza por lo que más te sube la nota.
-- **Donde estudies.** Windows, macOS y Linux. Si Aula está en un Mac o en un [servidor en casa](docs/SERVER.md),
-  también puedes abrirla desde tu [iPhone, tu iPad o tu Android](docs/DEVICES.md).
-
-Cada pantalla, herramienta y atajo: [docs/FEATURES.es.md](docs/FEATURES.es.md).
-
-<sub>Aula es joven y se hace en abierto. Si te parece útil, darle una estrella al repositorio (el botón Star, arriba del
-todo) ayuda a que otros estudiantes la encuentren.</sub>
+</details>
 
 ## Para empezar
 
@@ -197,12 +204,6 @@ IA puedes seguir estudiando los cursos de ejemplo y los que ya tengas.
 - **Una clave de API** de Anthropic, OpenAI, Google Gemini, OpenRouter, DeepSeek y más, o de cualquier servicio
   compatible con OpenAI. Pagas al proveedor, con un límite diario si quieres.
 
-**Usa Qwen4-35B-A3B en tu ordenador.** En *Ajustes → Tu IA*, elige el modelo recomendado para que Aula instale el
-motor y descargue los archivos. Aula comprueba la memoria y el espacio libre en disco. Si tu equipo tiene menos memoria,
-te ofrece un modelo más pequeño. En equipos con más memoria puedes elegir entre cuatro tamaños GGUF de Qwen4, desde
-Q2_K (unos 28,5 GB) hasta Q8_0 (unos 60,9 GB), incluidos los archivos que permiten leer imágenes. También puedes usar
-Ollama o LM Studio si ya los tienes instalados. [Ficha de Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B).
-
 OpenCode también funciona, si está instalado y con la sesión iniciada. Más detalle:
 [docs/FEATURES.es.md](docs/FEATURES.es.md#tu-ia-en-detalle).
 
@@ -219,8 +220,8 @@ OpenCode también funciona, si está instalado y con la sesión iniciada. Más d
 
 - Tus cursos, tu progreso, el calendario, los chats, los documentos, las notas y la memoria son archivos en tu
   ordenador. Sin cuenta, sin anuncios, sin analíticas.
-- A la IA que elegiste solo va lo que necesita cada tarea, y con un modelo local no va nada. Las claves se cifran con el
-  llavero del sistema.
+- Los modelos locales procesan las consultas en tu ordenador. Los proveedores en la nube reciben lo necesario para cada tarea.
+  Algunas funciones, como la búsqueda web, contactan con servicios externos.
 - La política completa: [docs/PRIVACY.md](docs/PRIVACY.md#español).
 
 <details>

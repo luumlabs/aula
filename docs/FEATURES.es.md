@@ -2,6 +2,8 @@
 
 <p align="right"><a href="FEATURES.md">English</a> · <b>Español</b></p>
 
+[Ver el recorrido de 2:09 por capítulos](https://luumlabs.github.io/aula/es.html) · [Probar las demos de Mac, iPhone y iPad](https://luumlabs.github.io/aula/es.html#mac)
+
 El recorrido completo. Para la versión corta y la descarga, mira el [README](../README.es.md).
 
 Te da lecciones cortas, ejercicios que se corrigen al responder, tarjetas de memoria y un simulacro con la misma
@@ -230,6 +232,33 @@ ya tengas.
 | Suscripción a ChatGPT (Plus o Pro) | *Conectar con ChatGPT* en Aula | Usa Codex, la herramienta oficial de OpenAI. Aula puede descargarlo por ti y comprueba su SHA-256. |
 | Un modelo en tu ordenador | Nada. Aula mira cuánta RAM tiene tu ordenador y te sugiere un modelo que quepa | Un clic descarga el servidor oficial de `llama.cpp` y un modelo verificado (desde 1 GB hasta decenas de GB, según tu ordenador). Después es gratis y funciona sin conexión. También detecta Ollama y LM Studio, con panel integrado para controlar LM Studio (cargar/descargar modelos, perfiles de contexto, puerto personalizado y descarga de modelos). |
 | Una clave de API | Una clave de Anthropic, OpenAI, Google Gemini, OpenRouter, DeepSeek, Mistral, Groq, xAI, Xiaomi MiMo, OpenCode Zen o cualquier servicio compatible con OpenAI | Pagas directamente al proveedor. Aula te enseña lo que llevas gastado y puede pararse en un límite diario. Las claves se cifran con el llavero del sistema. |
+
+### Qwen4-35B-A3B
+
+Aula admite [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) desde la
+[versión 0.2.12](release-notes/0.2.12.md). En **Ajustes → Tu IA → Gestionar modelos locales de Aula** verás
+las descargas que caben en tu equipo. Elige una. Todas incluyen los archivos para procesar imágenes.
+
+| GGUF | Descarga total | Cuándo elegirla |
+| --- | ---: | --- |
+| Q2_K | 28,5 GB | Para descargar menos datos |
+| Q4_K_M | 37,0 GB | Para equilibrar tamaño y precisión |
+| Q6_K | 52,2 GB | Para obtener más precisión |
+| Q8_0 | 60,9 GB | Para usar la máxima precisión del catálogo |
+
+**El espacio en disco y la memoria de trabajo son distintos.** La tabla muestra las descargas en GB decimales.
+El motor y el contexto de la conversación también consumen memoria. Aula comprueba ambos recursos y puede recomendar
+un modelo más pequeño. En iPhone, iPad y Android, el modelo se ejecuta en el [equipo anfitrión](DEVICES.md).
+
+- **Motor integrado.** Pulsa **Descargar y usar**. Aula instala `llama.cpp` y verifica cada archivo con el SHA-256
+  del [catálogo](../src/main/services/local-ai/catalog.ts). Mantén la conexión durante la instalación.
+- **Ollama.** Para Qwen4, Aula requiere la versión 0.40.21 o posterior. En la fila Q4_K_M puedes elegir **Descargar y usar con Ollama**.
+- **LM Studio.** Carga el modelo en LM Studio y selecciónalo en **Ajustes → Tu IA**. Comprueba el contexto de la instancia cargada.
+
+Para probarlo sin conexión, desactiva la búsqueda web, abre un PDF local y pide dos preguntas de práctica.
+Contrasta las respuestas con la página. [Ver los ajustes de IA local en el vídeo](https://luumlabs.github.io/aula/es.html#local).
+
+### Otras opciones de IA
 
 **LM Studio con una GPU modesta.** Abre *Ajustes → Tu IA → LM Studio → Gestionar modelos y puerto*. Activa *Peticiones más pequeñas* para que Aula use una ventana de trabajo de hasta 8.192 tokens, o *Una petición a la vez* para que los cursos y los chats se repartan la GPU. Puedes activar cada ajuste por separado. Si ya tienes un modelo cargado, Aula lee el contexto de la instancia. Al volver a cargarlo, el perfil *Poca memoria* también reduce la memoria que reserva el modelo.
 Al crear un curso con una ventana pequeña, la IA puede consultar el encargo completo, la lista de fuentes y las instrucciones de las herramientas en páginas cortas. Planificar y redactar puede funcionar con 4.096 tokens. Ampliar un curso o habilitar varias herramientas de investigación a la vez puede requerir 8.192 o más. Si el contexto no da para las herramientas de una tarea y su respuesta, Aula te pide que lo aumentes antes de enviar la petición.

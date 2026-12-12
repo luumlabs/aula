@@ -1,0 +1,48 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { ROOT } from '../release-common.mjs'
+
+test('Both READMEs lead to the matching films, chapters and model guide', (t) => {
+  const stage = mkdtempSync(join(tmpdir(), 'aula-pages-'))
+  t.after(() => rmSync(stage, { recursive: true, force: true }))
+  mkdirSync(join(stage, 'clips'))
+  const ids = ['tour', ...['mac', 'ipad', 'iphone'].flatMap(device => [device + '-en', device + '-es'])]
+  for (const id of ids) {
+    for (const ext of ['jpg', 'mp4']) writeFileSync(join(stage, 'clips', id + '.' + ext), '')
+  }
+  execFileSync(process.execPath, ['scripts/dev/tour-pages.mjs', stage], { cwd: ROOT })
+  const timings = []
+  for (const es of [false, true]) {
+    const suffix = es ? '.es' : ''
+    const lang = es ? 'es' : 'en'
+    const slug = es ? 'es.html' : ''
+    const md = readFileSync(join(ROOT, 'README' + suffix + '.md'), 'utf8')
+    const guide = readFileSync(join(ROOT, 'docs/FEATURES' + suffix + '.md'), 'utf8')
+    const html = readFileSync(join(stage, slug || 'index.html'), 'utf8')
+    const page = 'https://luumlabs.github.io/aula/' + slug
+    const image = 'docs/media/landing/tour-' + lang + '.jpg'
+    assert.ok(md.includes('](' + image + ')](' + page + ')'))
+    assert.ok(readFileSync(join(ROOT, image)).length < 500_000)
+    assert.ok(md.includes('docs/FEATURES' + suffix + '.md#qwen4-35b-a3b'))
+    assert.match(guide, /^### Qwen4-35B-A3B$/m)
+    assert.ok(html.includes('README' + suffix + '.md#qwen4-35b-a3b'))
+    assert.match(md, /^## Qwen4-35B-A3B$/m)
+    for (const id of ['mac', 'ipad', 'iphone']) {
+      assert.ok(html.includes('clips/' + id + '-' + lang + '.mp4'))
+      assert.ok(md.includes(page + '#' + id))
+    }
+    for (const id of ['course', 'review', 'chat', 'local']) {
+      assert.ok(md.includes(page + '#' + id))
+      assert.ok(html.includes('href="#' + id + '" data-time='))
+    }
+    const captions = readFileSync(join(stage, 'tour-' + lang + '.vtt'), 'utf8')
+    const times = captions.match(/^\d\d:\d\d:\d\d\.\d{3} --> \d\d:\d\d:\d\d\.\d{3}/gm)
+    assert.ok(times?.length)
+    timings.push(times)
+  }
+  assert.deepEqual(timings[0], timings[1])
+})

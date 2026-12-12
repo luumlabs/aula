@@ -1,11 +1,12 @@
 # Portada de Aula en GitHub
 
-Los README abren con el arco en acuarela y tres actividades de la app. Cada GIF tiene una alternativa fija
+Los README abren con el arco en acuarela y el recorrido en vídeo. Después muestran tres actividades de la app. Cada GIF tiene una alternativa fija
 para movimiento reducido. Las tomas usan perfiles temporales sin credenciales, el curso de trigonometría de
 ejemplo y la IA simulada de las pruebas. El contenido del curso está en inglés en ambos idiomas.
 
 | Archivo | Qué muestra |
 | --- | --- |
+| `tour-*.jpg` | Portadas en inglés y español de la sesión de estudio de cuarenta minutos. |
 | `arch.gif` | Poses de la lámina de la marca que usa el chat. |
 | `solar-*.gif` | Todas las escenas del reproductor a 8 fps. La duración depende del texto del idioma. |
 | `recall-*.gif` | Un intento con dos pasos intercambiados y el regreso a la escena del panel. |
@@ -13,7 +14,31 @@ ejemplo y la IA simulada de las pruebas. El contenido del curso está en inglés
 | `../demo/aula-*.mp4` | Vídeos H.264 de 1280 × 720, sin audio, con las actividades y el curso. |
 | `../social-preview.png` | Portada de 1280 × 640 para compartir el enlace del repositorio. |
 
-## Regenerar en macOS
+## Recorrido con capítulos
+
+[GitHub Pages](https://luumlabs.github.io/aula/) sirve el recorrido narrado y los seis cortes de 27 segundos
+para Mac, iPhone y iPad. La rama `gh-pages` conserva las copias para reproducción y las portadas en `clips/`.
+Las dos demos cortas incrustadas en los README siguen en `docs/media/demo/`. El MP4 de 1080p y el SRT en inglés
+se descargan desde la [versión 0.3.2](https://github.com/luumlabs/aula/releases/tag/v0.3.2).
+
+Para actualizar los textos, los capítulos o los subtítulos sin volver a codificar los vídeos, ejecuta desde la
+raíz del repositorio con las dependencias instaladas:
+
+```bash
+git fetch origin gh-pages
+dest=$(mktemp -d)
+git archive origin/gh-pages clips | tar -xf - -C "$dest"
+node scripts/dev/tour-pages.mjs "$dest"
+node --test scripts/release-tests/tour.test.mjs
+python3 -m http.server 8080 --bind 127.0.0.1 --directory "$dest"
+```
+
+Prueba `/index.html#chat`, `/es.html#iphone`, el selector de idioma y los subtítulos en los dos tamaños de pantalla.
+Para publicar, actualiza la raíz de `gh-pages` con el contenido de esa carpeta, incluido `.nojekyll`.
+Si cambia el montaje, sincroniza los segundos de `chapters` y las dos pistas WebVTT de `docs/media/tour/`.
+La narración ya lleva texto en inglés en la imagen, por lo que las pistas opcionales se colocan arriba.
+
+## Regenerar los GIF y las demos sin sonido en macOS
 
 Desde la raíz del repositorio, con las dependencias instaladas y las herramientas de Xcode disponibles,
 usa una carpeta temporal nueva. Para rehacer solo la portada social basta con
@@ -38,7 +63,7 @@ El montaje genera listas JSON de fotogramas en la carpeta temporal. Cada entrada
 `file` y su duración en octavos de segundo en `ticks`. El codificador conserva las pausas para leer los rótulos.
 El icono fijo se actualiza junto a los de la app con `scripts/dev/icon/build-icons.mjs`.
 
-## Publicar
+## Publicar las demos sin sonido
 
 1. Revisa los recortes, los dos idiomas y el final de los dos MP4. Conserva la descarga de cada vídeo en Git.
 2. Adjunta cada MP4 en el editor de GitHub del repositorio. Copia la URL que genera para cada archivo en su

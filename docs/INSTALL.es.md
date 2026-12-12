@@ -27,6 +27,9 @@ La primera vez que abres Aula te pregunta tu nombre, te ayuda a [elegir una IA](
 quieres, conecta tu plataforma de estudio. Tu biblioteca empieza con dos cursos de ejemplo para que lo pruebes todo
 antes de crear los tuyos.
 
+Para usar **Qwen4-35B-A3B** sin conexión, abre *Ajustes → Tu IA → Gestionar modelos locales de Aula*.
+[Consulta el tamaño de las cuatro descargas y qué hacer si no aparece el modelo](FEATURES.es.md#qwen4-35b-a3b).
+
 ## Actualizaciones
 
 Aula busca una versión nueva al arrancar y cada seis horas. La descarga en segundo plano, comprueba su firma y la

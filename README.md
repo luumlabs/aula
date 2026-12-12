@@ -4,45 +4,94 @@
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/icon-176.png">
-    <img src="docs/media/landing/arch.gif" width="88" height="88" alt="Aula’s hand-painted coral arch framing a golden sunrise">
+    <img src="docs/media/landing/arch.gif" width="72" height="72" alt="Aula’s hand-painted coral arch framing a golden sunrise">
   </picture>
 </p>
 
-<h1 align="center">Aula · An AI tutor that draws with you</h1>
+<h1 align="center">Aula · An open-source AI tutor</h1>
 
 <p align="center">
-  Turn your notes into a course. Watch a watercolor explanation, draw your prediction and practice what you missed.
-  <br>
-  Free and open source for Windows, macOS and Linux. Study offline with a local model or connect your own AI.
+  Turn your notes into a course, see what to study today and practice with a timed mock exam.<br>
+  Free on Windows, macOS and Linux. No Aula account required.
+</p>
+
+<p align="center">
+  <strong>Now compatible with <a href="#qwen4-35b-a3b">Qwen4-35B-A3B</a></strong> for offline study on supported computers.
 </p>
 
 <p align="center">
   <a href="https://github.com/luumlabs/aula/releases/latest"><b>Download Aula</b></a>
-  &nbsp;·&nbsp; <a href="#aula-in-action">Watch the 54-second tour</a>
-  &nbsp;·&nbsp; <a href="docs/FEATURES.md">Explore all features</a>
+  &nbsp;·&nbsp; <a href="#quick-start">Install</a>
+  &nbsp;·&nbsp; <a href="https://luumlabs.github.io/aula/">Watch the tour (2:09)</a>
+  &nbsp;·&nbsp; <a href="docs/FEATURES.md">All features</a>
+  &nbsp;·&nbsp; <a href="#privacy">Privacy</a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/luumlabs/aula/releases/latest"><img src="https://img.shields.io/github/v/release/luumlabs/aula?style=flat-square&label=download&color=B8502D" alt="Latest release"></a>
-  <a href="LICENSE.md"><img src="https://img.shields.io/badge/open%20source-AGPL--3.0-1d1d1f?style=flat-square" alt="Open source under AGPL-3.0"></a>
-</p>
+[![Watch Forty Minutes with Aula. A trigonometry exam is on Friday. What can you get done in forty minutes?](docs/media/landing/tour-en.jpg)](https://luumlabs.github.io/aula/)
 
-<p align="center"><em>“Show me how a solar panel works in an animated video.”</em></p>
+**Jump to** [Course builder](https://luumlabs.github.io/aula/#course) ·
+[Practice and review](https://luumlabs.github.io/aula/#review) ·
+[Chat and films](https://luumlabs.github.io/aula/#chat) ·
+[Local AI](https://luumlabs.github.io/aula/#local)
+
+**27-second previews** [Mac](https://luumlabs.github.io/aula/#mac) ·
+[iPhone](https://luumlabs.github.io/aula/#iphone) · [iPad](https://luumlabs.github.io/aula/#ipad)
+
+<sub>Recorded in Aula with sample courses and simulated AI responses. Some steps are sped up.
+<a href="https://github.com/luumlabs/aula/releases/download/v0.3.2/Aula-Forty-Minutes-EN.mp4">Download in 1080p</a> ·
+<a href="https://github.com/luumlabs/aula/releases/download/v0.3.2/Aula-Forty-Minutes-EN.srt">English captions</a></sub>
+
+## Qwen4-35B-A3B
+
+Run [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) on your own computer with Aula’s built-in
+`llama.cpp` setup. After the download, you can create lessons and ask questions offline without an API key.
+
+1. Open **Settings → Your AI → Manage Aula local models**.
+2. Look for **Qwen4-35B-A3B** and choose **Download and use**. Aula checks the files before loading the model.
+3. Try asking in chat, *“Quiz me on the unit circle. Give me a hint if I miss a sign.”*
+
+**Why don’t I see it?** Aula checks available memory and disk space. The smallest download is about 28.5 GB.
+If Qwen4 needs more memory than your computer can spare, Aula suggests a smaller model when one fits.
+[Compare the four downloads and see how to use Ollama or LM Studio](docs/FEATURES.md#qwen4-35b-a3b).
+
+Already use ChatGPT, Claude or another provider? [Pick an AI](#pick-an-ai). You can also study the example courses without a model.
+
+## What should I study tonight?
+
+| When you have… | Try this |
+| --- | --- |
+| A single question | Ask for a graph, quiz or flashcards in chat. Practice there and save only what you want to keep. |
+| An exam date | Choose **Prepare for this exam** in Calendar. Add slides, PDFs, a photo of the board or a recording. Aula builds lessons and practice around the material. |
+| A few minutes between classes | Open **Today** for a plan across your courses. Rate a flashcard to schedule the next review with FSRS. |
+| A wrong answer | Ask the tutor for a hint. The mistakes notebook brings the problem back after 1, 3, 7, 16 and 35 days. |
+| Time for a full run | Take a timed mock exam. Open the topic report and practice what you missed. |
+
+**Moodle and Canvas.** Sign in through Aula’s browser. In **New course**, enable **Find my materials**
+to bring in course files. Schedule an inbox check for new assignments. You submit the work yourself.
+
+**Phone and tablet.** Connect your [iPhone, iPad or Android device](docs/DEVICES.md) to the computer or
+[server](docs/SERVER.md) that hosts your courses.
+
+## Aula in action
+
+Watch the silent 54-second demo right here.
+
+https://github.com/user-attachments/assets/cc938ed3-227a-4114-b482-ef9cf7374c44
+
+<sub><a href="https://github.com/luumlabs/aula/raw/main/docs/media/demo/aula-en.mp4">Download this demo (~3 MB)</a>
+· <a href="https://github.com/luumlabs/aula/releases">Release history</a></sub>
+
+### From a question to a watercolor film
+
+*“Show me how a solar panel works.”* In chat or in a lesson, pause the film, scrub back to a step or
+choose **Show all** to see the whole diagram. The model describes the steps. Aula paints them on your device.
 
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/solar-en.jpg">
     <img src="docs/media/landing/solar-en.gif" width="660" alt="A sun, a solar panel and a lamp appear in three steps. The caption explains each transfer of energy.">
   </picture>
-  <br>
-  <sub>Recorded in Aula using the simulated AI from its tests.</sub>
 </p>
-
-Aula’s 2D engine paints short stop-motion videos right in chat and in course lessons. Pause on a frame, scrub
-backwards or choose **Show all** to study the complete diagram. A model supplies the objects and captions.
-Aula draws the scenes on your device.
-
-## Practice with the drawings
 
 ### Rebuild the explanation from memory
 
@@ -73,27 +122,10 @@ Try panel tilt, garden area, light intensity or your own function. On compatible
 lets you reconstruct the curve. For authors, the [visual guide](docs/VISUALS.md) and
 [example requests](.agents/skills/aula-experiments/references/requests.json) show how to build these activities.
 
-## Aula in action
+<details>
+<summary><b>See the tutor, printable notes and mock exam</b></summary>
 
-https://github.com/user-attachments/assets/cc938ed3-227a-4114-b482-ef9cf7374c44
-
-<sub>Silent tour of the app with simulated AI and a sample course.
-<a href="https://github.com/luumlabs/aula/raw/main/docs/media/demo/aula-en.mp4">Download the MP4 (~3 MB)</a>
-· <a href="https://github.com/luumlabs/aula/releases">All releases and changes</a></sub>
-
-## How to study with Aula
-
-### From a quick chat to a full course
-
-Ask for a quiz, flashcards or a graph in chat. Practice there and decide later what to save. For a full course,
-bring a PDF, slides, an old exam or materials from Moodle or Canvas. Aula builds a topic map, writes lessons
-and checks answers. **Today** brings together the work due across your courses. No Aula account or tracking.
-
-<p align="center">
-  <img src="docs/media/screenshots/home-light-en.png" width="950" alt="Today’s study plan, the next exam and the calendar in Aula">
-</p>
-
-### A NotebookLM alternative for studying from your sources
+### Check an answer against your notes
 
 Ask why a cosine is negative. The tutor can find the relevant page in your notes, typeset the exact value
 **−√3/2** and mark the angle on the curve. Open the citation to check the source or ask for a hint.
@@ -102,15 +134,14 @@ Ask why a cosine is negative. The tutor can find the relevant page in your notes
 
 <sub>Sample answer from the simulated AI used in tests. Your model writes its own.</sub>
 
-### An Anki alternative for flashcards and spaced repetition
+### Spaced repetition with FSRS
 
 Turn a lecture into flashcards. FSRS schedules each review based on how easily you recalled the answer.
 When a card is hard to remember, revisit the lesson, work through an example or practice with an exercise.
 
 ### Notes
 
-Aula turns a course into notes you can print: a study guide, a summary or a cheat sheet with the formulas and the
-mistakes to avoid, as PDF or Word. Your own PDFs open in a reader where you can highlight and ask about a page.
+Print a study guide, a summary or a formula sheet with common mistakes to avoid. Export to PDF or Word. Your own PDFs open in a reader where you can highlight and ask about a page.
 
 ![The top of a cheat sheet Aula made for a trigonometry exam: formulas on the left and, on the right, common mistakes, each with the wrong answer, the right one and why](docs/media/landing/notes-en.jpg)
 
@@ -121,30 +152,7 @@ topic and a button to practice what you missed. You can also print a practice ex
 
 ![Aula's mock exam for a trigonometry exam: 15 questions, 75 minutes and 100 points, sections that keep the real exam's points, and the button to start](docs/media/landing/exam-en.jpg)
 
-## Bring in materials from Moodle or Canvas
-
-Sign in to your school platform in Aula’s browser. In **New course**, turn on **Find my materials** for that
-platform. Aula looks for the syllabus, slides and assignments for your course and adds what it finds to your study
-materials. You still submit assignments yourself.
-
-## Why Aula
-
-- **Any subject, your syllabus.** Calculus, organic chemistry, anatomy, a language, a driving test. With your class
-  materials the course follows your syllabus. Without them, a line like *Statistics for psychology, final in May* is
-  enough.
-- **Bring more than textbooks.** Add Word documents, PowerPoint slides, photos of the whiteboard or class recordings.
-  Aula can also read materials from Blackboard, Google Classroom and Brightspace.
-- **Your AI, or a free one that runs offline.** The Claude or ChatGPT subscription you already pay for, an API key, or a
-  local LLM (llama.cpp, Ollama, LM Studio) on your own computer.
-- **It remembers for you.** Flashcards with spaced repetition (FSRS), a notebook that brings your mistakes back after 1,
-  3, 7, 16 and 35 days, and a plan for today that starts with what will raise your grade the most.
-- **Wherever you study.** Windows, macOS and Linux. With Aula on a Mac or on a [server at home](docs/SERVER.md), you
-  can open it from your [iPhone, iPad or Android](docs/DEVICES.md) too.
-
-[Explore every screen, tool and shortcut](docs/FEATURES.md).
-
-<sub>Aula is young and built in the open. If it looks useful, starring the repo (the Star button at the top of this
-page) helps other students find it.</sub>
+</details>
 
 ## Quick start
 
@@ -162,7 +170,7 @@ page) helps other students find it.</sub>
 
 The first time, Aula asks your name, helps you [pick an AI](#pick-an-ai) and gives you example courses to try. It
 updates itself (with the `.deb`, it tells you when a new version is out). Step by step, updating from 0.1.x, Linux notes
-and troubleshooting: [docs/INSTALL.md](docs/INSTALL.md).
+and troubleshooting: [installation guide](docs/INSTALL.md).
 
 > [!NOTE]
 > Aula is in early access. It works, but you'll find bugs and rough edges, and things change between versions. Please
@@ -193,12 +201,6 @@ can still study the example courses and any course you already have.
 - **An API key** from Anthropic, OpenAI, Google Gemini, OpenRouter, DeepSeek and more, or from any OpenAI-compatible
   service. You pay the provider, with an optional daily limit.
 
-**Run Qwen4-35B-A3B locally.** In *Settings → Your AI*, choose the recommended model to let Aula install the engine
-and download the files. Aula checks your computer’s memory and free disk space. It offers a smaller model on computers
-with less memory. On larger machines, the Qwen4 catalogue includes four GGUF sizes, from Q2_K (about 28.5 GB) to Q8_0
-(about 60.9 GB), including the files for reading images. You can also use an existing Ollama or LM Studio installation.
-[Qwen4-35B-A3B model card](https://huggingface.co/Qwen/Qwen4-35B-A3B).
-
 OpenCode works too, if it's installed and signed in. More detail: [docs/FEATURES.md](docs/FEATURES.md#your-ai-in-detail).
 
 <p align="center">
@@ -214,8 +216,8 @@ OpenCode works too, if it's installed and signed in. More detail: [docs/FEATURES
 
 - Your courses, progress, calendar, chats, documents, notes and memory are files on your computer. No account, no ads,
   no analytics.
-- Only what each task needs goes to the AI you picked, and nothing does with a local model. Keys are encrypted with your
-  system's keychain.
+- A local model processes prompts on your computer. Cloud providers receive the material needed for each task.
+  Online features such as web search contact external services.
 - The full policy: [docs/PRIVACY.md](docs/PRIVACY.md).
 
 <details>

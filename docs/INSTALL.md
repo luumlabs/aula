@@ -27,6 +27,9 @@ The first time you open Aula it asks your name, helps you [pick an AI](../README
 connects your study platform. Your library starts with two example courses, so you can try everything before making
 your own.
 
+To use **Qwen4-35B-A3B** offline, open *Settings → Your AI → Manage Aula local models*.
+[Compare the four download sizes and learn why the model may be missing](FEATURES.md#qwen4-35b-a3b).
+
 ## Updates
 
 Aula looks for a new version when it starts and every six hours. It downloads it in the background, checks its
