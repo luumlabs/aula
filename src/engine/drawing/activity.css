@@ -80,3 +80,36 @@
   .aula-page nav button { font-size:13px; padding:8px 9px }
 }
 @media (prefers-color-scheme:dark) { .aula-page .al-goal[data-solved=true] { color:#a3dab9 } }
+
+/* The actor stage is made of validated inline illustrations. */
+.aula-page .as-hint {margin:12px 0;font-size:14px}
+.aula-page .as-world {position:relative;display:flex;isolation:isolate;overflow:hidden;border-radius:14px;min-height:170px;height:clamp(170px,44cqi,300px);background:#f4ecdd;color:#3e352c;padding:0 2%}
+.aula-page .as-world:before,.aula-page .as-backdrop,.aula-page .as-world:after {position:absolute;inset:0;content:"";z-index:-1;pointer-events:none}
+.aula-page .as-backdrop {background:radial-gradient(ellipse at 20% 15%,#f4cc80b0,transparent 46%),radial-gradient(ellipse at 65% 33%,#8ec1d59c,transparent 60%)}
+.aula-page .as-world:after {background:radial-gradient(ellipse at 50% 92%,#ad956b38,transparent 59%)}
+.aula-page .as-world[data-setting=nature] {background:#f8f6e7}
+.aula-page .as-world[data-setting=nature]:before {background:radial-gradient(ellipse 100% 44% at 90% 105%,#9fb990 94%,transparent 95%),radial-gradient(ellipse 81% 36% at -4% 90%,#c1cd9e 97%,transparent 98%)}
+.aula-page .as-world[data-setting=ocean]:before {background:radial-gradient(ellipse 100% 65% at 70% 109%,#4891bbb0 94%,transparent 95%),radial-gradient(ellipse 95% 54% at 15% 95%,#91c8cf 96%,transparent 97%)}
+.aula-page .as-world[data-setting=city]:before {background:#b78d6a66;clip-path:polygon(0 49%,8% 49%,8% 65%,16% 65%,16% 32%,24% 32%,24% 78%,36% 78%,36% 46%,44% 46%,44% 58%,56% 58%,56% 28%,66% 28%,66% 60%,81% 60%,81% 40%,95% 40%,95% 70%,100% 70%,100% 100%,0 100%)}
+.aula-page .as-world[data-setting=space] {background:#233657;color:#fffaf0}
+.aula-page .as-world[data-setting=space]:before {background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#ffecae 1px,transparent 2px);background-size:47px 51px,91px 65px}
+.aula-page .as-actor,.aula-page .as-rail {min-width:0;flex:1;position:relative}
+.aula-page .as-rail {touch-action:none;user-select:none;cursor:grab}
+.aula-page .as-rail:active {cursor:grabbing}
+.aula-page .as-track {position:absolute;top:24%;bottom:25%;left:50%;border-left:2px dashed #b35937bb}
+.aula-page .as-mark {position:absolute;left:50%;top:45%;width:min(82%,21cqi);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:radial-gradient(ellipse closest-side,#fff6d9c4 25%,transparent)}
+.aula-page .as-rail .as-mark {width:min(76%,15cqi);background:#fffcf1ca;box-shadow:0 0 0 1px #94593933,0 4px 12px #473e2d18}
+.aula-page .as-mark img {display:block;width:100%;height:100%}
+.aula-page .as-handle {position:absolute;top:62%;right:-3px;border-radius:50%;width:14px;height:14px;background:#ba4828;border:3px solid #fffcf4;box-shadow:0 0 0 4px #c0573638}
+.aula-page .as-name {position:absolute;bottom:6px;left:2px;right:2px;text-align:center;font:600 clamp(11px,2.2cqi,15px)/1.2 system-ui,sans-serif}
+.aula-page .as-group {display:grid;grid-template-columns:repeat(3,1fr)}
+.aula-page .as-readouts {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:10px;padding:13px 0;border-bottom:1px solid var(--edge)}
+.aula-page .as-reading,.aula-page .as-caption {font-size:13px}
+.aula-page .as-reading output {display:block;color:var(--accent);font:500 18px/1.3 Georgia,serif}
+.aula-page .as-actions {flex-wrap:wrap;justify-content:flex-start}
+@container (max-width:440px) {
+  .aula-page .as-name {display:none}
+  .aula-page .as-reading output {font-size:16px}
+  .aula-page .as-mark {width: min(83%,26cqi)}
+  .aula-page .as-rail .as-mark {width:min(78%,21cqi)}
+}

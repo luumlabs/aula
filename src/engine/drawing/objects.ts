@@ -251,6 +251,126 @@ export const OBJECTS: Readonly<Record<string, readonly ObjectPart[]>> = {
     ...[30, 150, 270].map((a) => shape([polar(4, a), polar(16, a - 18), polar(40, a), polar(14, a + 5)].map(([x, y]) => [x, y - 7]), { fill: 'blue', tint: true })),
     circle(0, -7, 5, { fill: 'paper' }), line([[-23, 44], [23, 44]])
   ],
+  ...Object.fromEntries(Array.from({length:6},(_,i)=>['token'+(i+1),[circle(0,0,36,{fill:['blue','amber','teal','terracotta','purple','green'][i],tint:true}),text(0,2,String(i+1),30)]])),
+  // Reusable silhouettes for labs. Keep the same local ink, fill and coordinate system as films.
+  wind: [
+    ...[-19,0,19].map((y,i)=>curve([[-43,y], [12-i*9,y],[28-i*9,y-2],[32-i*9,y-12],[24-i*9,y-18],[16-i*9,y-11]],{stroke:'blue',width:3}))
+  ],
+  flower: [
+    line([[0,40],[0,-13]],{stroke:'green',width:4}),
+    blob([[0,30],[-26,25],[-34,9],[-16,7]],{fill:'green'}),
+    ...[0,60,120,180,240,300].map(a=>circle(polar(17,a)[0],polar(17,a)[1]-14,12,{fill:'terracotta',tint:true})),
+    circle(0,-14,11,{fill:'amber'})
+  ],
+  fish: [
+    shape([[18,0],[43,-23],[42,22]],{fill:'terracotta'}),
+    blob([[-46,0],[-19,-23],[7,-21],[31,0],[7,21],[-19,20]],{fill:'blue',tint:true}),
+    circle(-26,-5,3,{fill:'ink'}),curve([[-12,-17],[-6,0],[-12,17]])
+  ],
+  bird: [
+    blob([[-42,-4],[-23,-22],[-6,-7],[28,5],[42,-6],[36,15],[14,25],[-13,22]],{fill:'teal',tint:true}),
+    blob([[-9,6],[12,-29],[26,-31],[17,2],[2,12]],{fill:'blue'}),circle(-25,-7,2,{fill:'ink'}),
+    shape([[-36,-9],[-48,-4],[-37,0]],{fill:'orange'})
+  ],
+  apple: [
+    blob([[0,-23],[-23,-30],[-39,-8],[-26,32],[-9,40],[0,37],[14,40],[33,19],[35,-16],[20,-29]],{fill:'red',tint:true}),
+    line([[0,-24],[7,-42]]),blob([[3,-30],[-19,-32],[-25,-45],[-6,-42]],{fill:'green'})
+  ],
+  river: [
+    blob([[-7,-42],[-28,-22],[11,-3],[-43,39],[37,39],[30,7],[-6,-21],[7,-40]],{fill:'blue',tint:true}),
+    curve([[-12,-23],[22,3],[0,24]],{stroke:'paper'})
+  ],
+  boat: [
+    shape([[-46,18],[45,18],[24,40],[-24,40]],{fill:'terracotta',tint:true}),
+    line([[0,17],[0,-44]]),shape([[4,-39],[35,10],[4,10]],{fill:'paper'}),
+    shape([[-5,-28],[-34,11],[-5,11]],{fill:'amber'})
+  ],
+  bridge: [
+    rect(-46,5,92,8,{fill:'brown'}),...[-28,28].map(x=>rect(x-3,-32,6,68,{fill:'terracotta'})),
+    curve([[-46,4],[-28,-30],[0,0],[28,-30],[46,4]]),
+    ...[-19,-10,10,19].map(x=>line([[x,5],[x,-Math.abs(x)*.65]]))
+  ],
+  city: [
+    ...[[-44,-12],[-14,-40],[16,-27]].flatMap(([x,y])=>[
+      rect(x,y,27,40-y,{fill:x===-14?'blue':'terracotta',tint:true}),
+      ...[0,1,2].flatMap(r=>[0,1].map(j=>rect(x+5+j*11,y+7+13*r,6,7,{fill:'paper',width:1})))
+    ])
+  ],
+  factory: [
+    rect(21,-39,12,49,{fill:'gray'}),
+    shape([[-43,37],[-43,-15],[-15,0],[-15,-15],[13,0],[13,-15],[42,2],[42,37]],{fill:'terracotta',tint:true}),
+    ...[-31,-9,13].map(x=>rect(x,9,13,14,{fill:'paper'}))
+  ],
+  temple: [
+    shape([[-45,-19],[0,-42],[45,-19]],{fill:'terracotta'}),
+    ...[-31,-10,10,31].map(x=>rect(x-5,-16,10,45,{fill:'paper'})), rect(-43,30,86,9,{fill:'brown'})
+  ],
+  scroll: [
+    rect(-28,-35,56,69,{fill:'paper'}),...[-36,30].map(y=>rect(-38,y,76,8,{fill:'brown',r:4})),
+    ...[-17,-6,5,16].map((y,i)=>line([[-19,y],[i===3?4:19,y]],{width:1.6}))
+  ],
+  flag: [
+    line([[-29,43],[-29,-43]],{width:4}),
+    shape([[-28,-40],[35,-40],[22,-20],[35,-2],[-28,-2]],{fill:'terracotta',tint:true}),line([[-45,43],[-12,43]])
+  ],
+  people: [
+    ...[-27,27,0].flatMap(x=>[
+      circle(x,x?-10:-21,x?10:13,{fill:'paper'}),
+      blob([[x-16,29],[x-12,x?6:-1],[x,x?2:-5],[x+13,x?6:-1],[x+17,29]],{fill:x?'blue':'terracotta',tint:true})
+    ])
+  ],
+  coin: [
+    circle(0,0,40,{fill:'amber',tint:true}),circle(0,0,32,{width:1.3}),text(0,2,'1',32)
+  ],
+  basket: [
+    curve([[-23,0],[-19,-25],[0,-38],[19,-25],[23,0]]),shape([[-41,-4],[40,-4],[29,34],[-28,34]],{fill:'brown',tint:true}),
+    rect(-44,-8,88,10,{fill:'amber'}),...[-18,0,18].map(x=>line([[x,6],[x*.8,29]]))
+  ],
+  clock: [
+    circle(0,0,41,{fill:'paper'}), ...Array.from({length:12},(_,i)=>line([polar(32,i*30),polar(37,i*30)])),
+    line([[0,-25],[0,0],[18,11]],{width:4}),circle(0,0,3,{fill:'terracotta'})
+  ],
+  train: [
+    rect(-42,-29,84,54,{r:8,fill:'blue',tint:true}),
+    ...[-34,-10,14].map(x=>rect(x,-21,18,21,{fill:'paper',r:4})),
+    ...[-26,26].map(x=>circle(x,26,9,{fill:'gray'})),line([[-45,37],[45,37]])
+  ],
+  note: [
+    blob([[-37,18],[-14,14],[-13,29],[-28,38],[-41,34]],{fill:'violet'}),
+    blob([[7,5],[29,0],[28,18],[10,23],[1,15]],{fill:'violet'}),
+    line([[-13,24],[-13,-26],[29,-39],[29,11]],{width:4}),line([[-12,-16],[28,-29]],{width:5})
+  ],
+  message: [
+    shape([[-43,-30],[43,-30],[43,20],[0,20],[-23,39],[-19,20],[-43,20]],{fill:'sky',tint:true}),
+    ...[-21,0,21].map(x=>circle(x,-5,4,{fill:'ink'}))
+  ],
+  pen: [
+    shape([[-37,14],[16,-39],[37,-18],[-16,35],[-44,43]],{fill:'amber'}),
+    line([[-37,14],[-16,35]]),line([[9,-31],[29,-11]]),line([[-25,16],[12,-21]])
+  ],
+  palette: [
+    blob([[-40,-11],[-20,-35],[16,-37],[43,-12],[33,0],[12,3],[16,24],[-1,36],[-33,20]],{fill:'paper'}),
+    ...['blue','red','yellow','green'].map((fill,i)=>circle(polar(26,i*52+160)[0],polar(26,i*52+160)[1],7,{fill})),circle(-7,14,5)
+  ],
+  cube: [
+    shape([[-39,-19],[0,-41],[39,-19],[39,19],[0,42],[-39,19]],{fill:'blue',tint:true}),
+    line([[-39,-19],[0,3],[39,-19]]),line([[0,3],[0,42]])
+  ],
+  triangle: [shape([[-41,33],[-41,-35],[41,33]],{fill:'green',tint:true}),line([[-41,18],[-26,18],[-26,33]])],
+  star: [shape(Array.from({length:10},(_,i)=>polar(i%2?21:45,i*36-90)),{fill:'amber',tint:true})],
+  compass: [
+    circle(0,0,39,{fill:'paper'}),shape([[-23,23],[-7,-6],[23,-23],[7,6]],{fill:'red'}),circle(0,0,4,{fill:'ink'})
+  ],
+  molecule: [
+    line([[-31,-18],[0,11],[32,-18]],{width:6}),circle(0,11,21,{fill:'red'}),...[-31,32].map(x=>circle(x,-18,13,{fill:'sky'}))
+  ],
+  atom: [
+    ...[-60,0,60].map(deg=>shape(Array.from({length:36},(_,i)=>{
+      const [x,y]=polar(43,10*i), t=deg*Math.PI/180
+      return [x*Math.cos(t)-.38*y*Math.sin(t),x*Math.sin(t)+.38*y*Math.cos(t)]
+    }),{stroke:'blue'})),
+    circle(0,0,8,{fill:'terracotta'}),circle(43,0,4,{fill:'blue'})
+  ],
   spring: spring()
 }
 

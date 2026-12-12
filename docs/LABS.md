@@ -55,3 +55,48 @@ En **Función personalizada**, escribe `k*x`. Usa de 0 a 10 para x y de 0 a 5 pa
 segundos y k metros por segundo, el resultado es la distancia en metros. Guarda una medida y
 cambia k para comparar dos recorridos. En **Narrativa** puedes contrastar dos voces del mismo relato.
 En el ordenador, **Guardar página HTML** crea un archivo que se abre en el navegador sin conexión.
+
+## Scenes for any subject
+
+Ask for a scene by describing what you want to move, which objects should react and why.
+For example, “Let me move a sentence from yesterday to today to tomorrow. Show the verb and the
+whole sentence together.” The tutor can use the following requests with `compose_visual`.
+The same input works for the tutor, chat and course author. No app changes are needed for a new topic.
+
+**Start small.** Provide a title and two to six distinct labels. The first object can be dragged.
+Use English asset names from the tool's catalog. Aula can also match familiar labels locally and
+uses a numbered marker for unfamiliar concepts. Add a caption per label to teach the idea in Explore and Practice.
+
+```json
+{"kind":"scene","title":"Water and light","labels":["Water","Light","Tree","Harvest"],"assets":["rain","sun","tree","apple"],"setting":"nature","controls":[{},{}],"responses":[{"rule":"both","effect":"grow","frames":["seed","sprout","tree"]},{"rule":"both","effect":"count","states":["Small","Medium","Large"]}],"explanation":"Illustration of two limiting resources in a range without excess. This does not estimate crop yield."}
+```
+
+**Teach a qualitative change.** Set two to eight named stops, with corresponding phrases and
+illustrations in order. State what changes. Use a sequence for chronology without claiming causation.
+
+```json
+{"kind":"scene","title":"When did it happen?","labels":["Time","Verb","Sentence"],"assets":["clock","pen","message"],"controls":[{"stops":["Yesterday","Today","Tomorrow"]}],"responses":[{"rule":"more","effect":"turn","states":["walked","walk","will walk"]},{"rule":"more","effect":"still","states":["Yesterday I walked home.","Today I walk home.","Tomorrow I will walk home."],"frames":["moon","sun","star"]}]}
+```
+
+**Link multiple results.** First control `x`, optional second control `k`. Use `a` for the first result,
+`b` for the second, then `c` and `d`. Only earlier results can be referenced. At 120 beats per minute
+and three beats per bar, one beat lasts 0.5 seconds and one bar lasts 1.5 seconds.
+
+```json
+{"kind":"scene","title":"Time in music","labels":["Tempo","Beats","One beat","Bar length"],"assets":["note","speaker","clock","wave"],"controls":[{"min":60,"max":160,"unit":"BPM"},{"min":2,"max":4,"stops":["2","3","4"]}],"responses":[{"rule":"60/x","unit":"s","effect":"turn"},{"rule":"a*k","unit":"s","effect":"grow"}]}
+```
+
+| Field | Authoring guide |
+| --- | --- |
+| `setting` | paper, nature, ocean, city, space |
+| `controls` | One or two, first in label order. Each takes min, max, start, unit and optional evenly spaced named stops. Defaults span 0 to 100. |
+| `responses` | One per remaining label. Use `more`, `less`, `peak`, `switch`, `both` (product) or `either` (maximum) for relative levels. These are illustrative, not measurements. |
+| `rule` | A physical unit requires a justified expression. Formulas are sampled at up to 101 × 41 settings, including endpoints. Values must be finite. Relative rules output levels from 0 to 1. |
+| `effect` | grow, rise, light, turn, orbit, travel, fill, count, fade, still. Size and repeated icons illustrate relative magnitude. Read the value for an exact quantity. |
+| `states`, `frames` | Text or asset names from lowest to highest response. The player selects the nearest stage. |
+| `explanation` | State assumptions, the source of any real data and one change to try. |
+
+The [sample lessons](../src/engine/drawing/sceneExamples.ts) use the same data format. The
+[illustration catalog](../src/engine/drawing/objects.ts) is shared with films and drawings.
+The app validates each scene and exports precomputed values and local images. There are no
+model-authored scripts, external images or account requirements in the exported file.

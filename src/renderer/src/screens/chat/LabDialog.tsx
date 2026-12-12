@@ -1,6 +1,8 @@
 // A local workbench. Changing an experiment never reads or mutates a conversation.
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { sceneIds, sceneExample, type Example } from '@engine/drawing/sceneExamples'
+import { sceneSpec } from '@shared/schema/scene'
 import type { StudyPageSpec } from '@shared/figures'
 import { LABS, type Experiment } from '@shared/schema/lab'
 import { labCatalog } from '@engine/drawing/labCatalog'
@@ -10,8 +12,13 @@ import { Button, Dialog, Select, TextField } from '@renderer/design'
 
 interface Curve { formula: string; xMin: number; xMax: number; kMin?: number; kMax?: number }
 
-function example(experiment: Experiment, language: string, curve: Curve): StudyPageSpec {
+function example(experiment: Experiment | Example, language: string, curve: Curve): StudyPageSpec {
   const t = (es: string, en: string, zh: string) => language === 'es' ? es : language === 'zh-CN' ? zh : en
+  if (experiment==='orchard' || experiment==='rhythm' || experiment==='tense' || experiment==='press') {
+    const recipe = sceneExample(experiment,language)
+    return { title:recipe.title, language, lab:sceneSpec(recipe,recipe.labels.length),
+      scenes:recipe.labels.map((title,i)=>({title,asset:recipe.assets[i],caption:recipe.captions[i]})) }
+  }
   if (experiment === 'choices') return {
     title: t('¿Quién cuenta el viaje?', 'Who tells the travel story?', '谁来讲述这次旅行？'), language, lab: { experiment },
     scenes: [
@@ -33,14 +40,14 @@ function example(experiment: Experiment, language: string, curve: Curve): StudyP
 
 export default function LabDialog({ close }: { close: () => void }) {
   const { t, i18n } = useTranslation('chat')
-  const [id, select] = useState<Experiment>('solar')
+  const [id, select] = useState<Experiment | Example>('solar')
   const [curve, apply] = useState<Curve>({ formula: 'x^2', xMin: -5, xMax: 5 })
   const [error, setError] = useState(false)
   const page = useMemo(() => example(id, i18n.language, curve), [id, i18n.language, curve])
-  const options = LABS.map(value => ({ value, label: value === 'curve' ? t('lab.curve') : value === 'choices' ? t('lab.choices') : example(value, i18n.language, curve).title }))
+  const options = [...LABS,...sceneIds].map(value => ({ value, label: value === 'curve' ? t('lab.curve') : value === 'choices' ? t('lab.choices') : example(value, i18n.language, curve).title }))
   return <Dialog open onClose={close} size="lg" title={t('lab.title')}>
     <div className="grid gap-4 min-w-0">
-      <Select<Experiment> value={id} options={options} onChange={value => { select(value); setError(false) }} aria-label={t('lab.experiment')} />
+      <Select<Experiment | Example> value={id} options={options} onChange={value => { select(value); setError(false) }} aria-label={t('lab.experiment')} />
       {id === 'curve' && <form className="flex flex-wrap items-end gap-2" onSubmit={e => {
         e.preventDefault()
         const form = new FormData(e.currentTarget)

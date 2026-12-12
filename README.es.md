@@ -76,6 +76,11 @@ públicos de la descripción.
 Commons, comprueba su crédito y añade un artículo o vídeo. Si faltan subtítulos, Aula identifica la descripción
 como tal. Con acceso a internet, Aula también puede buscar una imagen por tema al escribir una lección.
 
+**Construye una escena de cualquier tema.** Prueba «Déjame mover el tempo y los pulsos de un compás
+para ver cuántos segundos dura». Aula combina objetos del catálogo, movimientos y relaciones.
+En un huerto puedes controlar el agua y la luz. En inglés, cambia de ayer a mañana y observa el verbo.
+[Cómo pedir una escena](docs/LABS.md#scenes-for-any-subject).
+
 **Mueve el sol y enciende la bombilla.** Pulsa el matraz del chat para abrir el **Laboratorio** sin configurar una IA.
 Arrastra el sol, orienta el panel con el punto rojo y bloquea parte de la luz. Guarda una medida y compara.
 Prueba una palanca, una disolución, ondas de sonido, un jardín o el crecimiento compuesto. También puedes

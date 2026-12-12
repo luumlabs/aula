@@ -1,3 +1,4 @@
+import { mountScene } from './sceneRuntime.mjs'
 import { dragTarget, valuesAtPoint, paintExperiment } from './labArt.mjs'
 
 // No parser in exported documents. For a custom curve even the possible points
@@ -108,6 +109,7 @@ export function mountLab(root, data, el, button) {
       saved: '已保留读数'
     }
   }[language]
+  if (lab.id === 'scene') return mountScene(root, data, ui, el, button)
   const top = el(root, 'div', 'al-top')
   el(top, 'p', 'al-hint', lab.hint)
   if (lab.id === 'choices') return decisions(root, data, ui, el, button)

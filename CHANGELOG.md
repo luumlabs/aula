@@ -7,6 +7,7 @@ All notable changes to Aula. Versions follow `MAJOR.MINOR.PATCH`; each one is a
 
 ## [0.3.6] - 2026-12-12
 
+- **Build scenes across subjects.** Give the tutor a cause and an effect. Aula connects draggable objects to changing illustrations, quantities or phrases. Open the flask to try an orchard, a musical bar, English tenses or a print workshop.
 - **Move the sun.** Open the flask in chat. Drag the sun along its arc and the red dot to aim the panel. Watch the bulb brighten or dim. Block some light, pin a reading, then change one thing.
 - **Six illustrated experiments.** Explore sunlight, lever balance, dilution, sound waves, area and compound growth. Use the drawing or the sliders. Each experiment explains its assumptions and offers a challenge.
 - **Bring your own question.** Plot a function of x, add k as a second control and compare curves. For a discussion, try telling the same story from different perspectives. The lab works without a model.

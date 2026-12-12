@@ -1,4 +1,5 @@
 // Aula controla los dibujos y las interacciones. Un modelo solo aporta texto y nombres de objetos.
+import { compileScene } from './scene'
 import { decodeLab } from '@shared/schema/lab'
 import { labCurve } from './labCurve'
 import { labCatalog } from './labCatalog'
@@ -8,7 +9,7 @@ import { isObjectName, objectShape } from './objects'
 import { DEFAULT_SHAPE_CONTEXT } from './shapes'
 
 const palette: Record<string, string> = {
-  paper: '#fffaf0', ink: '#3e332d', text: '#3e332d', gray: '#978f82', grey: '#978f82', green: '#689274',
+  terracotta: '#c26043', paper: '#fffaf0', ink: '#3e332d', text: '#3e332d', gray: '#978f82', grey: '#978f82', green: '#689274',
   teal: '#41847d', red: '#c66147', accent: '#bd593b', blue: '#6b97ba', sky: '#88b6d7', brown: '#94613e',
   violet: '#9b82b7', purple: '#9275ac', amber: '#edaa36', yellow: '#f8c55f', orange: '#e08442', white: '#fffdfa'
 }
@@ -53,6 +54,12 @@ function studyLab(input: StudyPageSpec, language: string) {
     return
   }
   const t = (es: string, en: string, zh: string) => language === 'es' ? es : language === 'zh-CN' ? zh : en
+  if (lab.experiment === 'scene') {
+    try {
+      const compiled = compileScene(lab, assets.length)
+      return { ...compiled, id: 'scene' as const, responses: compiled.responses.map(r=>({...r,frames:r.frames.map(name=>picture(name.trim().toLowerCase()))})) }
+    } catch { throw new FigureValidationError() }
+  }
   const catalog = labCatalog(lab.experiment, t)
   const { hint, note } = catalog
   if (lab.experiment === 'choices') return { id: lab.experiment, hint, note }

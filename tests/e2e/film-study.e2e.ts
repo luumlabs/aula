@@ -176,3 +176,38 @@ test('el laboratorio permite probar fórmulas y decisiones sin enviar el borrado
     await expect(draft).toHaveValue('This stays here')
   } finally { await app.close() }
 })
+
+test('escena nueva de música en el chat y HTML exportado, dos controles y dos efectos encadenados', async () => {
+  const { app, page, home } = await launch({ env: { AULA_FAKE_AI_DELAY_MS: '5' } })
+  try {
+    await go(page, { name: 'chat' })
+    const draft = page.getByRole('textbox', { name: 'Message Aula…' })
+    await draft.fill('Make a simulation of musical tempo')
+    await draft.press('Enter')
+    const scene = page.locator('.as-world')
+    await expect(scene).toBeVisible()
+    await page.getByRole('slider', { name:'Tempo' }).press('End')
+    await expect(page.locator('.as-reading output').last()).toHaveText('1.5 s')
+    const path = join(home, 'rhythm.html')
+    await app.evaluate(({ dialog }, filePath) => {
+      dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
+    }, path)
+    await page.getByRole('button', { name: 'Save HTML page' }).click()
+    await expect.poll(() => existsSync(path)).toBe(true)
+    const next = app.waitForEvent('window')
+    await app.evaluate(async ({ BrowserWindow }, file) => {
+      const preview = new BrowserWindow({ show: false, webPreferences: { sandbox:true, contextIsolation:true, nodeIntegration:false } })
+      await preview.loadFile(file)
+    }, path)
+    const offline = await next
+    await offline.setViewportSize({width:360,height:790})
+    const beats=offline.getByRole('slider',{name:'Beats'})
+    await beats.press('Home')
+    await expect(offline.locator('.as-reading output').last()).toHaveText('1.2 s')
+    await offline.getByRole('button',{name:'Pin reading'}).click()
+    await offline.getByRole('slider',{name:'Tempo'}).press('Home')
+    await expect(offline.locator('.as-reading output').last()).toHaveText('2 s')
+    await expect(offline.locator('.al-saved')).toContainText('1.2 s')
+    await offline.close()
+  } finally { await app.close() }
+})

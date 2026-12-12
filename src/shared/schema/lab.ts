@@ -1,9 +1,11 @@
 // Keep saved courses declarative. No code, URLs or drawing commands from the model.
+import { sceneSpec, type SceneSpec } from './scene'
 import { enumOf, isObj, vNum } from './coding'
 
 export const LABS = ['solar', 'balance', 'dilution', 'wave', 'area', 'growth', 'curve', 'choices'] as const
 export type Experiment = (typeof LABS)[number]
 export type LabSpec =
+  | SceneSpec
   | { experiment: Exclude<Experiment, 'curve'> }
   | {
       experiment: 'curve'
@@ -19,6 +21,9 @@ export type LabSpec =
 
 export function decodeLab(raw: unknown): LabSpec | undefined {
   if (!isObj(raw)) return
+  if (raw.experiment === 'scene') {
+    try { return sceneSpec(raw) } catch { return }
+  }
   const experiment = enumOf(raw, 'experiment', LABS)
   if (!experiment) return
   if (experiment !== 'curve') return { experiment }

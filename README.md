@@ -75,6 +75,11 @@ them to your draft. You can do this without an AI model. For videos, Aula distin
 Commons, check the credit, then add a paper or a video alongside it. A video description is identified as such
 when no captions are available. With web research enabled, the lesson author can also find a picture by topic.
 
+**Build a scene for any subject.** Try “Let me drag the tempo and beats per bar to see how long the bar lasts.”
+Aula combines illustrated objects, movements and relationships. In the orchard, vary water and sunlight.
+In a language lesson, move from yesterday to tomorrow and watch the verb change.
+[Design your own scene](docs/LABS.md#scenes-for-any-subject).
+
 **Move the sun and light the bulb.** Open the flask in chat to try **Lab** without a model. Drag the sun,
 aim the panel with the red dot, then block part of the light. Pin a reading and see what changes.
 Try a lever, a solution, sound waves, a garden or compound growth. You can also enter a function of

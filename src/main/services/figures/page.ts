@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { StudyPageSpec } from '@shared/figures'
 import { studyPage } from '@engine/drawing/studyPage'
+import scene from '@engine/drawing/sceneRuntime.mjs?raw'
 import art from '@engine/drawing/labArt.mjs?raw'
 import lab from '@engine/drawing/labRuntime.mjs?raw'
 import runtime from '@engine/drawing/activity.mjs?raw'
@@ -8,7 +9,7 @@ import style from '@engine/drawing/activity.css?raw'
 
 // El documento contiene un programa fijo de Aula. Solo los datos JSON cambian.
 // Concatenate only these trusted, local modules. No external modules or dynamic compilation in the file.
-const bundle = [art, lab, runtime].map(code => code.replace(/^import \{ [\w, ]+ \} from '\.\/(labArt|labRuntime)\.mjs'\r?$/gm, '')).join('\n')
+const bundle = [art, scene, lab, runtime].map(code => code.replace(/^import \{ [\w, ]+ \} from '\.\/(labArt|labRuntime|sceneRuntime)\.mjs'\r?$/gm, '')).join('\n')
 const script = bundle.replace(/\r\n?/g, '\n') + '\nmountActivity(document.getElementById("page"), JSON.parse(document.getElementById("data").textContent))'
 const digest = createHash('sha256').update(script).digest('base64')
 

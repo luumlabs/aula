@@ -8,6 +8,7 @@
 // - código («a Python function», «enséñame código»): responde con bloques de código, su salida y una orden de terminal;
 // - lo demás: mira tus cursos, busca en tu Aula, comprueba una cuenta y explica con un ejemplo y una gráfica.
 // Los textos salen en el idioma de la interfaz (`tr`). Lo que no es el chat (aprender de la conversación, JSON) recibe lo mínimo.
+import { sceneExample } from '@engine/drawing/sceneExamples'
 import type { ChatEvent, ChatRequest, ChatResponse } from '@shared/ai/types'
 import { emptyUsage, messageText } from '@shared/ai/types'
 import { tr } from '@shared/ai/i18n'
@@ -216,6 +217,8 @@ export function streamingFake(base: ChatModel, delayMs = 35): ChatModel {
         return say(tr('Prueba a dibujarlo antes de ver la solución.', 'Try sketching it before revealing the model.'))
       }
       if (/simulat(?:e|ion|or)|simula(?:ción|dor|r| )|laboratorio/i.test(asked) && has('compose_visual')) {
+        const scene = /orchard|huerto|manzano/i.test(asked) ? 'orchard' : /ritmo|tempo|compás|rhythm/i.test(asked) ? 'rhythm' : /verb|tense/i.test(asked) ? 'tense' : /impren|taller|printing/i.test(asked) ? 'press' : undefined
+        if (scene && can('compose_visual')) return call('fake-scene','compose_visual',sceneExample(scene,tr('es','en','zh-CN')),delayMs*4)
         const experiment = /lever|palanca/i.test(asked) ? 'balance' : /dilu|disoluc/i.test(asked) ? 'dilution' : /wave|onda/i.test(asked) ? 'wave' : /área|area/i.test(asked) ? 'area' : /crecimiento|growth/i.test(asked) ? 'growth' : 'solar'
         if (can('compose_visual')) return call('fake-lab', 'compose_visual', { kind: 'lab', experiment }, delayMs * 4)
         return say(tr('Guarda una medida y cambia una sola variable para comparar.', 'Pin a reading and change one variable to compare.', '保留读数，改变一个变量以进行比较。'))

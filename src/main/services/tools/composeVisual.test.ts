@@ -1,3 +1,4 @@
+import { sceneExample, sceneIds } from '@engine/drawing/sceneExamples'
 import { readFileSync } from 'node:fs'
 import { trialFor } from '@engine/learn/intuition'
 import { describe, expect, it } from 'vitest'
@@ -78,6 +79,23 @@ describe('compose_visual · el mismo contrato para agentes y API', () => {
     expect(encodeBlock(decodeBlock(result.block)!)).toMatchObject({ lab: curve })
     const choices = await run({ kind:'lab', experiment:'choices', title:'Voz', labels:['Yo','Ella'], captions:['Cercanía','Distancia'] })
     expect(choices).toMatchObject({ ok:true, block:{lab:{experiment:'choices'}} })
+  })
+  it.each(sceneIds)('compone %s con el contrato genérico en chat y curso', async id=>{
+    for(const locale of ['es','en','zh-CN']){
+      const input = JSON.parse(JSON.stringify(sceneExample(id,locale)))
+      const r = await run(input)
+      expect(r, JSON.stringify(r)).toMatchObject({ok:true})
+      const copy=encodeBlock(decodeBlock(r.block)!)
+      expect(copy.lab).toEqual(r.block.lab)
+      const seg=new Segment()
+      await run(input,seg)
+      expect(chatParts(seg.cut().text)).toMatchObject([{kind:'block',block:{lab:{experiment:'scene'}}}])
+    }
+  })
+  it('permite etiquetas sin catálogo y una relación nueva',async ()=>{
+    const r=await run({kind:'scene',title:'Ritmo editorial',labels:['Tiempo','Libros'],formula:'x*2',xMin:0,xMax:10})
+    expect(r,JSON.stringify(r)).toMatchObject({ok:true,block:{lab:{responses:[{rule:'x*2'}]}}})
+    expect(r.block.items[0].object).toBe('clock')
   })
   it('la película más larga también queda en el chat sin herramientas adicionales', async () => {
     const seg = new Segment()

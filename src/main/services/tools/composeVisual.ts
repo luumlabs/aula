@@ -7,6 +7,8 @@ import { isObjectName, OBJECT_NAMES } from '@engine/drawing/objects'
 import { sampleCurve, worldIds, WORLDS } from '@engine/learn/intuition'
 import { LABS, decodeLab } from '@shared/schema/lab'
 import { tr } from '@shared/ai/i18n'
+import { sceneSpec, EFFECTS, SETTINGS } from '@shared/schema/scene'
+import { chooseObject, compileScene } from '@engine/drawing/scene'
 import { labCurve } from '@engine/drawing/labCurve'
 import { labCatalog } from '@engine/drawing/labCatalog'
 import { SHOT_ACTIONS } from '@shared/schema/drawing'
@@ -16,7 +18,16 @@ import { defineTool, ToolOut, type ToolContext } from './context'
 const schema: JSONObject = {
   type: 'object', additionalProperties: false,
   properties: {
-    kind: { type: 'string', enum: ['sequence', 'film', 'page', 'lab', 'comparison', 'trend', 'prediction', 'custom'] },
+    kind: { type: 'string', enum: ['sequence', 'film', 'page', 'lab', 'scene', 'comparison', 'trend', 'prediction', 'custom'] },
+    setting: {type:'string',enum:[...SETTINGS]},
+    explanation: {type:'string',description:'Scene assumptions or what to try, up to 400 characters.'},
+    controls: {type:'array',description:'For scene only. First 1–2 labels become draggable inputs x,k. One by default. Optionally supply stops for named stages.',items:{type:'object',additionalProperties:false,properties:{
+      min:{type:'number'},max:{type:'number'},start:{type:'number'},unit:{type:'string'},stops:{type:'array',items:{type:'string'}}
+    }}},
+    responses: {type:'array',description:'One per remaining label. Use simple rules for qualitative models. Formula variables x,k and earlier outputs a,b,c,d. Optional states and frames run from lowest to highest.',items:{type:'object',additionalProperties:false,properties:{
+      rule:{type:'string',description:'more, less, peak, switch, both, either or math like x*k or a/2'},effect:{type:'string',enum:[...EFFECTS]},
+      unit:{type:'string'},states:{type:'array',items:{type:'string'}},frames:{type:'array',items:{type:'string'}}
+    }}},
     experiment: { type: 'string', enum: [...LABS], description: 'Lab preset. Solar, balance, dilution, wave, area and growth need no other arguments. For curve supply formula,xMin,xMax and optionally xUnit,yUnit. For choices use a question as title, labels for choices and captions for possible consequences.' },
     kMin: { type: 'number', description: 'For a second variable k, give its range kMin to kMax.' }, kMax: { type: 'number' }, kUnit: { type: 'string', maxLength: 16 },
     xUnit: { type: 'string', maxLength: 16 }, yUnit: { type: 'string', maxLength: 16 },
@@ -40,10 +51,34 @@ const schema: JSONObject = {
 const custom = new Set(['plot', 'explore', 'chart', 'diagram', 'drawing', 'map', 'labeled', 'timeline', 'model3d', 'structure', 'datastructure', 'simulation', 'numberline'])
 const strings = (v: JSONValue | undefined): string[] => Array.isArray(v) && v.every((x) => typeof x === 'string') ? v.map((s) => s.trim()) : []
 
+function composeScene(a: JSONObject): JSONObject {
+  const labels = strings(a.labels)
+  if(labels.length<2 || labels.length>6 || labels.some(s=>!s||s.length>28)) throw Error('Give 2–6 short labels. Put controls first, then the objects that react.')
+  const direct = a.formula !== undefined
+  const second = a.kMin !== undefined || a.kMax !== undefined
+  if(direct && (a.responses !== undefined || a.controls !== undefined || labels.length !== (second?3:2))) throw Error('For one formula provide only input label(s), one output label and the ranges. For several responses place each formula in its response rule.')
+  const spec = sceneSpec(direct ? { ...a, controls:[
+    {min:a.xMin,max:a.xMax,unit:a.xUnit},
+    ...(second ? [{min:a.kMin,max:a.kMax,unit:a.kUnit}]:[])
+  ], responses:[{rule:a.formula,unit:a.yUnit}] } : a, labels.length)
+  compileScene(spec, labels.length)
+  const assets = a.assets === undefined ? labels.map(chooseObject) : strings(a.assets)
+  const captions = a.captions ?? labels.map((label,i)=>{
+    const control=spec.controls[i]
+    const r=spec.responses[i-spec.controls.length]
+    if(control)return tr('Arrastra para cambiar','Drag to change','拖动以调整')+' '+label
+    if(r.states.length)return (label+' · '+r.states.join(' → ')).slice(0,180)
+    const rule = ({ more:tr('aumenta','increases','增加'), less:tr('disminuye','decreases','减少'), peak:tr('máximo a mitad','peaks halfway','中间达到峰值'), both:tr('combina los dos factores','combines both inputs','组合两项输入'), either:tr('el mayor nivel','higher level','较高值'), switch:tr('cambia a mitad','switches halfway','中间切换') } as Record<string,string>)[r.rule] ?? r.rule
+    return label+' · '+rule
+  })
+  const page=compose({kind:'page',title:a.title??'',labels,assets,captions},true)
+  return {...page,lab:spec}
+}
+
 function composeLab(a: JSONObject): JSONObject {
   const experiment = a.experiment ?? (a.formula ? 'curve' : a.world)
   const lab = decodeLab({ ...a, experiment })
-  if (!lab) throw new Error('Choose experiment from ' + LABS.join(', ') + '. For curve include formula, xMin and xMax.')
+  if (!lab || lab.experiment === 'scene') throw new Error('Choose experiment from ' + LABS.join(', ') + '. For curve include formula, xMin and xMax.')
   if (lab.experiment !== 'curve' && [a.formula, a.xMin, a.xMax, a.xUnit, a.yUnit, a.kMin, a.kMax, a.kUnit].some(x => x !== undefined)) {
     throw new Error('Only experiment=curve accepts a custom formula, range or units.')
   }
@@ -74,7 +109,8 @@ function composeLab(a: JSONObject): JSONObject {
   return { ...page, lab: { ...lab } }
 }
 
-function compose(a: JSONObject): JSONObject {
+function compose(a: JSONObject, scene=false): JSONObject {
+  if (a.kind==='scene'||(a.kind==='lab'&&a.experiment==='scene')) return composeScene(a)
   if (a.kind === 'lab' || (a.kind === 'page' && a.experiment !== undefined)) return composeLab(a)
   if (a.kind === 'custom') {
     if (!isJSONObject(a.block) || typeof a.block.type !== 'string' || !custom.has(a.block.type)) throw new Error('Use block_reference and supply a native visual block with a type.')
@@ -98,8 +134,8 @@ function compose(a: JSONObject): JSONObject {
     return { type: 'plot', prediction: true, ...(id ? { predictionWorld: id } : {}), title, xMin, xMax, curves: [{ expr }] }
   }
   const limit = film ? 6 : sequence ? 4 : 16
-  if (n < 2 || n > limit || labels.some((s) => !s || s.length > (sequence ? 14 : 36) || /[\r\n]/.test(s))) {
-    throw new Error('Use 2–' + limit + ' nonempty labels, up to ' + (sequence ? 14 : 36) + ' characters each.')
+  if (n < 2 || n > limit || labels.some((s) => !s || s.length > (scene ? 28 : sequence ? 14 : 36) || /[\r\n]/.test(s))) {
+    throw new Error('Use 2–' + limit + ' nonempty labels, up to ' + (scene ? 28 : sequence ? 14 : 36) + ' characters each.')
   }
   const focus = a.highlight
   if (focus !== undefined && (typeof focus !== 'number' || !Number.isInteger(focus) || focus < 1 || focus > n)) throw new Error('highlight must be a position from 1 to ' + n)
@@ -111,13 +147,13 @@ function compose(a: JSONObject): JSONObject {
     if (film && (captions.length !== n || captions.some((s) => !s || s.length > 180 || /[\r\n]/.test(s)))) throw new Error('Provide one short caption (1–180 characters) per scene.')
     if (film && a.actions !== undefined && (actions.length !== n || actions.some((action) => !SHOT_ACTIONS.some((v) => v === action)))) throw new Error('Omit actions or give one per scene from ' + SHOT_ACTIONS.join(', '))
     const items: JSONObject[] = []
-    const step = 142, columns = n > 4 ? 3 : n
+    const step = scene && labels.some(s=>s.length>14)?240:142, columns = n > 4 ? 3 : n
     labels.forEach((label, i) => {
       const x = step * (i % columns + 0.5), y = 60 + 150 * Math.floor(i / columns)
       if (i % columns) items.push({ kind: 'arrow', x1: x - step + 46, y1: y, x2: x - 46, y2: y, stroke: 'accent', width: 2 })
       if (i + 1 === focus) items.push({ kind: 'circle', cx: x, cy: y, r: 43, stroke: 'accent', dashed: true })
       items.push({ kind: 'object', id: 'item' + i, name: label, object: assets[i].toLowerCase(), x, y, w: 76 })
-      items.push({ kind: 'text', x, y: y + 62, text: label, size: 14, anchor: 'center' })
+      items.push({ kind: 'text', x, y: y + 62, text: label, size: scene && label.length>14?11:14, anchor: 'center' })
     })
     return {
       type: 'drawing', style: 'hand', title, width: step * columns, height: 150 * Math.ceil(n / columns), items,
@@ -144,6 +180,7 @@ export type ShowVisual = (block: JSONObject) => void
 export function composeVisualTool(ctx: Pick<ToolContext, 'validator' | 'bind'>, show?: ShowVisual): AgentTool {
   const destination = show ? 'On success Aula inserts the visual here. Explain the takeaway without copying JSON.' : 'Use the returned block inside your lesson or exercise.'
   return defineTool(ctx, 'compose_visual',
+    'To simulate ANY topic choose kind=scene. Provide a title, 2–6 short labels and matching assets. The first object is draggable. Other objects react. Example labels=["Rain","Plant"], assets=["rain","sprout"], responses=[{"rule":"more","effect":"grow","frames":["seed","sprout","tree"]}]. Use controls with stops and response states for nonnumeric subjects. Use formulas only for justified relationships. Never submit code. ' +
     'For live interactive simulations call kind=lab and experiment=solar (drag the sun to light a bulb), balance (lever), dilution, wave, area or growth. These work with just kind and experiment. For any smooth relationship use experiment=curve with formula,xMin,xMax and two short labels (input, output). For a second variable k include kMin,kMax, e.g. x*k for distance at speed k. For qualitative scenarios use experiment=choices with title, labels and hypothetical outcomes in captions. ' +
     'For an interactive HTML page use kind=page with title, 2 to 6 short labels, one built-in asset and one explanatory caption per label. Aula builds navigation, artwork, a matching quiz and offline HTML export. Never write HTML, CSS or JavaScript. Make and check one offline visual. For a draw-first experiment use kind=prediction with title and world (solar: panel angle, cone: filling, garden: square area, lamp: distance), or title and formula,xMin,xMax. For sequence give title, labels and assets (e.g. ["Sun","Panel","Lamp"] and ["sun","panel","bulb"]). For a step-by-step animated explanation use kind=film: title, 2–6 distinct labels (up to 14 characters each), matching assets and captions in order. E.g. labels=["Seed","Plant"], assets=["seed","leaf"], captions=["The seed absorbs water.","Leaves open to the light."]. No timing or code needed. For comparison (bars) or trend (equally spaced observations), give title, labels and values in the same unit. Never invent measurements. For custom give a native block. ' + destination,
     schema, (a) => {
