@@ -64,6 +64,12 @@ test('Intuición en chat y herramientas · trazo, inversión, teclado y fórmula
     await page.getByRole('button', {name:'View graph',exact:true}).click()
     await expect(board).toHaveCount(0)
     await expect(page.locator('[data-role="assistant"] pre')).toHaveCount(0)
+    await go(page, { name: 'tools', tool:'intuition' })
+    await pad.press('ArrowDown')
+    await pad.press('Enter')
+    await expect(board.getByText(/On the keyboard/)).toBeVisible()
+    await compare.click()
+    await expect(board).toHaveAttribute('data-mode', 'review')
 
     await go(page, { name: 'tools', tool:'intuition' })
     await page.setViewportSize({width:375,height:758})

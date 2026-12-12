@@ -57,7 +57,7 @@
 .intuition-graph .is-model { border-radius: 2px; }
 .intuition .intuition-focus { visibility: hidden; }
 .intuition:has(svg:focus-visible) .intuition-focus { visibility: visible; }
-.intuition:not(:has(svg:focus-visible)) .intuition-keys { position:absolute; width:1px; height:1px; clip-path: inset(50%); overflow:hidden; }
+.intuition .intuition-keys { position:absolute; width:1px; height:1px; clip-path: inset(50%); overflow:hidden; }
 .intuition [role=status] { margin-block: 10px 6px; font-size: 15px; }
 .intuition-formula { margin: 8px 0; max-width:100%; overflow-x:auto; overflow-y:hidden; padding-block:5px; text-align: center; }
 @container (width < 410px) {

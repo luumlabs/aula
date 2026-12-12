@@ -20,6 +20,8 @@ export function Board({ trial: s, degrees, onInteract, draft }: { trial: Trial; 
   const [past, setPast] = useState<Ink[]>([])
   const [at, setAt] = useState(N / 2)
   const [playing, setPlaying] = useState(false)
+  // Si la ayuda desaparece al perder el foco, el botón se mueve entre pulsar y soltar.
+  const [keyboard, setKeyboard] = useState(false)
   const drag = useRef<{ id: number; prev?: number } | null>(null)
   const help = useId()
   const guess = interpolate(ink), dirty = ink.some((v, i) => v != null && i > 0 && i < N)
@@ -33,7 +35,7 @@ export function Board({ trial: s, degrees, onInteract, draft }: { trial: Trial; 
   const X = (i: number) => fmt(s.x[i], s.x[N] - s.x[0]) + unit(s.unit), Y = (v: number) => fmt(v, span) + unit(s.output)
   const px = (i: number) => 600 * i / N, py = (v: number) => 210 * (s.top - v) / span
   const path = (ys: number[]) => ys.map((v, i) => px(i) + ',' + py(v)).join(' ')
-  const preview = draw && !dirty ? 0 : at
+  const preview = draw && !dirty && !keyboard ? 0 : at
   const cel = reducedMotion ? 0 : preview % 4
 
   useEffect(() => {
@@ -50,7 +52,7 @@ export function Board({ trial: s, degrees, onInteract, draft }: { trial: Trial; 
     setMode(next)
     jump(next === 'review' ? peak : next === 'reverse' && target >= N / 2 ? N / 4 : N / 2)
     drag.current = null
-    if (next === 'draw') { setInk(blank(s)); setPast([]) }
+    if (next === 'draw') { setKeyboard(false); setInk(blank(s)); setPast([]) }
     onInteract?.()
   }
   const remember = () => setPast(a => [...a.slice(-31), ink])
@@ -77,6 +79,7 @@ export function Board({ trial: s, degrees, onInteract, draft }: { trial: Trial; 
     if (!draw || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', ' '].includes(e.key)) return
     e.preventDefault()
     e.stopPropagation()
+    setKeyboard(true)
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { jump(bound(at + (e.key === 'ArrowLeft' ? -1 : 1), 1, N - 1)); return }
     if (!e.repeat) remember()
     const d = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0
@@ -115,6 +118,7 @@ export function Board({ trial: s, degrees, onInteract, draft }: { trial: Trial; 
           role={draw ? 'slider' : 'img'} aria-label={draw ? t('sketch') : t('axis')} aria-describedby={draw ? help : undefined}
           aria-valuemin={draw ? s.floor : undefined} aria-valuemax={draw ? s.top : undefined}
           aria-valuenow={draw ? guess[at] : undefined} aria-valuetext={draw ? X(at) + ', ' + Y(guess[at]) : undefined}
+          onFocus={e => { if (draw && e.currentTarget.matches(':focus-visible')) setKeyboard(true) }}
           onKeyDown={keys} onPointerDown={down} onPointerMove={point} onLostPointerCapture={() => { drag.current = null }}>
           <path d="M0 0H600V210H0ZM150 0V210M300 0V210M450 0V210M0 52.5H600M0 105H600M0 157.5H600" stroke="var(--line)"/>
           {s.floor < 0 && s.top > 0 && <path d={'M0 ' + py(0) + 'H600'} stroke="currentColor" strokeOpacity=".4"/>}
@@ -131,7 +135,7 @@ export function Board({ trial: s, degrees, onInteract, draft }: { trial: Trial; 
         {review && <i className="is-model" style={{left:at/N*100+'%',top:py(s.y[at])/2.1+'%'}}/>}
       </div>
       {draw ? <>
-        <p>{t('guide')} <span id={help} className="intuition-keys">{t('keys')}</span></p>
+        <p>{t('guide')} <span id={help} className={keyboard ? undefined : 'intuition-keys'}>{t('keys')}</span></p>
         <div className="intuition-row">
           <button type="button" disabled={!past.length} onClick={() => { setInk(past[past.length-1]); setPast(past.slice(0,-1)) }}><Undo2 size={15}/>{t('undo')}</button>
           <button type="button" className="primary" disabled={!dirty} onClick={() => switchTo('review')}>{t('check')} <ArrowRight size={16}/></button>
