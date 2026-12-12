@@ -22,6 +22,29 @@ test('Chart raster: identidad y dos variaciones pequeñas en bordes existentes',
   expect(() => compare(a, b)).not.toThrow()
 })
 
+test('Chart raster distingue un borde de cuadrícula tenue de una mancha o un cambio de tinta', () => {
+  // Línea de la diapositiva académica a zoom 120 %, DPR 2. El último nivel
+  // de antialias a veces se redondea al tono del otro vecino.
+  const a = fixture(), b = copy(a), i = (2 * a.width + 15) * 4
+  for (const r of [a, b]) {
+    for (let x = 14; x <= 16; x++) {
+      const top = (a.width + x) * 4
+      const pixels = r.data as Uint8ClampedArray
+      pixels.set([234,232,228,255], top)
+      pixels.set(x === 14 ? [243,241,237,255] : [244,242,238,255], top + a.width * 4)
+      pixels.set([255,253,249,255], top + a.width * 8)
+    }
+  }
+  const pixels = b.data as Uint8ClampedArray
+  pixels.set([243,241,237,255], i)
+  expect(() => compare(a, b)).not.toThrow()
+  pixels.set([243,242,238,255], i)
+  expect(() => compare(a, b)).toThrow()
+  pixels.set([243,241,237,255], i)
+  pixels.set([245,242,238,255], i - 4)
+  expect(() => compare(a, b)).toThrow()
+})
+
 for (const failure of ['three-pixels', 'delta-four', 'alpha', 'foreground', 'flat-speck', 'missing-stroke'] as const) test(`Chart raster rechaza ${failure}`, () => {
   const a = fixture(), b = copy(a), pixels = b.data as Uint8ClampedArray
   if (failure === 'three-pixels') for (const y of [4, 5, 6]) pixels[(y * a.width + 10) * 4]++

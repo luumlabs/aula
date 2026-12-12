@@ -23,6 +23,21 @@ export function compareChartRasterConsistency(a: PixelRaster, b: PixelRaster, pa
     }
     return Math.max(...high.map((value, c) => value - low[c]))
   }
+  // En una cuadrícula clara un borde puede tener menos de 32 niveles de
+  // contraste. Sólo admitir redondeo a uno de los dos tonos vecinos si
+  // ambos existen, sin cambios, en las dos imágenes y hay un borde transversal.
+  const gridEdge = (i: number, x: number, y: number): boolean => {
+    if (x === 0 || y === 0 || x === a.width - 1 || y === a.height - 1) return false
+    const rgb = [0, 1, 2]
+    const same = (r: PixelRaster, j: number, s: PixelRaster, k: number) => rgb.every(c => r.data[j + c] === s.data[k + c])
+    const row = a.width * 4
+    return [4, row].some(along => {
+      const across = along === 4 ? row : 4
+      if (![i - along, i + along, i - across, i + across].every(j => same(a, j, b, j))) return false
+      if (!rgb.some(c => Math.abs(a.data[i - across + c] - a.data[i + across + c]) >= 16)) return false
+      return [along, -along].some(step => same(a, i, a, i + step) && same(b, i, b, i - step))
+    })
+  }
   for (let y = 0; y < a.height; y++) for (let x = 0; x < a.width; x++) {
     const index = (y * a.width + x) * 4, alphaEqual = a.data[index + 3] === b.data[index + 3]
     const delta = Math.max(...[0, 1, 2].map(c => Math.abs(a.data[index + c] - b.data[index + c])))
@@ -30,7 +45,7 @@ export function compareChartRasterConsistency(a: PixelRaster, b: PixelRaster, pa
     result.changedPixels++; result.maxChannelDelta = Math.max(result.maxChannelDelta, delta)
     result.alphaEqual &&= alphaEqual
     result.foregroundEqual &&= foreground(a, index) === foreground(b, index)
-    result.edgeOnly &&= edge(a, x, y) >= 32 && edge(b, x, y) >= 32
+    result.edgeOnly &&= (edge(a, x, y) >= 32 && edge(b, x, y) >= 32) || (delta === 1 && gridEdge(index, x, y))
     if (result.samples.length < 8) result.samples.push({ x, y, delta })
   }
   return result
