@@ -5,6 +5,13 @@ All notable changes to Aula. Versions follow `MAJOR.MINOR.PATCH`; each one is a
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-12
+
+- **Reviews and exams.** Undoing a grade and quickly answering again counts once. Exams wait for pending saves. If saving fails, Aula keeps your changes in the open window, retries automatically and offers a retry button if needed.
+- **Course materials.** Aula checks the entire set of files before clearing them from a draft. If a copy fails, you can retry from that draft. Rebuilding search indexes now respects the memory limit for recent courses.
+- **Illustrations and practice.** Replay starts the film after you solve the scene puzzle. Aula asks for distinct scene titles when composing a film. Intuition keeps your drawing when a new formula is invalid.
+- **Math and diagrams.** Improved square, cube and fourth roots, display equations between sentences and the legibility of labels in stepped diagrams and PNG exports.
+
 ## [0.3.1] - 2026-12-12
 
 - **Intuition.** In Tools, draw how light, water or area changes. Watch your prediction and the mathematical model side by side, find their biggest gap and work backwards from a target. Start with four watercolor experiments or try your own function.
