@@ -270,6 +270,35 @@ export function labelLines(label: string, width: number, measure: TextWidth): st
   return splitLabel(label, width, measure).map((l) => clipText(l, width, measure))
 }
 
+/** Un eje denso reserva espacio para las categorías destacadas antes de colocar los demás nombres.
+ * Las líneas y las posiciones siguen el orden de lectura de las barras. Dos barridos, sin comparar cada par. */
+export function visibleCategoryLabels(
+  lines: string[][], centers: number[], every: number, highlights: boolean[] | undefined, measure: TextWidth
+): boolean[] {
+  const edges = lines.map((line, i) => {
+    if (!highlights?.[i] && i % every !== 0) return undefined
+    const half = Math.max(0, ...line.map(measure)) * (highlights?.[i] ? 0.56 : 0.5) + 2
+    return { left: centers[i] - half, right: centers[i] + half }
+  })
+  const visible = lines.map(() => false)
+  let left = Infinity
+  // Reservar los destacados. Si dos no caben, mostrar uno y conservar las dos barras consultables.
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const edge = edges[i]
+    if (!edge || edge.right > left) continue
+    visible[i] = true
+    if (highlights?.[i]) left = edge.left
+  }
+  let right = -Infinity
+  for (let i = 0; i < lines.length; i++) {
+    const edge = edges[i]
+    if (!visible[i] || !edge) continue
+    if (edge.left < right) visible[i] = false
+    else right = edge.right
+  }
+  return visible
+}
+
 /** ¿Cabe el nombre entero en dos líneas de `width`? */
 export const fitsTwoLines = (label: string, width: number, measure: TextWidth): boolean =>
   splitLabel(label, width, measure).every((l) => measure(l) <= width)

@@ -21,7 +21,7 @@ import { freezeChartExportState, type ChartCommittedState } from '@renderer/lib/
 import { api } from '@renderer/lib/api'
 import { placeScatterLabels } from './pointLabels'
 import {
-  arcPath, bands, categoryLabels, compactNumber, fitsTwoLines, foldSlices, isCategoricalX, isNumericLabel, labelLines, niceDomain, pieSlices, preferHorizontal, safeSeries, shortTimeLabels,
+  arcPath, bands, categoryLabels, visibleCategoryLabels, compactNumber, fitsTwoLines, foldSlices, isCategoricalX, isNumericLabel, labelLines, niceDomain, pieSlices, preferHorizontal, safeSeries, shortTimeLabels,
   smoothPath, valueExtent, xExtent
 } from './scale'
 
@@ -196,10 +196,11 @@ function categoryLayout(labels: string[], slot: number, lang: string): { lines: 
 
 /** Etiquetas de las categorías (en una o dos líneas; la destacada, en negrita). */
 function CategoryLabels({ layout, centers, y, hl }: { layout: { lines: string[][]; every: number }; centers: number[]; y: number; hl?: boolean[] }) {
+  const visible = visibleCategoryLabels(layout.lines, centers, layout.every, hl, labelWidth)
   return (
     <g fontSize={11.5} fill="var(--text2)" textAnchor="middle">
       {layout.lines.map((ls, i) =>
-        i % layout.every === 0 || hl?.[i] ? (
+        visible[i] ? (
           <text key={i} x={centers[i]} y={y} fill={hl?.[i] ? 'var(--text)' : undefined} fontWeight={hl?.[i] ? 600 : undefined}>
             {ls.map((l, k) => <tspan key={k} x={centers[i]} dy={k ? 13 : 0}>{l}</tspan>)}
           </text>

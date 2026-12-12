@@ -1,11 +1,25 @@
 import { describe, expect, it } from 'vitest'
 import { boxAt, intersects } from '../plot/labels'
-import { clipText, fitsTwoLines, isNumericLabel, isTimeAxis, isTimeLabel, labelLines, preferHorizontal, shortTimeLabels, splitLabel } from './scale'
+import { visibleCategoryLabels, clipText, fitsTwoLines, isNumericLabel, isTimeAxis, isTimeLabel, labelLines, preferHorizontal, shortTimeLabels, splitLabel } from './scale'
 import { namedPoint, placeScatterLabels, scatterLabelCandidates } from './pointLabels'
 import { hbarPath } from './HBarChart'
 
 /** Medida falsa: 6 px por carácter. */
 const fake = (s: string): number => Array.from(s).length * 6
+
+describe('prioridad de las etiquetas de un eje estrecho', () => {
+  it('no funde el cero con el uno destacado cuando caben 24 barras en 120 px', () => {
+    const lines = Array.from({ length: 24 }, (_, i) => [String(i)])
+    const shown = visibleCategoryLabels(lines, lines.map((_, i) => i * 5), 5, [false, true], fake)
+    expect(lines.flatMap(([name], i) => shown[i] ? [name] : [])).toEqual(['1', '5', '10', '15', '20'])
+  })
+  it('reserva el espacio de ambas líneas, respeta las marcas separadas y no solapa dos contiguas', () => {
+    const lines = [['A'], ['B', 'Largo'], ['C'], ['D'], ['E']]
+    expect(visibleCategoryLabels(lines, [0, 15, 30, 60, 65], 1, [false, true, false, true, true], fake))
+      .toEqual([false, true, false, false, true])
+    expect(visibleCategoryLabels(lines, [0, 40, 80, 120, 160], 1, undefined, fake)).toEqual([true, true, true, true, true])
+  })
+})
 
 describe('nombres largos de las categorías', () => {
   it('no vuelve a medir cada posible corte de una etiqueta ajena enorme', () => {
