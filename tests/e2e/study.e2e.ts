@@ -13,7 +13,11 @@ test('repasar una tarjeta (girar y valorar) guarda el progreso', async () => {
   page.on('pageerror', (e) => errors.push(e.message))
   await go(page, { name: 'study', id: PACK, mode: 'cards' })
   await expect(page.getByRole('button', { name: /Flip/ })).toBeVisible()
-  await page.keyboard.press('Space')
+  // Mantener espacio pulsado no debe calificar la tarjeta y pasar a la siguiente.
+  await page.keyboard.down('Space')
+  await expect(page.getByRole('button', { name: /Good/ })).toBeVisible()
+  await page.keyboard.down('Space')
+  await page.keyboard.up('Space')
   await expect(page.getByRole('button', { name: /Good/ })).toBeVisible()
   await page.getByRole('button', { name: /Good/ }).click()
   // el envío al proceso principal va por lotes (~600 ms)

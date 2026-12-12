@@ -53,6 +53,17 @@ describe('crear un curso', () => {
   let packId = ''
   let runId = ''
 
+  it('no crea un curso si falta parte del borrador, incluso con web y temario', async () => {
+    const d = svc.drafts.addText(undefined, 'Texto sobre la energía solar y los paneles fotovoltaicos.')
+    await svc.drafts.idle(d.draftId)
+    const failed = svc.drafts.addFiles(d.draftId, [join(files, 'falta.pdf')])
+    const req = { ...BASE, title: 'Energía', topics: 'La luz', allowWeb: true, materialIds: failed.materials.map((m) => m.id) }
+    for (const id of [undefined, d.draftId]) await expect(svc.start(id, req)).rejects.toMatchObject({ code: 'generation_no_material' })
+    expect(svc.drafts.metas(d.draftId)).toHaveLength(1)
+    expect(getLibrary().listPacks().some((p) => p.title === req.title)).toBe(false)
+    svc.drafts.discard(d.draftId)
+  })
+
   it('el área de preparación lee textos, .md y .txt (y avisa del avance o del error)', async () => {
     writeFileSync(join(files, 'apuntes.md'), '# Fracciones\n\nUna **fracción** es una parte de un todo: $\\frac{a}{b}$.\n\n## Suma\n\nCon el mismo denominador se suman los numeradores.\n')
     writeFileSync(join(files, 'resumen.txt'), 'Para restar fracciones con distinto denominador, primero se busca un denominador común.\n')
@@ -70,7 +81,7 @@ describe('crear un curso', () => {
     expect(ready.map((m) => m.kind).sort()).toEqual(['markdown', 'text', 'text'])
     expect(ready.every((m) => m.characters > 20 && m.pages >= 1 && m.progress === undefined)).toBe(true)
     expect(materials.some((m) => m.status === 'processing' && typeof m.detail === 'string')).toBe(true)
-    expect(materials.filter((m) => m.status === 'ready')).toHaveLength(3)
+    expect(materials.filter((m) => m.status === 'ready' && ready.some((r) => r.id === m.id))).toHaveLength(3)
     // quitar un material
     const left = svc.drafts.remove(a.draftId, missing!.id)
     expect(left).toHaveLength(3)

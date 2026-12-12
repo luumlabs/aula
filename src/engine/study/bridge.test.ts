@@ -97,6 +97,20 @@ describe('CardReview', () => {
     expect(CardReview.clozeText('{{c1}} … ::', false)).toBe('{{c1}} … ::')
   })
 
+  it('distingue pendientes, aprendizaje de hoy y mañana sin el límite de sesión', () => {
+    const [pack, skills] = sample()
+    const now = new Date(2026, 9, 31, 12)
+    const cards = Array.from({ length: 67 }, (_, i) => ({ ...skills.parabola.cards[0], id: 'c' + i }))
+    const progress = emptyProgress()
+    for (const [i, card] of cards.entries()) {
+      const due = i === 0 ? new Date(2026, 9, 30) : i === 1 ? new Date(2026, 9, 31, 18) : new Date(2026, 10, 1, 23, 59)
+      progress.cards[card.id] = { phase: 'learning', due: due.toISOString(), reps: 1, stability: 1, difficulty: 1, lapses: 0, step: 0 }
+    }
+    const testSkills = { ...skills, parabola: { ...skills.parabola, cards } }
+    expect(CardReview.forecast(pack, testSkills, progress, now)).toEqual({ due: 1, later: 1, tomorrow: 65 })
+    expect(CardReview.forecast(pack, testSkills, progress, now, 'otro')).toEqual({ due: 0, later: 0, tomorrow: 0 })
+  })
+
   it('las tarjetas solas no llevan el dominio más allá del 70 %', () => {
     const [pack, skills] = sample()
     let p = emptyProgress()

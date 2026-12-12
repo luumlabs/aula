@@ -53,17 +53,20 @@ export default function CreateScreen() {
     // si no se puede guardar (un dispositivo que no cambia ajustes), la elección sigue en el borrador
     void useSettings.getState().update({ general: { courseLanguage: v } }).catch(() => undefined)
   }
-  const setMaterials = (list: MaterialView[]) => set({ materials: list })
   const official = useMemo(() => new Set(draft.official), [draft.official])
   const setGather = (v: string | null) => set({ gather: v })
   const setPending = (p: PendingMaterial) => set({ pending: p })
-  const [busy, setBusy] = useState(false)
+  const busy = draft.working === 'start'
+  const [restoring, setRestoring] = useState(() => !!draftId && !isDemo())
+  const [restoreFailed, setRestoreFailed] = useState(false)
+  const locked = !!draft.working || restoring
+  const failed = materials.some((m) => m.status === 'failed')
   const [prefillConflict, setPrefillConflict] = useState<string | null>(null)
   const [confirmDiscard, setConfirmDiscard] = useState(false)
   const filled = hasDraftContent(draft, materials)
   const { data: platforms } = useRpc('platforms.list', undefined)
-  const { data: aiStatus } = useRpc('ai.status' as never, undefined as never)
-  const ready = (aiStatus as { ready?: boolean } | undefined)?.ready ?? isDemo()
+  const { data: aiStatus } = useRpc('ai.status', undefined)
+  const ready = aiStatus?.ready ?? isDemo()
   const signedPlatforms = (platforms ?? []).filter((p) => p.status === 'signedIn')
 
   useEffect(
@@ -81,8 +84,13 @@ export default function CreateScreen() {
     let alive = true
     api
       .invoke('create.draft', { draftId: id })
-      .then((list) => alive && set({ materials: list }))
-      .catch(() => undefined)
+      .then((list) => {
+        if (!alive || useCreateDraft.getState().draftId !== id) return
+        if (!list.length) toast.warning(t('emptyDraft'))
+        set({ materials: list, ...(list.length ? {} : { draftId: undefined, official: [] }) })
+      })
+      .catch(() => { if (alive) setRestoreFailed(true) })
+      .finally(() => { if (alive) setRestoring(false) })
     return () => {
       alive = false
     }
@@ -90,16 +98,17 @@ export default function CreateScreen() {
   // una propuesta nueva de la ruta (desde el calendario, el chat…): si ya hay un borrador con algo, se pregunta antes de pisarlo
   const prefillKey = prefill ? JSON.stringify(prefill) : undefined
   useEffect(() => {
-    if (!prefill || !prefillKey || prefillKey === useCreateDraft.getState().prefillKey) return
+    if (locked || !prefill || !prefillKey || prefillKey === useCreateDraft.getState().prefillKey) return
     const st = useCreateDraft.getState()
     if (hasDraftContent(st, st.materials)) setPrefillConflict(prefillKey)
     else st.reset(formFromPrefill(prefill, prefillKey))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prefillKey])
+  }, [prefillKey, locked])
   /** Empezar de cero: el borrador del proceso principal (lo leído) también se borra. */
   const discard = (next?: Parameters<typeof draft.reset>[0]) => {
     const id = useCreateDraft.getState().draftId
     if (id && !isDemo()) void api.invoke('create.discardDraft', { draftId: id }).catch(() => undefined)
+    setRestoreFailed(false)
     useCreateDraft.getState().reset(next)
   }
 
@@ -115,44 +124,48 @@ export default function CreateScreen() {
     setPending({ mode: 'none', value: '' })
     return r
   }
-  const addFiles = async (paths: string[]) => {
-    if (!paths.length) return
+  // El bloqueo vive en el borrador: salir y volver mientras el proceso principal responde no duplica la petición.
+  const changeMaterial = async (change: () => Promise<unknown>): Promise<void> => {
+    if (restoring || useCreateDraft.getState().working) return
+    useCreateDraft.setState({ working: 'material' })
     try {
-      addResult(await api.invoke('create.addFiles', { paths, draftId }))
+      await change()
     } catch (e) {
       toast.error((e as Error).message)
+    } finally {
+      useCreateDraft.setState({ working: null })
     }
   }
-
+  const removeMaterial = async (id: string) => {
+    if (!draftId) return
+    const list = await api.invoke('create.removeMaterial', { draftId, materialId: id })
+    set({ materials: list, official: draft.official.filter((x) => x !== id), draftId: list.length ? draftId : undefined })
+  }
   const start = async () => {
+    if (restoring || failed || restoreFailed || useCreateDraft.getState().working) return
     if (!title.trim()) return toast.warning(t('needTitle'))
-    setBusy(true)
+    useCreateDraft.setState({ working: 'start' })
     // lo pegado sin pulsar «Añadir» también cuenta (antes se perdía y el curso salía sin materiales)
     let staged: DraftResult = { draftId: draftId ?? '', materials }
     try {
       staged = (await addPending()) ?? staged
-    } catch (e) {
-      setBusy(false)
-      return toast.error((e as Error).message)
-    }
-    const request: CreateRequest = {
-      title: title.trim(),
-      level: level ? t(`levels.${level}`) : undefined,
-      language,
-      examDate: date ? new Date(`${date}T09:00:00`).toISOString() : undefined,
-      topics: topics.trim() || undefined,
-      examNotes: examNotes.trim() || undefined,
-      // los que aún se están leyendo también: el proceso principal espera a que terminen antes de crear el curso
-      materialIds: staged.materials.filter((m) => m.status !== 'failed').map((m) => m.id),
-      officialIds: [...official],
-      depth,
-      lessonMode,
-      allowWeb: web,
-      verify,
-      gather: gather ? { accountId: gather === 'auto' ? signedPlatforms[0]?.id ?? '' : gather } : undefined,
-      eventId: useCreateDraft.getState().eventId ?? prefill?.eventId
-    }
-    try {
+      const request: CreateRequest = {
+        title: title.trim(),
+        level: level ? t(`levels.${level}`) : undefined,
+        language,
+        examDate: date ? new Date(`${date}T09:00:00`).toISOString() : undefined,
+        topics: topics.trim() || undefined,
+        examNotes: examNotes.trim() || undefined,
+        // los que aún se están leyendo también: el proceso principal espera a que terminen antes de crear el curso
+        materialIds: staged.materials.map((m) => m.id),
+        officialIds: staged.materials.filter((m) => official.has(m.id)).map((m) => m.id),
+        depth,
+        lessonMode,
+        allowWeb: web,
+        verify,
+        gather: gather ? { accountId: gather === 'auto' ? signedPlatforms[0]?.id ?? '' : gather } : undefined,
+        eventId: draft.eventId
+      }
       const r = await api.invoke('create.start', { draftId: staged.draftId || undefined, request })
       // el borrador ya es un curso: la próxima vez, el formulario vacío (con el mismo idioma)
       useCreateDraft.getState().reset(formAfterStart(prefillKey, pickedLanguage, remembered))
@@ -160,17 +173,17 @@ export default function CreateScreen() {
     } catch (e) {
       toast.error((e as Error).message)
     } finally {
-      setBusy(false)
+      useCreateDraft.setState({ working: null })
     }
   }
 
   return (
-    <div className="@container flex-1 min-h-0 overflow-y-auto px-6 pt-2 pb-24">
-      <div className="mx-auto max-w-[1080px] grid grid-cols-12 gap-4">
-        <Card padded="lg" className="col-span-12" enterAnim>
+    <div className="@container flex-1 min-h-0 overflow-y-auto px-6 phone:px-4 pt-2 pb-24">
+      <div className="mx-auto max-w-[1080px] grid grid-cols-12 gap-4" aria-busy={locked} inert={!!draft.working}>
+        <Card padded="lg" variant="sheet" className="col-span-12 border-t-0" enterAnim>
           <div className="flex items-start gap-5">
             <div className="flex-1 min-w-0">
-              <h1 className="t-title1">{t('heading')}</h1>
+              <h1 className="t-display text-balance">{t('heading')}</h1>
               <p className="t-callout text-text2 mt-1">{t('subheading')}</p>
               <input
                 autoFocus={canAutoFocus()}
@@ -178,7 +191,7 @@ export default function CreateScreen() {
                 onChange={(e) => setTitle(e.target.value)}
                 aria-label={t('titlePlaceholder')}
                 placeholder={t('titlePlaceholder')}
-                className="mt-5 w-full bg-transparent font-serif text-[28px] leading-9 outline-none placeholder:text-text3 border-b-[1.5px] border-line focus:border-accent pb-2 transition-colors"
+                className="mt-5 w-full rounded-none bg-transparent font-serif text-[24px] phone:text-[19px] leading-9 outline-none placeholder:text-text3 border-b border-line-strong focus:border-accent pb-2 transition-colors"
               />
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <div className="flex items-center gap-2 t-ui text-text2">
@@ -200,7 +213,7 @@ export default function CreateScreen() {
                 <label className="flex items-center gap-2 t-ui text-text2">
                   <Icon name="globe" size={15} />
                   {t('courseLanguage')}
-                  <Select value={language} onChange={chooseLanguage} options={COURSE_LANGUAGES} className="w-[210px] ml-1" />
+                  <Select value={language} onChange={chooseLanguage} options={COURSE_LANGUAGES} className="w-[210px] phone:w-[150px] ml-1" />
                 </label>
                 <span className="t-ui text-text3 min-w-0">{t('courseLanguageHint')}</span>
               </div>
@@ -209,7 +222,9 @@ export default function CreateScreen() {
         </Card>
 
         <div className="col-span-12 @4xl:col-span-7 flex flex-col">
-          <Materials materials={materials} official={official} onToggleOfficial={(id) => set({ official: official.has(id) ? draft.official.filter((x) => x !== id) : [...draft.official, id] })} onFiles={(p) => void addFiles(p)} pending={pending} onPending={setPending} onAddPending={async () => void (await addPending())} onRemove={async (id) => { if (draftId) setMaterials(await api.invoke('create.removeMaterial', { draftId, materialId: id })) }} />
+          <div className="contents" inert={restoring || restoreFailed}>
+            <Materials materials={materials} official={official} onToggleOfficial={(id) => set({ official: official.has(id) ? draft.official.filter((x) => x !== id) : [...draft.official, id] })} onFiles={(paths) => { if (paths.length) void changeMaterial(async () => addResult(await api.invoke('create.addFiles', { paths, draftId }))) }} pending={pending} onPending={setPending} onAddPending={() => changeMaterial(addPending)} onRemove={(id) => changeMaterial(() => removeMaterial(id))} />
+          </div>
           {signedPlatforms.length > 0 && (
             <Card padded="sm" className="mt-4">
               <div className="flex items-center gap-3">
@@ -269,17 +284,18 @@ export default function CreateScreen() {
 
         <div className="col-span-12 flex flex-col items-center gap-3 mt-2">
           {!ready && (
-            <div className="flex items-center gap-3 t-callout text-text2">
+            <div className="flex flex-wrap items-center justify-center gap-3 t-callout text-text2">
               {t('noAI')} · {t('noAIBody')}
               <Button size="sm" variant="plain" onClick={() => navigate({ name: 'settings' })}>
                 {t('chooseAI')}
               </Button>
             </div>
           )}
-          <Button variant="primary" size="xl" className="min-w-[240px]" loading={busy} disabled={!title.trim() || !ready} onClick={() => void start()} icon={<Icon name="create" size={18} />}>
+          {(failed || restoreFailed) && <p role="alert" className="t-callout text-danger">{t(restoreFailed ? 'restoreFailed' : 'failedMaterial')}</p>}
+          <Button variant="primary" size="xl" className="min-w-[240px]" loading={busy} disabled={!title.trim() || !ready || locked || failed || restoreFailed} onClick={() => void start()} icon={<Icon name="create" size={18} />}>
             {busy ? t('creating') : t('create')}
           </Button>
-          {filled && !busy && (
+          {filled && !locked && (
             <Button size="sm" variant="plain" data-testid="create-discard" onClick={() => setConfirmDiscard(true)}>
               {t('draft.discard')}
             </Button>
@@ -424,7 +440,7 @@ function Materials({ materials, official, onToggleOfficial, onFiles, pending, on
               <Chip active={official.has(m.id)} onClick={() => onToggleOfficial(m.id)}>
                 {t('official')}
               </Chip>
-              <button className="grid place-items-center w-7 h-7 rounded-[8px] text-text3 hover:text-text hover:bg-fill2" onClick={() => void onRemove(m.id)} aria-label="×">
+              <button className="grid place-items-center w-7 h-7 rounded-[8px] text-text3 hover:text-text hover:bg-fill2" onClick={() => void onRemove(m.id)} aria-label={t('removeMaterial', { title: m.title })}>
                 <Icon name="close" size={13} />
               </button>
             </motion.div>

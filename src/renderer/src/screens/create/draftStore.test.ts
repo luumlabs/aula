@@ -16,6 +16,9 @@ describe('borrador de Nuevo curso (A3-P1-3)', () => {
 
   it('sabe si hay algo que perder', () => {
     expect(hasDraftContent(EMPTY_FORM, [])).toBe(false)
+    expect(hasDraftContent({ ...EMPTY_FORM, draftId: 'draft-abc123def4' }, [])).toBe(true)
+    expect(restoreForm({ date: '2027-02-29' }).date).toBe('')
+    expect(restoreForm({ date: '2028-02-29' }).date).toBe('2028-02-29')
     expect(hasDraftContent({ ...EMPTY_FORM, title: '  ' }, [])).toBe(false)
     expect(hasDraftContent({ ...EMPTY_FORM, title: 'Física' }, [])).toBe(true)
     expect(hasDraftContent(EMPTY_FORM, [{ id: 'm1' }])).toBe(true)

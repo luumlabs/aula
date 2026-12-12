@@ -5,7 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Flashcard, StudyProgress } from '@shared/schema'
-import { cardIntervals, clozeText, dueCards, reviewCard, type DueCard } from '@engine/study'
+import { CardReview, cardIntervals, clozeText, dueCards, reviewCard, type DueCard } from '@engine/study'
 import type { Rating } from '@engine/learn'
 import { isLanguageCourse } from '@engine/grading'
 import { learnedSpeechLanguage } from '@engine/pipeline/learnedLanguage'
@@ -70,6 +70,7 @@ export function CardsMode({ data, skillId }: { data: CourseData; skillId?: strin
 
   const rate = (r: Rating): void => {
     if (!due || !flipped) return
+    setFlipped(false)
     const seconds = Math.min(120, (Date.now() - shownAt.current) / 1000)
     const before = useStudyStore.getState().courses[packId]?.progress ?? data.progress
     setUndo({ progress: before, queue, index, tally, rating: r })
@@ -92,7 +93,11 @@ export function CardsMode({ data, skillId }: { data: CourseData; skillId?: strin
   keyRef.current = { rate, undoLast, flipped, due }
   useEffect(() => {
     const fn = (e: KeyboardEvent): void => {
-      if (isTypingTarget(document.activeElement as HTMLElement | null)) return
+      if (isTypingTarget(document.activeElement as HTMLElement | null) || e.defaultPrevented) return
+      if (e.repeat) {
+        if (e.key === ' ' || e.key === 'Enter') e.preventDefault()
+        return
+      }
       const k = keyRef.current
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault()
@@ -133,16 +138,15 @@ export function CardsMode({ data, skillId }: { data: CourseData; skillId?: strin
     )
 
   if (done) {
-    const tomorrow = (() => {
-      try {
-        const d = new Date()
-        d.setDate(d.getDate() + 1)
-        d.setHours(23, 0, 0, 0)
-        return dueCards(data.pack, data.skills, progress, { now: d, includeNew: false, skillId }).length
-      } catch {
-        return 0
-      }
-    })()
+    const { due: remaining, later, tomorrow } = CardReview.forecast(data.pack, data.skills, progress, new Date(), skillId)
+    const continueReview = (): void => {
+      const next = dueCards(data.pack, data.skills, progress, { now: new Date(), includeNew: false, skillId })
+      if (!next.length) return
+      setUndo(null)
+      setTally({ reviewed: 0, again: 0, hard: 0, good: 0, easy: 0 })
+      setQueue(next)
+      setIndex(0)
+    }
     return (
       <StudyFrame capsule={<TopCapsule icon="cards" label={label} onExit={onExit} />} onExit={onExit}>
         <SessionSummary
@@ -157,11 +161,13 @@ export function CardsMode({ data, skillId }: { data: CourseData; skillId?: strin
           ]}
           actions={
             <>
-              <Button variant="primary" size="lg" onClick={onExit}>{t('common.backToCourse')}</Button>
+              {remaining > 0 && <Button variant="primary" size="lg" onClick={continueReview}>{t('cards.continue', { count: remaining })}</Button>}
+              <Button variant={remaining ? 'secondary' : 'primary'} size="lg" onClick={onExit}>{t('common.backToCourse')}</Button>
               {undo && <Button variant="ghost" size="lg" icon={<Icon name="undo" size={15} />} onClick={undoLast}>{t('cards.undo', { rating: t(`cards.rating.${RATING_KEY[undo.rating - 1]}`) })}</Button>}
             </>
           }
         >
+          {later > 0 && <p className="text-center t-callout text-text2">{t('cards.later', { count: later })}</p>}
           <p className="text-center t-callout text-text2">{tomorrow > 0 ? t('cards.tomorrow', { count: tomorrow }) : t('cards.tomorrowNone')}</p>
         </SessionSummary>
       </StudyFrame>

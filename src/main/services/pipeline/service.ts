@@ -197,10 +197,21 @@ export class GenerationService {
       throw new AulaError('generation_no_material', tr('No tengo de dónde sacar el contenido: añade materiales, escribe el temario o permite la búsqueda en internet.',
         'I have nothing to build the content from: add materials, write the topics or allow web search.'))
     }
+    // Un borrador que dejó de existir o un PDF ilegible nunca se sustituye en silencio por contenido de internet.
+    const requireMaterials = (): void => {
+      if (!hasMaterials) return
+      const ready = new Set(draftId ? this.drafts.metas(draftId).map((m) => m.id) : [])
+      if (req.materialIds.some((id) => !ready.has(id))) throw new AulaError('generation_no_material',
+        tr('No se pudieron leer todos los materiales. Vuelve a añadir los que faltan o quítalos del borrador.',
+          'Some materials could not be read. Add the missing ones again or remove them from the draft.'))
+    }
+    if (draftId && hasMaterials && this.drafts.materials(draftId).some((m) => m.status === 'processing')) await this.drafts.idle(draftId)
+    requireMaterials()
     const subject = req.subject ?? ''
     // la IA tiene que estar lista ANTES de crear el curso (sin IA no queda un curso vacío «en preparación»)
     const probe = this.buildCreateRequest('probe', req, language)
     const agents = await this.agentsFor(probe)
+    requireMaterials()
     const store = this.library.createPack(makePack({ id: '', title: req.title, subject, language, icon: CourseIconCatalog.resolve('', subject, req.title), hue: hueFor(req.title) }))
     // en el mismo paso (sin esperas entre medias): identifica ESTE curso aunque luego se borre y se cree otro con su id
     const epoch = this.epochOf(store.id)
@@ -215,7 +226,13 @@ export class GenerationService {
     // mientras se leían (un PDF grande: minutos) el curso ya estaba en la biblioteca y lo pudieron borrar (y crear otro con el
     // mismo título): entonces no se mueve nada (los materiales siguen en el borrador) ni se lanza el equipo
     const target = this.claim(store.id, epoch)
-    if (fromDraft) this.drafts.moveToPack(draftId, target, { only: req.materialIds, official: req.officialIds })
+    if (fromDraft) {
+      requireMaterials()
+      const moved = this.drafts.moveToPack(draftId, target, { only: req.materialIds, official: req.officialIds })
+      if (moved.length !== req.materialIds.length) throw new AulaError('generation_no_material',
+        tr('No se pudieron pasar todos los materiales al curso. Revisa el espacio libre y los archivos del curso antes de continuar.',
+          'Some materials could not be transferred. Check free space and the course files before continuing.'))
+    }
     const request = this.buildCreateRequest(store.id, req, language)
     const pipeline = this.makePipeline(request, agents)
     if (req.eventId) {

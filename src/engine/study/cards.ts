@@ -1,6 +1,6 @@
 // Repaso espaciado de las tarjetas de un curso con FSRS (port de StudyEngine/Learning/CardReview.swift).
 import { FSRS, attemptFromRating, isDueToday, type Rating, type SkillMastery } from '@engine/learn'
-import { localTimeZone } from '@engine/calendar/time'
+import { addDays, localTimeZone, startOfDay } from '@engine/calendar/time'
 import { ownValue, type CardProgress, type ItemID, type Pack, type StudyProgress } from '@shared/schema'
 import type { DueCard, DueCardOptions, ReviewCardOptions, SkillsInput, StudyLang } from './types'
 import { LearnBridge } from './bridge'
@@ -50,6 +50,22 @@ export const CardReview = {
     due.sort((a, b) => a.at - b.at)
     const ordered: DueCard[] = due.map(({ at: _at, ...d }) => d)
     return [...ordered, ...fresh.slice(0, Math.max(0, newLimit))].slice(0, Math.max(0, limit))
+  },
+
+  /** Resumen sin el límite de sesión. El vencimiento corto de hoy no se suma a mañana. */
+  forecast(pack: Pack, skills: SkillsInput, progress: StudyProgress, now: Date, skillId?: ItemID) {
+    const zone = localTimeZone()
+    const tomorrow = addDays(startOfDay(now, zone), 1, zone)
+    const until = new Date(addDays(tomorrow, 1, zone).getTime() - 1)
+    const scheduled = CardReview.queue(pack, skills, progress, { now: until, skillId, includeNew: false, limit: Number.MAX_SAFE_INTEGER })
+    let due = 0, later = 0, nextDay = 0
+    for (const item of scheduled) {
+      const state = LearnBridge.reviewState(ownValue(progress.cards, item.card.id), now)
+      if (isDueToday(state, now, zone)) due++
+      else if (state.due < tomorrow) later++
+      else nextDay++
+    }
+    return { due, later, tomorrow: nextDay }
   },
 
   /** El dominio tras calificar una tarjeta: evidencia débil (30 %) y con techo (ver `rate`). */
