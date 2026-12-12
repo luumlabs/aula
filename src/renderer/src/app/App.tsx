@@ -1,4 +1,5 @@
 // Raíz de la interfaz: tema, fondo vivo, barra lateral, barra superior, pantallas con transición y capas flotantes.
+import { macAppStore } from '@shared/distribution'
 import { Suspense, lazy, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence } from 'motion/react'
 import { useTranslation } from 'react-i18next'
@@ -159,8 +160,8 @@ export function App() {
       <CommandPaletteHost />
       <LivePanelHost />
       <Approvals />
-      {/* el aviso de la IA de terceros: solo en un dispositivo (lib/aiConsent.ts) */}
-      {remote && (
+      {/* el aviso de la IA de terceros: dispositivo o Mac App Store (lib/aiConsent.ts) */}
+      {(remote || macAppStore) && (
         <Suspense fallback={null}>
           <AIConsentDialog />
         </Suspense>

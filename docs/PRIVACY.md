@@ -1,6 +1,6 @@
 # Privacy policy · Política de privacidad
 
-*Aula, by Luum Labs. Last updated: 23 November 2026.*
+*Aula, by Luum Labs. Last updated: 12 December 2026.*
 
 **English** · [Español](#español)
 
@@ -9,6 +9,8 @@ receive, store or sell any of your data, shows no ads and uses no analytics or t
 iPhone and iPad app.
 
 ## Aula for Mac, Windows and Linux
+
+The Mac App Store edition stores its files inside the macOS app container. The App Store handles updates. This edition does not download AI executables. Before sending study material to an external AI, Aula shows the recipients and asks for permission. If you enable device access, Tailscale handles your network identity and device registration as described below.
 
 - **Where your data lives.** Your courses, progress, calendar, chats, documents, notes and memory are files on your
   computer (`~/Library/Application Support/Aula` on macOS, `%APPDATA%\Aula` on Windows, `~/.config/Aula` on Linux). You
@@ -23,7 +25,7 @@ iPhone and iPad app.
   - calendar links you subscribe to and links you add as course materials are fetched from those sites;
   - downloads you ask for (a local AI model, language data for reading photos) come from GitHub, Hugging Face or the
     jsDelivr CDN;
-  - the update check asks GitHub for the latest version without sending any identifier (GitHub sees your IP address,
+  - outside the Mac App Store, the update check asks GitHub for the latest version without sending any identifier (GitHub sees your IP address,
     as with any download).
 - **Keys and sessions.** API keys, study-platform sessions and private calendar links are encrypted with your system's
   keychain and never leave the app's main process.
@@ -98,6 +100,8 @@ escritorio ni en la de iPhone y iPad.
 
 ### Aula para Mac, Windows y Linux
 
+La edición de la Mac App Store guarda sus archivos en el contenedor de macOS. La tienda gestiona las actualizaciones. Esta edición no descarga ejecutables de IA. Antes de enviar material de estudio a una IA externa, Aula te muestra los destinatarios y pide permiso. Si activas el acceso desde otros dispositivos, Tailscale gestiona tu identidad en la red y el registro del dispositivo, como se explica más abajo.
+
 - **Dónde están tus datos.** Tus cursos, progreso, calendario, conversaciones, documentos, notas y memoria son archivos
   en tu ordenador (`~/Library/Application Support/Aula` en macOS, `%APPDATA%\Aula` en Windows, `~/.config/Aula` en
   Linux). Puedes estudiar sin conexión, exportarlo todo o borrarlo todo desde *Ajustes → Privacidad y datos*.
@@ -112,7 +116,7 @@ escritorio ni en la de iPhone y iPad.
   - los calendarios a los que te suscribes y los enlaces que añades como material se piden a esos sitios;
   - las descargas que pides (un modelo de IA local, los datos de idioma para leer fotos) vienen de GitHub, Hugging
     Face o la CDN jsDelivr;
-  - la comprobación de actualizaciones pregunta a GitHub por la última versión sin enviar ningún identificador
+  - fuera de la Mac App Store, la comprobación de actualizaciones pregunta a GitHub por la última versión sin enviar ningún identificador
     (GitHub ve tu dirección IP, como en cualquier descarga).
 - **Claves y sesiones.** Las claves de API, las sesiones de tus plataformas y los enlaces privados de calendario se
   cifran con el llavero del sistema y nunca salen del proceso principal de la app.

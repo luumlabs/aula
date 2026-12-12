@@ -26,6 +26,7 @@ import { PlatformsSection } from './Platforms'
 import { AutomationsSection } from './Automations'
 import { MemorySection } from './Memory'
 import { DevicesSection } from './Devices'
+import { macAppStore } from '@shared/distribution'
 import { UpdateButtons, UpdateStatus } from './Updates'
 import type { AppSettings } from '@shared/settings'
 import type { SettingsSection } from '@shared/settings/sections'
@@ -533,9 +534,9 @@ function AboutSection({ s, update }: { s: AppSettings; update: Upd }) {
           <AulaMark size={28} state={!remote && (upd.status === 'checking' || upd.status === 'downloading') ? 'working' : 'idle'} />
           <div className="t-callout text-text2">{t('about.version', { version: info?.version ?? '—' })}</div>
         </div>
-        {!remote && <UpdateButtons state={upd} asked={asked} current={current} onAsk={() => setAsked(true)} />}
+        {!remote && !macAppStore && <UpdateButtons state={upd} asked={asked} current={current} onAsk={() => setAsked(true)} />}
       </div>
-      {!remote && (
+      {!remote && !macAppStore && (
         <>
           <UpdateStatus state={upd} asked={asked} current={current} />
           <div className="mt-3">

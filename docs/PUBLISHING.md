@@ -1,9 +1,11 @@
 # Publishing a release
 
 Aula ships as a GitHub release with one installer per system and the Android app (`Aula-<version>-android.apk`).
-Installed copies look for new versions there, download them in the background and install them when the student
+Copies installed from GitHub look for new versions there, download them in the background and install them when the student
 restarts (or quits) Aula. Publishing a release also builds the server image (`ghcr.io/luumlabs/aula-server`,
 docs/SERVER.md).
+
+Apple handles store updates. See [Mac App Store packaging](app-store/mac.md) and the [iPhone and iPad listing](app-store/listing.md) for the two App Store Connect submissions.
 
 - [How updates work](#how-updates-work)
 - [Checklist](#checklist)

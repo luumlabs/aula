@@ -1,6 +1,7 @@
 // IPC de los agentes CLI y los modelos locales (dominio «agents»). La lógica vive en `@main/services/agents` y
 // `@main/services/local-ai`; aquí se validan los argumentos, se registran los proveedores en la capa de IA, se avisa del
 // progreso y se apaga todo al salir.
+import { macAppStore } from '@shared/distribution'
 import { app, net } from 'electron'
 import { AulaError, invalidArgs } from '@main/services/errors'
 import { log } from '@main/services/log'
@@ -25,8 +26,16 @@ export function register(): void {
   // la red de Electron respeta el proxy y los certificados del sistema
   const fetchImpl: FetchLike = (input, init) => net.fetch(input, init)
   configureLocalAI({ fetch: fetchImpl })
-  configureAgents({ fetch: fetchImpl })
   const local = localAI()
+  if (macAppStore) {
+    // Solo servidores que ya están escuchando. Sin invocar el shell ni descargar ejecutables.
+    handle('agents.detect', async () => ({
+      servers: await local.detectServers(), hardware: await local.hardware(),
+      clis: [], installedApps: [], engine: local.engineStatus(), codexManagedLoggedIn: false
+    }))
+    return
+  }
+  configureAgents({ fetch: fetchImpl })
   const agents = agentsService()
   const lms = lmStudio()
 

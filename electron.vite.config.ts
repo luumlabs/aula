@@ -26,13 +26,15 @@ const alias = {
   '@renderer': resolve(__dirname, 'src/renderer/src')
 }
 
+const distribution = { __AULA_MAC_STORE__: JSON.stringify(process.env.AULA_MAC_STORE === '1') }
+
 export default defineConfig({
   main: {
     // thirdPartyLicenses: avisos de licencia de lo que va dentro de la app → out/THIRD_PARTY_LICENSES.txt
     plugins: [externalizeDepsPlugin(), thirdPartyLicenses('main', { production: true })],
     resolve: { alias },
     // compilación de auditoría: la app empaquetada acepta --remote-debugging-port (src/main/electron/debug-guard.ts)
-    define: { __AULA_AUDIT_BUILD__: JSON.stringify(process.env.AULA_AUDIT_BUILD === '1') },
+    define: { ...distribution, __AULA_AUDIT_BUILD__: JSON.stringify(process.env.AULA_AUDIT_BUILD === '1') },
     build: {
       // electron-vite 6 no minifica por defecto: −1,9 MB en el asar y menos que leer al arrancar (J4-5)
       minify: true,
@@ -58,6 +60,7 @@ export default defineConfig({
     }
   },
   renderer: {
+    define: distribution,
     root: resolve(__dirname, 'src/renderer'),
     resolve: { alias },
     plugins: [stripLegacyKatexFonts(), react(), tailwindcss(), figureRenderAssets(), thirdPartyLicenses('renderer', { css: ['src/renderer/src/styles.css', 'src/renderer/src/screens/figures/figure-render.css'] })],

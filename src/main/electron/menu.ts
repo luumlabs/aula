@@ -1,6 +1,7 @@
 // Menú nativo de la app: lo de siempre en cada sistema (Edición para copiar y pegar, Ventana, Ayuda) y los atajos de Aula
 // (ir a cada pantalla, nuevo curso, ajustes, preguntar a Aula y, al final de Ayuda, «Apoyar a Aula…»). Los comandos llegan a
 // la interfaz como 'app.command'.
+import { macAppStore } from '@shared/distribution'
 import { app, Menu, shell, type MenuItemConstructorOptions } from 'electron'
 import type { AppCommand } from '@shared/ipc/contract'
 import { getSettings, onSettingsChange } from '@main/services/settings'
@@ -140,9 +141,7 @@ export function buildMenuTemplate(lang: Lang, platform: NodeJS.Platform, dev: bo
       { type: 'separator' },
       { label: t.logs, click: () => void shell.openPath(paths.logs()) },
       { label: t.data, click: () => void shell.openPath(paths.root()) },
-      { type: 'separator' },
-      // a Ajustes → Acerca de, a «Apoya a Aula»: no abre la web (allí se explica antes de donar). Lo último del menú
-      cmd(t.support, 'support')
+      ...(macAppStore ? [] : [{ type: 'separator' as const }, cmd(t.support, 'support')])
     ]
   }
   return [...(mac ? [appMenu] : []), file, edit, view, go, windowMenu, help]

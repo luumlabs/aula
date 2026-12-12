@@ -99,7 +99,7 @@ declare module './contract' {
     'ai.chatStream': { args: AIChatStreamArgs; result: { requestId: string } }
     /** Cancela una respuesta en curso (llega 'ai.done' con `cancelled: true`). */
     'ai.cancel': { args: { requestId: string }; result: { cancelled: boolean } }
-    // solo desde un dispositivo: lo contesta el servidor remoto (remote/ai-consent.ts); la ventana no lo usa
+    // en dispositivos lo contesta el servidor remoto y en el Mac App Store, el IPC local
     /** A quién mandaría Aula los datos ahora y si este dispositivo ya lo aceptó. */
     'ai.consent': { args: void; result: AIConsentState }
     /** El estudiante acepta el aviso con esos destinatarios (los de ahora, o rechaza con 'ai_consent'). */

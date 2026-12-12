@@ -1,5 +1,6 @@
 // Selector de IA (Ajustes y bienvenida). Aula detecta sola lo que ya tienes (Claude Code, ChatGPT/Codex, Ollama,
 // LM Studio, claves guardadas) y lo propone primero; pegar una clave reconoce el proveedor por su forma.
+import { macAppStore } from '@shared/distribution'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
@@ -166,7 +167,7 @@ export function AIPicker({ onChosen, compact, plain }: { onChosen?: (providerId:
     // el papel, las tres formas una debajo de otra
     <div className={cx('grid', plain ? 'grid-cols-1 gap-7 pt-2' : compact ? 'grid-cols-1 gap-4' : 'grid-cols-1 gap-4 @4xl:grid-cols-2 items-start')}>
       <div className={cx('contents', !compact && !plain && '@4xl:flex @4xl:flex-col @4xl:gap-4')}>
-        <Group title={t('ai.subscription')} hint={t('ai.subscriptionHint')} plain={plain}>
+        {!macAppStore && <Group title={t('ai.subscription')} hint={t('ai.subscriptionHint')} plain={plain}>
           <Option
             active={activeId === 'claude-cli'}
             title={t('ai.claude')}
@@ -232,7 +233,7 @@ export function AIPicker({ onChosen, compact, plain }: { onChosen?: (providerId:
               />
             )}
           </AnimatePresence>
-        </Group>
+        </Group>}
 
         <Group title={t('ai.local')} hint={t('ai.localHint')} plain={plain}>
           {detection?.recommendedModel && (
@@ -264,7 +265,7 @@ export function AIPicker({ onChosen, compact, plain }: { onChosen?: (providerId:
               </AnimatePresence>
             </>
           )}
-          {detection && api.manageAI && (
+          {!macAppStore && detection && api.manageAI && (
             <LocalCatalogDrawer open={localCatalogOpen} hasOllama={supportsOllamaQwen4(ollama?.version ?? '')} onToggle={() => setLocalCatalogOpen((v) => !v)} onChanged={reloadViews} onChosen={onChosen} />
           )}
           {!detection?.recommendedModel && !ollama && !lmstudioReady && (
@@ -292,7 +293,7 @@ export function AIPicker({ onChosen, compact, plain }: { onChosen?: (providerId:
               busy={busy === 'lmstudio'}
               logo="lmstudio"
               secondaryAction={
-                !compact ? (
+                !macAppStore && !compact ? (
                   <Button size="sm" variant="ghost" onClick={() => setLmsOpen((v) => !v)}>
                     {t('ai.lmstudioPanel.manage')}
                   </Button>
@@ -301,11 +302,11 @@ export function AIPicker({ onChosen, compact, plain }: { onChosen?: (providerId:
               extra={
                 <>
                   <ModelSelect provider={lmstudioView} refreshable onChanged={reloadViews} />
-                  {!compact && <LMStudioPanel open={lmsOpen} onChanged={reloadViews} />}
+                  {!macAppStore && !compact && <LMStudioPanel open={lmsOpen} onChanged={reloadViews} />}
                 </>
               }
             />
-          ) : !compact ? (
+          ) : !macAppStore && !compact ? (
             <div className="rounded-[14px] bg-sunken/70 px-3 py-2">
               <button
                 type="button"

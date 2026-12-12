@@ -2,6 +2,7 @@
 // Dentro de una app nativa (window.aulaApp), solo si ella lo dice con supportLink(): la del iPhone y el iPad, solo con la
 // tienda de Estados Unidos (guía 3.1.1(a) del App Store: native/ios/Aula/SupportLink.swift); la de Android, siempre. Una
 // app que no lo dice (una versión anterior) no lo enseña. La regla es pura (supportLink.test.ts); el gancho la aplica.
+import { macAppStore } from '@shared/distribution'
 import { useSyncExternalStore } from 'react'
 
 export const SPONSORS_URL = 'https://github.com/sponsors/luumlabs'
@@ -33,7 +34,7 @@ function subscribe(changed: () => void): () => void {
   return () => window.removeEventListener(APP_BRIDGE_EVENT, changed)
 }
 
-const snapshot = (): boolean => showsSupportLink((window as { aulaApp?: unknown }).aulaApp)
+const snapshot = (): boolean => !macAppStore && showsSupportLink((window as { aulaApp?: unknown }).aulaApp)
 
 /** Lo de arriba para esta página; cambia en cuanto la app avisa con 'aula:app'. */
 export function useSupportLink(): boolean {

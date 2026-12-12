@@ -1,5 +1,6 @@
 // El aviso de la IA de terceros en un dispositivo: el estado de la hoja (app/shell/AIConsent.tsx) y el vigilante de las
-// llamadas (aiConsentGuard.ts), que se instala solo en un dispositivo. La ventana del Mac no cambia.
+// llamadas (aiConsentGuard.ts) de los dispositivos y del Mac distribuido por la App Store.
+import { macAppStore } from '@shared/distribution'
 import { create } from 'zustand'
 import i18n from '@renderer/i18n'
 import type { AIConsentState } from '@shared/ipc/ai'
@@ -41,9 +42,9 @@ export function isConsentDeclined(e: unknown): boolean {
 
 let installed: ReturnType<typeof createAIConsentGuard> | null = null
 
-/** Solo en un dispositivo, antes de pintar nada: ninguna pantalla manda nada a la IA sin el aviso. */
+/** Antes de pintar nada: ninguna pantalla manda nada a la IA sin el aviso. */
 export function installAIConsent(): void {
-  if (!api.remote || installed) return
+  if ((!api.remote && !macAppStore) || installed) return
   const g = createAIConsentGuard({
     demo: () => isDeviceDemo(api.remote),
     demoSeen: isStoreShots,

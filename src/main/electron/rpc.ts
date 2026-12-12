@@ -1,4 +1,7 @@
 // Canal genérico de IPC: un solo `ipcMain.handle` despacha a los manejadores registrados por cada dominio.
+import { macAppStore } from '@shared/distribution'
+import { consentState, acceptConsent, consentRefusal, type AIConsentDeps } from '@main/services/remote/ai-consent'
+import { currentAIRecipients } from '@main/services/ai/recipients'
 import { BrowserWindow, ipcMain, type IpcMainEvent, type IpcMainInvokeEvent, type WebContents } from 'electron'
 import {
   EVENT_CHANNEL,
@@ -93,12 +96,28 @@ export function installRpc(): void {
   ipcMain.on(FILE_GRANT_CHANNEL, (e: IpcMainEvent, path: unknown) => {
     e.returnValue = trustedSenders.has(e.sender.id) && trustedFrame(e) ? userFiles.grant(path) : false
   })
+  // La edición de la tienda requiere consentimiento por sesión y destinatario. También se
+  // comprueba al despachar, por si cambió el proveedor desde que apareció el aviso.
+  let accepted: string[] = []
+  const consent: AIConsentDeps = {
+    recipients: currentAIRecipients,
+    accepted: () => accepted,
+    accept: (_, ids) => { accepted = [...ids]; return true }
+  }
+  if (macAppStore) {
+    handle('ai.consent', () => consentState(consent, 'mac'))
+    handle('ai.acceptConsent', (args) => acceptConsent(consent, 'mac', args))
+  }
   ipcMain.handle(RPC_CHANNEL, async (e: IpcMainInvokeEvent, method: unknown, args: unknown): Promise<RpcEnvelope<unknown>> => {
     if (!trustedSenders.has(e.sender.id) || !trustedFrame(e)) return { ok: false, error: { message: 'Remitente no autorizado', code: 'forbidden' } }
     if (typeof method !== 'string') return { ok: false, error: { message: 'Método no válido', code: 'invalid_args' } }
     const fn = handlers.get(method)
     if (!fn) return { ok: false, error: { message: `Método desconocido: ${method}`, code: 'unknown_method' } }
     try {
+      if (macAppStore) {
+        const error = await consentRefusal(consent, 'mac', method, args)
+        if (error) return { ok: false, error }
+      }
       const value = await fn(args as never, { sender: e.sender })
       return { ok: true, value }
     } catch (err) {

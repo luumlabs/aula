@@ -24,7 +24,7 @@ where Apple counts bytes), the version, both privacy manifests, the license noti
 | Availability | Every country and region **except China mainland** (it needs an ICP filing and approval for AI chat) and **France** (it needs the French encryption declaration; add it later). Not available on Apple silicon Macs nor on Apple Vision Pro: untick both in *Pricing and Availability* (the project also says so: `SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD` and `SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD` are `NO`) |
 | EU Digital Services Act | Not a trader |
 | Version | **0.3.2** (App Store Connect creates "1.0": change it), build 16. See [Version and build](#version-and-build) |
-| Release | *Manually release this version*: publish it once the notarized Mac 0.3.2 is the latest release, where *Aula for Mac* sends people |
+| Release | Automatically after approval. Check that the corresponding desktop build is already available. |
 
 **App privacy** (the questionnaire): *Do you or your third-party partners collect data from this app?* **Yes**. Types
 **Contact Info → Email Address**, **Identifiers → User ID** and **Identifiers → Device ID**, each one: purpose *App
@@ -81,7 +81,7 @@ AI tutor, flashcards & exams
 <!-- /subtitle -->
 
 <!-- promo:en -->
-Study the courses Aula builds on your Mac from your own notes, slides and past exams, now on your iPhone and iPad. Your courses and your AI stay on your Mac.
+Study on your iPhone and iPad with interactive lessons, step-by-step animations and flashcards. Try the sample course or connect to Aula on your own computer.
 <!-- /promo -->
 
 <!-- keywords:en -->
@@ -91,11 +91,11 @@ courses,spaced repetition,notes,quiz,homework,learning,school,university,lessons
 <!-- description:en -->
 Aula for iPhone and iPad is the companion of Aula for Mac, the free and open-source study app that turns your notes, slides, past exams or just a topic into a course and studies it with you.
 
-Your courses, your progress and your AI stay on your Mac (or on your own server). This app opens them on your iPhone or iPad over your own private Tailscale network, so you can study on the sofa, on the bus or in the library with everything exactly where you left it.
+Your courses and progress are stored on your Mac or your own server. This app opens them on your iPhone or iPad over your own private Tailscale network, so you can study on the sofa, on the bus or in the library with everything exactly where you left it.
 
 WHAT YOU CAN DO
 • Follow today's plan: what to study now, sorted by what raises your grade most.
-• Learn with interactive lessons: figures, graphs, 3D, real pictures and worked examples before the first exercise.
+• Learn with interactive lessons: step-by-step animations, graphs, 3D, pictures and worked examples before the first exercise.
 • Practice with exercises that are checked instantly, and go over your mistakes.
 • Review flashcards with spaced repetition.
 • Take mock exams and see your estimated grade.
@@ -108,7 +108,7 @@ HOW IT WORKS
 2. In this app, sign in to Tailscale with the same account you used on the Mac. You only do this once.
 3. Type the 6-digit code your Mac shows. That's it.
 
-Your Mac has to be on, with Aula open. The tutor and new courses use the AI you set up in Aula on your Mac: your own account with an AI provider, or a model that runs on the Mac itself. Instead of a Mac, Aula can also run on a Linux computer or on your own server.
+Your Mac has to be on, with Aula open. The tutor and new courses use the AI you set up in Aula on your Mac: a local model or a provider you choose. With your permission, the provider receives the material needed for the task and may charge for usage. Instead of a Mac, Aula can also run on a Windows or Linux computer or on your own server.
 
 No Mac yet? Tap "Try it with an example course" to explore a complete sample course inside the app.
 
@@ -137,7 +137,7 @@ Tutor IA, tarjetas y exámenes
 <!-- /subtitle -->
 
 <!-- promo:es -->
-Estudia en tu iPhone y tu iPad los cursos que Aula crea en tu Mac con tus apuntes, diapositivas y exámenes anteriores. Tus cursos y tu IA se quedan en el Mac.
+Estudia con lecciones interactivas, animaciones paso a paso y tarjetas. Prueba el curso de ejemplo o conéctate a Aula en tu ordenador.
 <!-- /promo -->
 
 <!-- keywords:es -->
@@ -147,11 +147,11 @@ estudiar,cursos,repaso espaciado,apuntes,ejercicios,deberes,universidad,oposicio
 <!-- description:es -->
 Aula para iPhone y iPad es la compañera de Aula para Mac, la app de estudio gratuita y de código abierto que convierte tus apuntes, diapositivas, exámenes anteriores o solo un tema en un curso, y lo estudia contigo.
 
-Tus cursos, tu progreso y tu IA se quedan en tu Mac (o en tu propio servidor). Esta app los abre en tu iPhone o tu iPad por tu propia red privada de Tailscale, para que estudies en el sofá, en el autobús o en la biblioteca con todo tal como lo dejaste.
+Tus cursos y tu progreso se guardan en tu Mac o en tu propio servidor. Esta app los abre en tu iPhone o tu iPad por tu propia red privada de Tailscale, para que estudies en el sofá, en el autobús o en la biblioteca con todo tal como lo dejaste.
 
 QUÉ PUEDES HACER
 • Seguir el plan de hoy: qué estudiar ahora, ordenado por lo que más sube tu nota.
-• Aprender con lecciones interactivas: figuras, gráficas, 3D, imágenes reales y ejemplos resueltos antes del primer ejercicio.
+• Aprender con lecciones interactivas: animaciones paso a paso, gráficas, 3D, imágenes y ejemplos resueltos antes del primer ejercicio.
 • Practicar con ejercicios que se corrigen al momento y repasar tus errores.
 • Repasar tarjetas con repetición espaciada.
 • Hacer simulacros de examen y ver tu nota estimada.
@@ -164,7 +164,7 @@ CÓMO FUNCIONA
 2. En esta app, inicia sesión en Tailscale con la misma cuenta que usaste en el Mac. Se hace una vez.
 3. Escribe el código de 6 cifras que te enseña el Mac. Ya está.
 
-El Mac tiene que estar encendido y con Aula abierta. La tutora y los cursos nuevos usan la IA que configuraste en Aula en tu Mac: tu propia cuenta de un servicio de IA o un modelo que funciona en el propio Mac. En lugar de un Mac, Aula también puede funcionar en un ordenador con Linux o en tu propio servidor.
+El Mac tiene que estar encendido y con Aula abierta. La tutora y los cursos nuevos usan la IA que configuraste en Aula en tu Mac: un modelo local o un proveedor que eliges tú. Con tu permiso, el proveedor recibe el material necesario para la tarea y puede cobrar por su uso. En lugar de un Mac, Aula también puede funcionar en un ordenador con Windows o Linux o en tu propio servidor.
 
 ¿Aún no tienes Mac? Toca «Probar con un curso de ejemplo» para explorar un curso de ejemplo completo dentro de la app.
 
@@ -184,9 +184,10 @@ The keywords don't repeat words of the name or the subtitle (Apple already index
 - **Sign-in required:** no (leave the demo account fields empty; the notes explain the built-in demo).
 - **Contact:** the account owner's name, e-mail and phone number in international format (`+34 …`). They are entered
   in App Store Connect only, never in this repository.
-- **Attachment:** a 1–2 minute video recorded on a real iPhone or iPad connected to a real Mac: signing in to
-  Tailscale, the app finding `aula-mac`, the 6-digit code, Today, a lesson and the chat. If there is no video, drop
-  the sentence about it from the notes.
+- **Attachment:** Record the actual build on a physical device. Start at the Home Screen, open Aula, enter the sample
+  course, open a lesson, calendar and chat. Hide personal widgets and notifications. Watch the entire recording before
+  adding it as a private App Review attachment. Describe the actual device and workflow in the notes. A demo recording
+  does not demonstrate live pairing. If Apple asks for pairing, record it separately with a dedicated test workspace.
 
 **Notes** (at most 4000 bytes):
 
@@ -199,7 +200,7 @@ On the first screen, tap "Try it with an example course". The full interface ope
 - The course: estimated grade, a lesson with figures, exercises graded instantly, flashcards (flip and rate), the mock exam and the mistakes.
 - The calendar (and, on iPad, statistics and tools in the sidebar).
 - The chat with Aula (the "Aula" tab on iPhone): the sample quiz is graded, and any new question gets a short reply saying this is the demo.
-Creating a course and adding files need the student's computer, so in the demo they answer "This isn't part of the demo". The attached video shows the app connected to a real Mac.
+Creating a course and adding files need the student's computer, so in the demo they answer "This isn't part of the demo". The attached video shows the bundled sample running on a physical iPad.
 
 THE REAL CONNECTION
 "Sign in to Tailscale" shows Tailscale's own sign-in page in a Safari view inside the app. Tailscale is a third-party service the student signs in to with their own account (Apple, Google, Microsoft, GitHub or a passkey). Tailscale accounts are created and managed at tailscale.com, not in this app. The app embeds Tailscale's open-source client library only to reach the student's own computer: it does not install a VPN configuration, does not use Network Extension and does not route any other traffic of the device. The app then finds the student's Aula and asks for the 6-digit code that Aula shows on that computer. "Sign out of Tailscale" removes this device from the network and deletes its state; its confirmation also links to Tailscale's instructions to delete the account.
@@ -277,7 +278,7 @@ sips -s format jpeg -s formatOptions 92 shot.png --out shot.jpg     # Apple refu
 
 In Debug the web view is inspectable from Safari (*Develop → Simulator*).
 
-## What only the account owner can do
+## App Store Connect checklist
 
 1. Register the App ID `com.luumlabs.aula.ios` (explicit, no capabilities) and check that the latest Apple Developer
    Program License Agreement is accepted and the DSA trader status is declared.

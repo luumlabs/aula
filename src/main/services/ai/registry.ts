@@ -34,6 +34,7 @@ import { baseURLParts, hostOf, isLocalOrPrivateHost, openAIModelsURL } from './h
 import { likelyChatModels, modelIDs, sortedUnique } from './http/requester'
 import { obj, tryParseJSON } from './core/json'
 import { configFromPreset, modernized, PROVIDER_PRESETS, presetById, type ProviderPreset } from './presets'
+import { macAppStore } from '@shared/distribution'
 import { cachedCatalog, providerCatalog } from './catalog/cache'
 
 // MARK: Registro
@@ -201,6 +202,7 @@ function entryFor(id: string, settings: AISettings, deps: ProviderDeps): Provide
   const kind: AIProviderKind = preset?.kind ?? (stored!.kind === 'auto' ? 'openai-compatible' : stored!.kind)
   const label = labelFor(preset, stored)
   const provider = buildProvider(id, kind, label, preset, stored)
+  if (macAppStore && (kind.endsWith('-cli') || kind === 'aula-local')) return undefined
   if (kind === 'lmstudio') {
     provider.lmStudioSequential = settings.lmStudioSequential === true
     provider.lmStudioCompact = settings.lmStudioCompact === true

@@ -2,6 +2,7 @@
 // lo que hace, horas de silencio, notificaciones, abrir al iniciar sesión, lo usado hoy y el acceso a las rutinas y
 // automatizaciones. Lo que es de settings.json va por 'settings.update'; lo del modo, por 'automations.*'.
 import { useState } from 'react'
+import { macAppStore } from '@shared/distribution'
 import { useTranslation } from 'react-i18next'
 import { AulaMark, Button, Icon, ProgressBar, Section, Switch, cx } from '@renderer/design'
 import { useSettings } from '@renderer/lib/settings'
@@ -78,7 +79,7 @@ export function AutomationsSection() {
         </div>
         <Toggle title={t('settingsCard.notifications')} hint={t('settingsCard.notificationsHint')} checked={p?.notifications ?? true} onChange={(v) => setProactive({ notifications: v })} disabled={!p} />
         {/* abrir Aula al iniciar sesión es cosa del Mac: desde un dispositivo no se enseña (ni el servidor lo deja cambiar) */}
-        {!api.remote && <Toggle title={t('settingsCard.openAtLogin')} hint={t('settingsCard.openAtLoginHint')} checked={ps.openAtLogin} onChange={(v) => void update({ persistent: { openAtLogin: v } })} />}
+        {!macAppStore && !api.remote && <Toggle title={t('settingsCard.openAtLogin')} hint={t('settingsCard.openAtLoginHint')} checked={ps.openAtLogin} onChange={(v) => void update({ persistent: { openAtLogin: v } })} />}
       {on && snap && (
         <div className="mt-2">
           <div className="flex items-baseline justify-between t-ui">

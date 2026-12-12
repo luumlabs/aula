@@ -31,6 +31,15 @@ import { migrateFileStorage } from './electron/migrate-storage'
 import { isAuditBuild, refusedDebugSwitch } from './electron/debug-guard'
 import { installServerCrashHandlers, isServerMode } from './services/remote/server-mode'
 
+import { macAppStore } from '@shared/distribution'
+
+// No ejecutar una compilación de escritorio en el runtime de la tienda, ni a la inversa.
+if (app.isPackaged && !!process.mas !== macAppStore) app.exit(1)
+if (macAppStore) {
+  process.env.AULA_NO_LOGIN_ITEM = '1'
+  process.env.AULA_NO_UPDATES = '1'
+}
+
 // la app instalada no abre la depuración remota (CDP): se sale antes de leer datos, sesiones o cookies
 const debugSwitch = refusedDebugSwitch(app.isPackaged, (s) => app.commandLine.hasSwitch(s), isAuditBuild())
 if (debugSwitch) {
@@ -40,7 +49,7 @@ if (debugSwitch) {
 app.setName('Aula')
 // Aula como servidor (`--server`): sin ventana ni escritorio; se usa desde los dispositivos por la red privada. Sin GPU (no
 // hay pantalla) y sin actualizarse sola (un servidor se actualiza con su imagen o su paquete).
-const serverMode = isServerMode()
+const serverMode = !macAppStore && isServerMode()
 if (serverMode) {
   // lo antes posible: un error sin capturar se apunta y el proceso termina (Docker o systemd lo vuelven a arrancar) en vez
   // del diálogo de Electron, que en un servidor nadie ve ni cierra y lo dejaría parado (en el Mac, el diálogo de siempre)
@@ -57,7 +66,7 @@ if (serverMode) {
 // los servicios no importan Electron: así saben si es la app instalada (sin atajos de desarrollo)
 setPackaged(app.isPackaged)
 // Carpeta de datos: la misma que la app Swift (~/Library/Application Support/Aula) o $AULA_HOME.
-const dataRoot = process.env.AULA_HOME || join(app.getPath('appData'), 'Aula')
+const dataRoot = (!macAppStore && process.env.AULA_HOME) || join(app.getPath('appData'), 'Aula')
 app.setPath('userData', dataRoot)
 setDataRoot(dataRoot)
 // una sola instancia: la segunda solo avisa a la primera (y nunca toca la carpeta de datos)
@@ -161,7 +170,7 @@ if (!primaryInstance) {
       return
     }
     const mainWindow = createMainWindow()
-    if (process.platform === 'darwin' && app.isPackaged && !windowsAlwaysHidden()) {
+    if (!macAppStore && process.platform === 'darwin' && app.isPackaged && !windowsAlwaysHidden()) {
       mainWindow.webContents.once('did-finish-load', () => {
         void refreshMacIcon({
           execPath: process.execPath, dataRoot, version: app.getVersion(),
