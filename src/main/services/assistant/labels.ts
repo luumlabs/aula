@@ -40,6 +40,7 @@ function studyLabel(name: string): string | undefined {
     case 'save_study_set': return tr('Guardando en tu curso', 'Saving to your course')
     case 'graph_function': return tr('Calculando la gráfica', 'Working out the graph')
     case 'load_tool': return tr('Preparando una herramienta', 'Preparing a tool')
+    case 'simulate': return tr('Preparando una simulación', 'Building a simulation', '正在生成模拟')
     case 'compose_visual':
     case 'block_reference': return tr('Preparando el visual', 'Preparing the visual')
     case 'add_model': return tr('Trayendo el modelo 3D', 'Fetching the 3D model')

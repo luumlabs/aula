@@ -3,7 +3,7 @@ import type { AgentTool } from '../ai/model'
 // Solo cambia las fichas que recibe el modelo. El ejecutor conserva las mismas herramientas,
 // permisos y confirmaciones. La selección vive en este turno, nunca en otro chat.
 export function compactTools(tools: AgentTool[]) {
-  const core = new Set(['compose_visual', 'graph_function', 'calculate', 'load_tool'])
+  const core = new Set(['simulate', 'compose_visual', 'graph_function', 'calculate', 'load_tool'])
   const names = [...new Set(tools.map((t) => t.name).filter((n) => !core.has(n)))]
   let current = ''
   const load: AgentTool = {

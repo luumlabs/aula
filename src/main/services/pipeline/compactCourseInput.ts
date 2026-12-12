@@ -23,7 +23,7 @@ function briefTool(tool: AgentTool, small: boolean): AgentTool {
     return value
   })
   const description = compactVisual
-    ? 'Simulation: kind=scene, title, labels. Or type=scene in write_lesson. First moves, rest grow. Assets auto. Optional controls with stops, responses with states or rule. See course_reference(section="compose_visual").'
+    ? 'In write_lesson use {type:"scene",title,input,output,stages,results} with one result per stage, or replace stages,results with min,max,formula in x. More via course_reference.'
     : Array.from(tool.description.split(/\.\s/)[0]).slice(0, 72).join('')
   return { ...tool, description, inputSchema: JSON.parse(schema) as JSONObject }
 }

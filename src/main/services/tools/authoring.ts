@@ -412,7 +412,7 @@ export function getSkill(ctx: ToolContext): AgentTool {
 }
 
 export function writeLesson(ctx: ToolContext): AgentTool {
-  return defineTool(ctx, 'write_lesson', 'Write the lesson of a skill as an ordered list of blocks (the student reads it step by step). For simulations you can include the compose_visual scene arguments as a block with type="scene", title and labels. All blocks are validated first: if any block has an ERROR nothing is saved and you get every issue so you can resend the corrected lesson. Warnings are saved. mode=replace (default) overwrites the lesson; mode=append adds blocks at the end (use it to send long lessons in parts).',
+  return defineTool(ctx, 'write_lesson', 'Write the lesson of a skill as an ordered list of blocks (the student reads it step by step). For simulations include a block with type="scene", title, input and output. Add stages and results (one phrase per stage) or min, max and formula in x. For more control use the compose_visual scene arguments instead. All blocks are validated first: if any block has an ERROR nothing is saved and you get every issue so you can resend the corrected lesson. Warnings are saved. mode=replace (default) overwrites the lesson; mode=append adds blocks at the end (use it to send long lessons in parts).',
     Schema.object([['skill_id', Schema.string()], ['blocks', Schema.array(BLOCK_SCHEMA, 'Ordered blocks. 12–20 for a full lesson.')], ['mode', Schema.string('replace | append', ['replace', 'append'])]], { required: ['blocks'] }),
     (a) => {
       const sid = skillIDOf(a, ctx)

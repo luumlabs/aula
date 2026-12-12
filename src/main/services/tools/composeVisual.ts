@@ -13,6 +13,7 @@ import { labCurve } from '@engine/drawing/labCurve'
 import { labCatalog } from '@engine/drawing/labCatalog'
 import { SHOT_ACTIONS } from '@shared/schema/drawing'
 import type { AgentTool } from '../ai/model'
+import { simpleGuide, simpleScene, simpleSchema } from './simpleScene'
 import { defineTool, ToolOut, type ToolContext } from './context'
 
 const schema: JSONObject = {
@@ -52,6 +53,7 @@ const custom = new Set(['plot', 'explore', 'chart', 'diagram', 'drawing', 'map',
 const strings = (v: JSONValue | undefined): string[] => Array.isArray(v) && v.every((x) => typeof x === 'string') ? v.map((s) => s.trim()) : []
 
 export function composeScene(a: JSONObject): JSONObject {
+  if (a.input !== undefined && a.labels === undefined) a = simpleScene(a)
   const labels = strings(a.labels)
   if(labels.length<2 || labels.length>6 || labels.some(s=>!s||s.length>28)) throw Error('Give 2–6 short labels. Put controls first, then the objects that react.')
   const direct = a.formula !== undefined
@@ -195,4 +197,19 @@ export function composeVisualTool(ctx: Pick<ToolContext, 'validator' | 'bind'>, 
       show?.(block)
       return ToolOut.json({ ok: true, ...(show ? { shown: true } : { block }), problems, note: destination })
     })
+}
+
+/** Small, flat contract for simulations. Reuse the full drawing, validation and insertion path. */
+export function simulateTool(ctx: Pick<ToolContext, 'validator' | 'bind'>, show?: ShowVisual): AgentTool {
+  const visual = composeVisualTool(ctx, show)
+  return {
+    name: 'simulate', description: simpleGuide, inputSchema: simpleSchema,
+    run(args, call) {
+      try {
+        return visual.run(simpleScene(args), call)
+      } catch (error) {
+        return ToolOut.error(error instanceof Error ? error.message : 'Check the simulation inputs.')
+      }
+    }
+  }
 }

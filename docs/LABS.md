@@ -63,6 +63,25 @@ For example, “Let me move a sentence from yesterday to today to tomorrow. Show
 whole sentence together.” The tutor can use the following requests with `compose_visual`.
 The same input works for the tutor, chat and course author. No app changes are needed for a new topic.
 
+### Short instructions for small models
+
+The chat and tutor expose a `simulate` tool with a flat input. Use it for a pair of columns or one formula.
+For two movable quantities name **both controls** and give a range for each. Check the extremes
+after generation. Even when the numbers work, a model may misunderstand a request or supply incorrect facts.
+
+```json
+{"title":"The verb changes","input":"Time","output":"Sentence","stages":["Yesterday","Today","Tomorrow"],"results":["I played","I play","I will play"]}
+```
+
+```json
+{"title":"A train at constant speed","input":"Time (h)","min":0,"max":4,"second":"Speed (km/h)","kMin":60,"kMax":100,"output":"Distance (km)","formula":"x*k"}
+```
+
+For a lesson put `"type":"scene"` alongside these same fields in a block. Aula chooses the pictures,
+validates the relationship, and saves the expanded drawing. Use `compose_visual` for finer control.
+
+### Custom illustrations and several results
+
 **Start small.** Provide a title and two to six distinct labels. The first object can be dragged.
 Use English asset names from the tool's catalog. Aula can also match familiar labels locally and
 uses a numbered marker for unfamiliar concepts. Add a caption per label to teach the idea in Explore and Practice.
