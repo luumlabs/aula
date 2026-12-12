@@ -450,6 +450,8 @@
     "memory": "记忆",
     "memoryHint": "Aula 会记住你的考试、喜欢的讲解方式和学习难点。绝不会记住密码或密钥。",
     "web": "网络搜索",
+    "expandedSearch": "允许 AI 使用 Exa 和 YouTube",
+    "expandedHint": "开启后，聊天和课程可以将搜索词发给 Exa 和 YouTube。关闭后使用 DuckDuckGo。手动搜索可单独选择。",
     "webHint": "用于创建课程并根据最新来源回答问题。",
     "openFolder": "打开数据文件夹",
     "exportAll": "导出全部数据",

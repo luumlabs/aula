@@ -17,7 +17,7 @@ import { addDays, capitalize, fmtDate, fmtTime, weekdayLetters } from '@renderer
 import { navigate } from '@renderer/app/router'
 import { useCompact } from '@renderer/app/shell/CompactTabs'
 import { fromWire, toggleTask, useEventColor } from './data'
-import { useEventSheet, type EventSheetRequest } from './sheet'
+import { useEventSheet, type EventSheetRequest, type StudyDraft } from './sheet'
 import { KIND_ICON } from './util'
 
 const INPUT = 'h-9 rounded-[10px] bg-field border-[0.5px] border-line-strong/40 px-2.5 t-ui text-text tabular outline-none transition focus:border-accent-line focus:shadow-[0_0_0_3px_var(--accent-wash)] disabled:opacity-50'
@@ -48,7 +48,7 @@ function SheetContent({ request, onClose, onNested }: { request: EventSheetReque
     api.invoke('calendar.get', { id: request.id }).then((v) => alive && setView(v), () => alive && setView(null))
     return () => { alive = false }
   }, [request])
-  if (request.mode === 'new') return <EventEditor start={request.start} allDay={request.allDay} onClose={onClose} onNested={onNested} />
+  if (request.mode === 'new') return <EventEditor start={request.start} study={request.study} allDay={request.allDay} onClose={onClose} onNested={onNested} />
   if (view === undefined) {
     return (
       <SheetFrame title={t('sheet.loading')} onClose={onClose}>
@@ -182,12 +182,12 @@ function errorText(err: unknown): string {
 
 // MARK: - Editar (propios y fecha de examen de un curso)
 
-function EventEditor({ view, start, allDay, onClose, onNested }: { view?: CalendarEventView; start?: Date; allDay?: boolean; onClose: () => void; onNested: (open: boolean) => void }) {
+function EventEditor({ view, start, study, allDay, onClose, onNested }: { view?: CalendarEventView; start?: Date; study?: StudyDraft; allDay?: boolean; onClose: () => void; onNested: (open: boolean) => void }) {
   const { t } = useTranslation(['calendar', 'common'])
   const tz = useMemo(() => localTimeZone(), [])
   const courses = useCourses((s) => s.courses)
   const phone = useCompact()
-  const initial = useMemo(() => (view ? eventFormFromView(view, tz) : emptyEventForm(start ?? new Date(), tz, { allDay })), [view, start, allDay, tz])
+  const initial = useMemo(() => (view ? eventFormFromView(view, tz) : emptyEventForm(start ?? new Date(), tz, { allDay, ...study })), [view, start, allDay, tz, study])
   const [form, setForm] = useState<EventForm>(initial)
   const [scope, setScope] = useState<CalendarEditScope>('thisOccurrence')
   const [done, setDone] = useState(view?.task?.done ?? false)

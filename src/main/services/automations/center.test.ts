@@ -459,3 +459,87 @@ describe('bandeja en el centro', () => {
     expect(center.inboxEntries().length).toBe(1)
   })
 })
+
+describe('control de lo que hace Aula', () => {
+  it('puede retirar una tarea en cola y parar otra mientras busca el modelo, sin afectar a la próxima pasada', async () => {
+    const { env, center } = setup(at(2026, 10, 12, 12))
+    const create = async (title: string) => (await center.save({ title, instruction: 'x', schedule: { ...defaultSchedule('daily'), times: ['14:00'] }, capabilities: ['courses'], notify: 'news', untilFound: false })).automation.id
+    const first = await create('Notas')
+    const second = await create('Fechas')
+    let resume!: () => void
+    const waiting = new Promise<void>(r => { resume = r })
+    const ran: string[] = []
+    env.model = async () => { await waiting; return reporter(undefined, ran) }
+    center.runNow(first)
+    center.runNow(second)
+    const a = (await center.item(first))!.activity!
+    const b = (await center.item(second))!.activity!
+    expect(a.phase).toBe('starting')
+    expect(b).toMatchObject({ phase: 'queued', position: 1 })
+    expect(center.stopRun(second, a.runKey)).toBe(false)
+    expect(center.stopRun(second, b.runKey)).toBe(true)
+    expect(center.stopRun(first, a.runKey)).toBe(true)
+    expect((await center.item(first))?.activity?.phase).toBe('stopping')
+    resume()
+    await center.waitIdle()
+    expect(ran).toEqual([])
+    expect(center.runs(first)[0].outcome).toBe('skipped')
+    expect(center.runs(second)[0].outcome).toBe('skipped')
+    center.runNow(first)
+    expect(center.stopRun(first, a.runKey)).toBe(false)
+    await center.waitIdle()
+    expect(ran).toHaveLength(1)
+  })
+
+  it('la pausa incluye los encargos del asistente y al vencer se borra de los ajustes', async () => {
+    const { env, center, run } = setup(at(2026, 10, 12, 12))
+    const { automation } = await center.save({ title: 'Avisos', instruction: 'x', schedule: { ...defaultSchedule('daily'), times: ['17:00'] }, capabilities: ['courses'], notify: 'news', untilFound: false })
+    let resume!: () => void
+    const waiting = new Promise<void>(r => { resume = r })
+    env.model = async () => { await waiting; return reporter() }
+    expect(center.runNow(automation.id, true)).toBe(true)
+    await center.pause(at(2026, 10, 12, 13))
+    resume()
+    await center.waitIdle()
+    expect(center.runs(automation.id)[0].outcome).toBe('skipped')
+    expect(center.runNow(automation.id, true)).toBe(false)
+    await run(at(2026, 10, 12, 13, 1))
+    expect(center.proactiveSettings().pausedUntil).toBeUndefined()
+  })
+
+  it('si coinciden dos avisos de noche, solo entrega el que vence antes de despertar', async () => {
+    const { env, center, run } = setup(at(2026, 10, 12, 21))
+    env.events_ = [ev('A', 'Urgente', 'exam', at(2026, 10, 13, 1)), ev('B', 'Después', 'exam', at(2026, 10, 13, 23))]
+    await center.setProactive({ ...quietOff(), deadlineReminders: true, reminderHours: [24, 2], quiet: { enabled: true, from: '22:00', to: '07:30' } })
+    await run(at(2026, 10, 12, 23))
+    const reminders = () => center.inboxEntries().filter(e => e.kind === 'reminder')
+    expect(reminders()).toHaveLength(1)
+    await run(at(2026, 10, 13, 7, 31))
+    expect(reminders()).toHaveLength(2)
+  })
+
+  it('al salir del silencio recupera avisos pendientes y respeta cambios de agenda durante la noche', async () => {
+    const { env, center, run } = setup(at(2026, 10, 12, 21))
+    const exams = ['A', 'B', 'C'].map((name, i) => ev(name, name, 'exam', at(2026, 10, 13, 23, i * 10)))
+    env.events_ = exams
+    await center.setProactive({ ...quietOff(), deadlineReminders: true, reminderHours: [24], quiet: { enabled: true, from: '22:00', to: '07:30' } })
+    await run(at(2026, 10, 12, 23, 30))
+    expect(center.inboxEntries().filter(e => e.kind === 'reminder')).toHaveLength(0)
+    env.events_ = exams.slice(0, 2)
+    await run(at(2026, 10, 13, 7, 31))
+    await run(at(2026, 10, 13, 7, 32))
+    expect(center.inboxEntries().filter(e => e.kind === 'reminder')).toHaveLength(2)
+  })
+
+  it('al desactivar los seguimientos no ejecuta una promesa previa', async () => {
+    const { env, center, run } = setup(at(2026, 10, 12, 12))
+    const ran: string[] = []
+    env.model_ = reporter(undefined, ran)
+    await center.setProactive(quietOff())
+    await center.scheduleFollowup({ title: 'Diapositivas', instruction: 'Revisar', when: new Date(at(2026, 10, 12, 13)) })
+    await center.patchProactive({ followups: false })
+    await run(at(2026, 10, 12, 13))
+    expect(ran).toEqual([])
+    expect(center.followupsLeft()).toBe(0)
+  })
+})

@@ -1,7 +1,7 @@
 // Una revisión con IA (AutomationRunner.swift): arma las herramientas de solo lectura, las instrucciones y el bucle de agente,
 // vigila el presupuesto que le queda (se corta a mitad si lo pasa) y traduce los fallos a «pasajero / del proveedor /
 // presupuesto / detenida».
-import type { PrepareCandidate } from '@shared/automations'
+import type { CheckPhase, PrepareCandidate } from '@shared/automations'
 import { emptyUsage, usageTotal, type Usage } from '@shared/ai/types'
 import { tr } from '@shared/ai/i18n'
 import type { AssistantCard } from '@shared/assistant/types'
@@ -81,6 +81,20 @@ export interface RunOptions {
   /** Adelantar trabajo: los eventos que el planificador eligió para esta pasada. */
   candidates?: readonly PrepareCandidate<RoutineEvent>[]
   signal?: AbortSignal
+  onSaved?: (eventID: string) => void
+  progress?: (phase: CheckPhase, steps: number) => void
+}
+
+function toolPhase(name: string): CheckPhase {
+  switch (name) {
+    case 'calendar_events': return 'calendar'
+    case 'study_overview': return 'study'
+    case 'platform_read': case 'platform_links': return 'platform'
+    case 'prepare_review': case 'save_guide': case 'offer_review': return 'prepare'
+    case 'schedule_followup': return 'followup'
+    case 'report_check': return 'report'
+    default: return 'thinking'
+  }
 }
 
 export async function runAutomationCheck(o: RunOptions): Promise<AutomationAgentOutput> {
@@ -97,14 +111,14 @@ async function runInner(o: RunOptions): Promise<AutomationAgentOutput> {
   const problem = platforms ? platforms.readiness() : a.capabilities.includes('platform') ? 'the platform browser is not available' : null
   const ready = !!platforms && !problem && accounts.length > 0
   const tab = 'automation-' + a.id.slice(0, 40)
-  const packs = o.env.packs()
+  const packs = a.capabilities.includes('courses') ? o.env.packs() : []
   const tools = automationTools({
-    automation: a, log, events: o.events, study: o.study, packs, platforms: ready ? platforms : null, accounts, tab, now: o.now, followup: o.followup,
+    automation: a, log, onSaved: o.onSaved, events: o.events, study: o.study, packs, platforms: ready ? platforms : null, accounts, tab, now: o.now, followup: o.followup,
     studio: o.env.studio?.() ?? null, candidates: o.candidates
   })
   const system = systemPrompt(o.env.language())
   const prompt = turnPrompt(a, {
-    why: o.why, previous: o.previous, known: o.state.seen, baseline: !o.state.baselineDone, platforms: a.capabilities.includes('platform') ? accounts.map((x) => ({ label: x.label, url: x.url })) : [],
+    canFollowUp: !!o.followup, why: o.why, previous: o.previous, known: o.state.seen, baseline: !o.state.baselineDone, platforms: a.capabilities.includes('platform') ? accounts.map((x) => ({ label: x.label, url: x.url })) : [],
     browserReady: ready, browserProblem: problem ?? undefined, courses: packs.map((p) => ({ id: p.id, title: p.title, examDate: p.examDate })),
     dailyMinutes: o.study?.today.minutesGoal ?? 60, proactive: o.proactive, now: o.now, tz,
     candidates: (o.candidates ?? []).map((c) => ({ eventID: c.event.id, title: c.event.title, kind: c.kind, eventKind: c.event.kind, start: c.event.start, hoursLeft: c.hoursLeft, course: packs.find((p) => p.id === c.packID)?.title ?? c.event.course, courseID: c.packID, url: c.event.url }))
@@ -114,6 +128,7 @@ async function runInner(o: RunOptions): Promise<AutomationAgentOutput> {
   const perStep = Math.max(1, Math.trunc((system.length + prompt.length) / 4))
   let usage: Usage = emptyUsage()
   let calls = 0
+  let steps = 0
   const spent = () => Math.max(usageTotal(usage), calls * perStep)
   const stop = new AbortController()
   let overBudget = false
@@ -126,7 +141,13 @@ async function runInner(o: RunOptions): Promise<AutomationAgentOutput> {
       model: o.model, system, prompt, tools, signal: stop.signal, maxSteps: 40, timeoutSec: 900, temperature: 0.3, maxOutputTokens: 3000,
       onEvent: (e) => {
         if (e.type === 'usage' && usageTotal(e.usage) >= usageTotal(usage)) usage = e.usage
-        else if (e.type === 'toolStarted') calls++
+        else if (e.type === 'toolStarted') {
+          calls++
+          o.progress?.(toolPhase(e.name), steps)
+        } else if (e.type === 'toolFinished') {
+          if (e.ok) steps++
+          o.progress?.(e.name === 'report_check' ? 'report' : 'thinking', steps)
+        }
         else if (e.type === 'finished' && usageTotal(e.result.usage) > usageTotal(usage)) usage = e.result.usage
         if (o.maxTokens !== undefined && spent() > o.maxTokens && !overBudget) {
           overBudget = true
@@ -143,7 +164,7 @@ async function runInner(o: RunOptions): Promise<AutomationAgentOutput> {
   if (overBudget) {
     throw new AutomationRunError(tr('Paré la revisión a medias: llegó al presupuesto de hoy para lo que Aula hace sola.', "I stopped the check halfway: it reached today's budget for what Aula does on its own."), { transient: false, tokens: spent(), budget: true })
   }
-  if (result.stopReason === 'cancelled') {
+  if (o.signal?.aborted || result.stopReason === 'cancelled') {
     throw new AutomationRunError(tr('Se detuvo.', 'It was stopped.'), { transient: false, tokens: spent(), cancelled: true })
   }
   const report = log.report

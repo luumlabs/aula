@@ -25,7 +25,7 @@ import {
   AutomationPlanner, DEFAULT_CAPABILITIES, LIGHT_ROUTINES, NIGHT_QUIET, PREPARE_PER_DAY, PREPARE_RULES, PROACTIVE_ROUTINES, UPDATES_THREAD, applyStyle, compareFindings, countsAsUnread, prepareCandidates,
   dayKey, defaultProactiveSettings, effectiveStart, emptyAutomationState, findingIdentity, inboxDedupeKey, limitsOf, markCustomIfEdited, matchesSwiftFilter,
   previewLine, proactiveIsActive, quietContains, quietEnd, routineID, routineSchedule, routineUsesAI, scheduleIsValid, trimInbox, unreadCount, withRoutine,
-  type Automation, type AutomationBook, type AutomationDraft, type AutomationFinding, type AutomationHealthIssue, type AutomationItemView, type AutomationNotice,
+  type CheckActivity, type CheckPhase, type Automation, type AutomationBook, type AutomationDraft, type AutomationFinding, type AutomationHealthIssue, type AutomationItemView, type AutomationNotice,
   type AutomationOutcome, type AutomationPriority, type AutomationPreviewItem, type AutomationRun, type AutomationSchedule, type AutomationsSnapshot,
   type AutomationSlot, type AutomationState, type AutomationTrigger, type InboxEntry, type InboxKind, type ProactiveRoutine, type ProactiveSettings,
   type SwiftInboxFilter
@@ -62,6 +62,7 @@ export class AutomationLimitError extends Error {
 
 interface Job {
   id: string
+  activity?: CheckActivity
   trigger: AutomationTrigger
   slots: AutomationSlot[]
   byAssistant?: boolean
@@ -74,6 +75,7 @@ export interface FollowupDraft {
   instruction: string
   when: Date
   capabilities?: Automation['capabilities']
+  platformIDs?: string[]
   threadID?: string
   courseID?: string
   context?: string
@@ -113,7 +115,7 @@ export class AutomationCenter {
   private timer: ReturnType<typeof setTimeout> | null = null
   private started = false
   private catchUps: { start: number; count: number } | null = null
-  private aborts = new Map<string, AbortController>()
+  private checks = new Map<string, { job: Job; abort: AbortController }>()
   private aiReadyCache: { at: number; ready: boolean } | null = null
   /** La novedad que pidió abrir una notificación (la interfaz la recoge al abrir «Novedades»). */
   pendingFocus: string | undefined
@@ -159,7 +161,9 @@ export class AutomationCenter {
     this.started = false
     if (this.timer) clearTimeout(this.timer)
     this.timer = null
-    for (const c of this.aborts.values()) c.abort()
+    for (const j of this.queue) this.running.delete(j.id)
+    this.queue = []
+    for (const { abort } of this.checks.values()) abort.abort()
   }
 
   private async loop(): Promise<void> {
@@ -205,6 +209,7 @@ export class AutomationCenter {
 
   private allowedNow(a: Automation, now: number): boolean {
     const paused = (ms(this.proactive.pausedUntil) ?? 0) > now
+    if (a.origin === 'aula' && !this.proactive.followups) return false
     return !paused && (a.origin === 'student' || proactiveIsActive(this.proactive, now) || (a.origin === 'routine' && isLight(a.routine)))
   }
 
@@ -216,6 +221,12 @@ export class AutomationCenter {
     let catchUps = this.catchUps?.count ?? 0
     const inline: Job[] = []
     let changed = this.sanitizeClock(now)
+    if (this.proactive.pausedUntil && (ms(this.proactive.pausedUntil) ?? 0) <= now) {
+      this.proactive = { ...this.proactive }
+      delete this.proactive.pausedUntil
+      this.store.saveProactive(this.proactive)
+      this.changed('proactive')
+    }
     const aiPaused = (ms(this.book.aiPausedUntil) ?? 0) > now
     for (const a of this.list) {
       const st = { ...this.state(a.id) }
@@ -237,10 +248,17 @@ export class AutomationCenter {
         changed = true
       }
       const act = d.action
-      if (act.type === 'none') st.lastChecked = iso(now)
+      if (act.type === 'none') {
+        st.lastChecked = iso(now)
+        if (st.deferredUntil && a.schedule.kind === 'beforeEvents') {
+          delete st.deferredUntil; delete st.deferredSlot
+          changed = true
+        }
+      }
       else if (act.type === 'defer') {
+        if (st.deferredUntil !== iso(act.until) || st.deferredSlot !== iso(act.slot.at)) changed = true
         st.lastChecked = iso(now); st.deferredUntil = iso(act.until); st.deferredSlot = iso(act.slot.at)
-        changed = true
+        delete st.retryAt
       } else {
         // la IA está en pausa (falló seguido): lo que la necesita espera (los resúmenes salen igual, sin IA)
         const until = ms(this.book.aiPausedUntil)
@@ -258,9 +276,13 @@ export class AutomationCenter {
         }
         st.lastChecked = iso(now)
         delete st.retryAt; delete st.deferredUntil; delete st.deferredSlot
+        if (act.held) {
+          st.deferredUntil = iso(act.held.until)
+          st.deferredSlot = iso(act.held.slot.at)
+        }
         if (a.schedule.kind === 'beforeEvents') fire(st, act.slots.map((s) => s.key))
         const job: Job = { id: a.id, trigger: act.trigger, slots: act.slots, plannedSchedule: scheduleKey(a.schedule) }
-        if (usesAI(a)) this.queue.push(job)
+        if (usesAI(a)) this.enqueue(job)
         else inline.push(job)
         this.running.add(a.id)
         changed = true
@@ -312,6 +334,27 @@ export class AutomationCenter {
     pruneLedger(this.book.notices, now)
     this.book.announced = Object.fromEntries(Object.entries(this.book.announced).filter(([, d]) => now - Date.parse(d) < 30 * DAY))
     if (this.book.recentCosts.length > 12) this.book.recentCosts = this.book.recentCosts.slice(-12)
+  }
+
+  private enqueue(job: Job, first = false): void {
+    job.activity = { runKey: IDs.short(16), since: iso(this.now()), phase: 'queued', steps: 0 }
+    if (first) this.queue.unshift(job)
+    else this.queue.push(job)
+  }
+
+  private activity(id: string): CheckActivity | undefined {
+    const current = this.checks.get(id)?.job.activity
+    if (current) return { ...current }
+    const index = this.queue.findIndex(j => j.id === id)
+    const queued = this.queue[index]?.activity
+    return queued && { ...queued, position: index + 1 }
+  }
+
+  private phase(job: Job, phase: CheckPhase, steps = job.activity?.steps ?? 0): void {
+    const activity = job.activity
+    if (!activity || activity.phase === 'stopping' || (phase === activity.phase && steps === activity.steps)) return
+    job.activity = { ...activity, phase, steps }
+    this.changed('activity')
   }
 
   /** Las que usan IA, de una en una. */
@@ -417,6 +460,7 @@ export class AutomationCenter {
     } catch (err) {
       log.error('Automatizaciones: ejecución', err)
     } finally {
+      this.checks.delete(job.id)
       this.running.delete(job.id)
       this.changed('runs')
     }
@@ -425,24 +469,34 @@ export class AutomationCenter {
   private async executeInner(job: Job): Promise<void> {
     const a = this.list.find((x) => x.id === job.id)
     if (!a) return
-    this.changed('runs')
     const now = this.now()
-    if (job.trigger !== 'manual' && (job.plannedSchedule !== scheduleKey(a.schedule) || !this.mayStartAutomatically(a, now))) {
+    if (this.stale(job, a, now)) {
       this.recordDiscarded(a, job, now)
       return
     }
     if (a.routine && !routineUsesAI(a.routine)) return this.runDeterministic(a, a.routine, job, now)
+    const abort = new AbortController()
+    this.checks.set(a.id, { job, abort })
+    this.phase(job, 'starting')
+    const stopped = (): boolean => {
+      if (!abort.signal.aborted) return false
+      this.recordStopped(a, job)
+      return true
+    }
     const bud = this.budget(now)
     const prio = this.priority(a, job.trigger, job.byAssistant)
     const aiPaused = (ms(this.book.aiPausedUntil) ?? 0) > now && (job.trigger !== 'manual' || !!job.byAssistant)
     const model = await this.env.model().catch(() => null)
+    if (stopped()) return
     if ((a.routine === 'morningBrief' || a.routine === 'weeklySummary') && (!model || !bud.allows(prio) || aiPaused)) {
       return this.runFallback(a, job, now, aiPaused ? this.book.aiPauseReason : undefined)
     }
     // adelantar trabajo: primero se mira (sin IA) si hay algo cerca que lo merezca; si no, la pasada no gasta nada
     let candidates: PrepareCandidate<RoutineEvent>[] | undefined
     if (a.routine === 'prepareAhead') {
+      this.phase(job, 'calendar')
       candidates = await this.prepareCandidatesNow(now)
+      if (stopped()) return
       if (!candidates.length) {
         const st = { ...this.state(a.id), lastChecked: iso(now), lastOutcome: 'nothingNew' as AutomationOutcome, lastSummary: tr('Nada cerca que adelantar.', 'Nothing close to get ahead on.') }
         this.book.states[a.id] = st
@@ -462,34 +516,42 @@ export class AutomationCenter {
     }
     const state = this.state(a.id)
     const previous = this.store.runs(a.id).find((r) => !['missed', 'skipped', 'budget'].includes(r.outcome))
-    const abort = new AbortController()
-    this.aborts.set(a.id, abort)
     try {
       if (!model) throw new AutomationRunError(tr(`Aula no tiene una IA lista. Elige una en ${settingsPath('ai', 'es')}.`, `Aula doesn’t have an AI ready. Choose one in ${settingsPath('ai', 'en')}.`), { transient: false })
-      const events = await this.events(now)
-      const study = await this.env.studySummary().catch(() => null)
-      const followup = proactiveIsActive(this.proactive, now) && this.proactive.followups
+      const events = a.capabilities.includes('calendar') ? await this.events(now) : []
+      if (stopped()) return
+      const study = a.capabilities.includes('courses') ? await this.env.studySummary().catch(() => null) : null
+      if (stopped()) return
+      const followup = a.origin !== 'aula' && this.followupsLeft() > 0
         ? async (d: { title: string; instruction: string; when: Date }) => {
-            const item = await this.scheduleFollowup({ ...d, capabilities: a.capabilities, threadID: a.threadID, courseID: a.courseID, context: tr(`Lo programó la revisión «${a.title}».`, `Scheduled by the check “${a.title}”.`) })
+            abort.signal.throwIfAborted()
+            const item = await this.scheduleFollowup({ ...d, capabilities: a.capabilities, platformIDs: a.platformIDs, threadID: a.threadID, courseID: a.courseID, context: tr(`Lo programó la revisión «${a.title}».`, `Scheduled by the check “${a.title}”.`) })
             return { id: item.automation.id, at: item.nextRun ?? d.when.toISOString() }
           }
         : undefined
+      this.phase(job, 'thinking')
       const out = await runAutomationCheck({
+        progress: (phase, steps) => this.phase(job, phase, steps),
+        onSaved: id => this.recordPrepared(id),
         automation: a, why: this.why(job), state, previous, proactive: this.proactive, now: new Date(now), maxTokens: bud.allowance(prio),
         env: this.env, model, events, study, followup, candidates, signal: abort.signal
       })
-      if (out.prepared.length) {
-        // ya está hecho: no se repite para ese examen o esa entrega, y cuenta en lo adelantado hoy
-        const day = dayKey(this.now(), this.tz)
-        for (const id of out.prepared) if (!this.book.preparedEvents.includes(id)) this.book.preparedEvents.push(id)
-        this.book.preparedPerDay[day] = (this.book.preparedPerDay[day] ?? 0) + out.prepared.length
-      }
+      if (abort.signal.aborted) throw new AutomationRunError('', { transient: false, cancelled: true, tokens: out.tokens })
+      this.phase(job, 'delivering')
+      for (const id of out.prepared) this.recordPrepared(id)
       await this.deliverResult(a, job, run, state, out)
     } catch (err) {
       await this.handleFailure(a, job, run, state, err)
-    } finally {
-      this.aborts.delete(a.id)
     }
+  }
+
+  /** Guardado real antes de recibir el informe: una interrupción no puede duplicar material. */
+  private recordPrepared(id: string): void {
+    if (this.book.preparedEvents.includes(id)) return
+    const day = dayKey(this.now(), this.tz)
+    this.book.preparedEvents.push(id)
+    this.book.preparedPerDay[day] = (this.book.preparedPerDay[day] ?? 0) + 1
+    this.store.saveBook(this.book)
   }
 
   /** Lo que hay cerca y aún no se adelantó, sin pasar de lo que Aula adelanta en un día. */
@@ -573,9 +635,7 @@ export class AutomationCenter {
     if (e.tokens > 0) this.book.usage[day] = (this.book.usage[day] ?? 0) + e.tokens
     // «Detener» no es un fallo: queda como detenida, sin avisar, sin reintentos y sin pausar la IA
     if (e.cancelled) {
-      Object.assign(run, { outcome: 'skipped', finished: iso(end), tokens: e.tokens, summary: tr('Se detuvo antes de terminar.', 'It was stopped before finishing.') })
-      if (this.list.some((x) => x.id === a.id)) this.store.record(run)
-      this.store.saveBook(this.book)
+      this.recordStopped(a, job, e.tokens)
       return
     }
     // el proveedor falló seguido (o dijo «límite de uso»): toda la IA espera un rato
@@ -929,6 +989,8 @@ export class AutomationCenter {
     const run = this.newRun(a, job.trigger, job.slots[job.slots.length - 1]?.at, now)
     const events = await this.events(now)
     const study: HomeSummary | null = await this.env.studySummary().catch(() => null)
+    if (this.checks.get(a.id)?.abort.signal.aborted) return this.recordStopped(a, job)
+    this.phase(job, 'delivering')
     const c = a.routine === 'weeklySummary' ? weekly(events, study, now, this.tz) : morning(events, study, now, this.tz)
     const notices: string[] = []
     if (reason) notices.push(tr(`Tu proveedor de IA no respondió (${clip(reason, 120)}): te dejo el resumen con tu calendario y tus cursos.`, `Your AI provider didn't respond (${clip(reason, 120)}): here's the summary from your calendar and courses.`))
@@ -951,9 +1013,9 @@ export class AutomationCenter {
 
   private view(a: Automation, now: number, events: readonly RoutineEvent[]): AutomationItemView {
     const st = this.state(a.id)
-    const next = this.planner().nextRun(a, st, now, events)
+    const next = this.allowedNow(a, now) ? this.planner().nextRun(a, st, now, events, this.proactive.quiet) : undefined
     return {
-      automation: a, running: this.running.has(a.id), runCount: st.runCount, consecutiveFailures: st.consecutiveFailures, completed: st.completed,
+      automation: a, running: this.running.has(a.id), activity: this.activity(a.id), runCount: st.runCount, consecutiveFailures: st.consecutiveFailures, completed: st.completed,
       ...(next !== undefined ? { nextRun: iso(next) } : {}), ...(st.lastRun ? { lastRun: st.lastRun } : {}), ...(st.lastOutcome ? { lastOutcome: st.lastOutcome } : {}),
       ...(st.lastSummary ? { lastSummary: st.lastSummary } : {}), ...(st.retryAt ? { retryAt: st.retryAt } : {}), ...(st.deferredUntil ? { deferredUntil: st.deferredUntil } : {})
     }
@@ -978,6 +1040,7 @@ export class AutomationCenter {
 
   /** Seguimientos que Aula aún puede programarse hoy: los que quepan en el presupuesto, con el techo del estilo. */
   followupsLeft(now: number = this.now()): number {
+    if (!proactiveIsActive(this.proactive, now) || !this.proactive.followups) return 0
     const used = this.book.followups[dayKey(now, this.tz)] ?? 0
     const b = this.budget(now)
     const pending = this.list.filter((a) => a.origin === 'aula' && a.enabled && !this.state(a.id).completed).length
@@ -1098,7 +1161,7 @@ export class AutomationCenter {
     x.instruction = x.instruction.slice(0, 4000)
     if (!scheduleIsValid(x.schedule)) throw new AutomationLimitError(tr('El horario no es válido: falta la hora o la fecha.', 'The schedule is not valid: the time or date is missing.'))
     if (x.schedule.kind === 'once' && (ms(x.schedule.date) ?? 0) <= now + 30_000) throw new AutomationLimitError(tr('La fecha ya pasó: elige una hora futura.', 'That date is in the past: choose a future time.'))
-    if (!x.capabilities.length) x.capabilities = [...DEFAULT_CAPABILITIES]
+    if (!x.capabilities.length) throw new AutomationLimitError(tr('Elige qué puede consultar Aula.', 'Choose what Aula can check.'))
     x.updated = iso(now)
     return x
   }
@@ -1181,7 +1244,7 @@ export class AutomationCenter {
       this.running.delete(id)
       return false
     })
-    this.aborts.get(id)?.abort()
+    this.checks.get(id)?.abort.abort()
     delete this.book.states[id]
     this.store.saveAutomations(this.list)
     this.store.saveBook(this.book)
@@ -1194,28 +1257,70 @@ export class AutomationCenter {
     const a = this.list.find((x) => x.id === id)
     if (!a || this.running.has(id)) return false
     const asked = this.now()
+    if (byAssistant && !this.mayStartAutomatically(a, asked)) return false
     this.running.add(id)
     const job: Job = { id, trigger: 'manual', slots: [{ at: asked, key: 'manual' }], byAssistant }
     if (usesAI(a)) {
-      if (byAssistant) this.queue.push(job)
-      else this.queue.unshift(job) // lo que pulsa el estudiante pasa delante
+      this.enqueue(job, !byAssistant) // lo que pulsa el estudiante pasa delante
       this.drain()
     } else void this.execute(job)
     this.changed('runs')
     return true
   }
 
-  /** Detiene una revisión en marcha. */
-  stopRun(id: string): void {
-    this.aborts.get(id)?.abort()
+  /** La clave impide que un botón antiguo detenga la siguiente pasada. */
+  stopRun(id: string, runKey: string): boolean {
+    const index = this.queue.findIndex(j => j.id === id && j.activity?.runKey === runKey)
+    if (index >= 0) {
+      const [job] = this.queue.splice(index, 1)
+      this.running.delete(id)
+      const a = this.list.find(x => x.id === id)
+      if (a) this.recordStopped(a, job)
+      this.changed('runs')
+      return true
+    }
+    const check = this.checks.get(id)
+    if (!check || check.job.activity?.runKey !== runKey || check.job.activity.phase === 'delivering' || check.abort.signal.aborted) return false
+    check.abort.abort()
+    this.phase(check.job, 'stopping')
+    return true
+  }
+
+  private recordStopped(a: Automation, job: Job, tokens = 0): void {
+    if (this.list.some(x => x.id === a.id)) {
+      const queued = job.activity?.phase === 'queued'
+      const summary = queued ? tr('Se retiró de la cola.', 'Removed from the queue.') : tr('Se detuvo antes de terminar.', 'It was stopped before finishing.')
+      const end = iso(this.now())
+      this.store.record(this.newRun(a, job.trigger, job.slots.at(-1)?.at, ms(job.activity?.since) ?? this.now(), { outcome: 'skipped', finished: end, tokens, summary }))
+      const state = this.state(a.id)
+      if (job.trigger !== 'manual' && a.schedule.kind === 'once' && job.plannedSchedule === scheduleKey(this.list.find(x => x.id === a.id)!.schedule)) {
+        state.completed = true
+        state.lastRun = end
+        state.lastOutcome = 'skipped'
+        state.lastSummary = summary
+        this.book.states[a.id] = state
+      }
+    }
+    this.store.saveBook(this.book)
+  }
+
+  private stale(job: Job, a: Automation | undefined, now: number): boolean {
+    if (job.trigger === 'manual' && !job.byAssistant) return false
+    return !a || !this.mayStartAutomatically(a, now) || (job.trigger !== 'manual' && job.plannedSchedule !== scheduleKey(a.schedule))
   }
 
   /** Quita de la cola lo automático que ya no toca (horario cambiado, desactivada, pausa). */
   private pruneQueued(now: number): void {
+    for (const [id, { job }] of this.checks) {
+      const a = this.list.find(x => x.id === id)
+      if (job.activity && this.stale(job, a, now)) {
+        this.stopRun(id, job.activity.runKey)
+      }
+    }
     const keep: Job[] = []
     for (const j of this.queue) {
       const a = this.list.find((x) => x.id === j.id)
-      const stale = j.trigger !== 'manual' && (!a || j.plannedSchedule !== scheduleKey(a.schedule) || !this.mayStartAutomatically(a, now))
+      const stale = this.stale(j, a, now)
       if (stale) {
         this.running.delete(j.id)
         if (a) this.recordDiscarded(a, j, now)
@@ -1248,7 +1353,7 @@ export class AutomationCenter {
       id: 'auto-' + IDs.short(8), title: d.title, instruction: d.instruction, schedule: { kind: 'once', times: [], weekdays: [], everyHours: 8, windowStart: '08:00', windowEnd: '22:00', date: iso(when), hoursBefore: [], eventKinds: [] },
       capabilities: d.capabilities?.length ? d.capabilities : [...DEFAULT_CAPABILITIES], notify: 'always', untilFound: false, enabled: true, origin: 'aula',
       ...(d.courseID ? { courseID: d.courseID } : {}), ...(d.threadID ? { threadID: d.threadID } : {}), ...(d.context ? { context: d.context } : {}),
-      platformIDs: [], created: iso(now), updated: iso(now)
+      platformIDs: [...(d.platformIDs ?? [])], created: iso(now), updated: iso(now)
     }
     this.book.followups[today] = used + 1 // antes de esperar: dos a la vez no se saltan el límite
     try {
@@ -1319,7 +1424,7 @@ export class AutomationCenter {
         this.list[i] = { ...was, schedule, enabled: on, title: routineTitle(r), updated: iso(now) }
         if ((on && !was.enabled) || changedSchedule) {
           const st = { ...this.state(id), lastChecked: iso(now) }
-          delete st.deferredUntil; delete st.retryAt
+          delete st.deferredUntil; delete st.deferredSlot; delete st.retryAt
           this.book.states[id] = st
         }
       } else if (on) {

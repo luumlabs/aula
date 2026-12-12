@@ -116,6 +116,48 @@
     "title": "Couldn’t open the Inbox",
     "retry": "Retry"
   },
+  "window": {
+    "label": "A study window",
+    "duration": "{{minutes}} min to study",
+    "before": "You have time before “{{title}}”.",
+    "exam": "Your exam for this course is within three days.",
+    "review": "Your progress shows this review is due today.",
+    "plan": "This step fits into your calendar today.",
+    "start": "Start now",
+    "reserve": "Add to calendar",
+    "other": "Find another time",
+    "hide": "Hide for now",
+    "more": "Study window options"
+  },
+  "attention": {
+    "title": "Notification frequency",
+    "custom": "Custom",
+    "limits": "{{notices}} alerts/h · {{followups}} follow-ups and {{tokens}} tokens per day",
+    "left_one": "Room for one more follow-up today.",
+    "left_other": "Follow-ups available today · {{count}}",
+    "followupOff": "Aula’s follow-ups are paused. Your own automations keep running.",
+    "choose": "Choose what Aula can check."
+  },
+  "active": {
+    "queued": "Queued · position {{position}}",
+    "starting": "Starting the check",
+    "calendar": "Checking your calendar",
+    "study": "Checking your progress",
+    "platform": "Reading the course site",
+    "thinking": "Reviewing information",
+    "prepare": "Preparing study materials",
+    "followup": "Scheduling a follow-up",
+    "report": "Writing the summary",
+    "stopping": "Stopping the check",
+    "delivering": "Saving the result",
+    "steps_one": "One step complete",
+    "steps_other": "{{count}} steps complete",
+    "ended": "That check has already ended.",
+    "remove": "Dequeue",
+    "stop": "Stop",
+    "all": "See all {{total}} tasks",
+    "source": "Resume conversation"
+  },
   "proactive": {
     "title": "Aula always on",
     "off": "Off",

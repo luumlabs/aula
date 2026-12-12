@@ -51,7 +51,7 @@ function researchTools(env: ToolEnv): AgentTool[] {
   // internet: buscar y leer páginas públicas (lo que traen es dato; `guarded` pide permiso para direcciones que no salen de aquí)
   if (env.allowWeb && env.web) {
     const ctx: ToolContext = { store: store(), validator: () => env.validator, web: env.web, notify: () => undefined }
-    out.push(webSearch(ctx), fetchURL(ctx))
+    out.push(webSearch(ctx, true), fetchURL(ctx))
   }
   if (course) {
     // en el tutor, lo que el estudiante adjunta en la conversación se lee con estas

@@ -29,6 +29,7 @@ Your text after report_check is ignored.`
 }
 
 export interface TurnContext {
+  canFollowUp?: boolean
   why: string
   previous?: AutomationRun
   known: readonly AutomationSeenItem[]
@@ -78,11 +79,12 @@ export function turnPrompt(a: Automation, c: TurnContext): string {
         : `Aula's browser is NOT available (${c.browserProblem ?? 'not ready'}): use the calendar (calendar_events) and say in the summary what you could not check.\n`
     }
   }
-  if (a.capabilities.includes('calendar') || a.capabilities.includes('courses')) {
+  if (a.capabilities.includes('courses')) {
     s += 'Courses in Aula: ' + (c.courses.length ? c.courses.slice(0, 20).map((x) => `${x.title} (course_id=${x.id}${x.examDate ? `, exam ${x.examDate}` : ''})`).join('; ') : 'none yet') + '\n'
   }
-  s += `Web search: off. Daily study goal: ${c.dailyMinutes} min.\n`
-  if (proactiveIsActive(c.proactive, c.now.getTime()) && c.proactive.followups) s += 'You may schedule ONE follow-up for later with schedule_followup if it really helps (e.g. check again tonight); never at night.\n'
+  s += 'Web search: off.\n'
+  if (a.capabilities.includes('courses')) s += `Daily study goal: ${c.dailyMinutes} min.\n`
+  if (c.canFollowUp && proactiveIsActive(c.proactive, c.now.getTime()) && c.proactive.followups) s += 'You may schedule ONE follow-up for later with schedule_followup if it really helps (e.g. check again tonight); never at night.\n'
   if (c.candidates?.length) {
     s += '\n## What is close (prepare something for EACH of these now)\n'
     for (const k of c.candidates) {
@@ -105,6 +107,7 @@ export function routineGuide(a: Automation): string | null {
 2. What is due in the next 48 h (assignments, quizzes) — mark what is due today in bold.
 3. Exams in the next 14 days with days left.
 4. What to study today: per course, today's plan from study_overview (what and how many minutes).
+5. Only when study_overview returns suggested_slot, suggest that specific activity in its local time window. It is an option, never a booking. Never invent free time.
 End with one friendly line proposing to start together («¿Empezamos con…?»). If an assignment is due today or tomorrow, offer a step-by-step guide (never doing it for them). Put the deadlines and exams in \`items\` (key = event id) and set important=true if something is due today.`
     case 'platformCheck':
       return `Look at the student's study platform(s) for what's NEW since the last check: announcements, new materials/files, new assignments, grade changes; and, for each class held today (calendar_events), what the professor posted for it.

@@ -75,7 +75,17 @@ export interface HomeEvent {
   done?: boolean
 }
 
+/** Sugerencia local para hoy, todavía sin guardar en el calendario. */
+export interface StudyWindow {
+  itemId: string
+  start: string
+  end: string
+  reason: 'exam' | 'review' | 'plan'
+  before?: string
+}
+
 export interface HomeSummary {
+  studyWindows?: StudyWindow[]
   name: string
   today: { minutesDone: number; minutesGoal: number; itemsDone: number; itemsTotal: number }
   streak: { days: number; best: number; week: boolean[] }

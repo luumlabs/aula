@@ -232,6 +232,15 @@ describe('crear un curso', () => {
     expect([d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()]).toEqual([2026, 10, 8, 9, 0])
   })
 
+  it('respeta la búsqueda web desactivada aunque un borrador antiguo la pida', async () => {
+    updateSettings({ data: { webSearch: false } })
+    try {
+      await expect(svc.start(undefined, { ...BASE, title: 'Termodinámica', allowWeb: true })).rejects.toMatchObject({ code: 'generation_no_material' })
+    } finally {
+      updateSettings({ data: { webSearch: true } })
+    }
+  })
+
   it('valida la petición antes de crear nada', async () => {
     const count = getLibrary().packIDs().length
     await expect(svc.start(undefined, { ...BASE, title: '  ' })).rejects.toMatchObject({ code: 'invalid_args' })

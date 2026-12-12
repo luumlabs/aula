@@ -407,6 +407,7 @@ function DataSection({ s, update }: { s: AppSettings; update: Upd }) {
       <div>
         <ToggleRow title={t('data.memory')} hint={t('data.memoryHint')} checked={s.data.memory} onChange={(v) => void update({ data: { memory: v } })} />
         <ToggleRow title={t('data.web')} hint={t('data.webHint')} checked={s.data.webSearch} onChange={(v) => void update({ data: { webSearch: v } })} />
+        {s.data.webSearch && <ToggleRow title={t('data.expandedSearch')} hint={t('data.expandedHint')} checked={!!s.data.expandedSearch} onChange={v => void update({ data: { expandedSearch: v } })} />}
       </div>
       {/* abrir, exportar o borrar los datos de un servidor se hace allí (su carpeta de datos), no desde un propietario */}
       {!api.remote && (

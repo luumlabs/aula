@@ -699,7 +699,10 @@ export class AssistantService {
       ...(this.opts.platform?.() ? { platform: this.opts.platform()! } : {}),
       ...(this.opts.student?.() ? { student: this.opts.student()! } : {}),
       ...(this.opts.vectors ? { vectors: this.opts.vectors } : {}),
-      ...(s.allowWeb ? { web: this.opts.web ? this.opts.web() : (this.liveWeb ??= new LiveWebAccess()) } : {}),
+      ...(s.allowWeb ? { web: this.opts.web ? this.opts.web() : (this.liveWeb ??= new LiveWebAccess({ index: () => {
+        const data = getSettings().data
+        return !data.webSearch ? 'disabled' : data.expandedSearch ? 'expanded' : 'duck'
+      } })) } : {}),
       navigate: (target) => this.sink?.navigate?.(thread.id, target),
       courseChanged: () => this.invalidateCatalog(),
       studySetOverride: (id) => run.live?.cards.find((c) => c.studySet?.id === id)?.studySet

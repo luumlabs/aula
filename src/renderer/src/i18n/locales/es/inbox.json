@@ -116,6 +116,48 @@
     "title": "No se pudo abrir Novedades",
     "retry": "Reintentar"
   },
+  "window": {
+    "label": "Un hueco para estudiar",
+    "duration": "{{minutes}} min para estudiar",
+    "before": "Te da tiempo antes de «{{title}}».",
+    "exam": "Tu examen de este curso es en los próximos tres días.",
+    "review": "Hoy toca este repaso según tu progreso.",
+    "plan": "Este paso del plan cabe en tu agenda de hoy.",
+    "start": "Empezar",
+    "reserve": "Añadir al calendario",
+    "other": "Buscar otro hueco",
+    "hide": "Ocultar por ahora",
+    "more": "Opciones del hueco de estudio"
+  },
+  "attention": {
+    "title": "Ritmo de los avisos",
+    "custom": "Personalizado",
+    "limits": "{{notices}} avisos/h · {{followups}} seguimientos y {{tokens}} tokens al día",
+    "left_one": "Hoy cabe un seguimiento más.",
+    "left_other": "Seguimientos disponibles hoy · {{count}}",
+    "followupOff": "Los seguimientos de Aula quedan en pausa. Tus propias automatizaciones siguen activas.",
+    "choose": "Elige qué puede consultar Aula."
+  },
+  "active": {
+    "queued": "En cola · puesto {{position}}",
+    "starting": "Preparando la revisión",
+    "calendar": "Consultando el calendario",
+    "study": "Revisando tu progreso",
+    "platform": "Leyendo la plataforma",
+    "thinking": "Revisando la información",
+    "prepare": "Preparando material",
+    "followup": "Programando un seguimiento",
+    "report": "Redactando el resumen",
+    "stopping": "Deteniendo la revisión",
+    "delivering": "Guardando el resultado",
+    "steps_one": "Un paso completado",
+    "steps_other": "{{count}} pasos completados",
+    "ended": "Esa revisión ya terminó.",
+    "remove": "Quitar de la cola",
+    "stop": "Detener",
+    "all": "Ver las {{total}} tareas",
+    "source": "Volver a la conversación"
+  },
   "proactive": {
     "title": "Aula siempre activa",
     "off": "Apagada",

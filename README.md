@@ -67,6 +67,13 @@ Already use ChatGPT, Claude or another provider? [Pick an AI](#pick-an-ai). You 
 | A wrong answer | Ask the tutor for a hint. The mistakes notebook brings the problem back after 1, 3, 7, 16 and 35 days. |
 | Time for a full run | Take a timed mock exam. Open the topic report and practice what you missed. |
 
+**Find sources in chat.** Select the globe, type a topic and choose Web + Reddit, Web only, YouTube, Reddit,
+social posts or academic papers. Open the source to check it. Select up to five links across searches and add
+them to your draft. You can do this without an AI model. For videos, Aula distinguishes public captions from a description.
+
+**Aula always on.** In the inbox, see what’s running, stop a check, or choose how many notifications and
+follow-ups to allow. Today can suggest a lesson that fits between your classes. Review the time before saving it.
+
 **Moodle and Canvas.** Sign in through Aula’s browser. In **New course**, enable **Find my materials**
 to bring in course files. Schedule an inbox check for new assignments. You submit the work yourself.
 
@@ -237,9 +244,11 @@ OpenCode works too, if it's installed and signed in. More detail: [docs/FEATURES
   - what the AI needs for each task goes to the AI provider you picked (nothing does if you use a local model);
   - when you choose *Show GPU offers*, Aula asks VRAMfarm for its public catalog. VRAMfarm receives the connection’s IP
     address. A later inference request through a rental tunnel sends its prompts and included course material to your rented server.
-  - web searches go to DuckDuckGo, and pages the AI reads are fetched from their sites, but only while web search is on
-    (*Settings → Privacy and data → Web search*, and *Search the web if something's missing* when you create a course).
-    Claude Code, Codex and OpenCode use Aula's web tools for this, never their own;
+  - With web search on, the globe in chat sends the terms you submit to Exa, or to YouTube for video searches.
+    You can select DuckDuckGo instead. The search box starts empty and keeps your chat draft separate.
+    AI searches use DuckDuckGo unless you enable *Use Exa and YouTube with AI* in *Privacy and data*.
+    Reading a page or captions contacts the source site. Wikipedia may receive a query for reference searches
+    or if a general web search fails. Your chosen AI provider receives any links you send in chat.
   - images come from Wikimedia Commons, and the pages you open on your study platform come from that platform;
   - calendar links you subscribe to, and links you add as course materials, are fetched from those sites;
   - the OCR language data, from the jsDelivr CDN, the first time Aula reads a photo, and on Linux the spell-check

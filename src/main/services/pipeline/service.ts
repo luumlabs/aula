@@ -190,6 +190,7 @@ export class GenerationService {
 
   async start(draftId: string | undefined, raw: unknown): Promise<{ runId: string; packId: string }> {
     const req = validateCreateRequest(raw)
+    if (this.o.webSearch?.() === false) req.allowWeb = false
     if (draftId !== undefined && !this.drafts.isDraftID(draftId)) throw badArgs('Borrador no válido.', 'Invalid draft.')
     const language = req.language ?? this.o.language?.() ?? 'es'
     const hasMaterials = req.materialIds.length > 0

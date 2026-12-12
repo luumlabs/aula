@@ -1,5 +1,7 @@
 // Hoy: el umbral abierto arriba con su luz, el plan de hoy a la izquierda sobre el papel, el examen y la semana en el
 // margen derecho, y las portadas con iconos vivos de tus cursos al pie.
+import { useEffect } from 'react'
+import { StudySuggestion } from './StudySuggestion'
 import { useTranslation } from 'react-i18next'
 import { Stagger } from '@renderer/design'
 import { useRpc } from '@renderer/lib/useRpc'
@@ -17,7 +19,18 @@ import type { HomeSummary } from '@shared/ipc/home'
 export default function Home() {
   const { t } = useTranslation('home')
   useScreenTitle(t('title'))
-  const { data, error } = useRpc('home.summary', undefined, { events: ['courses.changed', 'settings.changed', 'calendar.changed'] as never })
+  const { data, error, reload } = useRpc('home.summary', undefined, {
+    events: ['courses.changed', 'settings.changed', 'calendar.changed', 'progress.changed', 'automations.changed'],
+    filter: p => !p || typeof p !== 'object' || !('reason' in p) || !['activity', 'runs', 'inbox'].includes(String(p.reason))
+  })
+  const active = !!data?.studyWindows
+  useEffect(() => {
+    if (!active) return
+    const refresh = () => { if (!document.hidden) void reload() }
+    const timer = setInterval(refresh, 60_000)
+    document.addEventListener('visibilitychange', refresh)
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', refresh) }
+  }, [active, reload])
   const summary: HomeSummary | undefined = data ?? (error && (import.meta.env.DEV || new URLSearchParams(location.search).has('demo')) ? mockHome() : undefined)
   if (!summary) return <HomeSkeleton />
   const hasCourses = summary.courses.length > 0
@@ -32,6 +45,7 @@ export default function Home() {
         {hasCourses && (
           <>
             <div className="col-span-12 @5xl:col-span-7">
+              {mode === 'study' && !error && <StudySuggestion data={summary} />}
               <PlanCard plan={summary.plan} />
             </div>
             <aside className="col-span-12 flex flex-col gap-4 @5xl:col-span-5">

@@ -136,11 +136,11 @@ export function ruleFromForm(f: Pick<EventForm, 'repeat' | 'weekdays' | 'until' 
 }
 
 /** Un formulario vacío que empieza en `start` (una hora; o el día entero). */
-export function emptyEventForm(start: Date, tz: string, opts: { allDay?: boolean; kind?: CalendarEventKind; title?: string } = {}): EventForm {
-  const end = new Date(start.getTime() + HOUR)
+export function emptyEventForm(start: Date, tz: string, opts: { allDay?: boolean; kind?: CalendarEventKind; title?: string; end?: Date; packID?: string } = {}): EventForm {
+  const end = opts.end ?? new Date(start.getTime() + HOUR)
   const startDate = dateKey(start, tz)
   return {
-    title: opts.title ?? '', kind: opts.kind ?? 'event', isTask: opts.kind === 'assignment', packID: null, allDay: opts.allDay ?? false,
+    title: opts.title ?? '', kind: opts.kind ?? 'event', isTask: opts.kind === 'assignment', packID: opts.packID ?? null, allDay: opts.allDay ?? false,
     startDate, startTime: timeKey(start, tz), hasEnd: !opts.allDay, endDate: dateKey(end, tz), endTime: timeKey(end, tz),
     repeat: 'none', weekdays: [isoWeekdayOf(startDate)], until: '', customRule: null, location: '', notes: ''
   }

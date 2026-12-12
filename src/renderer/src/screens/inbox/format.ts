@@ -1,11 +1,10 @@
 // Textos de las automatizaciones en la interfaz (con i18n): horarios en palabras, fechas cercanas, iconos de cada tipo.
 import type { TFunction } from 'i18next'
-import i18n from '@renderer/i18n'
+import { uiLocale as loc } from '@renderer/lib/format'
 import type { IconName } from '@renderer/design'
 import { ICON_PATHS } from '@renderer/design/icons/paths'
 import { WEEKDAYS, effectiveEventKinds, effectiveInterval, type AutomationOutcome, type AutomationSchedule, type InboxKind, type ProactiveRoutine } from '@shared/automations'
 
-const loc = () => (i18n.language === 'es' ? 'es-ES' : 'en-US')
 
 export function list(items: string[]): string {
   try {

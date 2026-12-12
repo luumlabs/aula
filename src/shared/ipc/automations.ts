@@ -32,6 +32,8 @@ declare module './contract' {
     'automations.remove': { args: { id: string }; result: void }
     /** «Ejecutar ahora» (no espera al resultado: llega por 'automations.changed'). */
     'automations.runNow': { args: { id: string }; result: { started: boolean } }
+    /** Detiene solo esta pasada, aunque en otra ventana ya haya empezado la siguiente. */
+    'automations.stopRun': { args: { id: string; runKey: string }; result: { stopped: boolean } }
     /** Cambia «Aula siempre activa» (rutinas, horas, silencio, avisos, estilo…). */
     'automations.setProactive': { args: { patch: Partial<ProactiveSettings> }; result: AutomationsSnapshot }
     /** Pausa todo hasta una fecha (`null` = reanudar). */

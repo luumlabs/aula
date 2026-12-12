@@ -3,9 +3,16 @@
 import { create } from 'zustand'
 import type { CalendarEventView } from '@shared/calendar'
 
+export interface StudyDraft {
+  kind: 'study'
+  title: string
+  end: Date
+  packID: string
+}
+
 export type EventSheetRequest =
   | { mode: 'event'; id: string; view?: CalendarEventView }
-  | { mode: 'new'; start: Date; allDay?: boolean }
+  | { mode: 'new'; start: Date; allDay?: boolean; study?: StudyDraft }
 
 interface EventSheetState {
   request: EventSheetRequest | null

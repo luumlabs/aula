@@ -454,6 +454,8 @@
     "memory": "Memoria",
     "memoryHint": "Aula recuerda tus exámenes, cómo prefieres que te expliquen y lo que te cuesta. Nunca contraseñas ni claves.",
     "web": "Buscar en internet",
+    "expandedSearch": "Usar Exa y YouTube con la IA",
+    "expandedHint": "El chat y los cursos pueden enviar términos de búsqueda a Exa y a YouTube. Si lo desactivas, buscan con DuckDuckGo. Las búsquedas manuales tienen su propio selector.",
     "webHint": "Para crear cursos y responder con fuentes actuales.",
     "openFolder": "Abrir la carpeta de datos",
     "exportAll": "Exportar todo",

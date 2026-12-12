@@ -39,7 +39,8 @@ export default function CreateScreen() {
   const setExamNotes = (v: string) => set({ examNotes: v })
   const setMore = (f: (v: boolean) => boolean) => set({ more: f(useCreateDraft.getState().more) })
   const setDepth = (v: GenerationDepth) => set({ depth: v })
-  const web = draft.web ?? settings?.data.webSearch ?? true
+  const webEnabled = settings?.data.webSearch === true
+  const web = webEnabled && (draft.web ?? true)
   const setWeb = (v: boolean) => set({ web: v })
   const setVerify = (v: boolean) => set({ verify: v })
   const setLessonMode = (v: LessonMode) => set({ lessonMode: v })
@@ -254,8 +255,8 @@ export default function CreateScreen() {
             </div>
             <div className="mt-4 flex flex-col gap-3">
               <label className="flex items-center justify-between gap-3 t-callout">
-                {t('web')}
-                <Switch checked={web} onChange={setWeb} size="sm" label={t('web')} />
+                <span>{t('web')}{!webEnabled && <span className="block t-ui text-text2">{t('webDisabled')}</span>}</span>
+                <Switch disabled={!webEnabled} checked={web} onChange={setWeb} size="sm" label={t('web')} />
               </label>
               <label className="flex items-center justify-between gap-3 t-callout">
                 {t('verify')}

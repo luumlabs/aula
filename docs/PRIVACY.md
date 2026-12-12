@@ -20,7 +20,11 @@ The Mac App Store edition stores its files inside the macOS app container. The A
     model). That provider's own privacy policy applies to it;
   - when you choose *Show GPU offers*, Aula asks VRAMfarm for its public catalog. VRAMfarm receives the connection’s IP
     address. A later inference request through a rental tunnel sends its prompts and included course material to your rented server.
-  - web searches go to DuckDuckGo and the pages the AI reads are fetched from their sites, only while web search is on;
+  - With web search on, the globe in chat sends the terms you submit to Exa, or to YouTube for video searches.
+    You can select DuckDuckGo instead. The search box starts empty and keeps your chat draft separate.
+    AI searches use DuckDuckGo unless you enable *Use Exa and YouTube with AI* in *Privacy and data*.
+    Reading a page or captions contacts the source site. Wikipedia may receive a query for reference searches
+    or if a general web search fails. Your chosen AI provider receives any links you send in chat.
   - pictures come from Wikimedia Commons; the pages of your study platform come from that platform;
   - calendar links you subscribe to and links you add as course materials are fetched from those sites;
   - downloads you ask for (a local AI model, language data for reading photos) come from GitHub, Hugging Face or the
@@ -110,8 +114,11 @@ La edición de la Mac App Store guarda sus archivos en el contenedor de macOS. L
     local no sale nada). A eso se le aplica la política de privacidad de ese proveedor;
   - cuando eliges *Ver ofertas de GPU*, Aula consulta el catálogo público de VRAMfarm. VRAMfarm recibe la dirección IP de la
     conexión. Al usar después un túnel para inferencia, las consultas y el material del curso que incluyan se envían al servidor alquilado.
-  - las búsquedas web van a DuckDuckGo y las páginas que lee la IA se piden a sus sitios, solo con la búsqueda web
-    activada;
+  - Con la búsqueda en internet activada, el globo del chat envía los términos que confirmes a Exa o,
+    para vídeos, a YouTube. También puedes elegir DuckDuckGo. La caja de búsqueda se abre vacía y mantiene
+    aparte tu borrador. La IA usa DuckDuckGo salvo que actives *Usar Exa y YouTube con la IA* en *Privacidad y datos*.
+    Las páginas y los subtítulos se piden al sitio de origen. Wikipedia puede recibir consultas de referencia
+    o cuando falla una búsqueda web general. El proveedor de IA que elijas recibe los enlaces que envíes por el chat.
   - las imágenes vienen de Wikimedia Commons; las páginas de tu plataforma de estudio, de esa plataforma;
   - los calendarios a los que te suscribes y los enlaces que añades como material se piden a esos sitios;
   - las descargas que pides (un modelo de IA local, los datos de idioma para leer fotos) vienen de GitHub, Hugging

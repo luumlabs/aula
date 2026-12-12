@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Button, Chip, Dialog, Icon, IconButton, SegmentedTabs, Switch, TextArea, TextField, cx, toast } from '@renderer/design'
 import { api } from '@renderer/lib/api'
 import {
-  AUTOMATION_CAPABILITIES, AutomationPlanner, NOTIFY_POLICIES, WEEKDAYS, defaultSchedule, scheduleIsValid, timeFromMinutes, timeMinutes,
+  AutomationPlanner, NOTIFY_POLICIES, WEEKDAYS, defaultSchedule, scheduleIsValid, timeFromMinutes, timeMinutes,
   type AutomationDraft, type AutomationSchedule, type ScheduleKind
 } from '@shared/automations'
 import { localTimeZone } from '@engine/calendar/time'
@@ -34,13 +34,13 @@ export function AutomationEditor() {
 
 function EditorForm({ initial, onDone }: { initial: AutomationDraft; onDone: () => void }) {
   const { t } = useTranslation('inbox')
-  const [d, setD] = useState<AutomationDraft>(initial)
+  const [d, setD] = useState<AutomationDraft>(() => ({ ...initial, capabilities: initial.capabilities.filter(c => c !== 'web' && c !== 'prepare') }))
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const s = d.schedule
   const patch = (p: Partial<AutomationDraft>) => setD((x) => ({ ...x, ...p }))
   const patchS = (p: Partial<AutomationSchedule>) => setD((x) => ({ ...x, schedule: { ...x.schedule, ...p } }))
-  const valid = scheduleIsValid(s) && (d.title.trim() !== '' || d.instruction.trim() !== '')
+  const valid = d.capabilities.some(c => c !== 'study') && scheduleIsValid(s) && (d.title.trim() !== '' || d.instruction.trim() !== '')
   const next = useMemo(() => {
     if (!scheduleIsValid(s) || s.kind === 'beforeEvents') return null
     const n = new AutomationPlanner(localTimeZone()).next(s, Date.now())
@@ -150,12 +150,23 @@ function EditorForm({ initial, onDone }: { initial: AutomationDraft; onDone: () 
 
       <Field label={t('editor.where')}>
         <div className="flex flex-wrap gap-1.5">
-          {AUTOMATION_CAPABILITIES.map((c) => (
-            <Chip key={c} active={d.capabilities.includes(c)} onClick={() => patch({ capabilities: d.capabilities.includes(c) ? d.capabilities.filter((x) => x !== c) : [...d.capabilities, c] })}>
+          {(['platform', 'calendar', 'courses', 'study'] as const).map((c) => (
+            <Chip key={c} active={d.capabilities.includes(c)} onClick={() => {
+              const capabilities = new Set(d.capabilities)
+              if (capabilities.has(c)) {
+                capabilities.delete(c)
+                if (c === 'courses') capabilities.delete('study')
+              } else {
+                capabilities.add(c)
+                if (c === 'study') capabilities.add('courses')
+              }
+              patch({ capabilities: [...capabilities] })
+            }}>
               {t(`editor.capabilities.${c}`)}
             </Chip>
           ))}
         </div>
+        {!d.capabilities.some(c => c !== 'study') && <p className="t-ui text-warning mt-1">{t('attention.choose')}</p>}
       </Field>
 
       <Field label={t('editor.notify')}>

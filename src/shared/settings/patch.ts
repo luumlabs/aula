@@ -44,7 +44,7 @@ const SECTIONS: Record<string, Record<string, (v: unknown, k: string) => unknown
     name: (v, k) => text(v, k, 80),
     courseLanguage: (v, k) => oneOf(v, k, COURSE_LANGUAGE_CHOICES)
   },
-  data: { memory: bool, webSearch: bool, autoUpdate: bool },
+  data: { memory: bool, webSearch: bool, expandedSearch: bool, autoUpdate: bool },
   persistent: {
     enabled: bool,
     style: (v, k) => oneOf(v, k, ['quiet', 'balanced', 'attentive'] as const),

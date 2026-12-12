@@ -21,7 +21,7 @@ describe('ajustes', () => {
   it('sin archivo: todo encendido salvo «Aula siempre activa», sin tope de gasto', () => {
     const s = getSettings()
     expect(s.persistent.enabled).toBe(false)
-    expect(s.data).toEqual({ memory: true, webSearch: true, autoUpdate: true })
+    expect(s.data).toEqual({ memory: true, webSearch: true, expandedSearch: false, autoUpdate: true })
     expect(s.ai.dailyBudgetUSD).toBe(0)
   })
   it('olvida los interruptores retirados y conserva lo demás', () => {

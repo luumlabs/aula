@@ -315,11 +315,23 @@ export function routineID(r: ProactiveRoutine): string {
 
 // MARK: Vistas para la interfaz
 
+/** Fases comprobadas por el motor. Nunca contienen texto de la IA, rutas ni argumentos. */
+export type CheckPhase = 'queued' | 'starting' | 'calendar' | 'study' | 'platform' | 'thinking' | 'prepare' | 'followup' | 'report' | 'stopping' | 'delivering'
+
+export interface CheckActivity {
+  runKey: string
+  phase: CheckPhase
+  since: ISODate
+  steps: number
+  position?: number
+}
+
 /** Una automatización con su estado resumido (sin la memoria de lo visto). */
 export interface AutomationItemView {
   automation: Automation
   nextRun?: ISODate
   running: boolean
+  activity?: CheckActivity
   lastRun?: ISODate
   lastOutcome?: AutomationOutcome
   lastSummary?: string

@@ -1,6 +1,7 @@
 // Lo que las herramientas de la IA pueden tocar (port de StudyEngine/Tools/ToolContext.swift): el curso, el validador, los
 // servicios inyectados (búsqueda, web, calculadora, plataforma de estudio…) y los ayudantes para leer argumentos y construir
 // respuestas. Todo se inyecta: así las herramientas se prueban sin red ni IA. Nada de `electron` aquí.
+import type { SearchPage, SearchSource } from '@shared/ipc/search'
 import type { JSONObject, JSONValue } from '@engine/base/json'
 import { asBool, asDouble, asInt, asText, compactJSON, isJSONObject, parseJSONValue } from '@engine/base/json'
 import { JSONRepair } from '@engine/base/jsonRepair'
@@ -35,6 +36,7 @@ export interface ImageResult {
 
 export interface WebAccess {
   search(query: string, limit: number, signal?: AbortSignal): Promise<WebResult[]>
+  discover?(query: string, source: SearchSource, limit: number, signal?: AbortSignal): Promise<SearchPage>
   /** Texto legible de una página pública (HTML o PDF). */
   fetch(url: string, maxChars: number, signal?: AbortSignal): Promise<string>
   /** Descarga binaria (imágenes): datos y tipo MIME. */

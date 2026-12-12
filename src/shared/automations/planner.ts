@@ -34,7 +34,7 @@ export interface AutomationSlot {
 
 export type PlannerAction =
   | { type: 'none' }
-  | { type: 'run'; trigger: AutomationTrigger; slots: AutomationSlot[] }
+  | { type: 'run'; trigger: AutomationTrigger; slots: AutomationSlot[]; held?: { until: number; slot: AutomationSlot } }
   | { type: 'defer'; until: number; slot: AutomationSlot }
 
 export interface PlannerDecision {
@@ -202,17 +202,26 @@ export class AutomationPlanner {
     // 1) reintento o aplazamiento que ya tocan
     const retry = iso(state.retryAt)
     if (retry !== undefined && retry <= now) {
+      if (respectsQuietHours(a) && quiet && quietContains(quiet, now, this.tz)) {
+        return { action: { type: 'defer', until: quietEnd(quiet, now, this.tz), slot: { at: retry, key: 'retry:' + this.key(retry) } }, missed: [], expiredKeys: [] }
+      }
       return { action: { type: 'run', trigger: 'retry', slots: [{ at: retry, key: 'retry:' + this.key(retry) }] }, missed: [], expiredKeys: [] }
     }
     const deferred = iso(state.deferredUntil)
-    if (deferred !== undefined && deferred <= now) {
+    // Un recordatorio necesita su evento, no solo una hora. Volvemos a consultar el
+    // calendario desde el primer aviso aplazado, incluso si ha cambiado de fecha.
+    const replayEvents = deferred !== undefined && a.schedule.kind === 'beforeEvents'
+    if (!replayEvents && deferred !== undefined && deferred <= now) {
       const slot = iso(state.deferredSlot) ?? deferred
+      if (respectsQuietHours(a) && quiet && quietContains(quiet, now, this.tz)) {
+        return { action: { type: 'defer', until: quietEnd(quiet, now, this.tz), slot: { at: slot, key: this.key(slot) } }, missed: [], expiredKeys: [] }
+      }
       return { action: { type: 'run', trigger: 'catchUp', slots: [{ at: slot, key: this.key(slot) }] }, missed: [], expiredKeys: [] }
     }
-    if (deferred !== undefined) return NONE // sigue aplazada
+    if (!replayEvents && deferred !== undefined) return NONE // sigue aplazada
 
     // 2) huecos pasados desde la última revisión
-    const since = iso(state.lastChecked) ?? iso(a.created) ?? now
+    const since = replayEvents ? (iso(state.deferredSlot) ?? deferred!) - 1 : iso(state.lastChecked) ?? iso(a.created) ?? now
     let due = this.slots(a.schedule, since, now, events)
     if (a.schedule.kind === 'beforeEvents') due = due.filter((s) => !state.firedKeys.includes(s.key))
     if (due.length === 0) return NONE
@@ -242,14 +251,18 @@ export class AutomationPlanner {
       } else missed = due
     }
     if (run.length === 0) return { action: { type: 'none' }, missed, expiredKeys: expired }
-    const late = now - Math.max(...run.map((s) => s.at)) > this.onTimeGrace
+    let held: { until: number; slot: AutomationSlot } | undefined
     // 3) horas de silencio (la IA y las rutinas): se aplaza; los avisos de algo que vence antes de que acabe el silencio, no
     if (respectsQuietHours(a) && quiet && quietContains(quiet, now, this.tz)) {
       const end = quietEnd(quiet, now, this.tz)
-      const urgent = run.some((s) => (s.eventStart ?? Infinity) <= end)
-      if (!urgent) return { action: { type: 'defer', until: end, slot: run[run.length - 1] }, missed, expiredKeys: expired }
+      const urgent = run.filter((s) => (s.eventStart ?? Infinity) <= end)
+      if (!urgent.length) return { action: { type: 'defer', until: end, slot: run[0] }, missed, expiredKeys: expired }
+      const pending = run.find(s => (s.eventStart ?? Infinity) > end)
+      if (pending) held = { until: end, slot: pending }
+      run = urgent
     }
-    return { action: { type: 'run', trigger: late ? 'catchUp' : 'scheduled', slots: run }, missed, expiredKeys: expired }
+    const late = now - Math.max(...run.map((s) => s.at)) > this.onTimeGrace
+    return { action: { type: 'run', trigger: late ? 'catchUp' : 'scheduled', slots: run, ...(held && { held }) }, missed, expiredKeys: expired }
   }
 
   /** Cuándo hay que volver a mirar: el siguiente hueco, reintento o fin de aplazamiento. */
@@ -260,7 +273,7 @@ export class AutomationPlanner {
     const deferred = iso(state.deferredUntil)
     if (retry !== undefined) out.push(retry)
     if (deferred !== undefined) out.push(deferred)
-    else {
+    if (deferred === undefined || a.schedule.kind === 'beforeEvents') {
       const n = this.next(a.schedule, Math.max(now, iso(state.lastChecked) ?? now), events)
       if (n) out.push(n.at)
     }
@@ -268,12 +281,17 @@ export class AutomationPlanner {
   }
 
   /** La próxima vez que se ejecutará (para la interfaz). */
-  nextRun(a: Automation, state: AutomationState, now: number, events: readonly PlannerEvent[] = []): number | undefined {
+  nextRun(a: Automation, state: AutomationState, now: number, events: readonly PlannerEvent[] = [], quiet?: QuietHours): number | undefined {
     if (!a.enabled || state.completed) return undefined
     const exp = iso(a.expiresAt)
     if (exp !== undefined && exp <= now) return undefined
     const deferred = iso(state.deferredUntil)
-    if (deferred !== undefined) return deferred
+    const adjust = (at: number, eventStart = Infinity): number => {
+      if (!quiet || !respectsQuietHours(a)) return at
+      const end = quietEnd(quiet, at, this.tz)
+      return eventStart <= end ? at : end
+    }
+    if (deferred !== undefined && a.schedule.kind !== 'beforeEvents') return adjust(deferred)
     let after = Math.max(now, iso(state.lastChecked) ?? now)
     let n = this.next(a.schedule, after, events)
     if (a.schedule.kind === 'beforeEvents') {
@@ -282,7 +300,8 @@ export class AutomationPlanner {
         n = this.next(a.schedule, after, events)
       }
     }
-    const candidates = [n?.at, iso(state.retryAt)].filter((v): v is number => v !== undefined)
+    const retry = iso(state.retryAt)
+    const candidates = [n && adjust(n.at, n.eventStart), retry && adjust(retry), deferred && adjust(deferred)].filter((v): v is number => v !== undefined && (exp === undefined || v < exp))
     return candidates.length ? Math.min(...candidates) : undefined
   }
 }

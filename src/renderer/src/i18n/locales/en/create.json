@@ -82,6 +82,7 @@
       "body": "More topics, exercises and slides. Takes longer."
     }
   },
+  "webDisabled": "Enable web search under Privacy and data to use this option.",
   "web": "Search the web if something’s missing",
   "verify": "Verify answers with another AI",
   "create": "Create course",

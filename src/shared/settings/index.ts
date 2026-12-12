@@ -44,6 +44,8 @@ export interface DataSettings {
   memory: boolean
   /** Búsqueda web para crear cursos y responder. */
   webSearch: boolean
+  /** Con permiso, usa Exa y YouTube directamente cuando el modelo busca. */
+  expandedSearch?: boolean
   autoUpdate: boolean
 }
 
@@ -65,7 +67,7 @@ export function defaultSettings(): AppSettings {
     ai: defaultAISettings(),
     platforms: defaultPlatformSettings(),
     persistent: { enabled: false, style: 'balanced', openAtLogin: false, quietHours: { from: '22:00', to: '08:00' } },
-    data: { memory: true, webSearch: true, autoUpdate: true }
+    data: { memory: true, webSearch: true, expandedSearch: false, autoUpdate: true }
   }
 }
 

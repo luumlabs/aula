@@ -9,6 +9,7 @@ import { MAX_MESSAGE_CHARS, type AssistantRef } from '@shared/assistant/types'
 import { canAutoFocus, Icon, IconButton, Tooltip, cx, spring, useTheme } from '@renderer/design'
 import { api } from '@renderer/lib/api'
 import type { Draft } from './data'
+import { PublicSearch } from './PublicSearch'
 import { MentionChip, MentionPicker, refKey, useMentionResults } from './Mentions'
 import { insertAt, mentionQueryAt, removeMentionQuery } from './mentionText'
 import './chat.css'
@@ -201,6 +202,11 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
           <IconButton label={t('mention.button')} onClick={beginMention}>
             <span className="text-[17px] font-medium leading-none" aria-hidden>@</span>
           </IconButton>
+          {!awaiting && <PublicSearch insert={urls => {
+            const next = [text.trimEnd(), ...urls.filter(url => !text.split(/\s+/).includes(url))].filter(Boolean).join('\n') + '\n'
+            setValue(next, next.length)
+            requestAnimationFrame(() => area.current?.focus())
+          }} />}
           <input ref={picker} type="file" multiple hidden onChange={(e) => addFiles(e.target.files)} />
           <textarea
             ref={area}
@@ -223,7 +229,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
             onBlur={() => setDismissedAt(mention ? mention.at : null)}
             onFocus={() => setDismissedAt(null)}
             placeholder={placeholder}
-            className="flex-1 resize-none overflow-y-hidden bg-transparent outline-none t-body py-1.5 max-h-[220px] placeholder:text-text3"
+            className="min-w-0 flex-1 resize-none overflow-y-hidden bg-transparent outline-none t-body py-1.5 max-h-[220px] placeholder:text-text3"
             aria-label={t('placeholder')}
             aria-autocomplete="list"
             aria-expanded={open}

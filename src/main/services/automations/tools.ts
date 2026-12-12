@@ -109,6 +109,7 @@ export interface ToolsContext {
   followup?: (draft: { title: string; instruction: string; when: Date }) => Promise<{ id: string; at: string }>
   /** Adelantar trabajo: con qué crear y para qué eventos (los que eligió el planificador). */
   studio?: AutomationStudio | null
+  onSaved?: (eventID: string) => void
   candidates?: readonly PrepareCandidate<RoutineEvent>[]
 }
 
@@ -173,8 +174,11 @@ function studyTool(c: ToolsContext): AgentTool {
     run() {
       const s = c.study
       if (!s) return out({ ok: true, courses: c.packs.map((p) => ({ course_id: p.id, title: p.title, ...(p.examDate ? { exam: p.examDate } : {}) })) })
+      const slot = c.automation.routine === 'morningBrief' && c.automation.capabilities.includes('calendar') ? s.studyWindows?.[0] : undefined
+      const item = s.plan.find(p => p.id === slot?.itemId)
       return out({
         ok: true,
+        ...(slot && item ? { suggested_slot: { start: slot.start, end: slot.end, course: item.courseTitle, activity: item.title, booked: false } } : {}),
         today: { minutes_done: s.today.minutesDone, minutes_goal: s.today.minutesGoal },
         courses: s.courses.map((x) => ({ course_id: x.id, title: x.title, readiness: Math.round(x.readiness * 100) / 100, cards_due: x.dueCards, mistakes_due: x.mistakes, ...(x.examDate ? { exam: x.examDate } : {}) })),
         today_plan: s.plan.filter((p) => !p.done).slice(0, 8).map((p) => ({ course: p.courseTitle, what: p.title, minutes: p.minutes, kind: p.kind }))
@@ -258,6 +262,7 @@ function offerReviewTool(c: ToolsContext): AgentTool {
 }
 
 function followupTool(c: ToolsContext): AgentTool {
+  let requested = false
   return {
     name: 'schedule_followup',
     description: 'Schedule ONE follow-up check for later (e.g. «check again at 20:00 whether the slides were posted»). Limits apply (it spends from the daily budget for automatic tasks; never during quiet hours or at night).',
@@ -267,6 +272,8 @@ function followupTool(c: ToolsContext): AgentTool {
       const t = Date.parse(raw)
       if (Number.isNaN(t)) return out({ ok: false, error: "Invalid 'when' (ISO like 2026-10-12T20:00)." })
       try {
+        if (requested) return out({ ok: false, error: 'Only one follow-up is allowed per check.' })
+        requested = true
         const r = await c.followup!({ title: str(args.title) ?? c.automation.title, instruction: str(args.what) ?? '', when: new Date(t) })
         c.log.created.push(tr(`Seguimiento: ${str(args.title) ?? c.automation.title}`, `Follow-up: ${str(args.title) ?? c.automation.title}`))
         return out({ ok: true, id: r.id, at: r.at })
@@ -316,6 +323,7 @@ function prepareReviewTool(c: ToolsContext): AgentTool {
         return out({ ok: false, error: err instanceof Error ? err.message : String(err) })
       }
       c.log.prepared.push(cand.event.id)
+      c.onSaved?.(cand.event.id)
       c.log.created.push(tr(`Repaso en «${pack.title}»: ${title}`, `Review in “${pack.title}”: ${title}`))
       c.log.cards.push(actionsCard(title, [
         cardAction('open', tr('Abrir el curso', 'Open the course'), { symbol: 'course', prominent: true, ref: { kind: 'course', courseID: pack.id, title: pack.title, icon: pack.icon, hue: pack.hue } }),
@@ -360,6 +368,7 @@ function saveGuideTool(c: ToolsContext): AgentTool {
       if (cand.event.url) actions.push(cardAction('openURL', tr('Abrir en la plataforma', 'Open on the platform'), { symbol: 'external', value: cand.event.url }))
       actions.push(cardAction('ask', tr('Repasarla juntos', 'Go through it together'), { symbol: 'chat', prominent: !saved, value: tr(`Repasemos juntos la guía de la entrega «${cand.event.title}» y empecemos por el primer paso.`, `Let's go through the guide for the assignment “${cand.event.title}” and start with the first step.`) }))
       c.log.prepared.push(cand.event.id)
+      if (saved) c.onSaved?.(cand.event.id)
       c.log.created.push(tr(`Guía: ${title}`, `Guide: ${title}`))
       // sin curso donde guardarla, la guía se entrega tal cual en el mensaje
       if (!saved) c.log.guides.push({ title, markdown: clip(markdown, 12_000) })
@@ -373,7 +382,7 @@ function saveGuideTool(c: ToolsContext): AgentTool {
 export function automationTools(c: ToolsContext): AgentTool[] {
   const a = c.automation
   const tools: AgentTool[] = []
-  if (a.capabilities.includes('calendar') || a.capabilities.includes('courses') || a.capabilities.includes('platform')) tools.push(calendarTool(c))
+  if (a.capabilities.includes('calendar')) tools.push(calendarTool(c))
   if (a.capabilities.includes('courses')) tools.push(studyTool(c))
   if (a.capabilities.includes('platform')) tools.push(...platformTools(c))
   if (a.capabilities.includes('study') && a.capabilities.includes('courses')) tools.push(offerReviewTool(c))

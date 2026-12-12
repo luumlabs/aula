@@ -1,5 +1,7 @@
 // IPC del estudio (dominios «course.overview», «home.summary», «stats.get» y «study.*»). La lógica vive en
 // `@main/services/study`; aquí solo se validan los argumentos y se avisa con 'progress.changed' tras cada escritura.
+import { automationCenter } from '@main/services/automations'
+import { proactiveIsActive } from '@shared/automations'
 import type { ItemID } from '@shared/schema'
 import type { RecordAttemptArgs, SubmitExamArgs } from '@shared/ipc/study'
 import { invalidArgs } from '@main/services/errors'
@@ -40,7 +42,10 @@ function changed(packId: ItemID): void {
 
 export function register(): void {
   handle('course.overview', (args) => overview(id(obj(args), 'id')))
-  handle('home.summary', () => summary())
+  handle('home.summary', () => {
+    const p = automationCenter().proactiveSettings()
+    return summary(new Date(), proactiveIsActive(p) ? p.quiet : undefined)
+  })
   handle('stats.get', () => stats())
 
   handle('study.recordAttempt', (args) => {

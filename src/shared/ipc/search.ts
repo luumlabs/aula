@@ -30,10 +30,30 @@ export interface LibrarySearchResult {
 /** Límite de resultados que se pueden pedir. */
 export const LIBRARY_SEARCH_MAX = 50
 
+/** Solo búsqueda pública. La búsqueda local de la biblioteca nunca llama a este servicio. */
+export const SEARCH_SOURCES = ['web', 'web_only', 'youtube', 'reddit', 'social', 'academic'] as const
+export type SearchSource = (typeof SEARCH_SOURCES)[number]
+export type SearchIndex = 'expanded' | 'duck'
+export interface PublicHit {
+  url: string
+  title: string
+  snippet: string
+  kind: 'page' | 'video' | 'thread' | 'post' | 'paper'
+  author?: string
+  duration?: string
+}
+export interface SearchPage {
+  results: PublicHit[]
+  partial?: boolean
+  issue?: 'unavailable' | 'limit' | 'private' | 'disabled' | 'invalid'
+}
+
 declare module './contract' {
   interface RpcMethods {
     /** Busca en todos los cursos. `q` vacía o de menos de 2 caracteres → sin resultados. */
     'search.query': { args: { q: string; limit?: number }; result: LibrarySearchResult }
+    'search.public': { args: { query: string; source: SearchSource; index: SearchIndex; key: string }; result: SearchPage }
+    'search.cancel': { args: { key: string }; result: void }
   }
 }
 export {}

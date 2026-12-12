@@ -1,6 +1,8 @@
 // «Aula siempre activa» en «Novedades» (ProactiveViews.swift): la marca de Aula con su estado (el sol sale y se pone mientras
 // revisa), el interruptor, lo que necesita al estudiante con su arreglo, las rutinas con su hora y lo usado hoy. Debajo, lo
 // próximo que hará, en otra tarjeta (quieta: solo flotan el examen, la semana y el calendario).
+import { CheckActivity } from './CheckActivity'
+import { AttentionControls } from './AttentionControls'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
@@ -51,7 +53,7 @@ export function ProactiveCard({ snapshot: s, compact }: { snapshot: AutomationsS
   const update = useSettings((x) => x.update)
   const enabled = settings?.persistent.enabled ?? s.proactive.enabled
   const p = s.proactive
-  const issue = s.health[0]
+  const issues = s.health.filter(x => x.kind !== 'paused')
   const [more, setMore] = useState(false)
   const mark = s.running.length ? 'working' : enabled && s.active ? 'idle' : 'paused'
   const pauseItems = [
@@ -74,7 +76,8 @@ export function ProactiveCard({ snapshot: s, compact }: { snapshot: AutomationsS
         </div>
       </div>
       {!enabled && <p className="t-callout text-text2 mt-4">{t('proactive.offer')}</p>}
-      {issue && <HealthRow issue={issue} />}
+      <CheckActivity items={s.items} />
+      {issues[0] && <HealthRow issue={issues[0]} />}
       {enabled && (
         <div className="mt-4 flex items-center gap-2">
           {s.active ? (
@@ -85,13 +88,15 @@ export function ProactiveCard({ snapshot: s, compact }: { snapshot: AutomationsS
         </div>
       )}
       {/* las rutinas, una a una, quedan plegadas: para que funcione basta el interruptor de arriba */}
-      {!compact && (
+      {(!compact || enabled) && (
         <button type="button" aria-expanded={more} onClick={() => setMore(!more)} className="mt-4 inline-flex items-center gap-1.5 rounded-[8px] t-ui font-medium text-text2 hover:text-text outline-none focus-visible:ring-2 focus-visible:ring-accent-line">
           <Icon name={more ? 'chevron-up' : 'chevron-down'} size={14} />{t(more ? 'proactive.lessDetail' : 'proactive.moreDetail')}
         </button>
       )}
-      {!compact && more && (
+      {(!compact || enabled) && more && (
         <>
+          {issues.slice(1).map((issue, i) => <HealthRow key={i} issue={issue} />)}
+          {enabled && <AttentionControls snapshot={s} update={setProactive} />}
           <div className="t-ui font-semibold text-text2 mt-3 mb-1">{t('proactive.routines')}</div>
           <div className="flex flex-col">
             {PROACTIVE_ROUTINES.map((r, i) => {
@@ -105,11 +110,11 @@ export function ProactiveCard({ snapshot: s, compact }: { snapshot: AutomationsS
                   <Icon name={ROUTINE_ICONS[r]} size={17} className={cx('shrink-0', live ? 'text-text2' : 'text-text3')} />
                   <div className="min-w-0 flex-1">
                     <div className={cx('t-callout', live ? 'text-text' : 'text-text2')}>{t(`routines.${r}`)}</div>
-                    <div className="t-footnote text-text3 truncate" title={light && !enabled ? t('proactive.lightHint') : undefined}>
+                    <div className="t-footnote text-text3" title={light && !enabled ? t('proactive.lightHint') : undefined}>
                       {light && !enabled ? t('proactive.light') : t(`routines.${r}Detail`)}
                     </div>
                   </div>
-                  <span className="t-caption tabular text-text3 shrink-0">{routineWhen(t, p, r)}</span>
+                  <span className="t-caption tabular text-text3 max-w-[30%] text-right">{routineWhen(t, p, r)}</span>
                   <Switch size="sm" checked={live} disabled={needsOn} onChange={(v) => setProactive({ [r]: v })} label={t(`routines.${r}`)} />
                 </motion.div>
               )
@@ -151,7 +156,7 @@ function HealthRow({ issue }: { issue: AutomationHealthIssue }) {
       title = t('health.aiUnavailable'); detail = t('health.aiUnavailableDetail', { reason: issue.reason, when: whenText(t as never, issue.until) })
       break
     case 'budget':
-      title = t('health.budget'); detail = t('health.budgetDetail', { when: whenText(t as never, issue.resumes) }); fix = { label: t('health.fixBudget'), run: () => navigate({ name: 'settings' }) }
+      title = t('health.budget'); detail = t('health.budgetDetail', { when: whenText(t as never, issue.resumes) }); fix = { label: t('health.fixBudget'), run: () => navigate({ name: 'settings', section: 'persistent' }) }
       break
     case 'failing':
       title = t('health.failing', { title: issue.title }); detail = issue.message; fix = { label: t('health.fixRetry'), run: () => void inboxOps.runNow(issue.id) }
@@ -186,8 +191,9 @@ export function UpNextCard({ snapshot: s }: { snapshot: AutomationsSnapshot }) {
   const { t } = useTranslation('inbox')
   const settings = useSettings((x) => x.settings)
   const enabled = settings?.persistent.enabled ?? s.proactive.enabled
-  const items = s.preview.filter((x) => enabled || LIGHT_ROUTINES.includes(x.routine)).slice(0, 4)
-  if (!items.length && !enabled) return null
+  const items = s.items.filter(i => i.nextRun && !i.completed && !i.running)
+    .sort((a, b) => Date.parse(a.nextRun!) - Date.parse(b.nextRun!)).slice(0, 4)
+  if (!items.length || (enabled && !s.active)) return null
   return (
     <Card padded="lg">
       <SectionTitle title={t('proactive.upNext')} />
@@ -196,12 +202,12 @@ export function UpNextCard({ snapshot: s }: { snapshot: AutomationsSnapshot }) {
       ) : (
         <div className="flex flex-col mt-1">
           {items.map((x, i) => (
-            <motion.div key={x.routine + x.date} initial={{ opacity: 0, x: 6 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, delay: 0.15 + i * 0.05 }} className="flex items-center gap-3 py-2">
+            <motion.div key={x.automation.id} initial={{ opacity: 0, x: 6 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, delay: 0.15 + i * 0.05 }} className="flex items-center gap-3 py-2">
               {/* lo que hará Aula: el glifo de la rutina a tinta, sin loseta */}
-              <Icon name={ROUTINE_ICONS[x.routine]} size={17} className="shrink-0 text-text2" />
+              <Icon name={x.automation.routine ? ROUTINE_ICONS[x.automation.routine] : 'repeat'} size={17} className="shrink-0 text-text2" />
               <div className="min-w-0 flex-1">
-                <div className="t-callout truncate">{x.detail || t(`routines.${x.routine}`)}</div>
-                <div className="t-ui text-text3">{whenText(t as never, x.date)}</div>
+                <div className="t-callout truncate">{x.automation.routine ? t(`routines.${x.automation.routine}`) : x.automation.title}</div>
+                <div className="t-ui text-text3">{whenText(t as never, x.nextRun!)}</div>
               </div>
             </motion.div>
           ))}

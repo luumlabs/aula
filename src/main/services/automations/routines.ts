@@ -191,6 +191,12 @@ export function morning(events: readonly RoutineEvent[], study: HomeSummary | nu
     if (plan.length >= 3) break
   }
   if (plan.length) lines.push(tr('**Para hoy:** ', '**For today:** ') + plan.join(' · '))
+  const slot = study?.studyWindows?.[0]
+  const first = study?.plan.find(p => p.id === slot?.itemId)
+  if (slot && first) {
+    const range = clock(Date.parse(slot.start), tz) + '–' + clock(Date.parse(slot.end), tz)
+    lines.push(tr(`**Un hueco para estudiar** · ${range} · ${first.courseTitle} · ${first.title}`, `**A study window** · ${range} · ${first.courseTitle} · ${first.title}`))
+  }
   const minutes = (study?.plan ?? []).reduce((sum, p) => sum + (p.done ? 0 : Math.max(0, p.minutes)), 0)
   const facts = morningFacts({ classes: classes.length, due: due.length, exams: exams.length, minutes })
   // la primera línea ya dice los datos: es la vista previa de la Bandeja

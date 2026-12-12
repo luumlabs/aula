@@ -67,6 +67,15 @@ Si ya usas ChatGPT, Claude u otro proveedor, puedes [elegir tu IA](#elige-una-ia
 | Una respuesta incorrecta | Pide una pista al tutor. El cuaderno de errores vuelve a plantearte el problema al cabo de 1, 3, 7, 16 y 35 días. |
 | Tiempo para un simulacro | Haz el examen contrarreloj. Abre el informe por temas y practica lo que fallaste. |
 
+**Busca fuentes en el chat.** Pulsa el globo, escribe el tema y elige Web + Reddit, Solo web, YouTube,
+Reddit, Redes o Artículos científicos. Abre la fuente para comprobarla. Puedes reunir hasta cinco enlaces de
+varias búsquedas y añadirlos al borrador sin configurar una IA. En los vídeos, Aula distingue los subtítulos
+públicos de la descripción.
+
+**Aula siempre activa.** En Novedades puedes ver qué está haciendo, detener una revisión y elegir cuántos
+avisos y seguimientos quieres. En Hoy puedes ver qué parte del plan cabe entre clases y editar el horario antes
+de guardarlo en el calendario.
+
 **Moodle y Canvas.** Inicia sesión desde el navegador de Aula. En **Nuevo curso**, activa **Buscar mis materiales**
 para importar los archivos de clase. Puedes programar una consulta de tareas nuevas. Tú decides cuándo entregarlas.
 
@@ -241,9 +250,11 @@ OpenCode también funciona, si está instalado y con la sesión iniciada. Más d
   - lo que la IA necesita para cada tarea va al proveedor de IA que elegiste (nada, si usas un modelo local);
   - cuando eliges *Ver ofertas de GPU*, Aula consulta el catálogo público de VRAMfarm. VRAMfarm recibe la dirección IP de la
     conexión. Al usar después un túnel para inferencia, las consultas y el material del curso que incluyan se envían al servidor alquilado.
-  - las búsquedas web van a DuckDuckGo, y las páginas que lee la IA se piden a sus sitios, pero solo con la búsqueda
-    activada (*Ajustes → Privacidad y datos → Buscar en internet*, y *Buscar en internet si falta algo* al crear un
-    curso). Claude Code, Codex y OpenCode usan para esto las herramientas web de Aula, nunca las suyas;
+  - Con la búsqueda en internet activada, el globo del chat envía los términos que confirmes a Exa o,
+    para vídeos, a YouTube. También puedes elegir DuckDuckGo. La caja de búsqueda se abre vacía y mantiene
+    aparte tu borrador. La IA usa DuckDuckGo salvo que actives *Usar Exa y YouTube con la IA* en *Privacidad y datos*.
+    Las páginas y los subtítulos se piden al sitio de origen. Wikipedia puede recibir consultas de referencia
+    o cuando falla una búsqueda web general. El proveedor de IA que elijas recibe los enlaces que envíes por el chat.
   - las imágenes vienen de Wikimedia Commons, y las páginas que abres de tu plataforma vienen de esa plataforma;
   - los enlaces de calendario a los que te suscribes y los enlaces que añades como materiales se piden a esos sitios;
   - los datos de idioma del OCR, desde la CDN de jsDelivr, la primera vez que Aula lee una foto y, en Linux, el

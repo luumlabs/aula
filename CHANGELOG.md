@@ -5,6 +5,12 @@ All notable changes to Aula. Versions follow `MAJOR.MINOR.PATCH`; each one is a
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-12-12
+
+- **Find sources in chat.** Select the globe and search the web, YouTube, Reddit, public social posts or academic papers. Open a result or add up to five links to your draft. You can search without an AI model.
+- **Choose who receives a search.** In the globe panel, use Exa or YouTube, or switch to DuckDuckGo. AI searches in chat and courses keep using DuckDuckGo unless you enable *Use Exa and YouTube with AI* under Privacy and data.
+- **Aula always on.** See what’s running, stop a check or remove one from the queue. Choose how often Aula can interrupt you. When a lesson fits between classes, Today offers a study time you can edit before adding it to your calendar.
+- **Quieter nights.** An urgent deadline can no longer bring forward unrelated reminders. Pausing Aula now stops checks started by the assistant.
 - **Tutor memory.** When space is limited, Aula now makes room for your question, past mistakes in the course and your study preferences. Local search finds short Chinese terms such as 单摆 and 积分 even without spaces or an embedding model.
 - **Language.** Desktop date and time fields switch to Simplified Chinese the next time you open Aula after selecting it.
 

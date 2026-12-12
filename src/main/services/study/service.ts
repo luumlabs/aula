@@ -12,6 +12,9 @@ import {
   decodeExercise, decodeLearningConcept, makeSkillProgress, type Exercise, type ItemID, type LearningConceptProgress, type Skill, type StudyProgress
 } from '@shared/schema'
 import type { CourseOverview } from '@shared/ipc/course-view'
+import { localTimeZone } from '@engine/calendar/time'
+import { studyWindows } from '@shared/automations/studyWindows'
+import type { QuietHours } from '@shared/automations'
 import type { HomeEvent, HomeSummary } from '@shared/ipc/home'
 import type { StatsData } from '@shared/ipc/stats'
 import type {
@@ -67,7 +70,7 @@ export function toHomeEvent(e: CalendarEvent): HomeEvent {
   return out
 }
 
-async function calendarEvents(from: Date, to: Date): Promise<HomeEvent[]> {
+async function calendarEvents(from: Date, to: Date): Promise<HomeEvent[] | null> {
   if (eventsSource) return eventsSource(from, to)
   try {
     // el calendario es opcional: usa la copia inmediata sin esperar red (refresca plataformas en segundo plano)
@@ -76,7 +79,7 @@ async function calendarEvents(from: Date, to: Date): Promise<HomeEvent[]> {
     return snap.events.map(toHomeEvent)
   } catch (err) {
     log.warn('Inicio sin calendario', err)
-    return []
+    return null
   }
 }
 
@@ -93,7 +96,7 @@ export function overview(packId: ItemID, now = new Date()): CourseOverview {
   return courseOverview(c.pack, c.skills, c.progress, now, studyLang())
 }
 
-export async function summary(now = new Date()): Promise<HomeSummary> {
+export async function summary(now = new Date(), quiet?: QuietHours): Promise<HomeSummary> {
   const courses = loadAllCourses()
   const inputs: HomeCourseInput[] = courses.map((c) => ({ pack: c.pack, skills: c.skills, generating: c.generating }))
   const progress: Record<ItemID, StudyProgress> = {}
@@ -101,7 +104,9 @@ export async function summary(now = new Date()): Promise<HomeSummary> {
   const [events, ready] = await Promise.all([calendarEvents(new Date(now.getTime() - 86_400_000), new Date(now.getTime() + 30 * 86_400_000)), aiReady()])
   let name = ''
   try { name = getSettings().general.name } catch { /* sin ajustes */ }
-  return homeSummary(inputs, progress, events, { name, aiReady: ready, lang: studyLang() }, now)
+  const home = homeSummary(inputs, progress, events ?? [], { name, aiReady: ready, lang: studyLang() }, now)
+  if (quiet && events) home.studyWindows = studyWindows(home, events, now.getTime(), localTimeZone(), quiet)
+  return home
 }
 
 export function stats(now = new Date()): StatsData {

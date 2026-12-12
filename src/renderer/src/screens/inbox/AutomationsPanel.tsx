@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
 import { Button, Card, ConfirmDialog, Drawer, Icon, IconButton, Menu, AulaMark, Spinner, Stagger, StaggerItem, Switch, cx } from '@renderer/design'
+import { navigate } from '@renderer/app/router'
 import { RichText } from '@renderer/lib/RichText'
 import { useRpc } from '@renderer/lib/useRpc'
 import { defaultSchedule, type AutomationItemView, type AutomationRun, type AutomationSchedule } from '@shared/automations'
@@ -41,7 +42,7 @@ export function AutomationsPanel({ items }: { items: AutomationItemView[] }) {
           {mine.map((i) => <StaggerItem key={i.automation.id}><AutomationCard item={i} /></StaggerItem>)}
         </Stagger>
       )}
-      {mine.length > 0 && <RecentActivity items={items} />}
+      <RecentActivity items={items} />
       <HistoryDrawer items={items} />
     </div>
   )
@@ -177,7 +178,7 @@ function AutomationCard({ item }: { item: AutomationItemView }) {
         )}
         <div className="mt-auto flex items-center gap-2 pt-1">
           <span className="t-footnote text-text3 min-w-0 line-clamp-2 leading-snug">
-            {item.running ? t('automations.running') : item.completed ? t('automations.completed') : !a.enabled ? t('automations.paused') : item.nextRun ? t('automations.nextRun', { when: whenText(t, item.nextRun) }) : item.lastRun ? t('automations.lastRun', { when: whenText(t, item.lastRun) }) : ''}
+            {item.activity ? t(`active.${item.activity.phase}`, { position: item.activity.position }) : item.running ? t('automations.running') : item.completed ? t('automations.completed') : !a.enabled ? t('automations.paused') : item.nextRun ? t('automations.nextRun', { when: whenText(t, item.nextRun) }) : item.lastRun ? t('automations.lastRun', { when: whenText(t, item.lastRun) }) : ''}
           </span>
           <OutcomeWord item={item} />
           <span className="flex-1" />
@@ -206,6 +207,9 @@ function HistoryDrawer({ items }: { items: AutomationItemView[] }) {
       {item && (
         <div className="flex flex-col gap-4">
           <p className="t-ui text-text2">{item.automation.routine ? t(`routines.${item.automation.routine}Detail`) : scheduleSummary(t, item.automation.schedule)}</p>
+          {item.automation.context && <p className="t-callout text-text2 break-words">{item.automation.context}</p>}
+          {item.automation.threadID && <Button size="sm" variant="secondary" icon={<Icon name="chat" size={14} />}
+            onClick={() => { set({ history: null }); navigate({ name: 'chat', conversation: item.automation.threadID }) }}>{t('active.source')}</Button>}
           {item.automation.instruction && <p className="t-callout text-text rounded-[12px] bg-sunken px-3 py-2">{item.automation.instruction}</p>}
           <h3 className="t-headline text-text mt-1">{t('automations.history')}</h3>
           {loading && !runs ? <Spinner /> : !runs?.length ? <p className="t-ui text-text3">{t('automations.noRuns')}</p> : (

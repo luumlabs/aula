@@ -113,6 +113,46 @@
     "title": "无法打开收件箱",
     "retry": "重试"
   },
+  "window": {
+    "label": "可用的学习时段",
+    "duration": "可学习 {{minutes}} 分钟",
+    "before": "可以在“{{title}}”之前完成。",
+    "exam": "这门课的考试就在三天内。",
+    "review": "根据你的学习进度，今天该复习这部分了。",
+    "plan": "今天的日程里有时间完成这一步。",
+    "start": "开始学习",
+    "reserve": "添加到日历",
+    "other": "换个时段",
+    "hide": "暂时隐藏",
+    "more": "学习时段选项"
+  },
+  "attention": {
+    "title": "提醒频率",
+    "custom": "自定义",
+    "limits": "每小时 {{notices}} 条提醒，每天 {{followups}} 次跟进、{{tokens}} 个词元",
+    "left_other": "今天还可跟进 {{count}} 次",
+    "followupOff": "Aula 的跟进已暂停。你创建的自动任务不受影响。",
+    "choose": "请选择 Aula 可以查看的内容。"
+  },
+  "active": {
+    "queued": "排队中 · 第 {{position}} 位",
+    "starting": "正在准备检查",
+    "calendar": "正在查看日历",
+    "study": "正在查看学习进度",
+    "platform": "正在读取学习平台",
+    "thinking": "正在分析信息",
+    "prepare": "正在准备学习资料",
+    "followup": "正在安排跟进",
+    "report": "正在撰写摘要",
+    "stopping": "正在停止检查",
+    "delivering": "正在保存结果",
+    "steps_other": "已完成 {{count}} 步",
+    "ended": "该检查已结束。",
+    "remove": "移出队列",
+    "stop": "停止",
+    "all": "查看全部 {{total}} 个任务",
+    "source": "返回对话"
+  },
   "proactive": {
     "title": "Aula 常驻",
     "off": "已关闭",

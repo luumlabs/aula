@@ -34,7 +34,10 @@ export async function activeAgents(request: GenerationRequest): Promise<Pipeline
 
 /** Los servicios reales de las herramientas (web, materiales, calendario). El navegador y el rasterizador los pone Electron. */
 export function defaultPipelineServices(extra: Partial<PipelineServices> = {}): PipelineServices {
-  return { search: courseSearch, importer: packImporter, web: new LiveWebAccess(), campus: calendarCampus(), ...extra }
+  return { search: courseSearch, importer: packImporter, web: new LiveWebAccess({ index: () => {
+    const data = getSettings().data
+    return !data.webSearch ? 'disabled' : data.expandedSearch ? 'expanded' : 'duck'
+  } }), campus: calendarCampus(), ...extra }
 }
 
 /** El servicio de la app (la carpeta de datos, los ajustes y el modelo activo). */

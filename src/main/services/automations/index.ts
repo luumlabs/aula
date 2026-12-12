@@ -60,7 +60,7 @@ export function defaultEnvironment(): AutomationEnvironment {
     events: async (from, to) => (await calendarService().events(from, to)).events,
     packs: () => { try { return getLibrary().listPacks() } catch { return [] } },
     packIDForEvent: (id) => { try { return calendarService().packID(id) } catch { return undefined } },
-    studySummary: async () => { try { return await summary() } catch { return null } },
+    studySummary: async () => { try { return await summary(new Date(), automationCenter().proactiveSettings().quiet) } catch { return null } },
     model: async () => { try { return await resolveActiveModel() } catch { return null } },
     language: () => aiLocale(),
     platforms: () => hooks.platforms?.() ?? null,

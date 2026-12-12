@@ -9,6 +9,7 @@ import { useSettings } from '@renderer/lib/settings'
 import { useRpc } from '@renderer/lib/useRpc'
 import { api } from '@renderer/lib/api'
 import { openInboxTab } from '../inbox/state'
+import { AttentionControls } from '../inbox/AttentionControls'
 import { setProactive } from '../inbox/ProactiveCard'
 import { whenText } from '../inbox/format'
 
@@ -50,6 +51,8 @@ export function AutomationsSection() {
       action={<Switch checked={on} onChange={(v) => void update({ persistent: { enabled: v } })} label={t('proactive.title')} />}
     >
       <p className="t-callout text-text2">{t('settingsCard.hint')}</p>
+
+      {snap && <AttentionControls snapshot={snap} update={setProactive} />}
 
       {/* lo que hace, en tres líneas: nada que configurar para que funcione */}
       <ul className="mt-4 flex flex-col gap-1.5">

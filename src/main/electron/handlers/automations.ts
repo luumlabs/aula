@@ -207,6 +207,10 @@ export function register(): void {
   }))
   handle('automations.remove', (args) => guard(() => center.remove(text(obj(args).id, 'id', 200, false))))
   handle('automations.runNow', (args) => ({ started: center.runNow(text(obj(args).id, 'id', 200, false)) }))
+  handle('automations.stopRun', (args) => {
+    const a = obj(args)
+    return { stopped: center.stopRun(text(a.id, 'id', 200, false), text(a.runKey, 'runKey', 200, false)) }
+  })
   handle('automations.setProactive', (args) => guard(async () => {
     await center.patchProactive(proactivePatch(obj(args).patch))
     return center.snapshot()
