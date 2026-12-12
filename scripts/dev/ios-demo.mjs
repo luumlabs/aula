@@ -217,7 +217,7 @@ async function tour(tag) {
   await snap(`${tag}-calendar`)
   await go({ name: 'stats' }, 2500)
   await go({ name: 'tools' }, 1800)
-  for (const tool of ['formulas', 'calculator', 'grapher', 'periodic', 'units', 'timer']) await go({ name: 'tools', tool }, 1500)
+  for (const tool of ['formulas', 'calculator', 'grapher', 'intuition', 'periodic', 'units', 'timer']) await go({ name: 'tools', tool }, 1500)
   await go({ name: 'documents' }, 2000)
   // y uno abierto en el lector (si no, en la demostración ninguno se podía abrir)
   await page.locator('[class*="group/doc"]').first().click({ timeout: 4000 }).catch(() => undefined)

@@ -513,9 +513,9 @@ system_done() {
 # un sistema cada vez (las arquitecturas de cada uno salen de electron-builder.yml); --publish never: aquí no se sube nada
 WEB_BUILT=0
 for p in "${ONLY[@]}"; do
-  # la interfaz y el proceso principal, una vez y antes del primer instalador de escritorio (el APK no los lleva: es la
-  # ventana a un Aula de escritorio o servidor)
-  if [ "$p" != android ] && [ $WEB_BUILT -eq 0 ]; then
+  # La demo opcional del APK lleva la interfaz dentro. En la compilación
+  # conjunta, comprobarla antes de empaquetar Android y reutilizar el build web.
+  if [ "$DESKTOP" -eq 1 ] && [ "$WEB_BUILT" -eq 0 ]; then
     npm run build
     WEB_BUILT=1
   fi
@@ -583,6 +583,9 @@ for p in "${ONLY[@]}"; do
         [ -x "$OUT/$d/resources/bin/aula-tsnet" ] || die "El paquete de Linux ($d) salió sin resources/bin/aula-tsnet."
       done ;;
     android)
+      if [ "$WEB_BUILT" -eq 1 ] && [ -f native/ios/Aula/Demo.aulademo ]; then
+        node scripts/mobile-demo.mjs
+      fi
       # la app de Android, firmada con la clave de publicación (native/android/build.sh la deja en native/android/build/)
       rm -f "native/android/build/$APK"
       native/android/build.sh || die "No se pudo compilar la app de Android (native/android/build.sh)."

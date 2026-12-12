@@ -10,6 +10,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { matchesRenderer } from '../mobile-demo.mjs'
 import { aulaNotice } from '../../native/ios/scripts/aula-notice.mjs'
 
 const IOS = 'native/ios'
@@ -185,6 +186,9 @@ if (!existsSync(demo)) line(false, 'falta: sin ella la app sale sin «Try it wit
 else {
   const { size, mtime } = statSync(demo)
   line(size > 1_000_000, `${(size / 1e6).toFixed(1)} MB, grabada el ${mtime.toISOString().slice(0, 10)} (grábala otra vez si la interfaz ha cambiado desde entonces)`)
+  if (existsSync('out/renderer/assets')) {
+    line(matchesRenderer(demo, 'out/renderer/assets'), 'la interfaz de la demo coincide con la compilación local (si no: node scripts/mobile-demo.mjs)')
+  } else warn('sin out/renderer/assets no se puede comparar la interfaz de la demo con la compilación web')
   // la grabación lleva la interfaz dentro (sin comprimir): tiene que ser una con el aviso de la IA de terceros (guía 5.1.2(i))
   line(readFileSync(demo).includes('data-ai-consent'), 'trae el aviso de la IA (A8; si no: npm run build && node scripts/dev/ios-demo.mjs)')
 }

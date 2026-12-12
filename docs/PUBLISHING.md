@@ -327,6 +327,8 @@ Aula's Android release key, which lives outside the repository and never goes to
 release-mode APK signed with a throwaway key, only to catch release-mode bugs; neither is published). Android installs an update over the app only if it's signed with the **same key** and has a higher
 `versionCode` (`MAJOR·10000 + MINOR·100 + PATCH`, from `package.json`).
 
+When building Android and desktop together, the release script compares the bundled example course with the freshly built renderer. If a demo exists and its interface files have changed, Aula records and checks a replacement before packaging the APK. The previous recording stays in place if recording fails. For Android-only builds, run `npm run build && node scripts/mobile-demo.mjs` first to include the current offline demo. The same file is used by iOS.
+
 Once per Mac:
 
 ```bash
