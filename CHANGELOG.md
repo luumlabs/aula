@@ -5,6 +5,12 @@ All notable changes to Aula. Versions follow `MAJOR.MINOR.PATCH`; each one is a
 
 ## [Unreleased]
 
+## [0.3.7] - 2026-12-12
+
+- **Ask for a simulation in chat.** Try “Simulate a train journey. Let me vary time from 0 to 4 hours and speed from 60 to 100 km/h to see the distance.” The two controls work independently.
+- **Explore more than numbers.** Move through the stages of pottery or switch between yesterday, today and tomorrow to practise a verb. Ask for a qualitative comparison to see relative levels.
+- **Better support for small local models.** For a direct request, Aula gives the model a short task, checks the scene before showing it and can retry once. If it still needs details, answer in the same conversation.
+
 ## [0.3.6] - 2026-12-12
 
 - **Build scenes across subjects.** Give the tutor a cause and an effect. Aula connects draggable objects to changing illustrations, quantities or phrases. Open the flask to try an orchard, a musical bar, English tenses or a print workshop.

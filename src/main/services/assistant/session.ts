@@ -3,6 +3,8 @@
 // CLI, por el relevo MCP que monta el propio modelo) y entrega la respuesta mientras llega. Las tarjetas que esperan al
 // estudiante se responden con el `broker`; al contestar a mitad de turno, el trozo en curso se cierra y su respuesta aparece como
 // mensaje del estudiante (`segmentBreak`).
+import { needsGuidance, simulationRequest } from './simulationRequest'
+import { guidedSimulation, simulationHint } from './guidedSimulation'
 import { compactTools } from './compactTools'
 import { messageTrust, studentTextOf, clip, extractCitations, isoLocal, oneLine, textOfBlocks } from '@engine/assistant'
 import type { AssistantCalendar } from '@engine/calendar'
@@ -433,6 +435,34 @@ export async function runTurn(input: TurnInput, deps: TurnDeps, events: TurnEven
   }
   if (signal.aborted) throw new AIError('cancelled', 'Cancelado.', { code: 'cancelled' })
 
+  const providerName = [model.providerName, model.model].filter((x) => x).join(' · ')
+  seg.provider = providerName
+  events.provider(providerName)
+
+  // A standalone lab needs neither the full agent catalog nor private course
+  // context. Source-dependent turns retain the regular tools and permissions.
+  if (!anyFiles && !g && needsGuidance(model)) {
+    const before = thread.messages.slice(0, Math.max(0, thread.messages.findIndex(m => m.id === message.id)))
+    const request = simulationRequest(message, before)
+    if (request) {
+      const step: AssistantStep = { id: 'sim-' + message.id, tool: 'simulate', label: toolLabel('simulate', !!course) }
+      seg.upsertStep(step)
+      events.step(step)
+      events.status(step.label)
+      const block = await guidedSimulation(request, model, deps.validator, signal, step.id, () => {
+        events.status(tr('Ajustando la simulación…', 'Adjusting the simulation…', '正在调整模拟…'))
+      })
+      if (signal.aborted) throw new AIError('cancelled', 'Cancelado.', { code: 'cancelled' })
+      const done = { ...step, ok: !!block }
+      seg.upsertStep(done)
+      events.step(done)
+      if (block) io.visual?.(block)
+      events.text(seg.append(simulationHint(request, !!block)))
+      events.status(undefined)
+      return seg.snapshot('')
+    }
+  }
+
   // --- contexto del turno
   const info: AssistantAppInfo = (await deps.control?.appInfo().catch(() => undefined)) ?? {
     platforms: [], computerUseEnabled: false, platformDatesConnected: false, dailyMinutes: deps.dailyMinutes, courseLanguage: deps.appLanguage, provider: '', webSearch: deps.allowWeb
@@ -454,9 +484,6 @@ export async function runTurn(input: TurnInput, deps: TurnDeps, events: TurnEven
   })
 
   // --- herramientas
-  const providerName = [model.providerName, model.model].filter((x) => x).join(' · ')
-  seg.provider = providerName
-  events.provider(providerName)
   const confirm: MemoryConfirmer = async (c) => {
     const forgetting = c.action === 'forgetMany' || c.action === 'forgetAfterReading'
     const label = forgetting ? tr('Recuerdo', 'Memory') : tr('Aula recordará', 'Aula will remember')
@@ -494,6 +521,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps, events: TurnEven
     }
   }))
   const result = await runToolLoop({
+    consecutiveLimit: needsGuidance(model) ? { tools: ['simulate', 'compose_visual'], rounds: 3 } : undefined,
     model, system, prompt, images, tools: detailed, visibleTool: compact?.visible, maxSteps: 30, timeoutSec: 1800, temperature: course ? 0.3 : 0.4, maxOutputTokens: compact ? Math.min(4000, Math.floor(window / 4)) : 4000, signal,
     onEvent: (ev) => {
       switch (ev.type) {

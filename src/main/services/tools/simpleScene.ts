@@ -23,15 +23,15 @@ function shortName(raw: unknown, steps: string[] = []) {
 // All expressions still go through the bounded math parser and the finite grid check.
 function expression(raw: string, labels: string[]) {
   if (raw.length > 180) throw Error('Give a short formula using x and optionally k.')
-  const normalized = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+  const normalized = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[_\s]+/g, ' ').trim()
   const names = labels.map(s => normalized(s.replace(/\s*\([^()]+\)$/, '')))
   const output = names.pop()
   const sides = raw.split('=')
-  if (sides.length === 2 && ['y', output].includes(normalized(sides[0]))) raw = sides[1]
+  if (sides.length === 2 && ['y', output, output?.[0], ...(output?.split(' ') ?? [])].includes(normalized(sides[0]))) raw = sides[1]
   return raw.trim().replace(/[\p{L}_][\p{L}\d_]*/gu, (word, offset) => {
     const key = normalized(word)
     if (['x', 'k', 'pi', 'e'].includes(key) || /^\s*\(/.test(raw.trim().slice(offset + word.length))) return word
-    const indices = names.map((name, i) => name === key || name[0] === key ? i : -1).filter(i => i >= 0)
+    const indices = names.map((name, i) => name === key || name[0] === key || name.split(' ').includes(key) ? i : -1).filter(i => i >= 0)
     return indices.length === 1 ? ['x', 'k'][indices[0]] : word
   })
 }

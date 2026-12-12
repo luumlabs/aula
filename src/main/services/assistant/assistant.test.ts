@@ -974,3 +974,32 @@ describe('turnos', () => {
     expect(th.messages[5].text).toMatch(/Lo que mencionaste: «[^»]+»/)
   })
 })
+
+describe('simulaciones guiadas en el chat', () => {
+  it('guarda una sola escena tras una aclaración en el mismo hilo sin enviar el resto de la conversación', async () => {
+    const { root, lib } = setup()
+    const model = new MockChatModel([
+      { events: reply({ text: 'Hola' }) },
+      { events: reply({ text: '{"invalido":true}' }) },
+      { events: reply({ text: '???' }) },
+      { events: reply({ text: '{"title":"Ahorro","input":"Meses","output":"Total","formula":"3*x"}' }) }
+    ], { tools: false })
+    const { chat } = service(root, lib, model)
+    const t = chat.newThread()
+    const say = async (text: string) => {
+      chat.send({ threadId: t.id, text })
+      await chat.idle(t.id)
+      return chat.thread(t.id)!.messages.at(-1)!
+    }
+    await say('Mi fruta favorita es la papaya')
+    const question = await say('Simula mi ahorro mensual')
+    expect(question.steps.map(s => s.ok)).toEqual([false])
+    expect(question.text).not.toMatch(/invalido|aula-block/)
+    const answer = await say('De 1 a 8 meses, 3 euros al mes')
+    expect(model.callCount).toBe(4)
+    expect(lastUser(model.requests[3])).toMatch(/ahorro mensual\nDe 1 a 8/)
+    expect(JSON.stringify(model.requests.slice(1))).not.toMatch(/papaya|list_courses/)
+    expect(answer.steps.map(s => s.ok)).toEqual([true])
+    expect(messageParts(answer.text).filter(p => p.kind === 'block')).toHaveLength(1)
+  })
+})

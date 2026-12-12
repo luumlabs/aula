@@ -75,6 +75,10 @@ them to your draft. You can do this without an AI model. For videos, Aula distin
 Commons, check the credit, then add a paper or a video alongside it. A video description is identified as such
 when no captions are available. With web research enabled, the lesson author can also find a picture by topic.
 
+**Ask for a simulation directly in chat.** Try “Simulate a train journey. Let me vary time from 0 to 4 hours
+and speed from 60 to 100 km/h to see the distance.” Move one control at a time. Small local models get a
+short task and Aula checks the scene before showing it. [Examples and local model tests](docs/LABS.md#simulations-in-chat).
+
 **Build a scene for any subject.** Try “Let me drag the tempo and beats per bar to see how long the bar lasts.”
 Aula combines illustrated objects, movements and relationships. In the orchard, vary water and sunlight.
 In a language lesson, move from yesterday to tomorrow and watch the verb change.

@@ -76,6 +76,10 @@ públicos de la descripción.
 Commons, comprueba su crédito y añade un artículo o vídeo. Si faltan subtítulos, Aula identifica la descripción
 como tal. Con acceso a internet, Aula también puede buscar una imagen por tema al escribir una lección.
 
+**Pide una simulación directamente en el chat.** Prueba «Simula un viaje en tren. Quiero mover el tiempo de 0 a 4 horas
+y la velocidad de 60 a 100 km/h para ver la distancia». Mueve un control cada vez. Aula da una tarea breve a los
+modelos locales pequeños y comprueba la escena antes de mostrarla. [Ejemplos y pruebas locales](docs/LABS.md#simulations-in-chat).
+
 **Construye una escena de cualquier tema.** Prueba «Déjame mover el tempo y los pulsos de un compás
 para ver cuántos segundos dura». Aula combina objetos del catálogo, movimientos y relaciones.
 En un huerto puedes controlar el agua y la luz. En inglés, cambia de ayer a mañana y observa el verbo.

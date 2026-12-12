@@ -775,3 +775,14 @@ describe('ejecutor de herramientas: cancelación', () => {
     expect(results[0].ok).toBe(false)
   })
 })
+
+it('limits consecutive visual calls and resets on intervening work', async () => {
+  const names = ['simulate', 'read', 'compose_visual', 'simulate', 'simulate']
+  const m = model((req, i) => tools(req).length ? step({ calls: [{ ...c1, id: 'a' + i, name: names[i] ?? 'simulate' }] }) : step({ text: 'done' }))
+  const result = await run(m, {
+    tools: [echoTool('simulate'), echoTool('compose_visual'), echoTool('read')],
+    consecutiveLimit: { tools: ['simulate', 'compose_visual'], rounds: 3 }
+  })
+  expect(result.result).toMatchObject({ steps: 5, stopReason: 'max_steps', text: 'done' })
+  expect(m.callCount).toBe(6)
+})

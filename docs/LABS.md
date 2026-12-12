@@ -5,6 +5,47 @@ to make a simulation and name the relationship to explore. On desktop, choose **
 The file includes the experiment, explanations, illustrations and quiz. Saving starts a fresh
 experiment when the file opens. Pinned readings last until reset or close.
 
+## Simulations in chat
+
+Ask for one simulation in your own words. Say what to move and what to watch. You can give two
+independent ranges or a sequence of names. Try these in a fresh chat.
+
+- “Simulate the duration of one beat in seconds as tempo goes from 60 to 180 beats per minute.”
+- “Simula la distancia de un tren. Mueve el tiempo de 0 a 4 horas y la velocidad de 60 a 100 km/h.”
+- “Crea una simulación del verbo *to play* con el sujeto *I*. Cambia entre ayer, hoy y mañana.”
+- “Simulate qualitatively how water and light together affect plant growth. Give me two independent controls. Both factors are necessary.”
+
+For a standalone request the built-in engine, Ollama, LM Studio and models with a small context
+or no tool support can take a shorter path. Aula asks for a small data object without sending the
+full tool list. The built-in engine can constrain the fields during generation. The usual lab compiler
+checks the controls, expressions and sampled values before showing a single page. An invalid draft
+gets one private repair attempt. You can answer a clarification in chat.
+
+Explicit ranges and named stages take priority. Aula can derive some relationships directly from
+a stated rate and compatible time units, an explicit expression or basic geometry. Other relationships
+and the descriptions of stages still depend on the model. Check the assumptions before teaching
+from a scene. Qualitative levels illustrate a relationship without implying measured quantities.
+Requests involving attachments, course materials, other actions or an active goal keep the regular
+assistant and its permissions.
+
+### Repeat the local checks
+
+Use a separate test directory with Aula's local engine and installed model files. Set
+`AULA_LAB_ROOT` to the folder containing `installed.json` and `AULA_LAB_MODELS` to the installed IDs.
+The test starts and stops a local server. It creates a temporary library and sends the prompts
+through the chat service with web access off. It does not download models.
+
+```sh
+AULA_LAB_ROOT=/path/to/test/Models \
+AULA_LAB_MODELS=qwen3.5-2b,lfm2.5-2.6b,granite-4.2-3b \
+npm run test:labs:local
+```
+
+The [suite](../tests/local/simulations.test.ts) checks one playable page per answer, one or two
+model calls, every point on the numeric grids, key phrases in ordered stages, and the labels and
+behavior of a qualitative pair. These checks cover the listed examples. They cannot establish
+the factual accuracy of every model-generated explanation.
+
 ## Examples for course authors
 
 Each example is a single input to `compose_visual`. Insert the returned `block` unchanged in a lesson.

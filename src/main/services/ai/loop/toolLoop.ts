@@ -43,6 +43,8 @@ export interface ToolLoopOptions {
   onEvent?: (e: AgentEvent) => void
   /** Pasos máximos (por defecto 40). */
   maxSteps?: number
+  /** Opcional. Si solo llama a estas herramientas varias rondas seguidas, pide el resumen sin herramientas. */
+  consecutiveLimit?: { tools: readonly string[]; rounds: number }
   /** Tiempo máximo de la tarea en segundos (por defecto 1800; 0 = sin límite). */
   timeoutSec?: number
   temperature?: number
@@ -170,6 +172,7 @@ export async function runToolLoop(opts: ToolLoopOptions): Promise<AgentResult> {
   const executor = new ToolExecutor(toolMap, { maxParallel: opts.maxParallelTools ?? 4, maxResultCharacters: Math.min(opts.maxToolResultChars ?? 100_000, resultLimit), supportsVision: caps.vision })
   const maxSteps = Math.max(1, opts.maxSteps ?? 40)
   let stopReason = 'stop'
+  let consecutive = 0
 
   const checkCancelled = () => {
     if (deadline !== undefined && Date.now() >= deadline) {
@@ -355,7 +358,7 @@ export async function runToolLoop(opts: ToolLoopOptions): Promise<AgentResult> {
     try {
       for (;;) {
         checkCancelled()
-        if (state.steps >= maxSteps) {
+        if (state.steps >= maxSteps || (opts.consecutiveLimit && consecutive >= opts.consecutiveLimit.rounds)) {
           stopReason = 'max_steps'
           break
         }
@@ -395,12 +398,15 @@ export async function runToolLoop(opts: ToolLoopOptions): Promise<AgentResult> {
           const t = executor.resolve(c.name)
           return t ? { ...c, name: t.name } : c
         })
+        const limit = opts.consecutiveLimit
+        consecutive = limit && calls.length && calls.every(c => limit.tools.includes(c.name)) ? consecutive + 1 : 0
         const items: ResultItem[] = await executor.run(calls, loop.signal, emit, truncated)
         turn.problems.forEach((p, k) => items.push({ callID: `problema_${k + 1}`, name: 'tool', text: `Error: ${p}`, images: [], ok: false }))
         state.turns.push({ text: turn.visibleText, rawText: state.textMode ? turn.raw : undefined, reasoning: turn.reasoning || undefined, calls, items })
       }
       if (stopReason === 'max_steps') {
-        emit({ type: 'notice', text: tr(`Se alcanzó el límite de ${maxSteps} pasos; pido un resumen final.`, `Reached the limit of ${maxSteps} steps; asking for a final summary.`) })
+        const used = state.steps
+        emit({ type: 'notice', text: tr(`Se alcanzó el límite de ${used} pasos; pido un resumen final.`, `Reached the limit of ${used} steps; asking for a final summary.`) })
         state.pendingTail = [msg.user('Has llegado al límite de pasos permitido. No uses más herramientas ni bloques de herramienta: escribe ahora un resumen breve de lo que hiciste, de lo que quedó pendiente y del resultado final.')]
         const summary = await callModel(false)
         state.usage = addUsage(state.usage, summary.usage)
