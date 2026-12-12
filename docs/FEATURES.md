@@ -75,6 +75,10 @@ A physics simulation can show a drawing driven by the same clock as its equation
 
 ## Practice
 
+- **Intuition.** In Tools, draw how light, water or area changes. Watch your prediction and the mathematical model side by side, find their biggest gap and work backwards from a target. Start with four watercolor experiments or try your own function.
+- **Draw first.** Ask the chat or tutor for a prediction challenge. Course authors can use the same activity in a lesson. On compatible graphs, choose *Draw from memory*. Sketches stay in the activity. *Draft question* in the standalone tool prepares an editable message with one comparison.
+- **Rebuild a short film from memory.** Pick the scenes in order, then jump to the first one you placed differently. Existing films with distinct scene titles work too.
+
 Aula grades most answers itself, without asking the AI. Its math engine understands fractions, radicals, π and
 equivalent expressions, and there are 16 kinds of answers, from multiple choice and equations to labeling a figure or
 balancing a reaction. Open answers are graded against a rubric. When you make a common mistake, Aula recognizes it and

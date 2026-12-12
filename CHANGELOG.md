@@ -5,6 +5,12 @@ All notable changes to Aula. Versions follow `MAJOR.MINOR.PATCH`; each one is a
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-12
+
+- **Intuition.** In Tools, draw how light, water or area changes. Watch your prediction and the mathematical model side by side, find their biggest gap and work backwards from a target. Start with four watercolor experiments or try your own function.
+- **Draw first.** Ask the chat or tutor for a prediction challenge. Course authors can use the same activity in a lesson. On compatible graphs, choose *Draw from memory*. Sketches stay in the activity. *Draft question* in the standalone tool prepares an editable message with one comparison.
+- **Rebuild a short film from memory.** Pick the scenes in order, then jump to the first one you placed differently. Existing films with distinct scene titles work too.
+
 ## [0.3.0] - 2026-12-12
 
 - **A new watercolor icon.** Aula’s arch now frames a blue sky and a golden sunrise. The same drawing appears inside the app. Lighter navigation keeps Today, Aula, Courses and Calendar in their usual places. On Mac the app refreshes its registration after an update to help the Dock pick up the new artwork.

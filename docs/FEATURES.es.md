@@ -77,6 +77,10 @@ Una simulación de física puede mostrar un dibujo que usa el mismo reloj que su
 
 ## Práctica
 
+- **Intuición.** En Herramientas, dibuja cómo cambia la luz, el agua o el área. Compara tu predicción con el modelo matemático en dos escenas, encuentra la mayor diferencia y resuelve la pregunta al revés. Hay cuatro experimentos en acuarela y un espacio para tu propia función.
+- **Dibuja primero.** Pide un reto de predicción en el chat o al tutor. Los cursos pueden incluirlo en una lección. Las gráficas compatibles ofrecen *Dibujar de memoria*. El trazo se queda en la actividad. *Preparar pregunta* en Herramientas crea un borrador editable con una comparación.
+- **Reconstruye un vídeo de memoria.** Ordena las escenas y vuelve a la primera que hayas colocado en otra posición. También funciona en vídeos anteriores con títulos de escena distintos.
+
 Aula corrige ella misma la mayoría de las respuestas, sin preguntar a la IA. Su motor matemático entiende fracciones,
 radicales, π y expresiones equivalentes, y hay 16 tipos de respuesta, desde opción múltiple y ecuaciones hasta
 etiquetar una figura o ajustar una reacción. Las respuestas abiertas se corrigen con una rúbrica. Cuando cometes un
