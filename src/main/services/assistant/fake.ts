@@ -208,6 +208,39 @@ export function streamingFake(base: ChatModel, delayMs = 35): ChatModel {
         return say(fakeMistake(isObj(ex) ? ex : {}, input, why))
       }
 
+      // Recorrido de extremo a extremo por las mismas herramientas que usa un proveedor real.
+      if (/animated video|v[ií]deo animado/i.test(asked) && has('compose_visual')) {
+        if (can('compose_visual')) return call('fake-film', 'compose_visual', {
+          kind: 'film', title: tr('De la luz a la electricidad', 'From light to electricity'),
+          assets: ['sun', 'panel', 'bulb'], actions: ['rise', 'flow', 'glow'],
+          labels: [tr('Sol', 'Sun'), tr('Panel solar', 'Solar panel'), tr('Bombilla', 'Lamp')],
+          captions: [
+            tr('La luz del Sol transporta energía hasta el panel.', 'Sunlight carries energy to the panel.'),
+            tr('Las células del panel convierten parte de esa energía en electricidad.', 'The cells in the panel convert some of that energy into electricity.'),
+            tr('Cuando se cierra el circuito, la corriente pasa por la bombilla y esta se enciende.', 'When the circuit closes, current flows through the lamp and it lights up.')
+          ]
+        }, delayMs * 4)
+        return say(tr('Puedes volver a cada escena para seguir las transformaciones de energía.', 'Revisit each scene to trace the changes in energy.'))
+      }
+      if (/solar energy|energía solar/i.test(asked) && has('compose_visual')) {
+        if (can('compose_visual')) return call('fake-solar', 'compose_visual', {
+          kind: 'sequence', title: tr('De la luz a la electricidad', 'From sunlight to electricity'),
+          assets: ['sun', 'panel', 'bulb'], labels: [tr('Sol', 'Sun'), tr('Panel solar', 'Solar panel'), tr('Bombilla', 'Lamp')], highlight: 2
+        }, delayMs * 4)
+        return say(tr('El panel convierte la luz solar en electricidad. La corriente alimenta la bombilla.', 'The panel converts sunlight into electricity. The current powers the lamp.'))
+      }
+      if (/square root|raíz cuadrada/i.test(asked) && has('graph_function')) {
+        if (can('graph_function')) return call('fake-root', 'graph_function', { show: true, functions: ['sqrt(x)'], x_min: '-1', x_max: '10' }, delayMs * 4)
+        return say(tr('La curva empieza en cero. Por ejemplo, \\(\\sqrt{9}=3\\).', 'The curve starts at zero. For example, \\(\\sqrt{9}=3\\).'))
+      }
+      if (/slides|diapositivas/i.test(asked)) {
+        const deck = { title: tr('Raíces', 'Roots'), slides: [
+          { layout: 'title', title: tr('La raíz cuadrada', 'The square root') },
+          { layout: 'content', title: tr('Un ejemplo', 'An example'), blocks: [{ type: 'math', tex: '\\sqrt{9}=3' }] }
+        ] }
+        return say('```aula-slides\n' + JSON.stringify(deck) + '\n```')
+      }
+
       // código: la respuesta con sus bloques (se ven escribirse en vivo)
       if (intent === 'code') return say(fakeCodeAnswer())
 

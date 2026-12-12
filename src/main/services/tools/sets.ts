@@ -10,6 +10,7 @@ import {
   setFormulaSheet, setGlossary, validateSkill, writeLesson
 } from './authoring'
 import type { ToolContext } from './context'
+import { composeVisualTool } from './composeVisual'
 import { mediaTools } from './media'
 import { blockReferenceTool, browserTools, campusTools, platformGuideTool, recordFindings } from './platform'
 import { saveSourceDigest } from './reader'
@@ -81,7 +82,7 @@ export function makeTools(set: ToolSet, base: ToolContext, includeWeb = true): A
   const research = researchTools(base, includeWeb)
   const canvas = campusTools(base)
   // imágenes y modelos (si hay web) + la referencia de los bloques visuales (siempre)
-  const media = (c: ToolContext): AgentTool[] => [...mediaTools(c), blockReferenceTool(c)]
+  const media = (c: ToolContext): AgentTool[] => [...mediaTools(c), blockReferenceTool(c), composeVisualTool(c)]
   // investigar sin materiales: guardar las páginas clave como materiales (si hay web)
   const saveWeb = includeWeb && base.web && base.importer ? [saveWebSource(base)] : []
   const on = (skill: string): ToolContext => ({ ...base, assignedSkill: skill })

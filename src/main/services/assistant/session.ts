@@ -3,6 +3,7 @@
 // CLI, por el relevo MCP que monta el propio modelo) y entrega la respuesta mientras llega. Las tarjetas que esperan al
 // estudiante se responden con el `broker`; al contestar a mitad de turno, el trozo en curso se cierra y su respuesta aparece como
 // mensaje del estudiante (`segmentBreak`).
+import { compactTools } from './compactTools'
 import { messageTrust, studentTextOf, clip, extractCitations, isoLocal, oneLine, textOfBlocks } from '@engine/assistant'
 import type { AssistantCalendar } from '@engine/calendar'
 import type { ContentValidator } from '@engine/content/validator'
@@ -100,6 +101,19 @@ export class Segment {
   private cards: AssistantCard[] = []
   private steps: AssistantStep[] = []
   private breakBefore = false
+  private visuals = new Set<string>()
+
+  /** Una figura validada forma parte de la respuesta incluso si el modelo no repite el JSON. */
+  visual(block: import('@engine/base/json').JSONObject): string {
+    const raw = JSON.stringify(block)
+    if (!this.visuals.has(raw)) {
+      if (this.visuals.size >= 2) throw new Error('Two visuals already shown. Explain them now.')
+      this.visuals.add(raw)
+      this.text = [this.text.trimEnd(), '```aula-block\n' + raw + '\n```'].filter(Boolean).join('\n\n')
+      this.breakBefore = true
+    }
+    return this.text
+  }
   private _hadBreaks = false
   provider?: string
   /** Cuestionarios y tarjetas enseñados en este turno (también de trozos ya cerrados). */
@@ -142,6 +156,7 @@ export class Segment {
     this.cards = []
     this.steps = []
     this.breakBefore = false
+    this.visuals.clear()
     this._hadBreaks = true
     return m
   }
@@ -302,6 +317,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps, events: TurnEven
   const declined = new Set<string>()
   // respuestas escritas en la caja de escribir (no en la tarjeta): la interfaz ya enseña ese mensaje
   const io: TurnIO = {
+    visual: (block) => events.text(seg.visual(block)),
     ask: async (card) => {
       seg.upsertCard(card)
       events.card(card)
@@ -447,7 +463,10 @@ export async function runTurn(input: TurnInput, deps: TurnDeps, events: TurnEven
     return ans.kind === 'approved' || (ans.kind === 'option' && ans.index === 0)
   }
   const memoryTools = conversationMemoryTools(deps.memory, thread.id, confirm, memoryCourse, () => trust.sawUntrusted)
-  const tools = [...assistantTools(env), ...memoryTools]
+  const all = [...assistantTools(env), ...memoryTools]
+  const window = model.capabilities.contextWindow
+  const compact = !model.runAgent && window > 0 && window <= 12_000 && !all.some((t) => t.name === 'load_tool') ? compactTools(all) : undefined
+  const tools = compact?.tools ?? all
   const available = new Set(tools.map((t) => t.name))
   let system = systemPrompt({ appLanguage: deps.appLanguage, course: course?.pack, available, compact: budget.compact })
   system += memorySystemGuide(memoryTools)
@@ -470,7 +489,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps, events: TurnEven
     }
   }))
   const result = await runToolLoop({
-    model, system, prompt, images, tools: detailed, maxSteps: 30, timeoutSec: 1800, temperature: course ? 0.3 : 0.4, maxOutputTokens: 4000, signal,
+    model, system, prompt, images, tools: detailed, visibleTool: compact?.visible, maxSteps: 30, timeoutSec: 1800, temperature: course ? 0.3 : 0.4, maxOutputTokens: compact ? Math.min(4000, Math.floor(window / 4)) : 4000, signal,
     onEvent: (ev) => {
       switch (ev.type) {
         case 'text': {

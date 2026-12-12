@@ -8,7 +8,7 @@ import { studentTextOf } from '@engine/assistant/trust'
 import type { TutorContext } from '@shared/assistant/types'
 import { Trans, useTranslation } from 'react-i18next'
 import { LayoutGroup, motion } from 'motion/react'
-import { AulaMark, Button, Drawer, Icon, InkSpot, cx, toast, useMarkPhase } from '@renderer/design'
+import { AulaMark, Button, Drawer, Icon, cx, toast, useMarkPhase } from '@renderer/design'
 import { useRoute } from '@renderer/app/router'
 import { useRpc } from '@renderer/lib/useRpc'
 import { useScreenTitle } from '@renderer/app/title'
@@ -169,11 +169,13 @@ function EmptyOpening({ busy, onAsk }: { busy: boolean; onAsk: (text: string) =>
     <div data-chat-opening className="mx-auto grid w-full max-w-[700px] grid-cols-[100px_minmax(0,1fr)] gap-x-6 pt-[9vh] text-left phone:grid-cols-1 phone:gap-y-2 phone:pt-[4vh]">
       {/* el flexo encendido sobre la mesa, pequeño, en el margen de lo que dice Aula (mientras piensa, su marca) */}
       <div className="pt-1">
-        {busy ? <div className="grid h-[84px] w-[100px] place-items-center text-text phone:h-[56px] phone:w-[66px]"><AulaMark size={48} state={mark} hover /></div> : <InkSpot name="lamp" className="h-[84px] w-[100px] phone:h-[56px] phone:w-[66px]" />}
+        <div className="grid h-[84px] w-[100px] place-items-center text-text phone:h-[56px] phone:w-[66px]">
+          <AulaMark size={84} state={mark} draw={!busy} alive hover className="phone:!size-[56px]" />
+        </div>
       </div>
       <motion.div className="min-w-0" initial={false} animate={{ opacity: ready ? 1 : 0 }} transition={{ duration: 0.25 }} aria-busy={!ready || undefined}>
         <h1 className="font-serif text-[2rem] leading-[calc(38rem/15)] tracking-[-0.3px] text-text text-balance phone:text-[1.6rem] phone:leading-[1.25]">{ready ? title : '\u00a0'}</h1>
-        <p className="mt-2 font-serif text-[calc(18rem/15)] leading-[calc(27rem/15)] text-text2 text-pretty">
+        <p className="mt-2 text-[calc(16rem/15)] leading-[calc(27rem/15)] text-text2 text-pretty">
           {ready ? (pending.length ? t('opening.pending', { list: pending.join(t('opening.and')) }) : opening ? t('opening.ready') : t('emptyBody')) : '\u00a0'}
         </p>
         {/* tres ideas sacadas de sus cursos, como una lista con filetes (no chips) */}

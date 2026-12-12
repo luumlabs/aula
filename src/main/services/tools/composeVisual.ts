@@ -1,0 +1,99 @@
+// Un modelo solo elige conceptos y datos. Aula coloca las ilustraciones y comprueba el bloque
+// con las mismas reglas que la lección. No hay red, ejecución de código ni escritura en el curso.
+import { isJSONObject, type JSONObject, type JSONValue } from '@engine/base/json'
+import { decodeAIBlock } from '@engine/assistant/parser'
+import { isObjectName, OBJECT_NAMES } from '@engine/drawing/objects'
+import { SHOT_ACTIONS } from '@shared/schema/drawing'
+import type { AgentTool } from '../ai/model'
+import { defineTool, ToolOut, type ToolContext } from './context'
+
+const schema: JSONObject = {
+  type: 'object', additionalProperties: false,
+  properties: {
+    kind: { type: 'string', enum: ['sequence', 'film', 'comparison', 'trend', 'custom'] },
+    title: { type: 'string', description: 'One short, specific title in the student’s language.' },
+    labels: { type: 'array', items: { type: 'string' }, description: 'In reading order. Keep each short.' },
+    assets: { type: 'array', items: { type: 'string', enum: [...OBJECT_NAMES] }, description: 'Sequence or film. One object per label.' },
+    captions: { type: 'array', items: { type: 'string' }, description: 'Film only. One sentence per scene (up to 180 characters). Explain the change.' },
+    actions: { type: 'array', items: { type: 'string', enum: [...SHOT_ACTIONS] }, description: 'Optional film motion per scene. Omit to use automatic direction.' },
+    values: { type: 'array', items: { type: 'number' }, description: 'Comparison or trend only. Use supplied data.' },
+    unit: { type: 'string', description: 'Shared unit of the values.' },
+    highlight: { type: 'integer', minimum: 1, description: 'Optional position to emphasize, counting from 1.' },
+    block: { type: 'object', additionalProperties: true, description: 'Custom only. A complete native figure from block_reference.' }
+  },
+  required: ['kind']
+}
+
+const custom = new Set(['plot', 'explore', 'chart', 'diagram', 'drawing', 'map', 'labeled', 'timeline', 'model3d', 'structure', 'datastructure', 'simulation', 'numberline'])
+const strings = (v: JSONValue | undefined): string[] => Array.isArray(v) && v.every((x) => typeof x === 'string') ? v.map((s) => s.trim()) : []
+
+function compose(a: JSONObject): JSONObject {
+  if (a.kind === 'custom') {
+    if (!isJSONObject(a.block) || typeof a.block.type !== 'string' || !custom.has(a.block.type)) throw new Error('Use block_reference and supply a native visual block with a type.')
+    if (a.block.asset || a.block.source) throw new Error('Choose an offline drawing or a built-in model.')
+    return a.block
+  }
+  const labels = strings(a.labels)
+  const n = labels.length, film = a.kind === 'film', sequence = a.kind === 'sequence' || film
+  if (typeof a.title !== 'string' || !a.title.trim() || a.title.length > 100) throw new Error('Provide a title of 1–100 characters.')
+  const title = a.title.trim()
+  const limit = film ? 6 : sequence ? 4 : 16
+  if (n < 2 || n > limit || labels.some((s) => !s || s.length > (sequence ? 14 : 36) || /[\r\n]/.test(s))) {
+    throw new Error('Use 2–' + limit + ' nonempty labels, up to ' + (sequence ? 14 : 36) + ' characters each.')
+  }
+  const focus = a.highlight
+  if (focus !== undefined && (typeof focus !== 'number' || !Number.isInteger(focus) || focus < 1 || focus > n)) throw new Error('highlight must be a position from 1 to ' + n)
+  if (sequence) {
+    const assets = strings(a.assets)
+    if (assets.length !== n || !assets.every(isObjectName)) throw new Error('Choose one asset per label from ' + OBJECT_NAMES.join(', '))
+    const captions = strings(a.captions), actions = strings(a.actions)
+    if (film && (captions.length !== n || captions.some((s) => !s || s.length > 180 || /[\r\n]/.test(s)))) throw new Error('Provide one short caption (1–180 characters) per scene.')
+    if (film && a.actions !== undefined && (actions.length !== n || actions.some((action) => !SHOT_ACTIONS.some((v) => v === action)))) throw new Error('Omit actions or give one per scene from ' + SHOT_ACTIONS.join(', '))
+    const items: JSONObject[] = []
+    const step = 142, columns = n > 4 ? 3 : n
+    labels.forEach((label, i) => {
+      const x = step * (i % columns + 0.5), y = 60 + 150 * Math.floor(i / columns)
+      if (i % columns) items.push({ kind: 'arrow', x1: x - step + 46, y1: y, x2: x - 46, y2: y, stroke: 'accent', width: 2 })
+      if (i + 1 === focus) items.push({ kind: 'circle', cx: x, cy: y, r: 43, stroke: 'accent', dashed: true })
+      items.push({ kind: 'object', id: 'item' + i, name: label, object: assets[i].toLowerCase(), x, y, w: 76 })
+      items.push({ kind: 'text', x, y: y + 62, text: label, size: 14, anchor: 'center' })
+    })
+    return {
+      type: 'drawing', style: 'hand', title, width: step * columns, height: 150 * Math.ceil(n / columns), items,
+      ...(film ? {
+        playback: 'film',
+        steps: labels.map((title, i) => ({ title, md: captions[i], highlight: ['item' + i], ...(actions[i] ? { action: actions[i] } : {}) }))
+      } : {})
+    }
+  }
+  if (a.kind !== 'comparison' && a.kind !== 'trend') throw new Error('Choose sequence, film, comparison, trend or custom.')
+  const values = a.values
+  if (!Array.isArray(values) || values.length !== n || !values.every((v) => typeof v === 'number' && Number.isFinite(v))) throw new Error('Provide exactly one finite number for each label.')
+  if (new Set(labels).size !== n) throw new Error('Give each category or time step a distinct label.')
+  const bar = a.kind === 'comparison'
+  return {
+    type: 'chart', kind: bar ? 'bar' : 'line', title, unit: typeof a.unit === 'string' ? a.unit.trim() : '',
+    horizontal: bar && (n > 5 || labels.some((s) => s.length > 9)),
+    series: [{ name: title, points: labels.map((label, i) => ({ label, y: values[i], highlight: i + 1 === focus })) }]
+  }
+}
+
+export type ShowVisual = (block: JSONObject) => void
+
+export function composeVisualTool(ctx: Pick<ToolContext, 'validator' | 'bind'>, show?: ShowVisual): AgentTool {
+  const destination = show ? 'On success Aula inserts the visual here. Explain the takeaway without copying JSON.' : 'Use the returned block inside your lesson or exercise.'
+  return defineTool(ctx, 'compose_visual',
+    'Make and check one offline visual. For sequence give title, labels and assets (e.g. ["Sun","Panel","Lamp"] and ["sun","panel","bulb"]). For a step-by-step animated explanation use kind=film: title, 2–6 short labels, matching assets and captions in order. E.g. labels=["Seed","Plant"], assets=["seed","leaf"], captions=["The seed absorbs water.","Leaves open to the light."]. No timing or code needed. For comparison (bars) or trend (equally spaced observations), give title, labels and values in the same unit. Never invent measurements. For custom give a native block. ' + destination,
+    schema, (a) => {
+      const block = compose(a.v)
+      const json = JSON.stringify(block)
+      if (json.length > 32_000) return ToolOut.error('Simplify the visual to under 32,000 characters.')
+      const decoded = decodeAIBlock(block)
+      if (!decoded) return ToolOut.error('Cannot read this visual. Check its type with block_reference.')
+      const issues = ctx.validator().checkBlock(decoded, 'visual')
+      const problems = ToolOut.issues(issues, 6)
+      if (issues.some((i) => i.severity === 'error')) return ToolOut.json({ ok: false, problems, fix: 'Correct these fields and call compose_visual again.' })
+      show?.(block)
+      return ToolOut.json({ ok: true, ...(show ? { shown: true } : { block }), problems, note: destination })
+    })
+}

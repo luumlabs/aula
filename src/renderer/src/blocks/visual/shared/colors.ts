@@ -21,7 +21,7 @@ export const seriesColor = (i: number): string => SERIES[((i % 8) + 8) % 8]
 
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i
 
-export const INK = 'var(--viz-accent, var(--accent))'
+export const INK = 'var(--viz-accent, var(--viz-terracotta))'
 
 /** El color del papel de un dibujo (el del fondo donde está; un pozo puede cambiarlo con --draw-paper). */
 export const PAPER = 'var(--draw-paper, var(--paper))'

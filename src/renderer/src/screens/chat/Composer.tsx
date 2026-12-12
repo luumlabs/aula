@@ -168,7 +168,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
       <div
         // el mismo papel de los menús, pero SIN backdrop-filter: el desenfoque (casi invisible con --menu al 97 %) obligaba a
         // componer dos capas de ventana entera más: 135–180 MB de memoria de GPU solo en el chat (A5-P2-4)
-        className={cx('w-full rounded-[24px] bg-[var(--menu)] border-[0.5px] border-line shadow-[var(--e3)] px-3 py-2.5 transition-shadow duration-300', drag && 'ring-2 ring-accent', busy && !drag && 'ring-1 ring-[var(--sun-glow)]')}
+        className={cx('aula-instrument w-full rounded-[26px] px-3 py-2.5 transition-shadow duration-300', drag && 'ring-2 ring-accent', busy && !drag && 'ring-1 ring-[var(--sun-glow)]')}
         onDragOver={(e) => {
           e.preventDefault()
           setDrag(true)

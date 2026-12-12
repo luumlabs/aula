@@ -1,6 +1,7 @@
 // Lienzo de una gráfica en SVG (port de PlotView.swift): rejilla y ejes con marcas limpias (o en múltiplos de π), curvas que
 // se dibujan de izquierda a derecha, paramétricas, polares, puntos, rectas (asíntotas), regiones sombreadas y etiquetas que
 // no se pisan. Pasa el cursor para leer las coordenadas; arrastra para mover, ⌘/Ctrl + rueda (o los botones) para acercar.
+import { stopMotion } from '@renderer/design/paint/frames'
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { cx, Icon, IconButton, useTheme } from '@renderer/design'
@@ -430,7 +431,7 @@ export function PlotCanvas({ spec, ctx, params = EMPTY, baseRange, maxHeight }: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hover, range, fns, spec.curves, color])
 
-  const ease = [0.45, 0, 0.25, 1] as const
+  const ease = stopMotion(1300)
   const xName = spec.xLabel?.trim()
   const yName = spec.yLabel?.trim()
 
@@ -483,13 +484,14 @@ export function PlotCanvas({ spec, ctx, params = EMPTY, baseRange, maxHeight }: 
         {/* contenido: recortado al área y descubierto de izquierda a derecha */}
         <g clipPath={`url(#f${ids})`}>
           <g clipPath={`url(#r${ids})`}>
-            {g.regions.map((rg, i) => <path key={`rg${i}`} d={rg.d} fill={rg.color} fillOpacity={rg.opacity} />)}
+            {g.regions.map((rg, i) => <path key={`rg${i}`} className="aula-pigment" d={rg.d} fill={rg.color} fillOpacity={rg.opacity} />)}
             {g.lines.map((l, i) => (
               <g key={`l${i}`} stroke={l.color} strokeOpacity={l.faint ? 0.75 : 1} fill="none" strokeLinecap="round">
                 <line x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} strokeWidth={1.6} strokeDasharray={l.dashed ? '6 4' : undefined} />
                 {l.arrow && <path d={l.arrow} strokeWidth={1.8} />}
               </g>
             ))}
+            {g.curves.map((c, i) => !c.dashed && <path key={`wash${i}`} className="aula-pigment" d={c.d} fill="none" stroke={c.color} strokeWidth={c.width + 5} strokeOpacity={0.16} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" />)}
             {g.curves.map((c, i) => <path key={`c${i}`} d={c.d} fill="none" stroke={c.color} strokeWidth={c.width} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={c.dashed ? '6 4' : undefined} />)}
             {g.extra.map((c, i) => <path key={`e${i}`} d={c.d} fill="none" stroke={c.color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={c.dashed ? '6 4' : undefined} />)}
           </g>

@@ -40,6 +40,9 @@ export function saveStudySet(set: AssistantStudySet, library: Library, courseID:
   const pack = store.loadPack()
   const ref = pack.skills.find((s) => s.id === skillID) ?? pack.skills.find((s) => foldPlain(s.title) === foldPlain(skillID))
   if (!ref) throw new Error(tr('No encuentro esa lección en el curso.', "I can't find that lesson in the course."))
+  if (set.savedTo && set.courseID === pack.id && set.skillID === ref.id) {
+    return { count: 0, label: set.savedTo, courseID: pack.id, skillID: ref.id }
+  }
   const exercises: Exercise[] = []
   for (const e of set.exercises) {
     const x: Exercise = { ...e, id: `${ref.id}-aula-${IDs.short(6)}`, skill: ref.id }
@@ -99,7 +102,7 @@ export function makeFlashcardsTool(env: ToolEnv): AgentTool {
   return tool('make_flashcards',
     "Create flashcards (2–16) the student can flip right here in the chat: definitions, formulas with WHEN to use them, distinctions, typical mistakes, vocabulary, anatomy terms… One idea per card; Markdown + $LaTeX$. kind: basic (front/back), cloze (front contains {{c1::answer}}), reversible. Don't repeat them in your text. To keep them for spaced repetition use save_study_set (or they press «Guardar en el curso»).",
     Schema.object([
-      ['title', Schema.string()], ['cards', Schema.array(Schema.free('{front, back, kind?: basic|cloze|reversible, hint?}'))], ['course_id', Schema.string('course where they would be saved')],
+      ['title', Schema.string()], ['cards', Schema.array(Schema.free('{front, back, kind?: basic|cloze|reversible, hint?, figure?: {drawing:{width,height,items}, alt, parts:[{id,name,x,y}], target:partId}}. Use relative coordinates (0–1) and self-contained drawings only.'))], ['course_id', Schema.string('course where they would be saved')],
       ['skill_id', Schema.string('lesson where they would be saved')]
     ], ['title', 'cards']),
     (a) => {
@@ -107,21 +110,26 @@ export function makeFlashcardsTool(env: ToolEnv): AgentTool {
       if (!raw || !raw.length) return outError("Missing 'cards' (an array of {front, back}).")
       const setID = IDs.short(8)
       const good: Flashcard[] = []
-      let rejected = 0
+      const problems: JSONValue[] = []
       raw.slice(0, 16).forEach((r, i) => {
         const id = `c${setID}-${i + 1}`
         const c = decodeFlashcard(ContentNormalizer.card(r, 'chat', id))
-        if (!c) { rejected++; return }
+        if (!c) { problems.push({ index: i, error: 'Expected a card object.' }); return }
         c.id = id
-        if (errorsOf(env.validator.checkCard(c, `cards[${i}]`)).length) rejected++
+        if (c.figure?.asset) {
+          problems.push({ index: i, error: 'Use a self-contained figure.drawing instead of a file in this chat.' })
+          return
+        }
+        const errors = errorsOf(env.validator.checkCard(c, `cards[${i}]`))
+        if (errors.length) problems.push({ index: i, issues: issuesJSON(errors) })
         else good.push(c)
       })
-      if (!good.length) return outError('No valid cards: each needs a non-empty front and back (cloze: {{c1::…}} in the front).')
+      if (!good.length) return outJSON({ ok: false, shown: 0, problems, fix: 'Provide front and back (cloze: {{c1::…}} in the front). Repair any invalid figures.' })
       const title = a.string('title')?.trim() || tr('Tarjetas de repaso', 'Review cards')
       const courseID = a.string('course_id') ?? env.defaultCourseID
       const set = newStudySet(title, { id: setID, cards: good, ...(courseID ? { courseID } : {}), ...(a.string('skill_id') ? { skillID: a.string('skill_id')! } : {}) })
       env.io.show(newCard('flashcards', title, { icon: 'rectangle.stack', state: 'done', studySet: set, allowsOther: false }))
-      return outJSON({ ok: true, set_id: setID, shown: good.length, rejected, note: 'The cards are on screen. One short line is enough.' })
+      return outJSON({ ok: true, set_id: setID, shown: good.length, rejected: problems.length, problems, note: 'The cards are on screen. One short line is enough.' })
     })
 }
 
@@ -145,6 +153,8 @@ export function saveStudySetTool(env: ToolEnv): AgentTool {
       try {
         const saved = saveStudySet(set, env.library, c.pack.id, ref.id, env.validator)
         set.savedTo = saved.label
+        set.courseID = saved.courseID
+        set.skillID = saved.skillID
         showItems(env, tr('Guardado en tu curso', 'Saved to your course'), [enrichRef(env, { kind: 'lesson', courseID: c.pack.id, itemID: ref.id, title: ref.title, subtitle: c.pack.title })], 'checkmark.circle')
         env.courseChanged?.(c.pack.id)
         return outJSON({ ok: true, saved: saved.count, where: saved.label })
@@ -156,8 +166,9 @@ export function saveStudySetTool(env: ToolEnv): AgentTool {
 
 export function graphFunctionTool(env: ToolEnv): AgentTool {
   return tool('graph_function',
-    'Exact graphing calculator (Aula\'s own math engine): for one or more functions y = f(x) it finds the zeros, maxima and minima, the y-intercept and jumps/asymptotes in [x_min, x_max], and returns a ready `plot_block` you can paste as a ```aula-block``` (adjust labels if you like). Use it before drawing or discussing a graph so the points you mark are right. Functions use x: "x^2-4x+3", "sin(x)", "1/(x-2)", "e^(-x^2)". Values like "pi", "2pi", "-3/2" are fine.',
+    'Numerical graphing calculator (Aula\'s own math engine): for one or more functions y = f(x) it finds the zeros, maxima and minima, the y-intercept and jumps/asymptotes in [x_min, x_max], and returns a ready `plot_block`. Set show=true to insert the figure directly in the conversation. Use it before drawing or discussing a graph so the points you mark are right. Functions use x: "x^2-4x+3", "sin(x)", "1/(x-2)", "e^(-x^2)". Values like "pi", "2pi", "-3/2" are fine.',
     Schema.object([
+      ['show', Schema.boolean('Show the graph in this chat. Omit for analysis only.')],
       ['functions', Schema.array(Schema.string(), '1–4 expressions in x')], ['x_min', Schema.string('default -10 (or -2pi for trig)')], ['x_max', Schema.string('default 10 (or 2pi for trig)')],
       ['degrees', Schema.boolean('trig in degrees (default false)')], ['labels', Schema.array(Schema.string(), 'curve labels, optional')]
     ], ['functions']),
@@ -166,8 +177,10 @@ export function graphFunctionTool(env: ToolEnv): AgentTool {
       if (!exprs.length) return outError('Missing \'functions\' (e.g. ["x^2-4x+3"]).')
       const degrees = a.bool('degrees') ?? false
       const trig = !degrees && exprs.some((e) => ['sin', 'cos', 'tan', 'sec', 'csc', 'cot'].some((t) => e.toLowerCase().includes(t)))
-      const lo = (a.string('x_min') ? graphNumber(a.string('x_min')!) : undefined) ?? (trig ? -2 * Math.PI : -10)
-      const hi = (a.string('x_max') ? graphNumber(a.string('x_max')!) : undefined) ?? (trig ? 2 * Math.PI : 10)
+      const lower = a.string('x_min'), upper = a.string('x_max')
+      const lo = lower ? graphNumber(lower) : trig ? -2 * Math.PI : -10
+      const hi = upper ? graphNumber(upper) : trig ? 2 * Math.PI : 10
+      if (lo === undefined || hi === undefined) return outError('Use numeric x_min and x_max, e.g. -2pi and 2pi.')
       if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi <= lo) return outError('x_max must be greater than x_min.')
       if (Math.abs(lo) > 1e9 || Math.abs(hi) > 1e9) return outError('x_min and x_max must be between -1e9 and 1e9.')
       const labels = a.strings('labels') ?? []
@@ -179,11 +192,17 @@ export function graphFunctionTool(env: ToolEnv): AgentTool {
           return outError(`«${e}»: ${err instanceof Error ? err.message : String(err)}`)
         }
       }
+      if (curves.some((c) => !c.yRange)) return outError('A function has no real values here. Check the expression and choose a range in its domain.')
       const block = plotBlockFor(curves, lo, hi, degrees, trig)
       const o: JSONObject = { ok: true, x_range: [lo, hi], functions: curves.map(graphResultJSON) }
       // el bloque se comprueba con el mismo validador que las lecciones: si se dibuja aquí, se dibuja en el chat
       const b = decodeAIBlock(block)
-      if (b && !errorsOf(env.validator.checkBlock(b, 'graph')).length) o.plot_block = block
+      if (!b || errorsOf(env.validator.checkBlock(b, 'graph')).length) return outError('Unable to draw this range. Check the expressions and axes.')
+      if (a.bool('show') && env.io.visual) {
+        try { env.io.visual(block) } catch (err) { return outError(String(err)) }
+        return outJSON({ ...o, shown: true, tip: 'The plot is already in the chat. Explain the key points without repeating it. Verify exact values with calculate.' })
+      }
+      o.plot_block = block
       o.tip = 'Exact values: check them with calculate (e.g. the vertex x = -b/(2a)). Show the plot_block as a ```aula-block``` fenced block.'
       return outJSON(o)
     })

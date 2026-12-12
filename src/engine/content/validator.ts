@@ -169,7 +169,7 @@ export class ContentValidator {
         b.rows.forEach((r, i) => r.forEach((c, j) => add(...latexIssues(c, `${path}.rows[${i}][${j}]`))))
         break
       case 'chart':
-        if (!b.series.length || b.series.every((s) => !s.points.length)) add(issue('error', path + '.series', 'El gráfico no tiene datos.'))
+        if (!b.series.length || b.series.some((s) => !s.points.length)) add(issue('error', path + '.series', 'Cada serie del gráfico necesita datos numéricos completos.'))
         b.series.forEach((s, i) => s.points.forEach((p, j) => { if (!Number.isFinite(p.y)) add(issue('error', `${path}.series[${i}].points[${j}]`, 'Valor no numérico.')) }))
         if (b.kind === 'pie' && (b.series[0]?.points.length ?? 0) < 2) add(issue('warning', path, 'Un gráfico de sectores necesita al menos 2 partes.'))
         if (b.series.reduce((k, s) => k + s.points.filter((p) => p.highlight).length, 0) > 3) add(issue('warning', path, 'Destaca (`highlight`) 1 o 2 datos, los de la lección: si se destacan muchos, no se destaca ninguno.'))

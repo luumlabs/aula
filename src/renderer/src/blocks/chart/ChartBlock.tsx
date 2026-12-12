@@ -3,6 +3,7 @@
 // la paleta validada en orden (con leyenda). El dato del que habla la lección (`highlight`) se destaca. Cursor: lectura
 // del dato. Nombres en dos líneas, barras horizontales y destacados adaptados de Sketchy
 // (https://github.com/ddkbs/sketchy), MIT © 2026 ddkbs: src/figures/chart.ts.
+import { stopMotion } from '@renderer/design/paint/frames'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { cx, useTheme } from '@renderer/design'
@@ -28,7 +29,7 @@ type Fmt = (v: number) => string
 
 const percent = (v: number, lang: string, digits: number): string => formatNumber(v, lang, digits) + (lang.startsWith('es') ? ' %' : '%')
 
-const ease = [0.2, 0.7, 0.2, 1] as const
+const ease = stopMotion(700)
 
 /** Medida de los nombres de las categorías (11,5 px, la letra de la interfaz). */
 const labelWidth = (s: string): number => canvasMeasure(s, 11.5, false)
@@ -261,7 +262,7 @@ function BarChart({ b, series, colors, fmt, ctx, ink }: ChartProps) {
               key={i}
               initial={animate ? { scaleY: 0 } : false}
               animate={seen ? { scaleY: 1 } : undefined}
-              transition={{ duration: 0.7, delay: 0.1 + i * 0.045, ease }}
+              transition={{ duration: 0.7, delay: 0.1 + Math.min(i, 30) * 0.045, ease }}
               style={{ transformBox: 'fill-box', originY: origin }}
             >
               {series.map((s, k) => {
@@ -289,13 +290,13 @@ function BarChart({ b, series, colors, fmt, ctx, ink }: ChartProps) {
                 const h = Math.max(0, z - a - gapPx)
                 // una sola serie con un dato destacado: las demás barras, más claras
                 const fill = single && anyHl && !hl[i] ? withAlpha(colors[k], 38) : colors[k]
-                return <path key={k} d={barPath(x, v > 0 ? a : a + gapPx, bd.bar, h, v > 0, isEnd && !histogram ? 4 : 0)} fill={fill} data-ask-part={`bar:${i}:${k}`} data-ask-label={single ? labels[i] : `${labels[i]} · ${s.name}`} />
+                return <path key={k} className="aula-pigment-data" d={barPath(x, v > 0 ? a : a + gapPx, bd.bar, h, v > 0, isEnd && !histogram ? 4 : 0)} fill={fill} data-ask-part={`bar:${i}:${k}`} data-ask-label={single ? labels[i] : `${labels[i]} · ${s.name}`} />
               })}
             </motion.g>
           )
         })}
         {(showValues || (anyHl && !stacked)) && (
-          <motion.g fontSize={11} fill="var(--text2)" textAnchor="middle" className="tabular" initial={animate ? { opacity: 0 } : false} animate={seen ? { opacity: 1 } : undefined} transition={{ delay: 0.5 + n * 0.045, duration: 0.3 }}>
+          <motion.g fontSize={11} fill="var(--text2)" textAnchor="middle" className="tabular" initial={animate ? { opacity: 0 } : false} animate={seen ? { opacity: 1 } : undefined} transition={{ delay: 0.5 + Math.min(n, 30) * 0.045, duration: 0.3 }}>
             {bs.map((bd, i) =>
               series.map((s, k) => {
                 const v = s.points[i]?.y
@@ -424,8 +425,8 @@ function XYChart({ b, series, colors, fmt, ctx }: ChartProps) {
           const area = b.kind === 'area' && pts.length > 1 ? `${line}L${pts[pts.length - 1].x} ${stacked ? pts[pts.length - 1].base : Y(Math.max(dom.lo, 0))}${stacked ? [...pts].reverse().map((p) => `L${p.x} ${p.base}`).join('') : `L${pts[0].x} ${Y(Math.max(dom.lo, 0))}`}Z` : null
           return (
             <g key={k}>
-              {area && <motion.path d={area} fill={withAlpha(colors[k], 16)} initial={animate ? { opacity: 0 } : false} animate={seen ? { opacity: 1 } : undefined} transition={{ duration: 0.6, delay: 0.7 + k * 0.12 }} />}
-              <motion.path d={line} fill="none" stroke={colors[k]} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" initial={animate ? { pathLength: 0 } : false} animate={seen ? { pathLength: 1 } : undefined} transition={{ duration: 1.1, delay: 0.1 + k * 0.12, ease: [0.45, 0, 0.25, 1] }} />
+              {area && <motion.path className="aula-pigment-data" d={area} fill={withAlpha(colors[k], 16)} initial={animate ? { opacity: 0 } : false} animate={seen ? { opacity: 1 } : undefined} transition={{ duration: 0.6, ease: stopMotion(600), delay: 0.7 + k * 0.12 }} />}
+              <motion.path d={line} fill="none" stroke={colors[k]} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" initial={animate ? { pathLength: 0 } : false} animate={seen ? { pathLength: 1 } : undefined} transition={{ duration: 1.1, delay: 0.1 + k * 0.12, ease: stopMotion(1100) }} />
               {pts.map((p, i) =>
                 markers || p.highlight ? (
                   <g key={i} data-ask-part={`point:${k}:${p.i}`} data-ask-label={series.length > 1 ? `${pointName(p)} · ${series[k].name}` : pointName(p)}>
@@ -531,6 +532,7 @@ function PieChart({ b, series, fmt, ctx }: ChartProps) {
             return (
               <path
                 key={s.index}
+                className="aula-pigment-data"
                 data-ask-part={`slice:${s.index}`}
                 data-ask-label={items[s.index]?.label}
                 d={arcPath(cx0 + Math.sin(mid) * off, cx0 - Math.cos(mid) * off, r0, R, s.a0, a1)}
@@ -538,7 +540,7 @@ function PieChart({ b, series, fmt, ctx }: ChartProps) {
                 stroke="var(--surface)"
                 strokeWidth={2}
                 strokeLinejoin="round"
-                style={{ transition: 'd 0.18s', opacity: hover !== null && hover !== s.index ? 0.55 : 1 }}
+                style={{ transition: animate && p >= 1 ? 'd 0.18s' : undefined, opacity: hover !== null && hover !== s.index ? 0.55 : 1 }}
                 onPointerEnter={() => setHover(s.index)}
               />
             )

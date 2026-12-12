@@ -4,6 +4,7 @@
   "zoomIn": "Zoom in",
   "zoomOut": "Zoom out",
   "zoomFit": "Fit to view",
+  "film": { "watch": "Watch video", "replay": "Replay", "seek": "Video position" },
   "play": "Play",
   "pause": "Pause",
   "reset": "Reset",

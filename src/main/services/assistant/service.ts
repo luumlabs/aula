@@ -997,11 +997,12 @@ export class AssistantService {
       throw invalidArgs(tr('Respuesta del cuestionario no válida', 'Invalid quiz answer'))
     }
     const next: AssistantStudySet = { ...set, results: { ...set.results }, inputs: { ...set.inputs } }
+    const known = new Set(set.exercises.map((exercise) => exercise.id))
     if (raw.results && typeof raw.results === 'object') {
-      for (const [k, v] of Object.entries(raw.results as Record<string, unknown>)) if (typeof v === 'boolean' && k.length <= 200) next.results[k] = v
+      for (const [k, v] of Object.entries(raw.results as Record<string, unknown>)) if (typeof v === 'boolean' && known.has(k)) next.results[k] = v
     }
     if (raw.inputs && typeof raw.inputs === 'object') {
-      for (const [k, v] of Object.entries(raw.inputs as Record<string, unknown>)) if (typeof v === 'string' && k.length <= 200) next.inputs[k] = v.slice(0, 4000)
+      for (const [k, v] of Object.entries(raw.inputs as Record<string, unknown>)) if (typeof v === 'string' && known.has(k)) next.inputs[k] = v.slice(0, 4000)
     }
     const save = (raw.save ?? raw.saveTo) as Record<string, unknown> | undefined
     if (save && typeof save.courseID === 'string' && typeof save.skillID === 'string') {

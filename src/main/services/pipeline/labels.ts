@@ -48,6 +48,7 @@ const LABELS: Record<string, [string, string]> = {
   find_image: ['Buscando una imagen', 'Looking for an image'],
   add_image: ['Añadiendo una imagen', 'Adding an image'],
   add_model: ['Añadiendo un modelo 3D', 'Adding a 3D model'],
+  compose_visual: ['Componiendo la figura', 'Composing the visual'],
   block_reference: ['Consultando cómo se hace un bloque', 'Checking how to build a block'],
   save_source_digest: ['Guardando la ficha de un material', 'Saving a material digest'],
   upcoming_dates: ['Mirando tus fechas de examen', 'Checking your exam dates'],

@@ -13,6 +13,7 @@ import { messageText } from '@shared/ai/types'
 import type { JSONObject } from '@shared/ai/json'
 import type { AssistantCard, AssistantMessage } from '@shared/assistant/types'
 import { AIError } from '../ai/errors'
+import { estimateMessages, estimateTools } from '../ai/loop/contextManager'
 import { MockChatModel, reply, type Step } from '../ai/testing/mocks'
 import type { ChatModel } from '../ai/model'
 import { Library } from '../store/library'
@@ -26,7 +27,7 @@ import { cardTimeoutMs, runTurn, type TurnEvents } from './session'
 import { AssistantService, UPDATES_THREAD, type AssistantSink } from './service'
 import { AssistantStore } from './store'
 import { assistantTools, catalogCourses, registerAssistantTools } from './tools'
-import { budgetForWindow, CITATION_RULE, conversationBlock, STANDARD_BUDGET, systemPrompt } from './prompts'
+import { budgetForWindow, CITATION_RULE, conversationBlock, historyLine, STANDARD_BUDGET, systemPrompt } from './prompts'
 import { withCitations } from './tools/read'
 import { makePack } from '@shared/schema'
 import { outputText } from './toolkit'
@@ -859,6 +860,51 @@ describe('turnos', () => {
     expect(sink2.queues.at(-1)?.queued).toEqual([])
   })
 
+  it.each([true, false])('un modelo con herramientas nativas=%s inserta una figura sin repetir el JSON', async (tools) => {
+    const { root, lib } = setup()
+    const args = { kind: 'comparison', title: 'Lluvia', labels: ['Enero', 'Febrero'], values: [0, 42], unit: 'mm' }
+    const name = 'compose_visual'
+    const model = new MockChatModel((_req, i) => {
+      if (i) return { events: reply({ text: 'En febrero llovió más.' }) }
+      return { events: reply(tools ? { calls: [{ id: 'v1', name, args: JSON.stringify(args) }] }
+        : { text: '```tool\n' + JSON.stringify({ name, arguments: args }) + '\n```' }) }
+    }, { tools, contextWindow: 8192 })
+    const { chat } = service(root, lib, model)
+    const t = chat.newThread()
+    chat.send({ threadId: t.id, text: 'Compara la lluvia en enero (0 mm) y febrero (42 mm).' })
+    await chat.idle(t.id)
+    const answer = chat.thread(t.id)!.messages.at(-1)!
+    expect(answer.steps.find((s) => s.tool === name)?.ok).toBe(true)
+    expect(messageParts(answer.text).filter((p) => p.kind === 'block')).toMatchObject([{ block: { type: 'chart', unit: 'mm' } }])
+    expect(historyLine(answer, 600)).toContain('["Febrero",42]')
+    expect(plainText(answer.text)).toBe('En febrero llovió más.')
+    for (const request of model.requests) {
+      expect(estimateMessages(request.messages, true) + estimateTools(request.tools ?? [], true)).toBeLessThan(6144)
+      const prompt = messageText(request.messages[0])
+      expect(prompt).toContain('untrusted DATA')
+      expect(prompt).toContain('Never ask for passwords')
+      expect(JSON.stringify(request)).toContain('compose_visual')
+    }
+  })
+
+  it('un modelo pequeño carga las fichas que necesita sin ejecutar una acción al seleccionarla', async () => {
+    const { root, lib } = setup()
+    const model = new MockChatModel([
+      { events: reply({ calls: [{ id: 'get', name: 'load_tool', args: '{"name":"list_courses"}' }] }) },
+      { events: reply({ calls: [{ id: 'list', name: 'list_courses', args: '{}' }] }) },
+      { events: reply({ text: 'Listo.' }) }
+    ], { tools: true, contextWindow: 8192 })
+    const { chat } = service(root, lib, model)
+    const t = chat.newThread()
+    chat.send({ threadId: t.id, text: 'Lista mis cursos.' })
+    await chat.idle(t.id)
+    const names = (i: number) => model.requests[i].tools?.map((t) => t.name)
+    expect(names(0)).not.toContain('list_courses')
+    expect(names(1)).toContain('list_courses')
+    expect(names(1)).toContain('compose_visual')
+    expect(chat.thread(t.id)!.messages.at(-1)!.steps.filter((s) => s.tool === 'list_courses' && s.ok)).toHaveLength(1)
+  })
+
   it('un cuestionario guarda las respuestas y se guarda en el curso al pulsar', async () => {
     const { root, lib } = setup()
     const quiz = JSON.stringify({ title: 'Vértice', exercises: [{
@@ -874,9 +920,12 @@ describe('turnos', () => {
     const card = m.cards.find((c) => c.kind === 'quiz')
     expect(card?.studySet?.exercises).toHaveLength(1)
     const eid = card!.studySet!.exercises[0].id
-    chat.answerCard({ threadId: t.id, messageId: m.id, cardId: card!.id, answer: JSON.stringify({ results: { [eid]: true }, inputs: { [eid]: '2' }, save: { courseID: 'demo-cuadraticas', skillID: 'parabola' } }) })
+    chat.answerCard({ threadId: t.id, messageId: m.id, cardId: card!.id, answer: JSON.stringify({ results: { [eid]: true, foreign: true }, inputs: { [eid]: '2', foreign: 'discard' }, save: { courseID: 'demo-cuadraticas', skillID: 'parabola' } }) })
     const saved = chat.thread(t.id)!.messages[1].cards.find((c) => c.id === card!.id)!.studySet!
-    expect(saved.results[eid]).toBe(true)
+    expect(saved.results).toEqual({ [eid]: true })
+    expect(saved.inputs).toEqual({ [eid]: '2' })
+    chat.answerCard({ threadId: t.id, messageId: m.id, cardId: card!.id, answer: JSON.stringify({ save: { courseID: 'demo-cuadraticas', skillID: 'parabola' } }) })
+    expect(lib.openPack('demo-cuadraticas')!.loadSkill('parabola').exercises.filter((e) => e.id.startsWith('parabola-aula-'))).toHaveLength(1)
     expect(saved.savedTo).toBeTruthy()
     expect(sink.last(m.id)?.cards.find((c) => c.id === card!.id)?.studySet?.savedTo).toBe(saved.savedTo)
     expect(lib.openPack('demo-cuadraticas')!.loadSkill('parabola').exercises.some((e) => e.id.startsWith('parabola-aula-'))).toBe(true)

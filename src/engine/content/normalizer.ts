@@ -1,5 +1,6 @@
 // Arregla desviaciones comunes del JSON que escriben los modelos antes de decodificarlo (port de
 // StudyEngine/Content/Normalizer.swift). Es conservador: solo corrige patrones reconocibles; lo demás lo informa el validador.
+import { vFlexNum } from '@shared/schema/coding'
 import { IDs } from '@engine/base/ids'
 import { asBool, asDouble, asInt, asText, isJSONObject, type JSONObject, type JSONValue } from '@engine/base/json'
 import { canonicalBlockType, ownValue, routeStructureType, setOwn } from '@shared/schema'
@@ -102,13 +103,53 @@ function blockAt(v: JSONValue, depth: number): JSONValue {
       if (steps) o.steps = steps.map((s) => (isStr(s) ? { md: s } : s))
       break
     }
+    case 'chart': {
+      // Las bibliotecas de gráficos suelen separar etiquetas y medidas. No recortar series
+      // desparejadas ni sustituir huecos por ceros: la validación pedirá corregir los datos.
+      const alias = rawType.toLowerCase().replace(/[_ -]/g, '').replace(/chart$/, '')
+      if (o.kind === undefined || o.kind === 'chart') {
+        o.kind = first(o, ['chartType', 'chart_type', 'variant']) ?? (['line', 'pie', 'scatter', 'histogram'].includes(alias) ? alias : 'bar')
+      }
+      const labels = arr(o.labels)
+      const data = arr(o.data) ?? arr(o.values) ?? arr(o.points)
+      const source = arr(o.series) ?? arr(o.datasets) ?? (data ? [{ name: o.title ?? '', points: data }] : [])
+      o.series = source.map((s) => {
+        const row = obj(s)
+        if (!row) return { name: '', points: [] }
+        const raw = arr(row.points) ?? arr(row.data) ?? arr(row.values) ?? []
+        const name = row.name ?? row.label ?? ''
+        if (labels && labels.length !== raw.length) return { name, points: [] }
+        const points = raw.map((v, i) => {
+          const pair = arr(v)
+          const point: O = obj(v) ?? (pair?.length === 2 ? { [isStr(pair[0]) ? 'label' : 'x']: pair[0], y: pair[1] } : { y: v })
+          move(point, ['value'], 'y')
+          move(point, ['name', 'category'], 'label')
+          if (point.label === undefined && labels) point.label = labels[i]
+          if (isStr(point.x) && point.label === undefined && !looksNumeric(point.x)) {
+            point.label = point.x
+            delete point.x
+          }
+          return point
+        })
+        // Un hueco en la propuesta del modelo invalidaría la alineación entre series.
+        // El lector de cursos antiguos puede seguir recuperando las demás medidas.
+        return { ...row, name, points: points.every((p) => Number.isFinite(vFlexNum(p.y))) ? points : [] }
+      })
+      break
+    }
     case 'plot': {
       if (o.curves === undefined) {
-        const f = first(o, ['functions', 'expressions', 'function', 'f'])
+        const f = first(o, ['functions', 'expressions', 'function', 'f', 'expr', 'expression'])
         if (f !== undefined) { const list = arr(f) ?? [f]; o.curves = list.map((x) => (isStr(x) ? { expr: x } : x)) }
       }
       const c = arr(o.curves)
-      if (c) o.curves = c.map((x) => (isStr(x) ? { expr: x } : x))
+      if (c) o.curves = c.map((x) => {
+        const curve = isStr(x) ? { expr: x } : obj(x)
+        if (!curve) return x
+        move(curve, ['expression', 'function', 'formula'], 'expr')
+        if (isStr(curve.expr)) curve.expr = curve.expr.replace(/^\s*(?:y|f\(x\))\s*=\s*/i, '')
+        return curve
+      })
       const pts = arr(o.points)
       if (pts) o.points = pts.map((p) => { const a = arr(p); return a && a.length >= 2 ? { x: a[0], y: a[1] } : p })
       const xr = arr(o.x_range) ?? arr(o.xRange) ?? arr(o.domain)
@@ -427,6 +468,12 @@ export function normalizeCard(v: JSONValue, skill: string, defaultID: string): J
   const src = obj(boundedJSON(v))
   if (!src) return v
   const o: O = { ...src }
+  const figure = obj(o.figure)
+  if (figure) {
+    const drawing = obj(figure.drawing)
+    if (drawing) figure.drawing = normalizeDrawingJSON(drawing)
+    if (Array.isArray(figure.parts)) figure.parts = figure.parts.map(figurePart)
+  }
   if (o.front === undefined) { const q = first(o, ['question', 'term', 'prompt']); if (q !== undefined) o.front = q }
   if (o.back === undefined) { const a = first(o, ['answer', 'definition', 'response']); if (a !== undefined) o.back = a }
   if (strOf(o.id) === undefined) o.id = defaultID

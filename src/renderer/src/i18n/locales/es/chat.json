@@ -231,6 +231,9 @@
     }
   },
   "block": {
+    "invalid": "No se pudo mostrar este contenido. Ver original",
+    "retry": "Pedir otra versión",
+    "retryRequest": "Vuelve a crear el contenido visual que no se pudo mostrar en este chat. Comprueba los datos y el formato antes de enviarlo.",
     "pending": "Preparando el contenido visual…"
   },
   "error": {

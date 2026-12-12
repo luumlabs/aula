@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest'
+import { chatParts, parseBlock } from '@engine/assistant/parser'
+import { ContentValidator } from '@engine/content/validator'
+import type { JSONObject } from '@engine/base/json'
+import { decodeBlock, encodeBlock } from '@shared/schema/blocks'
+import { filmFromDrawing, filmFrame } from '@engine/drawing/film'
+import { Segment } from '../assistant/session'
+import { composeVisualTool } from './composeVisual'
+
+const validator = () => ContentValidator.withMath()
+const sequence = { kind: 'sequence', title: 'Energía solar', labels: ['Sol', 'Panel', 'Bombilla'], assets: ['sun', 'panel', 'bulb'], highlight: 2 }
+
+const movie = { ...sequence, kind: 'film', captions: ['Llega luz.', 'El panel convierte parte de la energía de la luz en electricidad.', 'La bombilla se enciende.'] }
+
+async function run(input: JSONObject, seg?: Segment) {
+  const tool = composeVisualTool({ validator }, seg ? (b) => seg.visual(b) : undefined)
+  const result = await tool.run(input, { signal: new AbortController().signal, callId: 'test' })
+  return JSON.parse(typeof result === 'string' ? result : result.text)
+}
+
+describe('compose_visual · el mismo contrato para agentes y API', () => {
+  it('muestra la figura una sola vez, con prosa antes y después, sin crear un curso', async () => {
+    const seg = new Segment()
+    seg.append('Antes')
+    for (let i = 0; i < 2; i++) expect(await run(sequence, seg)).toMatchObject({ ok: true, shown: true, problems: [] })
+    seg.append('Después')
+    expect(chatParts(seg.cut().text)).toMatchObject([{ kind: 'markdown' }, { kind: 'block', block: { type: 'drawing' } }, { kind: 'markdown' }])
+    expect(seg.currentText).toBe('')
+  })
+  it('conserva el montaje al guardar la lección y al saltar hacia atrás', async () => {
+    const r = await run({ ...movie, actions: ['rise', 'flow', 'glow'] })
+    expect(r.ok, JSON.stringify(r.problems)).toBe(true)
+    const b = parseBlock(JSON.stringify(r.block))
+    if (!b || b.type !== 'drawing') throw Error('missing drawing')
+    const saved = decodeBlock(encodeBlock(b))
+    if (!saved || saved.type !== 'drawing') throw Error('missing saved drawing')
+    const film = filmFromDrawing(saved)!
+    expect(film.shots.map((s) => s.action)).toEqual(['rise', 'flow', 'glow'])
+    expect(film.shots[1].frames).toBeGreaterThan(film.shots[0].frames)
+    const k = film.shots[1].start
+    expect(filmFrame(film, k - 1).index).toBe(0)
+    const scene = filmFrame(film, k)
+    expect(scene.index).toBe(1)
+    expect(scene.draw).toBeLessThan(1)
+    expect(filmFrame(film, film.frames).index).toBe(2)
+    expect(filmFrame(film, k)).toEqual(scene)
+    expect(filmFrame(film, k, true)).toMatchObject({ dy: 0, cel: 0, draw: 1, fill: 1 })
+    expect(filmFromDrawing({ ...saved, items: [] })).toBeUndefined()
+  })
+  it('la película más larga también queda en el chat sin herramientas adicionales', async () => {
+    const seg = new Segment()
+    const reply = await run({ ...movie, assets: ['rain', 'drop', 'seed', 'sprout', 'leaf', 'tree'], labels: ['Lluvia', 'Agua', 'Semilla', 'Brote', 'Hoja', 'Árbol'], captions: ['A', 'B', 'C', 'D', 'E', 'F'] }, seg)
+    expect(reply, JSON.stringify(reply)).toMatchObject({ ok: true, shown: true })
+    expect(chatParts(seg.cut().text)).toMatchObject([{ kind: 'block', block: { playback: 'film', height: 300 } }])
+  })
+  it.each<JSONObject>([
+    sequence,
+    movie,
+    { kind: 'comparison', title: 'Balance', labels: ['Norte', 'Sur'], values: [-4, 0], unit: 'kg', highlight: 1 },
+    { kind: 'trend', title: 'Altura', labels: ['0 s', '1 s', '2 s'], values: [1, 3, 1], unit: 'm' },
+    { kind: 'custom', block: { type: 'plot', functions: ['sqrt(x)'] } }
+  ])('devuelve bloques listos para lecciones · $kind', async (example) => {
+    const r = await run(example)
+    expect(r).toMatchObject({ ok: true, problems: [] })
+    expect(parseBlock(JSON.stringify(r.block))).toBeDefined()
+  })
+  it.each<JSONObject>([
+    { ...sequence, assets: ['sun', 'invalid', 'house'] },
+    { ...sequence, highlight: 0 },
+    { ...movie, actions: ['spin', 'script', 'fall'] },
+    { ...movie, captions: ['un paso'] },
+    { ...movie, captions: ['a', '   ', 'c'] },
+    { kind: 'comparison', title: 'Errores', labels: ['A', 'B'], values: [1] },
+    { kind: 'trend', title: 'Errores', labels: ['A', 'A'], values: [1, 2] },
+    { kind: 'custom', block: { type: 'plot', curves: [{ expr: 'x+z' }] } },
+    { kind: 'custom', block: { type: 'image', asset: 'secret' } }
+  ])('devuelve errores corregibles sin insertar nada · $kind', async (example) => {
+    const seg = new Segment()
+    expect((await run(example, seg)).ok).toBe(false)
+    expect(seg.currentText).toBe('')
+  })
+})

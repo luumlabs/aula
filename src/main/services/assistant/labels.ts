@@ -39,6 +39,8 @@ function studyLabel(name: string): string | undefined {
     case 'make_flashcards': return tr('Preparando las tarjetas', 'Preparing the flashcards')
     case 'save_study_set': return tr('Guardando en tu curso', 'Saving to your course')
     case 'graph_function': return tr('Calculando la gráfica', 'Working out the graph')
+    case 'load_tool': return tr('Preparando una herramienta', 'Preparing a tool')
+    case 'compose_visual':
     case 'block_reference': return tr('Preparando el visual', 'Preparing the visual')
     case 'add_model': return tr('Trayendo el modelo 3D', 'Fetching the 3D model')
     case 'convert_units': return tr('Convirtiendo unidades', 'Converting units')

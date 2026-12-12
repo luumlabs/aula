@@ -231,6 +231,9 @@
     }
   },
   "block": {
+    "invalid": "Could not display this content. View original",
+    "retry": "Ask for another version",
+    "retryRequest": "Recreate the visual that failed to display in this chat. Check the data and format before sending it.",
     "pending": "Preparing the visual…"
   },
   "error": {

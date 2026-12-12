@@ -92,7 +92,9 @@ export function projectChartSvg(children: ReactNode, resolve: (color: string) =>
     if (['originX', 'originY'].some(key => style[key] !== undefined && (!animated || numeric(style[key]) < 0 || numeric(style[key]) > 1))) fail()
     if (style.transition !== undefined && (animated || tag !== 'path' || style.transition !== 'd 0.18s')) fail()
     const className = literal(p.className)
-    if (className && className !== 'tabular') fail()
+    // Solo la aguada de las superficies SVG se omite en papel. No admitir clases arbitrarias.
+    const pigment = tag === 'path' && className === 'aula-pigment-data'
+    if (className && className !== 'tabular' && !pigment) fail()
     const current: Inherited = {
       fill: literal(p.fill, inherited.fill), stroke: literal(p.stroke, inherited.stroke),
       fillOpacity: numeric(p.fillOpacity, inherited.fillOpacity), strokeOpacity: numeric(p.strokeOpacity, inherited.strokeOpacity), strokeWidth: numeric(p.strokeWidth, inherited.strokeWidth),

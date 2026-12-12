@@ -24,6 +24,8 @@ import { DrawingCanvas } from './shared/DrawingCanvas'
 import { Clock, ParamSlider } from './shared/SimControls'
 import { useSimClock } from './shared/useSimClock'
 import { Caption, useInView, useInk, useSize } from './shared/ui'
+import { filmFromDrawing } from '@engine/drawing/film'
+import { FilmPlayer } from './FilmPlayer'
 import { DrawingSteps, PrintedDrawingSteps } from './DrawingSteps'
 
 /** Cada cuánto avanza un paso al pulsar «Ver». */
@@ -44,6 +46,9 @@ function DrawingBlockContent({ block, ctx }: BlockProps<BlockOf<'drawing'>>) {
   const seen = useInView(box, true, '-40px')
   const onScreen = useInView(box, false, '80px')
   const printing = ctx.mode === 'print'
+  const film = useMemo(() => !printing && !ctx.inPrompt ? filmFromDrawing(block) : undefined, [block, printing, ctx.inPrompt])
+  const [overview, setOverview] = useState(false)
+  const screening = film && !overview
   const animate = !printing && !reducedMotion
   const maxW = Math.min(W * 1.6, ctx.mode === 'chat' ? 560 : 760)
   const label = [block.title, block.caption].filter(Boolean).join('. ') || t('drawing')
@@ -155,31 +160,34 @@ function DrawingBlockContent({ block, ctx }: BlockProps<BlockOf<'drawing'>>) {
         {(block.title || !printing) && (
           <div className="flex items-start justify-between gap-3">
             {block.title ? <figcaption className="font-serif text-[19px] leading-[26px] font-medium text-text"><RichText text={block.title} inline /></figcaption> : <span />}
-            {!printing && <FigureExportAction kind="drawing" capturePng={capturePng} />}
+            {film && <Button variant="ghost" size="sm" onClick={() => setOverview(!overview)}>{t(overview ? 'film.watch' : 'diagram.all')}</Button>}
+            {!printing && !screening && <FigureExportAction kind="drawing" capturePng={capturePng} />}
           </div>
         )}
-        <div className="w-full flex justify-center">
-          <div ref={box} className="relative w-full" style={{ maxWidth: maxW, aspectRatio: `${W} / ${H}` }}>
-            {size.width > 0 && (
-              <DrawingCanvas
-                exportRef={exportRef}
-                items={block.items}
-                W={W}
-                H={H}
-                pixelWidth={size.width}
-                animate={animate}
-                play={seen}
-                frame={frame}
-                show={step === null ? undefined : state.show}
-                focus={focus}
-                hand={block.style === 'hand'}
-                seed={block.id}
-                askParts={printing ? false : ctx.inPrompt ? 'visible' : true}
-                label={label}
-              />
-            )}
+        {screening ? <FilmPlayer key={block.id} film={film} title={label} onInteract={() => ctx.onInteract?.(block.id, 'drawing-play')} /> : (
+          <div className="w-full flex justify-center">
+            <div ref={box} className="relative w-full" style={{ maxWidth: maxW, aspectRatio: `${W} / ${H}` }}>
+              {size.width > 0 && (
+                <DrawingCanvas
+                  exportRef={exportRef}
+                  items={block.items}
+                  W={W}
+                  H={H}
+                  pixelWidth={size.width}
+                  animate={animate}
+                  play={seen}
+                  frame={frame}
+                  show={step === null ? undefined : state.show}
+                  focus={focus}
+                  hand={block.style === 'hand'}
+                  seed={block.id}
+                  askParts={printing ? false : ctx.inPrompt ? 'visible' : true}
+                  label={label}
+                />
+              )}
+            </div>
           </div>
-        </div>
+        )}
         <Caption text={block.caption} />
       </figure>
       {hasControls && (
@@ -217,7 +225,7 @@ function DrawingBlockContent({ block, ctx }: BlockProps<BlockOf<'drawing'>>) {
           </div>
         </div>
       )}
-      {steps.length > 0 && (
+      {!screening && steps.length > 0 && (
         <DrawingSteps steps={steps} step={step} playing={playingSteps} onGo={(k) => go(k)} onToggle={toggleSteps} onAll={() => go(null)} reduced={reducedMotion} />
       )}
       {printing && (block.steps?.length ?? 0) > 0 && <PrintedDrawingSteps steps={block.steps ?? []} />}

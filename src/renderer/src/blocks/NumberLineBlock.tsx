@@ -1,5 +1,6 @@
 // Recta numérica: marcas (también en múltiplos de π), intervalos con extremos abiertos o cerrados que se extienden desde su
 // inicio, flechas al infinito y puntos que caen en su sitio.
+import { stopMotion } from '@renderer/design/paint/frames'
 import { useRef } from 'react'
 import { motion } from 'motion/react'
 import { useTheme } from '@renderer/design'
@@ -28,7 +29,7 @@ export function NumberLineBlockView({ block, ctx }: BlockProps<BlockOf<'numberli
   const intervals = block.intervals.slice(0, 100).map((iv) => ({ iv, a: evalNumber(iv.from), z: evalNumber(iv.to), color: namedColor(iv.color, ctx.hue, dark) }))
   const points = block.points.slice(0, 300).map((p) => ({ p, v: evalNumber(p.value), color: namedColor(p.color, ctx.hue, dark) })).filter((x) => x.v !== undefined)
   const axis = 'var(--text2)'
-  const ease = [0.2, 0.7, 0.2, 1] as const
+  const ease = stopMotion(700)
   const draw = animate ? { initial: { pathLength: 0, opacity: 0 }, animate: seen ? { pathLength: 1, opacity: 1 } : undefined } : {}
   return (
     <Figure ctx={ctx} caption={<Caption text={block.caption} />}>

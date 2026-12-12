@@ -149,3 +149,19 @@ describe('el bloque `code` con la misma tarjeta', () => {
     expect(renderToStaticMarkup(<CodeBlockView block={code} ctx={{ ...ctx, mode: 'print' }} />)).not.toContain('<button')
   })
 })
+
+describe('notación de modelos en chat, tarjetas y lecciones', () => {
+  for (const raw of ['\\(\\sqrt{9}\\)', '\\[\\sqrt{9}\\]', 'sqrt(9)', '$sqrt(9)$', '√(9)', '\\sqrt{9}']) {
+    it('dibuja la raíz de ' + raw, () => {
+      const h = html(raw)
+      expect(h).toContain('<msqrt>')
+      expect(h).not.toContain('katex-error')
+    })
+  }
+  it('respeta código, enlaces, texto propio, y raíces anidadas', () => {
+    expect(html('sqrt(2+sqrt(3))').match(/<msqrt>/g)).toHaveLength(2)
+    expect(html('`sqrt(3)` y [web](https://example.org/sqrt(2)) y Math.sqrt(4)')).not.toContain('<msqrt>')
+    expect(renderToStaticMarkup(<RichText own text="sqrt(3)" />)).toContain('sqrt(3)')
+    expect(html('\\[x^2\\]')).toContain('katex-display')
+  })
+})

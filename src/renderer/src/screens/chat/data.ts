@@ -278,25 +278,3 @@ function upsert(t: AssistantThread, m: AssistantMessage): AssistantThread {
   const messages = i >= 0 ? t.messages.map((x, k) => (k === i ? m : x)) : [...t.messages, m]
   return { ...t, messages, updated: m.date }
 }
-
-/** Parte el texto de un mensaje en trozos de prosa y bloques visuales (```aula-block {json}```). */
-export type Segment = { kind: 'text'; text: string } | { kind: 'block'; raw: unknown } | { kind: 'slides'; raw: unknown }
-
-export function splitSegments(text: string): Segment[] {
-  const out: Segment[] = []
-  const re = /```(aula-block|aula-slides|estudio-block|estudio-slides)\s*\n([\s\S]*?)```/g
-  let last = 0
-  let m: RegExpExecArray | null
-  while ((m = re.exec(text))) {
-    if (m.index > last) out.push({ kind: 'text', text: text.slice(last, m.index) })
-    try {
-      const raw = JSON.parse(m[2]) as unknown
-      out.push({ kind: m[1].endsWith('slides') ? 'slides' : 'block', raw })
-    } catch {
-      out.push({ kind: 'text', text: m[0] })
-    }
-    last = m.index + m[0].length
-  }
-  if (last < text.length) out.push({ kind: 'text', text: text.slice(last) })
-  return out.filter((s) => s.kind !== 'text' || s.text.trim())
-}

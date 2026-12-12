@@ -6,7 +6,7 @@
 //   solo se ve la portada, y solo el cuestionario con el que se está trabajando escucha el teclado. Cada primer intento se guarda en
 //   la tarjeta (chat.answerCard): al volver a abrir la conversación sigue donde se quedó o enseña la nota.
 // · Tarjetas: se giran con un clic o con la barra espaciadora y se pasan con ← →.
-import { useMemo, useState, type ReactNode } from 'react'
+import { useId, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
 import { create } from 'zustand'
@@ -17,7 +17,8 @@ import { AnimatedNumber, Button, Card, CourseIcon, Dialog, Icon, IconButton, Pro
 import { ExerciseActions, ExerciseView, inputSummary, useExercise, type GradeResult, type RunState } from '@renderer/exercises'
 import { makeBlockContext } from '@renderer/blocks/types'
 import { RichText } from '@renderer/lib/RichText'
-import { api } from '@renderer/lib/api'
+import { api, packAssetUrl } from '@renderer/lib/api'
+import { CardFigureView } from '@renderer/blocks/visual/shared/CardFigureView'
 import { useCourses } from '@renderer/lib/courses'
 import { useChatActions } from './actions'
 import { flashcardFaces, inputForAula, quizMistakes, quizProgress, suggestSaveCourse, suggestSaveLesson } from './studySet'
@@ -241,6 +242,7 @@ function FlashcardsCard({ set, ...ref }: CardRef & { set: AssistantStudySet }) {
   const { reducedMotion } = useTheme()
   const [index, setIndex] = useState(0)
   const [flipped, setFlipped] = useState(false)
+  const faceId = useId()
   const total = set.cards.length
   const card = set.cards[Math.min(index, total - 1)]
   if (!card) return null
@@ -269,10 +271,12 @@ function FlashcardsCard({ set, ...ref }: CardRef & { set: AssistantStudySet }) {
           type="button"
           data-flipped={flipped ? 'true' : 'false'}
           aria-pressed={flipped}
+          aria-describedby={faceId}
           aria-label={flipped ? t('flashcards.backLabel') : t('flashcards.frontLabel')}
           title={t('flashcards.flipHelp')}
           onClick={() => setFlipped((v) => !v)}
           onKeyDown={(e) => {
+            if (e.repeat && e.key === ' ') { e.preventDefault(); return }
             if (e.key === 'ArrowRight') { e.preventDefault(); go(1) }
             else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1) }
           }}
@@ -281,12 +285,15 @@ function FlashcardsCard({ set, ...ref }: CardRef & { set: AssistantStudySet }) {
           animate={{ opacity: 1, y: 0, rotateY: flipped && !reducedMotion ? 180 : 0 }}
           transition={{ rotateY: { type: 'spring', stiffness: 170, damping: 21 }, default: { duration: 0.25 } }}
         >
-          <span className={cx(face, reducedMotion && flipped && 'invisible')} aria-hidden={flipped}>
+          <span id={flipped ? undefined : faceId} className={cx(face, reducedMotion && flipped && 'invisible')} aria-hidden={flipped} inert={flipped}>
             <span className="t-caption text-text3">{t('flashcards.front')}</span>
+            {card.figure && (!card.figure.asset || ref.packId) && (
+              <CardFigureView figure={card.figure} assetUrl={(id) => ref.packId ? packAssetUrl(ref.packId, id) : ''} />
+            )}
             <span className="t-reading text-text"><RichText text={faces.front} /></span>
-            {card.hint && <span className="t-footnote text-text3">{t('flashcards.hint', { hint: card.hint })}</span>}
+            {card.hint && <span className="t-footnote text-text3"><RichText text={t('flashcards.hint', { hint: card.hint })} inline /></span>}
           </span>
-          <span className={cx(face, reducedMotion ? (!flipped && 'invisible') : '[transform:rotateY(180deg)]')} aria-hidden={!flipped}>
+          <span id={flipped ? faceId : undefined} className={cx(face, reducedMotion ? (!flipped && 'invisible') : '[transform:rotateY(180deg)]')} aria-hidden={!flipped} inert={!flipped}>
             <span className="t-caption text-accent-text">{t('flashcards.back')}</span>
             {card.kind !== 'cloze' && <span className="t-footnote text-text3 line-clamp-1"><RichText text={faces.front} inline /></span>}
             <span className="t-reading text-text"><RichText text={faces.back} /></span>

@@ -107,6 +107,8 @@ export interface StudentBrowser {
 
 /** Puente de un turno entre las herramientas y la interfaz: enseñar tarjetas y esperar respuestas. */
 export interface TurnIO {
+  /** Se adjunta al mensaje actual, sin copiar JSON ni crear contenido en un curso. */
+  visual?: import('../tools/composeVisual').ShowVisual
   /** Enseña una tarjeta que espera respuesta (pregunta o permiso) y devuelve lo que contestó el estudiante. */
   ask(card: AssistantCard): Promise<AssistantAnswer>
   /** Enseña una tarjeta sin esperar (selección de elementos, curso en marcha, cuestionario…). */

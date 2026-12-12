@@ -5,6 +5,7 @@
 // botones, Ctrl + rueda o el pellizco; arrastrar para moverse. Port de StudyUI/Blocks/Map/MapBlockView.swift; los países,
 // los encuadres y las rutas con sentido, adaptados de Sketchy (https://github.com/ddkbs/sketchy), MIT © 2026 ddkbs:
 // src/figures/map.ts.
+import { stopMotion } from '@renderer/design/paint/frames'
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
@@ -487,7 +488,7 @@ export default function MapBlock({ block, ctx }: BlockProps<BlockOf<'map'>>) {
                       data-ask-part={`region:${r.name || i}`}
                       data-ask-label={r.name || undefined}
                       data-ask-kind="area"
-                      fill={wash(c, on ? 40 : 24)}
+                      className="aula-pigment" fill={wash(c, on ? 40 : 24)}
                       stroke={c}
                       strokeWidth={on ? 2.4 : 1.4}
                       vectorEffect="non-scaling-stroke"
@@ -523,7 +524,7 @@ export default function MapBlock({ block, ctx }: BlockProps<BlockOf<'map'>>) {
                   return (
                     <g key={`w${i}`} {...ask}>
                       {drawn ? (
-                        <motion.path {...common} initial={{ pathLength: 0 }} animate={run ? { pathLength: 1 } : undefined} transition={{ duration: 1.4, delay: 0.4 + i * 0.3, ease: [0.4, 0, 0.2, 1] }} />
+                        <motion.path {...common} initial={{ pathLength: 0 }} animate={run ? { pathLength: 1 } : undefined} transition={{ duration: 1.4, delay: 0.4 + i * 0.3, ease: stopMotion(1400) }} />
                       ) : (
                         <motion.path {...common} strokeDasharray={r.dashed ? '6 5' : undefined} initial={animate ? { opacity: 0 } : false} animate={run ? { opacity: 1 } : undefined} transition={{ duration: 0.6, delay: 0.4 + i * 0.25 }} />
                       )}

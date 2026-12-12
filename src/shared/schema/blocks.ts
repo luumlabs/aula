@@ -6,7 +6,7 @@
 import { IDs } from '@engine/base/ids'
 import type { JSONObject, JSONValue } from '@engine/base/json'
 import {
-  bool, bounded, fallbackID, flexRow, flexStr, int, isObj, list, nested, num, pickKeys, prune, put, str, strings, tooDeep, uniquifyIDs, vStr,
+  bool, bounded, fallbackID, flexNum, flexRow, flexStr, int, isObj, list, nested, num, pickKeys, prune, put, str, strings, tooDeep, uniquifyIDs, vStr,
   type ItemID, type Obj
 } from './coding'
 import {
@@ -318,11 +318,14 @@ function decodeExampleStep(raw: unknown): ExampleStep | undefined {
 function decodeChartPoint(raw: unknown): ChartPoint | undefined {
   if (!isObj(raw)) return undefined
   const highlight = bool(raw, 'highlight') ?? (str(raw, 'tone') === 'accent' ? true : undefined)
-  return prune({ label: flexStr(raw, 'label'), x: num(raw, 'x'), y: num(raw, 'y') ?? 0, highlight: highlight ? true : undefined })
+  const y = flexNum(raw, 'y')
+  if (y === undefined || !Number.isFinite(y)) return undefined
+  return prune({ label: flexStr(raw, 'label'), x: flexNum(raw, 'x'), y, highlight: highlight ? true : undefined })
 }
 function decodeChartSeries(raw: unknown, d: number): ChartSeries | undefined {
   if (!isObj(raw)) return undefined
-  return prune({ name: flexStr(raw, 'name') ?? '', color: str(raw, 'color'), points: list(raw, 'points', decodeChartPoint, d) })
+  const points = list(raw, 'points', decodeChartPoint, d)
+  return prune({ name: flexStr(raw, 'name') ?? '', color: str(raw, 'color'), points })
 }
 /** «hbar» y compañía: barras horizontales (kind bar + horizontal). */
 const HORIZONTAL_KINDS = ['hbar', 'barh', 'horizontalbar', 'horizontal-bar', 'horizontal_bar', 'bar-horizontal']

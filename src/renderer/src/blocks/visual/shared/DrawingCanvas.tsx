@@ -3,6 +3,7 @@
 // Además: rellenos rayados con papel debajo, la línea a mano (objetos siempre; el dibujo entero si se pide), elementos que
 // se mueven (un transform por elemento en cada fotograma, la geometría no se recalcula), pasos (etapas que aparecen, lo
 // destacado rodeado en ladrillo y el resto atenuado) y las partes con nombre marcadas para «marcar y preguntar».
+import { stopMotion } from '@renderer/design/paint/frames'
 import { drawingMolecule } from '@engine/drawing/molecule'
 import { memo, useEffect, useId, useMemo, useRef, useLayoutEffect, type CSSProperties, type RefObject } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
@@ -87,7 +88,7 @@ function paperBehind(el: HTMLElement, dark: boolean): string | undefined {
     const bg = getComputedStyle(p).backgroundColor
     if (!bg || bg === 'transparent' || /rgba\(.*,\s*0\)$/.test(bg)) continue
     if (!p.classList.contains('paper-grain')) return bg
-    return dark ? `color-mix(in oklab, ${bg} 97%, rgb(255 240 219))` : `color-mix(in oklab, ${bg} 95%, rgb(84 64 43))`
+    return dark ? `color-mix(in oklab, ${bg} 99.6%, white)` : `color-mix(in oklab, ${bg} 99.3%, #444)`
   }
   return undefined
 }
@@ -263,7 +264,7 @@ function Leader({ l, animate, run, delay }: { l: [number, number, number, number
 const ShapeView = memo(function ShapeView({ shape, hand, delay, animate, run, hatches, dark }: { shape: DrawShape; hand?: Array<string | undefined>; delay: number; animate: boolean; run: boolean; hatches: ReadonlyMap<string, string>; dark: boolean }) {
   return (
     <g>
-      {shape.paths.map((p, i) => <PathView key={i} p={p} d={hand?.[i] || p.d} delay={delay} animate={animate} run={run} hatches={hatches} dark={dark} />)}
+      {shape.paths.map((p, i) => <PathView key={i} p={p} d={hand?.[i] || p.d} delay={delay + (p.hand ? Math.min(i, 5) * 0.055 : 0)} animate={animate} run={run} hatches={hatches} dark={dark} />)}
       {shape.heads.map((h, i) => {
         const color = vizColor(h.color, 'var(--text)')
         if (!animate) return <path key={`h${i}`} d={h.d} fill={color} />
@@ -279,6 +280,10 @@ function PathView({ p, d, delay, animate, run, hatches, dark }: { p: DrawPath; d
   // en oscuro, las aguadas de los objetos sobre papel oscuro se cargan algo más (si no, quedan turbias)
   const base = p.fill?.opacity ?? 0
   const fillOpacity = dark && p.hand && p.paper && !p.fill?.hatch && base < 0.6 ? Math.min(0.85, base * 1.6) : base
+  // Las aguadas reforzadas de noche conservan más tinta, también en los monitores de alto contraste.
+  const texture = p.fill && !p.fill.hatch && base < 1 && fill !== PAPER
+    ? dark ? 'aula-pigment-data' : 'aula-pigment'
+    : undefined
   // un relleno a mano va algo desplazado de su línea, como un color fuera de registro
   const offset = p.hand && !p.fill?.hatch ? 'translate(0.7 0.9)' : undefined
   // papel debajo (rayados y objetos): lo que queda detrás no se transparenta
@@ -297,11 +302,11 @@ function PathView({ p, d, delay, animate, run, hatches, dark }: { p: DrawPath; d
     return (
       <>
         {paper && <path d={d} fill={PAPER} stroke="none" transform={offset} />}
-        <path {...common} fillOpacity={fillOpacity} />
+        <path {...common} className={texture} fillOpacity={fillOpacity} />
       </>
     )
   }
-  const fadeIn = (at: number, duration: number) => ({ initial: { opacity: 0 }, animate: run ? { opacity: 1 } : undefined, transition: { duration, delay: at } })
+  const fadeIn = (at: number, duration: number) => ({ initial: { opacity: 0 }, animate: run ? { opacity: 1 } : undefined, transition: { duration, delay: at, ease: stopMotion(duration * 1000) } })
   // La transparencia del relleno va SIEMPRE como atributo fijo y lo que se anima es la opacidad: si un padre salta
   // la entrada (AnimatePresence initial={false}) antes de que el lienzo se vea, el relleno queda translúcido como
   // se pidió y no opaco (sin fill-opacity, el navegador pinta el relleno al 100 %).
@@ -310,21 +315,21 @@ function PathView({ p, d, delay, animate, run, hatches, dark }: { p: DrawPath; d
     return (
       <>
         {paper && <motion.path d={d} fill={PAPER} stroke="none" {...fadeIn(delay, 0.4)} />}
-        <motion.path {...common} fillOpacity={fillOpacity} {...fadeIn(delay, 0.4)} />
+        <motion.path {...common} className={texture} fillOpacity={fillOpacity} {...fadeIn(delay, 0.4)} />
       </>
     )
   }
   return (
     <g>
       {paper && <motion.path d={d} fill={PAPER} stroke="none" transform={offset} {...fadeIn(delay + DRAW * 0.7, 0.45)} />}
-      {fill !== 'none' && <motion.path d={d} stroke="none" fill={fill} fillOpacity={fillOpacity} transform={offset} {...fadeIn(delay + DRAW * 0.7, 0.45)} />}
+      {fill !== 'none' && <motion.path className={texture} d={d} stroke="none" fill={fill} fillOpacity={fillOpacity} transform={offset} {...fadeIn(delay + DRAW * 0.7, 0.45)} />}
       {stroke !== 'none' && (
         <motion.path
           {...common}
           fill="none"
           initial={{ pathLength: 0 }}
           animate={run ? { pathLength: 1 } : undefined}
-          transition={{ duration: DRAW, delay, ease: [0.4, 0, 0.2, 1] }}
+          transition={{ duration: DRAW, delay, ease: stopMotion(DRAW * 1000) }}
         />
       )}
     </g>

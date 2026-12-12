@@ -36,7 +36,12 @@ export interface DrawMotion {
 }
 
 /** Un paso de un dibujo que se construye poco a poco. */
+export const SHOT_ACTIONS = ['rise', 'fall', 'grow', 'spin', 'glow', 'flow', 'still'] as const
+export type ShotAction = (typeof SHOT_ACTIONS)[number]
+
 export interface DrawingStep {
+  /** Gesto de la ilustración principal en un cortometraje. */
+  action?: ShotAction
   title?: string
   md: string
   /** Se ven los elementos con `stage` ≤ show (se arrastra de los pasos anteriores). */
@@ -80,6 +85,8 @@ export interface DrawItemMore {
 
 /** Campos nuevos de `DrawingBlock` (todos opcionales). */
 export interface DrawingMore {
+  /** Cada paso enfoca un objeto del dibujo completo, que queda disponible en papel y en clientes anteriores. */
+  playback?: 'film'
   /** Deslizadores (como los de una simulación; como mucho 6). */
   params?: SimParam[]
   /** Reloj de la animación. */
@@ -224,6 +231,7 @@ export function decodeDrawingStep(raw: unknown): DrawingStep | undefined {
     .slice(0, 8)
   return prune({
     title: str(c, 'title'),
+    action: enumOf(c, 'action', SHOT_ACTIONS),
     md: flexStr(c, 'md') ?? flexStr(c, 'text') ?? '',
     show: show !== undefined && Number.isFinite(show) ? Math.max(0, Math.min(99, Math.round(show))) : undefined,
     params: Object.keys(params).length ? params : undefined,
@@ -232,7 +240,7 @@ export function decodeDrawingStep(raw: unknown): DrawingStep | undefined {
 }
 
 export function encodeDrawingStep(v: DrawingStep): JSONObject {
-  const out = pickKeys(v, ['title', 'md', 'show', 'highlight'])
+  const out = pickKeys(v, ['title', 'md', 'show', 'highlight', 'action'])
   if (v.params && Object.keys(v.params).length) out.params = { ...v.params }
   return out
 }
@@ -297,6 +305,7 @@ export function decodeDrawingMore(raw: Obj, d: number): DrawingMore {
     params: params.length ? params : undefined,
     time: nested(raw, 'time', decodeDrawTime, d),
     steps: steps.length ? steps : undefined,
+    playback: raw.playback === 'film' ? 'film' : undefined,
     style: enumOf(raw, 'style', DRAW_STYLES)
   })
 }
@@ -306,6 +315,7 @@ export function encodeDrawingMore(v: DrawingMore): JSONObject {
   if (v.params?.length) out.params = v.params.map(encodeDrawParam)
   if (v.time) out.time = encodeDrawTime(v.time)
   if (v.steps?.length) out.steps = v.steps.map(encodeDrawingStep)
+  if (v.playback) out.playback = v.playback
   if (v.style) out.style = v.style
   return out
 }

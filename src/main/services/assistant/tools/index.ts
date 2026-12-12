@@ -15,6 +15,7 @@ import { calculateTool, chemistryTool, listSourcesTool, readSourceTool, searchSo
 import { blockReferenceTool, convertUnitsTool, graphFunctionTool, makeFlashcardsTool, makeQuizTool, saveStudySetTool } from './study'
 import { platformTools } from './platform'
 import { studentBrowserTools } from './student'
+import { composeVisualTool } from '../../tools/composeVisual'
 import { fetchURL, webSearch, type ToolContext } from '../../tools'
 
 /** Herramientas que añaden otras áreas al chat y al tutor (documentos, automatizaciones…). Se registran una vez al arrancar. */
@@ -37,7 +38,8 @@ export function ownTools(env: ToolEnv): AgentTool[] {
     studyOverviewTool(env, 'study_overview'), studyOverviewTool(env, 'student_status'), searchCourseMaterialsTool(env), readCourseMaterialTool(env), calendarEventsTool(env),
     askUserTool(env), showItemsTool(env), openScreenTool(env), createCourseTool(env), extendCourseTool(env), addCalendarEventTool(env), updateCalendarEventTool(env),
     deleteCalendarEventTool(env), completeTaskTool(env), setExamDateTool(env), addFlashcardTool(env),
-    makeQuizTool(env), makeFlashcardsTool(env), saveStudySetTool(env), graphFunctionTool(env), convertUnitsTool(), blockReferenceTool()
+    makeQuizTool(env), makeFlashcardsTool(env), saveStudySetTool(env), graphFunctionTool(env), convertUnitsTool(), blockReferenceTool(),
+    composeVisualTool({ validator: () => env.validator }, env.io.visual)
   ]
 }
 

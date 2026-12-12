@@ -6,6 +6,7 @@
 // https://github.com/ddkbs/sketchy, MIT © 2026 ddkbs: viewer/src/steps.ts). Sus partes llevan `data-ask-part` para
 // «Marcar y preguntar al tutor» (blocks/ask), y las líneas de los nombres, un halo de papel sobre las fotos (también de
 // Sketchy: viewer/src/render.ts, drawLabel).
+import { stopMotion } from '@renderer/design/paint/frames'
 import { UnavailableMolecule } from './shared/UnavailableMolecule'
 import { unavailableMoleculeFigure } from '@engine/drawing/molecule'
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as RKeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
@@ -380,10 +381,10 @@ function LabeledBlockContent({ block, ctx }: BlockProps<BlockOf<'labeled'>>) {
               </FigureBase>
               <svg className="absolute inset-0 pointer-events-none" width={vpW} height={viewport.height} aria-hidden>
                 {/* las zonas de las partes, para «Marcar y preguntar» (qué parte hay bajo cada marca) */}
-                {asking && parts.filter((p) => FigureGeometry.hasRegion(p)).map((p) => <path key={`ask-${p.id}`} data-ask-part={p.id} data-ask-label={p.name} d={regionPath(p, tf)} fill="none" stroke="none" />)}
+                {asking && parts.filter((p) => FigureGeometry.hasRegion(p)).map((p) => <path key={`ask-${p.id}`} data-ask-part={p.id} data-ask-label={p.name} className="aula-pigment" d={regionPath(p, tf)} fill="none" stroke="none" />)}
                 <AnimatePresence>
                   {regionFill.map(({ p, color, alpha }) => (
-                    <motion.path key={p.id} d={regionPath(p, tf)} fill={wash(color, alpha)} stroke={color} strokeWidth={2} strokeLinejoin="round" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} />
+                    <motion.path key={p.id} className="aula-pigment" d={regionPath(p, tf)} fill={wash(color, alpha)} stroke={color} strokeWidth={2} strokeLinejoin="round" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} />
                   ))}
                 </AnimatePresence>
               </svg>
@@ -562,7 +563,7 @@ function FigureBase({ block, base, tf, smooth, visible, assetUrl, animate, play,
           src={assetUrl(block.asset)}
           alt={block.alt}
           draggable={false}
-          className="absolute inset-0 w-full h-full rounded-[6px] bg-[#faf8f3] object-fill"
+          className="absolute inset-0 w-full h-full rounded-[6px] bg-[#f5f5f5] object-fill"
           onLoad={(e) => {
             const im = e.currentTarget
             if (im.naturalWidth > 0 && im.naturalHeight > 0) onImage(im.naturalWidth / im.naturalHeight)
@@ -673,7 +674,7 @@ export function GutterLabels({ parts, tf, gutter, width, hovered, selected, focu
           const sx = p.left ? gutter - 4 : gutter + vw + 4
           const ex = p.left ? gutter + 6 : gutter + vw - 6
           const d = `M${sx} ${p.y}L${ex} ${p.y}L${p.anchor.x} ${p.anchor.y}`
-          const draw = { initial: animate ? { pathLength: 0 } : false, animate: play ? { pathLength: 1 } : undefined, transition: { duration: 0.5, delay: animate ? 0.3 + Math.min(i, 20) * 0.04 : 0 } } as const
+          const draw = { initial: animate ? { pathLength: 0 } : false, animate: play ? { pathLength: 1 } : undefined, transition: { duration: 0.5, ease: stopMotion(500), delay: animate ? 0.3 + Math.min(i, 20) * 0.04 : 0 } } as const
           return (
             <g key={p.part.id} style={{ opacity: off ? 0.3 : 1, transition: 'opacity 300ms' }}>
               {photo && <motion.path d={d} fill="none" stroke="var(--surface)" strokeOpacity={0.75} strokeWidth={on ? 4.5 : 3.5} strokeLinecap="round" strokeLinejoin="round" {...draw} />}

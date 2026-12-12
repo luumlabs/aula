@@ -3,7 +3,10 @@
 import { describe, expect, it } from 'vitest'
 import { decodeBlock } from '@shared/schema/blocks'
 import { drawItemShape } from '@engine/drawing/shapes'
-import { chatFigureContext, inlineBlockOf } from './InlineBlock'
+import { chatFigureContext } from './InlineBlock'
+import { parseBlock } from '@engine/assistant/parser'
+
+const inlineBlockOf = (raw: unknown) => parseBlock(JSON.stringify(raw))
 
 const nodesOf = (raw: unknown): number => {
   const b = inlineBlockOf(raw)

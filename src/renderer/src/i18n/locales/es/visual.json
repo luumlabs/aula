@@ -4,6 +4,7 @@
   "zoomIn": "Acercar",
   "zoomOut": "Alejar",
   "zoomFit": "Ver entero",
+  "film": { "watch": "Ver vídeo", "replay": "Volver a reproducir", "seek": "Posición del vídeo" },
   "play": "Reproducir",
   "pause": "Pausar",
   "reset": "Restablecer",

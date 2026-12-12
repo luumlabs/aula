@@ -152,7 +152,7 @@ function Region({ engine, env, f, r }: { engine: SimulationEngine; env: Env; f: 
   const lo = sampleFunction(engine, r.lower, env, a, b, { samples: 120 }).flat()
   if (up.length < 2 || lo.length < 2) return null
   const d = polylinePath([...up, ...lo.reverse()], f) + 'Z'
-  return <path d={d} fill={wash(vizColor(r.color), Math.round(Math.min(1, Math.max(0, r.opacity)) * 100))} stroke="none" />
+  return <path className="aula-pigment" d={d} fill={wash(vizColor(r.color), Math.round(Math.min(1, Math.max(0, r.opacity)) * 100))} stroke="none" />
 }
 
 /** Un objeto del instante (función, no componente: sus etiquetas se recogen en la misma pasada). */

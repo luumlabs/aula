@@ -27,7 +27,7 @@ const slotVar = (s: VizSlot): string => `var(--viz-${s})`
 
 /** Tinta del curso (o el ladrillo de Aula si la figura no es de un curso). */
 export function inkColor(hue: number | undefined, dark: boolean): string {
-  if (hue === undefined || !Number.isFinite(hue)) return 'var(--accent)'
+  if (hue === undefined || !Number.isFinite(hue)) return slotVar('terracotta')
   const t = toneForHue(hue)
   return dark ? t.inkDark : t.inkLight
 }

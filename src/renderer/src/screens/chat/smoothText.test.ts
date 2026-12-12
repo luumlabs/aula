@@ -82,3 +82,10 @@ describe('nextReveal', () => {
     expect(safeCut(s, 1)).toBe(1)
   })
 })
+
+it('esconde solo las figuras y fórmulas de la respuesta, también con vallas alternativas', () => {
+  expect(tidyStreamingTail('Idea\n~~~ Aula-block\n{')).toEqual({ text: 'Idea\n', pendingBlock: true })
+  expect(tidyStreamingTail('Resultado \\(\\sqrt{')).toEqual({ text: 'Resultado ', pendingBlock: false })
+  const code = '````md\n```aula-block\n{}'
+  expect(tidyStreamingTail(code)).toEqual({ text: code, pendingBlock: false })
+})

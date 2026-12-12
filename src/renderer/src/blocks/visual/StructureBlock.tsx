@@ -5,6 +5,7 @@
 // reacciones llevan «+» y su flecha. Al imprimir, quieto. Si la SMILES no se lee, una ficha con el motivo y la fórmula.
 // En el enunciado de un ejercicio sin resolver no dice lo que se pregunta: ni título, ni fórmula, ni masa molar, ni los
 // nombres de los grupos (los que reconoce Aula no se buscan), ni el recorrido.
+import { stopMotion } from '@renderer/design/paint/frames'
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
@@ -387,7 +388,7 @@ export function StructureDrawing({ d, mol, width, height, dark, groups, groupCol
               ) : b.segments.map((seg, k) => {
                 const common = { d: handStroke(seg, b.index * 7 + k), fill: 'none', stroke: 'var(--text)', strokeWidth: 1.6, strokeLinecap: 'round' as const }
                 if (!animate) return <path key={k} {...common} />
-                return <motion.path key={k} {...common} initial={{ pathLength: 0 }} animate={run ? { pathLength: 1 } : undefined} transition={{ duration: 0.3, delay: delay + k * 0.07, ease: [0.4, 0, 0.2, 1] }} />
+                return <motion.path key={k} {...common} initial={{ pathLength: 0 }} animate={run ? { pathLength: 1 } : undefined} transition={{ duration: 0.3, delay: delay + k * 0.07, ease: stopMotion(500) }} />
               })}
             </g>
           )
@@ -399,7 +400,7 @@ export function StructureDrawing({ d, mol, width, height, dark, groups, groupCol
           const path = `M${c.cx + r} ${c.cy} A${r} ${r} 0 1 1 ${c.cx - r} ${c.cy} A${r} ${r} 0 1 1 ${c.cx + r} ${c.cy}`
           const common = { d: path, fill: 'none', stroke: 'var(--text)', strokeWidth: 1.4, strokeLinecap: 'round' as const, opacity: on ? 0.9 : 0.3 }
           if (!animate) return <path key={k} {...common} />
-          return <motion.path key={k} {...common} initial={{ pathLength: 0 }} animate={run ? { pathLength: 1 } : undefined} transition={{ duration: 0.55, delay: end + k * 0.12, ease: [0.4, 0, 0.2, 1] }} style={fade} />
+          return <motion.path key={k} {...common} initial={{ pathLength: 0 }} animate={run ? { pathLength: 1 } : undefined} transition={{ duration: 0.55, delay: end + k * 0.12, ease: stopMotion(500) }} style={fade} />
         })}
         {/* símbolos de la reacción */}
         {d.symbols.map((sy, k) => {
@@ -446,7 +447,7 @@ export function StructureDrawing({ d, mol, width, height, dark, groups, groupCol
           ) : (
             <motion.path key={p} d={p} fill="none" stroke="var(--pigment-brick, var(--accent))" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"
               initial={animate ? { pathLength: 0, opacity: 1 } : false} animate={{ pathLength: 1, opacity: 1 }} exit={{ opacity: 0 }}
-              transition={{ duration: animate ? 0.5 : 0, delay: animate ? k * 0.12 : 0, ease: [0.4, 0, 0.2, 1] }} />
+              transition={{ duration: animate ? 0.5 : 0, delay: animate ? k * 0.12 : 0, ease: stopMotion(500) }} />
           ))}
         </AnimatePresence>
         {/* zonas para pasar el ratón (y el contrato «marca y pregunta al tutor») */}

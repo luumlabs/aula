@@ -1,7 +1,7 @@
 // La graficadora exacta del chat (port de GraphAnalysis de AssistantStudyTools.swift): para y = f(x) encuentra ceros, máximos y
 // mínimos, el corte con el eje y y los saltos o asíntotas en [x_min, x_max], y arma un bloque `plot` listo para dibujar.
 import type { JSONObject, JSONValue } from '@engine/base/json'
-import { MathParser, derivative, evaluateDouble, freeVariables, NumberFormat, type Expr } from '@engine/math'
+import { MathParser, toLatex, derivative, evaluateDouble, freeVariables, NumberFormat, type Expr } from '@engine/math'
 
 export interface KeyPoint { x: number; y: number; kind: 'maximum' | 'minimum' }
 
@@ -19,7 +19,7 @@ export interface GraphResult {
 /** Un número o una expresión sin variables («2pi», «-3/2», «sqrt(2)»). */
 export function graphNumber(s: string): number | undefined {
   const t = s.trim()
-  if (/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t)) return Number(t)
+  if (/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(t)) return Number.isFinite(Number(t)) ? Number(t) : undefined
   try {
     const e = MathParser.parse(t)
     if (freeVariables(e).size > 0) return undefined
@@ -55,7 +55,8 @@ function dedupe(xs: number[], tol: number): number[] {
 }
 
 export function analyzeGraph(text: string, lo: number, hi: number, degrees: boolean, label: string | undefined, piTicks: boolean): GraphResult {
-  const src = text.replace(/y=/g, '').replace(/f\(x\)=/g, '').trim()
+  if (!Number.isFinite(hi - lo) || hi <= lo) throw new Error('Use a finite, increasing x range.')
+  const src = text.replace(/^\s*(?:y|f\s*\(\s*x\s*\))\s*=\s*/i, '').trim()
   const e: Expr = MathParser.parse(src)
   const vars = [...freeVariables(e)].filter((v) => v !== 'x')
   if (vars.length) throw new Error(`Use only the variable x (found: ${vars.sort().join(', ')}).`)
@@ -100,18 +101,35 @@ export function analyzeGraph(text: string, lo: number, hi: number, degrees: bool
   for (let i = 0; i < n; i++) {
     const a = ys[i], b = ys[i + 1]
     if (a === undefined || b === undefined) {
-      if ((a === undefined) !== (b === undefined)) breaks.push(a === undefined ? xs[i + 1] : xs[i])
+      // Un extremo del dominio (p. ej. √x) no es una asíntota. Exigir crecimiento al aproximarse al hueco.
+      if ((a === undefined) !== (b === undefined)) {
+        const edge = a === undefined ? xs[i + 1] : xs[i]
+        const missing = a === undefined ? xs[i] : xs[i + 1]
+        let inside = edge, outside = missing
+        for (let j = 0; j < 36; j++) {
+          const mid = (inside + outside) / 2
+          if (f(mid) === undefined) outside = mid
+          else inside = mid
+        }
+        const near = f(inside)
+        if (near !== undefined && Math.abs(near) > Math.max(20 * typical, 3 * Math.abs((a ?? b)!))) breaks.push(inside)
+        if (near === 0) zeros.push(inside)
+      }
       continue
     }
-    if (a === 0) { zeros.push(xs[i]); continue }
+    if (a === 0) {
+      if (b !== 0 || (i > 0 && ys[i - 1] !== 0)) zeros.push(xs[i])
+      continue
+    }
     if (a * b < 0) {
       // un cambio de signo con un salto enorme es una asíntota, no un cero
       if (Math.abs(a - b) > 20 * typical && Math.max(Math.abs(a), Math.abs(b)) > 5 * typical) { breaks.push((xs[i] + xs[i + 1]) / 2); continue }
       const r = bisect(f, xs[i], xs[i + 1])
-      if (r !== undefined) zeros.push(r)
+      if (r !== undefined && Math.abs(f(r) ?? Infinity) <= 1e-8 * typical) zeros.push(r)
+      else breaks.push((xs[i] + xs[i + 1]) / 2)
     } else if (Math.abs(a - b) > 40 * typical) breaks.push((xs[i] + xs[i + 1]) / 2)
   }
-  if (ys[n] === 0) zeros.push(xs[n])
+  if (ys[n] === 0 && ys[n - 1] !== 0) zeros.push(xs[n])
   // extremos: cambios de signo de la derivada (una derivada exactamente 0 en la rejilla no esconde el extremo)
   const extrema: KeyPoint[] = []
   let last: { i: number; d: number } | undefined
@@ -127,7 +145,7 @@ export function analyzeGraph(text: string, lo: number, hi: number, degrees: bool
         if (r !== undefined && y !== undefined) {
           extrema.push({ x: r, y, kind: last.d > 0 ? 'maximum' : 'minimum' })
           // un cero doble (tangente al eje) no cambia de signo: el extremo en y≈0 también es un cero
-          if (Math.abs(y) < 1e-9 * Math.max(1, typical) && !zeros.some((z) => Math.abs(z - r) < step)) zeros.push(r)
+          if (Math.abs(y) < 1e-9 * typical && !zeros.some((z) => Math.abs(z - r) < step)) zeros.push(r)
         }
       }
     }
@@ -146,7 +164,7 @@ export function analyzeGraph(text: string, lo: number, hi: number, degrees: bool
   }
   const yInt = lo <= 0 && 0 <= hi ? f(0) : undefined
   const out: GraphResult = {
-    expr: src, label: label ?? `y = ${src}`, zeros: zeros.slice(0, 12), extrema: extrema.slice(0, 12), breaks: dedupe(breaks, step * 2).slice(0, 8), piTicks
+    expr: src, label: label?.trim() || `y = ${toLatex(e)}`, zeros: zeros.slice(0, 12), extrema: extrema.slice(0, 12), breaks: dedupe(breaks, step * 2).slice(0, 8), piTicks
   }
   if (yInt !== undefined) out.yIntercept = yInt
   if (yRange) out.yRange = yRange
@@ -198,15 +216,24 @@ export function plotBlockFor(curves: GraphResult[], lo: number, hi: number, degr
   const colors = ['accent', 'blue', 'green', 'purple']
   const num = (x: number): string => NumberFormat.significant(x, 8)
   const points: JSONValue[] = []
+  const seen = new Set<string>()
+  const mark = (x: number, y: number, pi: boolean): void => {
+    const px = num(Math.abs(x) < 1e-12 ? 0 : x), py = num(Math.abs(y) < 1e-12 ? 0 : y)
+    const key = px + ':' + py
+    if (seen.has(key)) return
+    seen.add(key)
+    const label = '(' + beforeApprox(prettyNumber(x, pi)) + ', ' + prettyNumber(y, false) + ')'
+    points.push(points.length < 6 ? { x: px, y: py, label } : { x: px, y: py })
+  }
   for (const c of curves) {
-    for (const z of c.zeros.slice(0, 6)) points.push({ x: num(z), y: '0', label: `(${beforeApprox(prettyNumber(z, c.piTicks))}, 0)` })
-    for (const e of c.extrema.slice(0, 6)) points.push({ x: num(e.x), y: num(e.y), label: `(${beforeApprox(prettyNumber(e.x, c.piTicks))}, ${prettyNumber(e.y, false)})` })
-    if (c.yIntercept !== undefined && !c.zeros.some((z) => Math.abs(z) < 1e-9)) points.push({ x: '0', y: num(c.yIntercept), label: `(0, ${prettyNumber(c.yIntercept, false)})` })
+    for (const e of c.extrema.slice(0, 4)) mark(e.x, e.y, c.piTicks)
+    for (const z of c.zeros.slice(0, 6)) mark(z, 0, c.piTicks)
+    if (c.yIntercept !== undefined) mark(0, c.yIntercept, false)
   }
   const lines: JSONValue[] = []
   for (const c of curves) for (const b of c.breaks.slice(0, 4)) lines.push({ kind: 'vertical', x: num(b), dashed: true })
   const o: JSONObject = {
-    type: 'plot', xMin: lo, xMax: hi, yMin: Math.round(yMin * 100) / 100, yMax: Math.round(yMax * 100) / 100, xPi: piTicks,
+    type: 'plot', xMin: lo, xMax: hi, yMin, yMax, xPi: piTicks,
     curves: curves.map((c, i) => ({ expr: c.expr, degrees, label: c.label, color: colors[i % colors.length] }))
   }
   if (points.length) o.points = points.slice(0, 16)

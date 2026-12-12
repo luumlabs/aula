@@ -1,0 +1,152 @@
+// Película vectorial. Los cuatro dibujos de cada objeto se calculan una sola vez al entrar
+// en escena. La tinta, la luz y el gesto dependen del mismo fotograma, también al retroceder.
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { objectShape, DEFAULT_SHAPE_CONTEXT } from '@engine/drawing'
+import { filmFrame, FILM_FPS, type Film } from '@engine/drawing/film'
+import { Icon, IconButton, useTheme } from '@renderer/design'
+import { seedOf } from '@renderer/design/paint/random'
+import { RichText } from '@renderer/lib/RichText'
+import { handPath } from './lib/hand'
+import { vizColor } from './shared/colors'
+import { useInView } from './shared/ui'
+import './film.css'
+
+type Frame = ReturnType<typeof filmFrame>
+
+const Actor = memo(function Actor({ asset, pose }: { asset: string; pose?: Frame }) {
+  const model = useMemo(() => {
+    const shape = objectShape({ kind: 'object', object: asset, x: 0, y: 0, w: 100 }, DEFAULT_SHAPE_CONTEXT)
+    const paths = shape.paths.map((p, i) => ({
+      p,
+      drawings: Array.from({ length: 4 }, (_, j) => p.pts && !p.crisp
+        ? handPath(p.pts, !!p.closed, seedOf(asset + ':' + i + ':' + j), 1.25) || p.d : p.d)
+    }))
+    return { paths, labels: shape.labels }
+  }, [asset])
+  const { cel = 0, draw = 1, fill = 1, turn = 0 } = pose ?? {}
+  return (
+    <g transform={asset === 'turbine' ? undefined : 'rotate(' + turn + ')'} strokeLinecap="round" strokeLinejoin="round">
+      {model.paths.map(({ p, drawings }, i) => {
+        const d = drawings[cel]
+        const color = p.fill && (p.fill.color === 'amber' ? 'var(--wc-sun)' : vizColor(p.fill.color))
+        const angle = asset === 'turbine' && i >= 1 && i <= 3 ? 'rotate(' + turn + ' 0 -7)' : undefined
+        return (
+          <g key={i} transform={angle}>
+            {color && <g opacity={fill}>
+              <path d={d} fill="var(--film-paper)" />
+              <path className="aula-pigment" d={drawings[(cel + 1) % 4]} fill={color} fillOpacity={Math.min(1, (p.fill?.opacity ?? 0.4) * 1.9)} transform="translate(.8 1.1)" />
+            </g>}
+            {!p.fillOnly && p.width > 0 && <path d={d} fill="none" stroke={vizColor(p.stroke, 'var(--text)')} strokeOpacity={p.alpha} strokeWidth={p.width * 1.24}
+              pathLength={1} strokeDasharray={draw < 1 ? draw + ' 1' : p.dashed ? '.07 .05' : undefined} />}
+          </g>
+        )
+      })}
+      {model.labels.map((label, i) => <text key={i} fill="var(--text)" x={label.x} y={label.y} fontSize={label.size} textAnchor="middle" opacity={fill}>{label.text}</text>)}
+    </g>
+  )
+})
+
+function Stage({ film, pose }: { film: Film; pose: Frame }) {
+  const { shot, index, draw, glow, flow, dy, scale, cel } = pose
+  const previous = film.shots[index - 1]
+  const center = previous ? 305 : 220
+  return (
+    <svg viewBox="0 0 440 186" className="aula-film-stage" role="img" aria-label={shot.title}>
+      <g className="aula-pigment">
+        <path d="M14 108Q6 71 42 66Q84 11 172 44T326 30Q409 19 427 81Q435 125 394 136L61 142Z" fill="var(--wc-slate)" opacity=".24" />
+        <path d="M16 145Q36 126 108 132T244 124Q358 106 427 141L416 153L80 161L31 156Z" fill="var(--wc-brick-soft)" opacity=".24" />
+        <path d="M43 153Q135 140 264 145T392 158Q327 170 243 164T43 153" fill="var(--wc-slate)" opacity=".3" />
+        <ellipse cx={center} cy="90" rx={76 + glow * 16} ry={68 + glow * 9} fill="var(--wc-sun)" opacity={0.16 + glow * 0.53} />
+      </g>
+      {previous && <>
+        <g transform="translate(92 99) scale(.88)" opacity=".85"><Actor asset={previous.asset} /></g>
+        <path d="M147 98Q177 73 208 91L197 80M208 91L194 94" fill="none" stroke="var(--pigment-brick)" strokeWidth="2.4" strokeLinecap="round" pathLength={1} strokeDasharray={draw + ' 1'} />
+      </>}
+      <g transform={'translate(' + center + ' ' + (90 + dy + 50 * (1 - scale)) + ') scale(' + (1.32 * scale) + ')'}>
+        <Actor asset={shot.asset} pose={pose} />
+      </g>
+      {glow > 0 && <g stroke="var(--pigment-sun)" strokeWidth="3.6" strokeLinecap="round" opacity={glow}>
+        {[-71, -46, 44, 70, 106, 253].map((a) => <path key={a} transform={'rotate(' + a + ' ' + center + ' 77)'} d={'M' + center + ' 22v-' + (7 + cel * 2)} />)}
+      </g>}
+      {flow !== undefined && [0, 1, 2].map((i) => {
+        const k = (flow + i / 3) % 1
+        return <circle key={i} cx={center - 112 + 62 * k} cy={64 - i * 13 + 34 * k} r={3 + k} fill="var(--wc-sun)" stroke="var(--pigment-brick)" opacity={draw} />
+      })}
+    </svg>
+  )
+}
+
+const stamp = (f: number) => {
+  const s = Math.floor(f / FILM_FPS)
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')
+}
+
+export function FilmPlayer({ film, title, onInteract }: { film: Film; title: string; onInteract: () => void }) {
+  const { t } = useTranslation('visual')
+  const { reducedMotion } = useTheme()
+  const root = useRef<HTMLDivElement>(null)
+  const visible = useInView(root)
+  const [at, setAt] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const end = film.frames - 1
+  const pose = filmFrame(film, at, reducedMotion)
+  const { index, shot } = pose
+  const finished = at >= end
+  const toggle = () => {
+    if (finished) setAt(0)
+    setPlaying(!playing)
+    onInteract()
+  }
+  const seek = (frame: number) => {
+    setPlaying(false)
+    setAt(Math.max(0, Math.min(frame, end)))
+    onInteract()
+  }
+  // Al saltar de capítulo se ve el fotograma con toda la tinta, aun en pausa.
+  const jump = (i: number) => {
+    const target = film.shots[i]
+    if (target) seek(target.start + 14)
+  }
+  useEffect(() => {
+    if (!playing) return
+    if (!visible || finished || document.hidden) { setPlaying(false); return }
+    const pause = () => { if (document.hidden) setPlaying(false) }
+    document.addEventListener('visibilitychange', pause)
+    const timer = window.setInterval(() => setAt((f) => Math.min(end, f + 1)), 1000 / FILM_FPS)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', pause)
+    }
+  }, [playing, visible, finished, end])
+  const current = t('diagram.stepOf', { k: index + 1, n: film.shots.length })
+  return (
+    <div ref={root} role="group" aria-label={title} className="aula-film" data-scene={index} data-playing={playing}>
+      <div className="relative" data-ask-canvas onPointerDownCapture={() => setPlaying(false)}>
+        <Stage film={film} pose={pose} />
+      </div>
+      <div className="aula-film-strip">
+        {film.shots.map((s, i) => (
+          <button key={i} type="button" aria-label={i + 1 + '. ' + s.title} aria-current={index === i ? 'step' : undefined}
+            title={s.title} onClick={() => jump(i)}>
+            <svg viewBox="-60 -60 120 120" width="32" height="32" aria-hidden><Actor asset={s.asset} /></svg>
+          </button>
+        ))}
+      </div>
+      <div className="aula-film-controls">
+        <IconButton size="sm" label={t('diagram.prev')} disabled={!index} onClick={() => jump(index - 1)}><Icon name="chevron-left" size={16} /></IconButton>
+        <IconButton label={t(playing ? 'pause' : finished ? 'film.replay' : 'play')} onClick={toggle}><Icon name={playing ? 'pause' : finished ? 'undo' : 'play'} size={16} /></IconButton>
+        <IconButton size="sm" label={t('diagram.next')} disabled={index === film.shots.length - 1} onClick={() => jump(index + 1)}><Icon name="chevron-right" size={16} /></IconButton>
+        <input type="range" min={0} max={end} value={at} aria-label={t('film.seek')} aria-valuetext={current + ', ' + stamp(at)} onChange={(e) => seek(e.target.valueAsNumber)} />
+        <span className="t-footnote tabular text-text2" dir="ltr">{stamp(finished ? film.frames : at)} / {stamp(film.frames)}</span>
+      </div>
+      <div className="aula-film-caption" aria-live="polite" aria-atomic>
+        <div className="flex justify-between items-baseline gap-3">
+          <strong className="font-serif text-[19px] font-medium"><RichText text={shot.title} inline /></strong>
+          <span className="t-footnote tabular text-text2">{current}</span>
+        </div>
+        <div className="mt-1"><RichText text={shot.caption} inline /></div>
+      </div>
+    </div>
+  )
+}

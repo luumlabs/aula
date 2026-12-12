@@ -1,11 +1,13 @@
 // Piezas comunes de los bloques: texto de lectura, fórmula en pantalla, rótulos, pies, el marco de las figuras, la memoria
 // de los bloques interactivos y los ganchos de movimiento (que respetan «Reducir movimiento» y la impresión).
+import { stopMotion } from '@renderer/design/paint/frames'
 import { timecode } from '@shared/ingest'
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { motion, useInView } from 'motion/react'
 import { useTranslation } from 'react-i18next'
 import katex from 'katex'
 import 'katex/contrib/mhchem'
+import { mathNotation } from '@engine/content/mathNotation'
 import { AULA_KATEX_MACROS } from '@engine/content/tex'
 import { create } from 'zustand'
 import { cx, Icon, useTheme, type IconName } from '@renderer/design'
@@ -39,10 +41,11 @@ export function useProgress(start: boolean, animate: boolean, duration = 900, de
     }
     if (!start) return
     let raf = 0
+    const snapped = stopMotion(duration)
     const t0 = performance.now() + delay
     const tick = (now: number) => {
       const k = Math.min(1, Math.max(0, (now - t0) / duration))
-      setP(1 - Math.pow(1 - k, 3))
+      setP(snapped(k))
       if (k < 1) raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
@@ -138,7 +141,7 @@ export const MathTex = memo(function MathTex({ tex, display = true, className }:
     if (hit !== undefined) return hit
     let out: string
     try {
-      out = katex.renderToString(cleanTex(tex), { displayMode: display, throwOnError: false, strict: false, trust: false, output: 'htmlAndMathml', macros: { ...AULA_KATEX_MACROS } })
+      out = katex.renderToString(cleanTex(tex), { displayMode: display, throwOnError: false, strict: false, trust: false, maxExpand: 500, maxSize: 50, output: 'htmlAndMathml', macros: { ...AULA_KATEX_MACROS } })
     } catch {
       out = ''
     }
@@ -157,14 +160,15 @@ export function cleanTex(tex: string): string {
   if (t.startsWith('$$') && t.endsWith('$$') && t.length > 4) t = t.slice(2, -2)
   else if (t.startsWith('\\[') && t.endsWith('\\]')) t = t.slice(2, -2)
   else if (t.startsWith('$') && t.endsWith('$') && t.length > 2) t = t.slice(1, -1)
-  return t.trim()
+  else if (t.startsWith('\\(') && t.endsWith('\\)') && t.length > 4) t = t.slice(2, -2)
+  return mathNotation(t.trim())
 }
 
 /** Etiqueta de figura: LaTeX si lo parece (\, ^, _ o $), texto si no. */
 export function FigLabel({ text, className }: { text: string; className?: string }) {
   const t = text.trim()
-  if (t.includes('$')) return <Inline text={t} className={cx('blk-fig-label', className)} />
-  if (/[\\^_{}]/.test(t)) return <MathTex tex={t} display={false} className={cx('blk-fig-label', className)} />
+  if (t.includes('$') || /\\[[(]/.test(t)) return <Inline text={t} className={cx('blk-fig-label', className)} />
+  if (/[\\^_{}]|(?:sqrt|√)\s*\(/.test(t)) return <MathTex tex={t} display={false} className={cx('blk-fig-label', className)} />
   return <span className={cx('blk-fig-label', className)}>{t}</span>
 }
 

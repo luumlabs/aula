@@ -11,6 +11,7 @@ import 'katex/dist/katex.min.css'
 import 'katex/contrib/mhchem'
 import { AULA_KATEX_MACROS } from '@engine/content/tex'
 import { isClosedFence, mapOutsideCode } from '@engine/content/codeFences'
+import { proseNotation } from '@engine/content/mathNotation'
 import { tameEmoji } from '@engine/base/emoji'
 import { cx } from '@renderer/design'
 import { CodeSurface, CompactCode } from './code/CodeSurface'
@@ -23,7 +24,7 @@ export { safeHref } from './richTextLinks'
 if (typeof document !== 'undefined') void import('katex/contrib/copy-tex').catch(() => undefined)
 
 // las mismas macros que acepta el validador del contenido (\\SI, \\qty, \\mbox…)
-const katexOptions = { throwOnError: false, strict: false, trust: false, output: 'htmlAndMathml' as const, macros: { ...AULA_KATEX_MACROS } }
+const katexOptions = { throwOnError: false, strict: false, trust: false, maxExpand: 500, maxSize: 50, output: 'htmlAndMathml' as const, macros: { ...AULA_KATEX_MACROS } }
 // la vuelta de una nota al pie: una flecha de texto (la de serie, «↩», se pinta como emoji en iOS)
 const remarkRehypeOptions = { footnoteBackContent: '↑' }
 
@@ -82,7 +83,7 @@ const INLINE_COMPONENTS: Components = { a: Link, pre: FencedCode, p: Unwrapped, 
 export const RichText = memo(function RichText({ text, inline, className, ui, own, live = false }: { text: string; inline?: boolean; className?: string; ui?: boolean; own?: boolean; live?: boolean }) {
   const course = useContentLang()
   const content = ui ? {} : course
-  const shown = useMemo(() => (own ? text : mapOutsideCode(text, tameEmoji)), [text, own])
+  const shown = useMemo(() => (own ? text : mapOutsideCode(text, (prose) => proseNotation(tameEmoji(prose)))), [text, own])
   const env = useMemo<FenceEnv>(() => ({ source: shown, live, inline: !!inline }), [shown, live, inline])
   if (!text) return null
   return (

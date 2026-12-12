@@ -41,7 +41,7 @@ export function projectDrawingScene(state: DrawingCommittedState, appearance: Dr
     const paths: PreparedDrawingPath[] = []
     shape.paths.forEach((p, j) => {
       const d = prepared.handD[i][j] || p.d
-      const fill = p.fill ? { kind: p.fill.hatch ? 'hatch' as const : 'solid' as const, color: color(p.fill.color, p.fill.hatch ? 'var(--text2)' : 'var(--viz-accent, var(--accent))') } : { kind: 'none' as const }
+      const fill = p.fill ? { kind: p.fill.hatch ? 'hatch' as const : 'solid' as const, color: color(p.fill.color, p.fill.hatch ? 'var(--text2)' : 'var(--viz-accent, var(--viz-terracotta))') } : { kind: 'none' as const }
       const base = p.fill?.opacity ?? 0
       const fillOpacity = dark && p.hand && p.paper && !p.fill?.hatch && base < 0.6 ? Math.min(0.85, base * 1.6) : base
       const shifted = p.hand && !p.fill?.hatch ? { x: 0.7, y: 0.9 } : { x: 0, y: 0 }
@@ -106,7 +106,7 @@ export function freezeDrawingExportState(state: DrawingCommittedState, element: 
     // El SVG vivo y los porcentajes HTML ocupan el ancho CSS; la preparación conserva su medida comprometida original.
     const layoutWidth = parseFloat(getComputedStyle(element).width)
     if (!Number.isFinite(layoutWidth) || layoutWidth <= 0) throw new Error('Drawing layout is unavailable')
-    const palette: Palette = { paper: resolve(PAPER), text: resolve('var(--text)'), text2: resolve('var(--text2)'), text3: resolve('var(--text3)'), brick: resolve('var(--pigment-brick)'), accent: resolve('var(--viz-accent, var(--accent))'), link: resolve('var(--accent-text)') }
+    const palette: Palette = { paper: resolve(PAPER), text: resolve('var(--text)'), text2: resolve('var(--text2)'), text3: resolve('var(--text3)'), brick: resolve('var(--pigment-brick)'), accent: resolve('var(--viz-accent, var(--viz-terracotta))'), link: resolve('var(--accent-text)') }
     return projectDrawingScene(state, { theme: state.dark ? 'dark' : 'light', language, direction, palette }, parseFloat(getComputedStyle(document.documentElement).fontSize), resolve, figureTypography(element), layoutWidth)
   } finally { probe.remove(); canvas.width = canvas.height = 0 }
 }

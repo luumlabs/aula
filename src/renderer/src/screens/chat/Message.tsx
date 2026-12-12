@@ -13,7 +13,7 @@ import { CompactCode } from '@renderer/lib/code/CodeSurface'
 import { openCourseSource } from '@renderer/screens/documents/lib'
 import { fmtTime } from '@renderer/lib/format'
 import { navigate } from '@renderer/app/router'
-import { splitSegments } from './data'
+import { chatParts } from '@engine/assistant/parser'
 import { MessageCards } from './Cards'
 import { MentionChip, refKey } from './Mentions'
 import { ActivityBlock, ThinkingLine } from './Activity'
@@ -94,7 +94,7 @@ export function PendingReply({ since, label }: { since?: string; label?: string 
 function ReplyHeader({ mark, date }: { mark: Parameters<typeof AulaMark>[0]['state']; date?: string }) {
   return (
     <div className="flex items-center gap-2 mb-1 text-text">
-      <AulaMark size={24} state={mark} />
+      <AulaMark size={24} state={mark} hover />
       <span className="font-serif text-[16px] font-medium">Aula</span>
       {date && <span className="t-caption">{fmtTime(date)}</span>}
     </div>
@@ -224,13 +224,13 @@ const StreamText = memo(function StreamText({ text, live, packId, language }: { 
   const { segs, pendingBlock } = useMemo(() => {
     const visible = text.slice(0, safeCut(text, n))
     const tidy = revealing ? tidyStreamingTail(visible) : { text: visible, pendingBlock: false }
-    return { segs: splitSegments(tidy.text), pendingBlock: tidy.pendingBlock }
+    return { segs: chatParts(tidy.text), pendingBlock: tidy.pendingBlock }
   }, [text, n, revealing])
   if (!segs.length && !pendingBlock) return null
   return (
-    <div className={cx(revealing && 'chat-live', revealing && !pendingBlock && segs.at(-1)?.kind === 'text' && 'chat-caret')}>
+    <div className={cx(revealing && 'chat-live', revealing && !pendingBlock && segs.at(-1)?.kind === 'markdown' && 'chat-caret')}>
       {segs.map((s, i) =>
-        s.kind === 'text' ? (
+        s.kind === 'markdown' ? (
           splitParagraphs(s.text).map((p, k, paras) => (
             <div key={`${i}-${k}`} className="chat-para">
               {/* solo el último párrafo se está escribiendo: su bloque de código sin cerrar colorea las líneas que terminan */}
@@ -240,7 +240,7 @@ const StreamText = memo(function StreamText({ text, live, packId, language }: { 
         ) : (
           <div key={`${i}-b`} className="chat-para">
             <Suspense fallback={<div className="my-3 h-20 rounded-[16px] bg-sunken" />}>
-              <InlineBlock raw={s.raw} packId={packId} language={language} live={revealing} />
+              <InlineBlock part={s} packId={packId} language={language} live={revealing} />
             </Suspense>
           </div>
         )

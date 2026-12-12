@@ -1,6 +1,7 @@
 // Barras horizontales: para clasificaciones y nombres largos («Enfermedades cardiovasculares»), que bajo una barra vertical
 // no se leerían. Los nombres van a la izquierda (en una o dos líneas), las barras crecen desde el cero y la cifra va al
 // final de cada barra. Adaptado de Sketchy (https://github.com/ddkbs/sketchy), MIT © 2026 ddkbs: src/figures/chart.ts (hbar).
+import { stopMotion } from '@renderer/design/paint/frames'
 import { useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import type { ChartBlock, ChartSeries } from '@shared/schema/blocks'
@@ -14,7 +15,7 @@ import { categoryLabels, compactNumber, labelLines, niceDomain, valueExtent } fr
 
 type Fmt = (v: number) => string
 
-const ease = [0.2, 0.7, 0.2, 1] as const
+const ease = stopMotion(700)
 const FONT = 12
 const measureAt = (size: number, bold = false) => (s: string): number => canvasMeasure(s, size, bold)
 
@@ -129,6 +130,7 @@ export function HBarChart({ b, series, colors, fmt, ctx, ink }: { b: ChartBlock;
                 return (
                   <path
                     key={k}
+                    className="aula-pigment-data"
                     d={hbarPath(x, y, Math.max(0, z - a - gap), barH, v > 0, isEnd ? 4 : 0)}
                     fill={color}
                     data-ask-part={`bar:${i}:${k}`}

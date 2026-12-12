@@ -6,6 +6,7 @@
 // diagramas grandes se amplían y se mueven (Ctrl + rueda o pellizco, arrastrar).
 // El rodeo de cada paso y las flechas a tinta están adaptados de Sketchy (https://github.com/ddkbs/sketchy), MIT © 2026
 // ddkbs: viewer/src/steps.ts drawHighlights() y viewer/src/render.ts drawEdge().
+import { stopMotion } from '@renderer/design/paint/frames'
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
@@ -313,7 +314,7 @@ function Edge({ e, on, dim, near, animate, run, delay }: { e: EdgeRoute; on: boo
   return (
     <g style={{ opacity, transition: 'opacity 300ms' }}>
       {animate && !e.dashed ? (
-        <motion.path d={e.d} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" style={style} initial={{ pathLength: 0 }} animate={run ? { pathLength: 1 } : undefined} transition={{ duration: 0.6, delay, ease: [0.4, 0, 0.2, 1] }} />
+        <motion.path d={e.d} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" style={style} initial={{ pathLength: 0 }} animate={run ? { pathLength: 1 } : undefined} transition={{ duration: 0.6, delay, ease: stopMotion(600) }} />
       ) : (
         <motion.path d={e.d} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeDasharray={e.dashed ? '5 4' : undefined} style={style} initial={animate ? { opacity: 0 } : false} animate={run ? { opacity: 1 } : undefined} transition={{ duration: 0.4, delay }} />
       )}
@@ -338,7 +339,7 @@ export function Node({ n, on, dim, description, hidden, hovered, layers, animate
       style={{ left: n.x - n.w / 2, top: n.y - n.h / 2, width: n.w, height: n.h, pointerEvents: hidden ? 'none' : undefined, visibility: hidden ? 'hidden' : undefined, transition: 'visibility 300ms' }}
       initial={animate ? { opacity: 0, y: 8, scale: 0.96 } : false}
       animate={run ? { opacity: 1, y: 0, scale: 1 } : undefined}
-      transition={{ duration: 0.45, delay, ease: [0.2, 0.7, 0.2, 1] }}
+      transition={{ duration: 0.45, delay, ease: stopMotion(450) }}
       onPointerEnter={() => onHover(true)}
       onPointerLeave={() => onHover(false)}
       {...(description && !hidden ? { role: 'group', 'aria-label': n.node.label, 'aria-describedby': description } : {})}

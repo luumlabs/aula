@@ -2,6 +2,7 @@
 // trozos del proveedor llegan a golpes), se parte en párrafos (los cerrados no se vuelven a dibujar) y la cola a medio escribir
 // se limpia (una fórmula sin cerrar no se ve como «$x_v = -\dfrac», un bloque visual a medias no se ve como JSON, un bloque de
 // código no aparece hasta que su primera línea dice el lenguaje). El código nunca se toca: sus «$», «**» y «`» son suyos.
+import { visualFence } from '@engine/assistant/parser'
 import { fenceOpening, fenceCloses, fenceState, maskCode, stripFenceContainer, type Fence } from '@engine/content/codeFences'
 
 /** Párrafos separados por líneas en blanco, sin partir bloques de código, fórmulas $$…$$ ni lo sangrado (sigue al anterior). */
@@ -36,24 +37,22 @@ export function splitParagraphs(text: string): string[] {
   return out
 }
 
-const AULA_FENCE = /```(aula|estudio)-(block|slides)/g
-
 /** La cola de un texto a medio escribir, presentable: `pendingBlock` = hay un bloque visual empezado (se enseña su hueco). */
 export function tidyStreamingTail(text: string): { text: string; pendingBlock: boolean } {
   let out = text
   let pendingBlock = false
   // un bloque visual sin cerrar: fuera, con su hueco
-  let last = -1
-  for (const m of out.matchAll(AULA_FENCE)) last = m.index ?? -1
-  if (last >= 0 && !out.slice(last + 3).includes('```')) {
-    out = out.slice(0, last)
+  let fences = fenceState(out)
+  if (fences.open && visualFence(fences.open.info)) {
+    const before = out.split('\n', fences.open.line)
+    out = before.length ? before.join('\n') + '\n' : ''
     pendingBlock = true
+    fences = fenceState(out)
   }
   // un bloque de código: su primera línea (con el lenguaje) no sale hasta que termina (la cabecera no cambia de nombre a cada
   // letra) y dentro de uno abierto no se toca nada, salvo un cierre a medio escribir («``»)
   const lineStart = out.lastIndexOf('\n') + 1
   const lastLine = out.slice(lineStart)
-  const fences = fenceState(out)
   const bareLast = stripFenceContainer(lastLine)
   if (fences.open) {
     const opening = fences.open.line === fences.lines - 1
@@ -65,6 +64,13 @@ export function tidyStreamingTail(text: string): { text: string; pendingBlock: b
   if (/^\s*(`{1,2}|~{1,2})$/.test(stripFenceContainer(lastLine, true))) out = out.slice(0, lineStart)
   // lo demás solo mira la prosa: las posiciones son las mismas en el texto con el código tapado
   let masked = maskCode(out)
+  for (const [left, right] of [['\\(', '\\)'], ['\\[', '\\]']]) {
+    const at = masked.lastIndexOf(left)
+    if (at > masked.lastIndexOf(right) && masked[at - 1] !== '\\') {
+      out = out.slice(0, at)
+      masked = masked.slice(0, at)
+    }
+  }
   // una fórmula grande sin cerrar: fuera hasta que se cierre
   const big = masked.match(/\$\$/g)?.length ?? 0
   if (big % 2 === 1) {

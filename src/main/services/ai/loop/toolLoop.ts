@@ -36,6 +36,8 @@ export interface ToolLoopOptions {
   sharedContext?: string
   images?: ImagePart[]
   tools?: AgentTool[]
+  /** Catálogo bajo demanda. Solo afecta a la presentación de fichas en cada petición. */
+  visibleTool?: (name: string) => boolean
   /** Cancela la tarea (y las herramientas en curso). El resultado llega con `stopReason: 'cancelled'`. */
   signal?: AbortSignal
   onEvent?: (e: AgentEvent) => void
@@ -180,10 +182,11 @@ export async function runToolLoop(opts: ToolLoopOptions): Promise<AgentResult> {
   // MARK: petición
 
   const buildRequest = (allowTools: boolean, tail: ChatMessage[]): ChatRequest => {
-    const useNativeTools = allowTools && !state.textMode && specs.length > 0
-    const withTextProtocol = state.textMode && specs.length > 0
+    const visible = opts.visibleTool ? specs.filter((t) => opts.visibleTool!(t.name)) : specs
+    const useNativeTools = allowTools && !state.textMode && visible.length > 0
+    const withTextProtocol = state.textMode && visible.length > 0
     let systemText = opts.system ?? ''
-    if (withTextProtocol) systemText += (systemText ? '\n\n' : '') + textToolInstructions(specs)
+    if (withTextProtocol) systemText += (systemText ? '\n\n' : '') + textToolInstructions(visible)
     const head: ChatMessage[] = []
     if (systemText) head.push(msg.system(systemText))
     head.push(...(opts.messages ?? []))
@@ -199,7 +202,7 @@ export async function runToolLoop(opts: ToolLoopOptions): Promise<AgentResult> {
     const window = caps.contextWindow || 100_000
     const budget = Math.max(1, Math.floor(window * (opts.contextThreshold ?? 0.75)))
     const notePart = state.droppedTotal > 0 ? estimateMessage(droppedNote(state.droppedTotal), opts.enforceInputBudget) : 0
-    const fixed = estimateMessages(head, opts.enforceInputBudget) + estimateMessages(tail, opts.enforceInputBudget) + notePart + (useNativeTools ? estimateTools(specs, opts.enforceInputBudget) : 0)
+    const fixed = estimateMessages(head, opts.enforceInputBudget) + estimateMessages(tail, opts.enforceInputBudget) + notePart + (useNativeTools ? estimateTools(visible, opts.enforceInputBudget) : 0)
     const report = fitTurns(state.turns, fixed, budget, state.textMode, state.aggressiveNext, opts.enforceInputBudget)
     state.aggressiveNext = false
     state.droppedTotal += report.droppedTurns
@@ -214,7 +217,7 @@ export async function runToolLoop(opts: ToolLoopOptions): Promise<AgentResult> {
     messages.push(...tail)
     const remaining = deadline !== undefined ? Math.max(5, (deadline - Date.now()) / 1000) : 900
     // caché: con herramientas habrá otro paso que repite esta petición y añade al final → se cachea hasta el final
-    const tools = useNativeTools ? specs : []
+    const tools = useNativeTools ? visible : []
     if (opts.enforceInputBudget && estimateMessages(messages, true) + estimateTools(tools, true) > budget) {
       throw lmStudioContextError(window)
     }
