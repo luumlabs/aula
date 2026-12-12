@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { rmSync } from 'node:fs'
 import { homedir } from 'node:os'
 import electronLog from 'electron-log/main'
+import { interfaceLocale } from '@shared/settings/interfaceLanguage'
 import { emit, installRpc, setTrustedPage } from './electron/rpc'
 import { createMainWindow, getMainWindow, isAppURL } from './electron/window'
 import { guardHiddenWindows, reveal, windowsAlwaysHidden } from './electron/visibility'
@@ -79,7 +80,8 @@ app.setPath('sessionData', paths.browserData())
 // Fechas y horas nativas (<input type="date">, «mm/dd/aaaa») en el idioma elegido en Aula, no en el del sistema
 // (se aplica al arrancar: un cambio de idioma se nota en ellas tras reiniciar).
 const chosenLanguage = readJSON<{ general?: { language?: unknown } }>(paths.settings())?.general?.language
-if (chosenLanguage === 'es' || chosenLanguage === 'en') app.commandLine.appendSwitch('lang', chosenLanguage === 'es' ? 'es-ES' : 'en-US')
+const chromiumLanguage = interfaceLocale(chosenLanguage)
+if (chromiumLanguage) app.commandLine.appendSwitch('lang', chromiumLanguage)
 
 electronLog.transports.file.resolvePathFn = () => join(paths.logs(), 'main.log')
 electronLog.transports.file.maxSize = 2 * 1024 * 1024

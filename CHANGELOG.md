@@ -5,6 +5,9 @@ All notable changes to Aula. Versions follow `MAJOR.MINOR.PATCH`; each one is a
 
 ## [Unreleased]
 
+- **Tutor memory.** When space is limited, Aula now makes room for your question, past mistakes in the course and your study preferences. Local search finds short Chinese terms such as 单摆 and 积分 even without spaces or an embedding model.
+- **Language.** Desktop date and time fields switch to Simplified Chinese the next time you open Aula after selecting it.
+
 ## [0.3.4] - 2026-12-12
 
 - **简体中文.** Choose Simplified Chinese in Settings → Language and reminders → Aula’s language. Search for formulas and elements by their Chinese names. You can still choose a different language for each new course.

@@ -67,6 +67,10 @@ const LEARNED_MAX = 2000
 /** Mensajes que no piden nada que buscar («ok», «gracias», «vale»): no se buscan recuerdos «relevantes» para ellos. */
 export function isTrivialQuery(q: string): boolean {
   const t = q.trim().toLowerCase().replace(/[.!?¡¿,;:…\s]+/g, ' ').trim()
+  if (/\p{Script=Han}/u.test(t)) {
+    const compact = t.replace(/[\s\p{P}]/gu, '')
+    return Array.from(compact).length < 2 || /^(?:好|好的|行|可以|收到|明白了?|知道了|了解了?|没问题)?(?:谢谢你?|多谢|感谢)?$/.test(compact)
+  }
   if (Array.from(t).length < 4) return true
   return /^(ok|okay|okey|vale|va|gracias|muchas gracias|thanks|thank you|thx|si|sí|no|yes|yep|nope|perfecto|genial|bien|de acuerdo|entendido|listo|hecho|claro|cool|nice|great|got it|sounds good)( (gracias|thanks))?$/.test(t)
 }
@@ -594,7 +598,7 @@ export class MemoryService implements HistoryFileHost {
     if (!this.isEnabled) return ''
     this.refreshPracticeIfStale()
     const q = query.trim()
-    const qv = q ? await this.embedOne(Array.from(q).slice(0, 2000).join(''), 'query') : undefined
+    const qv = q && !isTrivialQuery(q) ? await this.embedOne(Array.from(q).slice(0, 2000).join(''), 'query') : undefined
     await this.ensureVectors(qv)
     return this.assemble(q, purpose, budget, qv)
   }
@@ -615,23 +619,37 @@ export class MemoryService implements HistoryFileHost {
     const course = purposeCourse(purpose)
     const chosen: MemoryRecord[] = []
     const seen = new Set<string>()
-    const take = (rs: MemoryRecord[]): void => { for (const r of rs) if (!seen.has(r.id)) { seen.add(r.id); chosen.push(r) } }
+    const take = (r: MemoryRecord): void => {
+      if (seen.has(r.id)) return
+      seen.add(r.id)
+      chosen.push(r)
+    }
     const strength = (r: MemoryRecord): number => r.confidence * 0.6 + recency(r.updatedAt, now) * 0.4 + (r.editedByStudent ? 0.2 : 0)
     const byStrength = (a: MemoryRecord, b: MemoryRecord): number => strength(b) - strength(a)
-    // 1) cómo es y cómo quiere que le expliquen
-    take(active.filter((r) => isCoreKind(r.kind)).sort(byStrength).slice(0, 5))
-    // 2) lo relevante para lo que pregunta (variado; con «ok» o «gracias» no hay nada que buscar)
-    if (query && !isTrivialQuery(query)) take(diversify(rankMemories(query, active, this.vectors, queryVector, now, course), this.vectors, 6).map((h) => h.record))
-    // 3) lo de este curso (lo que le cuesta, sus errores)
-    if (course) take(active.filter((r) => r.courseID === course && ['difficulty', 'mistake', 'goal', 'exam'].includes(r.kind)).sort(byStrength).slice(0, 3))
-    // 4) exámenes próximos (los del curso primero)
+    // Intercalar tres fuentes dentro del mismo presupuesto. Un perfil largo no
+    // debe consumir todo el espacio antes de llegar a la pregunta o al curso.
+    const relevant = query && !isTrivialQuery(query)
+      ? diversify(rankMemories(query, active, this.vectors, queryVector, now, course), this.vectors, 6).map(h => h.record)
+      : []
+    const study = course
+      ? active.filter(r => r.courseID === course && ['difficulty', 'mistake', 'goal', 'exam'].includes(r.kind)).sort(byStrength).slice(0, 3)
+      : []
+    const profile = active.filter(r => isCoreKind(r.kind)).sort(byStrength).slice(0, 5)
+    const layers = [relevant, study, profile]
+    for (let i = 0; i < Math.max(...layers.map(layer => layer.length)); i++) {
+      for (const layer of layers) {
+        const record = layer[i]
+        if (record) take(record)
+      }
+    }
+    // Exámenes próximos (los del curso primero).
     const exams = active.filter((r) => r.kind === 'exam').sort((a, b) => {
       if ((a.courseID === course) !== (b.courseID === course)) return a.courseID === course ? -1 : 1
       return (a.expiresAt ? Date.parse(a.expiresAt) : Infinity) - (b.expiresAt ? Date.parse(b.expiresAt) : Infinity)
     })
-    take(exams.slice(0, purpose.kind === 'assistant' ? 4 : 2))
-    // 5) si aún hay sitio: objetivos, horarios y plataforma
-    take(active.filter((r) => r.kind === 'goal' || r.kind === 'schedule' || r.kind === 'platform').sort(byStrength).slice(0, 3))
+    exams.slice(0, purpose.kind === 'assistant' ? 4 : 2).forEach(take)
+    // Si aún hay sitio: objetivos, horarios y plataforma
+    active.filter((r) => r.kind === 'goal' || r.kind === 'schedule' || r.kind === 'platform').sort(byStrength).slice(0, 3).forEach(take)
     const { text, used } = assembleMemory(chosen, purpose, budget)
     this.markUsed(used)
     return text

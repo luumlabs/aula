@@ -210,6 +210,39 @@ describe('caducidad', () => {
 })
 
 describe('búsqueda e inyección', () => {
+  it('recupera conceptos chinos de dos caracteres sin vectores ni espacios entre palabras', async () => {
+    const m = make()
+    await m.remember(draft('我还不会计算单摆的周期', 'difficulty'))
+    await m.remember(draft('我经常混淆导数和积分', 'difficulty'))
+    await m.remember(draft('我需要复习光合作用', 'difficulty'))
+    for (const q of ['单摆', '积分', '光合作用']) {
+      const hits = await m.search(q)
+      expect(hits.map(h => h.record.text)).toHaveLength(1)
+      expect(hits[0].record.text).toContain(q)
+      expect(m.briefing(q, { kind: 'assistant' }, 1400)).toContain(q)
+    }
+    expect((await m.search('怎么理解光合作用？'))[0]?.record.text).toContain('光合作用')
+    expect(await m.search('我需要复习电路')).toEqual([])
+    await m.remember(draft('刚开始写Python程序', 'studies'))
+    expect((await m.search('python'))[0]?.record.text).toContain('Python')
+    expect(await m.context('谢谢你！', { kind: 'assistant' }, 1400)).not.toContain('光合作用')
+  })
+
+  it('con poco contexto combina la pregunta, el curso y las preferencias sin repetir recuerdos', async () => {
+    const m = make({ now: new Date('2026-12-12T12:00:00Z') })
+    await m.remember(draft('Le gustan los dibujos', 'preference'))
+    await m.remember(draft('Estudia la carrera de ingeniería informática por las mañanas', 'studies'))
+    await m.remember(draft('Aprende resolviendo primero un ejemplo sencillo con los pasos escritos', 'learning'))
+    await m.remember(draft('Confunde los signos', 'mistake', { courseID: 'calc', courseTitle: 'Cálculo' }))
+    await m.remember(draft('Le cuesta integrar por partes', 'difficulty'))
+    const block = m.briefing('integrar', { kind: 'tutor', courseID: 'calc', courseTitle: 'Cálculo' }, 165)
+    expect(block).toContain('integrar por partes')
+    expect(block).toContain('Confunde los signos')
+    expect(block).toContain('dibujos')
+    expect(block.split('integrar por partes')).toHaveLength(2)
+    expect(block.split('\n').filter(s => s.startsWith('- ')).join('\n').length).toBeLessThan(165)
+  })
+
   it('encuentra por significado entre idiomas y por palabras', async () => {
     const m = make({ embedder: new FakeEmbedder() })
     await m.remember(draft('Tiene un quiz de inglés el lunes 19 de octubre a las 10:00', 'exam'))

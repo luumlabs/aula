@@ -24,23 +24,49 @@ export function recency(iso: string, now: Date): number {
   return Math.pow(0.5, days / HALF_LIFE_DAYS)
 }
 
+// La búsqueda por palabras también funciona sin embeddings. Separamos el chino
+// solo al recuperar recuerdos: sus huellas y las reglas de deduplicación no cambian.
+const han = /\p{Script=Han}/u
+const commonZh = new Set('的 了 吗 呢 我 你 和 与 是 有 在 不 想 请 我们 你们 需要 复习 学习 解释 帮我 怎么 怎样 什么 如何 理解 这个 那个 一下 谢谢 但是 可以 一个 还是 不会 我还 我要 经常'.split(' '))
+let chineseWords: Intl.Segmenter | undefined
+
+function retrievalTerms(text: string): Set<string> {
+  if (!han.test(text)) return contentTokens(text)
+  // Los términos latinos junto a caracteres chinos también se buscan por separado.
+  const terms = contentTokens(text.replace(/\p{Script=Han}+/gu, ' '))
+  chineseWords ??= new Intl.Segmenter('zh-CN', { granularity: 'word' })
+  let previous = ''
+  for (const { segment, isWordLike } of chineseWords.segment(text)) {
+    if (!isWordLike || !han.test(segment) || commonZh.has(segment)) { previous = ''; continue }
+    if (Array.from(segment).length > 1) {
+      terms.add(segment)
+      previous = ''
+    } else {
+      // ICU descompone algunos tecnicismos breves, p. ej. 单摆, en dos caracteres.
+      if (previous) terms.add(previous + segment)
+      previous = segment
+    }
+  }
+  return terms
+}
+
 /** Términos de la consulta: palabras de contenido y datos duros (sin la marca de polaridad). */
 export function queryTerms(q: string): Set<string> {
-  const out = contentTokens(q)
+  const out = retrievalTerms(q)
   for (const h of hardTokens(q)) if (h !== NEGATION) out.add(fold(h))
   return out
 }
 
 function recordTerms(r: MemoryRecord): Set<string> {
   const t = queryTerms(r.text)
-  if (r.courseTitle) for (const x of contentTokens(r.courseTitle)) t.add(x)
+  if (r.courseTitle) for (const x of retrievalTerms(r.courseTitle)) t.add(x)
   for (const x of contentTokens(kindTitle(r.kind))) t.add(x)
   return t
 }
 
 function termMatches(term: string, set: Set<string>): boolean {
   if (set.has(term)) return true
-  if (Array.from(term).length < 5) return false
+  if (han.test(term) || Array.from(term).length < 5) return false
   const p = term.slice(0, 5)
   for (const x of set) if (Array.from(x).length >= 5 && x.startsWith(p)) return true
   return false

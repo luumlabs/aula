@@ -11,3 +11,13 @@ export function pickLanguage(pref: string | null | undefined, system: string | n
   if (base === 'zh' && (!script || ['hans', 'cn', 'sg'].includes(script))) return 'zh-CN'
   return 'en'
 }
+
+/** Chromium conserva el idioma del equipo con «sistema» o si el ajuste está dañado. */
+export function interfaceLocale(preference: unknown): string | undefined {
+  switch (preference) {
+    case 'es': return 'es-ES'
+    case 'en': return 'en-US'
+    case 'zh-CN': return 'zh-CN'
+    default: return undefined
+  }
+}

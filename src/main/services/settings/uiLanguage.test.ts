@@ -1,10 +1,20 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { applyUILanguage, resolveUILanguage, uiLanguage } from './uiLanguage'
+import { interfaceLocale } from '@shared/settings/interfaceLanguage'
 import { AppLanguage } from '@engine/base/language'
 import { tr } from '@shared/ai/i18n'
 
 describe('idioma de la interfaz en el proceso principal', () => {
   afterEach(() => { applyUILanguage('es', 'es-ES') })
+
+  it('los campos nativos usan la región de la interfaz solo cuando hay una elección explícita', () => {
+    expect(interfaceLocale('zh-CN')).toBe('zh-CN')
+    expect(interfaceLocale('en')).toBe('en-US')
+    expect(interfaceLocale('es')).toBe('es-ES')
+    for (const language of ['system', '', 'zh-Hant', null, { language: 'es' }]) {
+      expect(interfaceLocale(language)).toBeUndefined()
+    }
+  })
 
   it('resuelve «system» como la interfaz: español solo si el sistema es español', () => {
     expect(resolveUILanguage('system', 'es-MX')).toBe('es')

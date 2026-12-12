@@ -1,10 +1,11 @@
 // Formato de fechas y números según el idioma de la interfaz.
 import i18n from '@renderer/i18n'
+import { interfaceLocale } from '@shared/settings/interfaceLanguage'
 import { addDays, civilDaysBetween } from './civil'
 
 export { addDays, daysFrom, startOfDay } from './civil'
 
-const loc = () => (i18n.language === 'es' ? 'es-ES' : i18n.language === 'zh-CN' ? 'zh-CN' : 'en-US')
+const loc = () => interfaceLocale(i18n.language) ?? 'en-US'
 
 /** El idioma con su región para `Intl` (es-ES, en-US, zh-CN). */
 export const uiLocale = loc
