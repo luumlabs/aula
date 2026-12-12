@@ -76,6 +76,19 @@ públicos de la descripción.
 Commons, comprueba su crédito y añade un artículo o vídeo. Si faltan subtítulos, Aula identifica la descripción
 como tal. Con acceso a internet, Aula también puede buscar una imagen por tema al escribir una lección.
 
+**Mueve el sol y enciende la bombilla.** Pulsa el matraz del chat para abrir el **Laboratorio** sin configurar una IA.
+Arrastra el sol, orienta el panel con el punto rojo y bloquea parte de la luz. Guarda una medida y compara.
+Prueba una palanca, una disolución, ondas de sonido, un jardín o el crecimiento compuesto. También puedes
+escribir una función de `x` y `k`, comparar curvas o explorar qué cambia al contar una historia con otra voz.
+[Cómo preparar una simulación para una lección](docs/LABS.md).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/lab-es.png">
+    <img src="docs/media/landing/lab-es.gif" width="666" alt="Al mover el sol e inclinar el panel cambia el brillo de la bombilla">
+  </picture>
+</p>
+
 **Haz una página interactiva.** Prueba «Crea una página interactiva sobre cómo la luz del sol enciende una
 bombilla». Explora los pasos y empareja cada explicación con su dibujo. En el ordenador, pulsa **Guardar página HTML**
 para practicar sin conexión. El modelo aporta los conceptos y Aula se encarga de las ilustraciones y los controles.

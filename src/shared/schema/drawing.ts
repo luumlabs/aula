@@ -5,6 +5,7 @@
 // (0,0). Solo los ángulos de tres puntos, los objetos y el papel llevan además una forma que entiende (`withOldVersionFallbacks`).
 // Si esa versión vuelve a guardar la habilidad, pierde casi todo lo nuevo y deja esos tipos en «line» (ver store/jsonFile.ts);
 // los ángulos de tres puntos se salvan, porque conserva su `points`.
+import { decodeLab, type LabSpec } from './lab'
 import type { JSONObject } from '@engine/base/json'
 import { bool, enumOf, flexNum, flexStr, isObj, list, nested, num, pickKeys, prune, str, strictNumbers, vFlexNum, type Obj } from './coding'
 import type { DrawItem } from './common'
@@ -87,6 +88,7 @@ export interface DrawItemMore {
 export interface DrawingMore {
   /** Cada paso enfoca un objeto del dibujo completo, que queda disponible en papel y en clientes anteriores. */
   playback?: 'film' | 'page'
+  lab?: LabSpec
   /** Deslizadores (como los de una simulación; como mucho 6). */
   params?: SimParam[]
   /** Reloj de la animación. */
@@ -305,6 +307,7 @@ export function decodeDrawingMore(raw: Obj, d: number): DrawingMore {
     params: params.length ? params : undefined,
     time: nested(raw, 'time', decodeDrawTime, d),
     steps: steps.length ? steps : undefined,
+    lab: decodeLab(raw.lab),
     playback: raw.playback === 'film' || raw.playback === 'page' ? raw.playback : undefined,
     style: enumOf(raw, 'style', DRAW_STYLES)
   })
@@ -315,6 +318,7 @@ export function encodeDrawingMore(v: DrawingMore): JSONObject {
   if (v.params?.length) out.params = v.params.map(encodeDrawParam)
   if (v.time) out.time = encodeDrawTime(v.time)
   if (v.steps?.length) out.steps = v.steps.map(encodeDrawingStep)
+  if (v.lab) out.lab = { ...v.lab }
   if (v.playback) out.playback = v.playback
   if (v.style) out.style = v.style
   return out

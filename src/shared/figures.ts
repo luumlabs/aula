@@ -1,4 +1,5 @@
 // Figuras autónomas para exportar: sin HTML, referencias externas ni rutas del equipo.
+import type { LabSpec } from './schema/lab'
 export const MARKED_IMAGE = { maxBytes: 2 * 1024 * 1024, maxSide: 1280 } as const
 export interface FigureFrame { x: number; y: number; width: number; height: number }
 export interface FigureBitmap { data: Uint8Array; width: number; height: number; frame?: FigureFrame }
@@ -36,6 +37,7 @@ export interface FigureSvg {
 }
 
 export interface StudyPageSpec {
+  lab?: LabSpec
   title: string
   language: string
   scenes: Array<{ title: string; caption: string; asset: string }>

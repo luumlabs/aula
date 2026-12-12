@@ -215,6 +215,11 @@ export function streamingFake(base: ChatModel, delayMs = 35): ChatModel {
         }, delayMs * 4)
         return say(tr('Prueba a dibujarlo antes de ver la solución.', 'Try sketching it before revealing the model.'))
       }
+      if (/simulat(?:e|ion|or)|simula(?:ción|dor|r| )|laboratorio/i.test(asked) && has('compose_visual')) {
+        const experiment = /lever|palanca/i.test(asked) ? 'balance' : /dilu|disoluc/i.test(asked) ? 'dilution' : /wave|onda/i.test(asked) ? 'wave' : /área|area/i.test(asked) ? 'area' : /crecimiento|growth/i.test(asked) ? 'growth' : 'solar'
+        if (can('compose_visual')) return call('fake-lab', 'compose_visual', { kind: 'lab', experiment }, delayMs * 4)
+        return say(tr('Guarda una medida y cambia una sola variable para comparar.', 'Pin a reading and change one variable to compare.', '保留读数，改变一个变量以进行比较。'))
+      }
       const studyPage = /interactive (?:web |html )?page|página (?:html )?interactiva/i.test(asked)
       if ((studyPage || /animated video|v[ií]deo animado/i.test(asked)) && has('compose_visual')) {
         if (can('compose_visual')) return call('fake-film', 'compose_visual', {

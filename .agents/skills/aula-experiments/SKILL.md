@@ -1,13 +1,14 @@
 ---
 name: aula-experiments
-description: Design or test a draw-first prediction, reverse problem or reconstructable watercolor sequence for Aula chat, tutoring or course authoring. Use when an Aula activity should let a student predict an outcome or recall a process.
+description: Design or test a hands-on lab, draw-first prediction, reverse problem or reconstructable watercolor sequence for Aula chat, tutoring or course authoring. Use when an Aula activity should let a student predict an outcome or recall a process.
 ---
 
 # Aula experiments
 
 Identify one relationship a student can test. Preserve their language and the assumptions in their materials. Choose an entry in [the tested requests](references/requests.json) and adapt it to the question.
 
-- For direct sunlight, a cone filling from its tip, square area or illumination from a point source, use a `prediction` world. Each world owns its units, formula and interval. Use a different representation if the source describes a different setup.
+- For direct manipulation use `compose_visual` with `{"kind":"lab","experiment":"solar"}` or swap in `balance`, `dilution`, `area`, `wave` or `growth`. Invite the student to pin a reading and vary one control. Use `experiment:"curve"` with a finite formula in x and optional k, giving the range of each. For a qualitative comparison use `choices` with decision labels and hypothetical outcomes in captions. See [examples](../../../docs/LABS.md).
+- For a draw-first prediction about direct sunlight, a cone filling from its tip, square area or illumination from a point source, use a `prediction` world. Each world owns its units, formula and interval. Use a different representation if the source describes a different setup.
 - For a given smooth function use `prediction` with `formula`, `xMin` and `xMax` instead of a world. Use radians. Aula supplies both endpoints, compares the sketch locally and offers a reverse question on strictly monotone samples. Choose an interval with one trend for inverse practice. For a discontinuity or several curves use an ordinary plot.
 - For a process with meaningful order, use `film`. Pair each asset with a distinct short title and a single caption explaining the transition. Leave ordering cues like “first” and “3.” out of the titles. The player shuffles these for recall and can return to the first difference.
 

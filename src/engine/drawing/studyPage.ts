@@ -1,4 +1,7 @@
 // Aula controla los dibujos y las interacciones. Un modelo solo aporta texto y nombres de objetos.
+import { decodeLab } from '@shared/schema/lab'
+import { labCurve } from './labCurve'
+import { labCatalog } from './labCatalog'
 import type { StudyPageSpec } from '@shared/figures'
 import { FigureValidationError } from '@shared/figures'
 import { isObjectName, objectShape } from './objects'
@@ -38,5 +41,31 @@ export function studyPage(input: StudyPageSpec) {
     if (!scene || typeof scene.asset !== 'string' || scene.asset.length > 60 || !isObjectName(scene.asset)) throw new FigureValidationError()
     return { title: label(scene.title, 100), caption: label(scene.caption, 1200), picture: picture(scene.asset.trim().toLowerCase()) }
   })
-  return { title, language, scenes }
+  return { title, language, scenes, lab: studyLab(input, language) }
+}
+
+function studyLab(input: StudyPageSpec, language: string) {
+  const assets = input.scenes.map(s => s.asset.trim().toLowerCase())
+  const lab = input.lab === undefined && ['sun', 'panel', 'bulb'].every(a => assets.includes(a))
+    ? { experiment: 'solar' as const } : decodeLab(input.lab)
+  if (!lab) {
+    if (input.lab !== undefined) throw new FigureValidationError()
+    return
+  }
+  const t = (es: string, en: string, zh: string) => language === 'es' ? es : language === 'zh-CN' ? zh : en
+  const catalog = labCatalog(lab.experiment, t)
+  const { hint, note } = catalog
+  if (lab.experiment === 'choices') return { id: lab.experiment, hint, note }
+  if (lab.experiment === 'curve') {
+    const trial = labCurve(lab)
+    if (!trial) throw new FigureValidationError()
+    const knobs = [{ name: input.scenes[0].title, unit: lab.xUnit, min: 0, max: trial.domain.length - 1, step: 1, initial: Math.floor((trial.domain.length - 1) / 3) }]
+    if (trial.parameters) knobs.push({name: input.scenes[2]?.title ?? 'k', unit: lab.kUnit ?? '', min: 0, max: trial.parameters.length - 1, step: 1, initial: 10})
+    return {
+      id: lab.experiment, hint, goal: catalog.goal, ...trial, knobs,
+      note: trial.parameters ? t('Se calculan 81 posiciones para cada uno de los 21 valores de k. Guarda una medida y cambia k para comparar las curvas.', '81 positions for each of 21 values of k. Pin a reading and change k to compare curves.', '每个参数 k 对应 81 个位置，共 21 个参数值。保留读数后改变 k 来比较曲线。') : note,
+      output: input.scenes[1].title, unit: lab.yUnit
+    }
+  }
+  return { id: lab.experiment, hint, note, knobs: catalog.knobs, output: catalog.output, unit: catalog.unit, goal: catalog.goal }
 }

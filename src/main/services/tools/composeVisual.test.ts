@@ -59,6 +59,26 @@ describe('compose_visual · el mismo contrato para agentes y API', () => {
     expect(await run(page, seg)).toMatchObject({ ok: true, shown: true })
     expect(chatParts(seg.cut().text)).toMatchObject([{ kind: 'block', block: { playback: 'page' } }])
   })
+  it.each(['solar','balance','dilution','wave','area','growth'])('un modelo pequeño solo necesita el nombre del laboratorio %s', async experiment => {
+    for(const language of ['es','en','zh-CN']) {
+      const args = { kind: 'lab', experiment, language }
+      const r = await run(args)
+      expect(r, JSON.stringify(r)).toMatchObject({ ok: true })
+      const saved = decodeBlock(encodeBlock(decodeBlock(r.block)!))
+      expect(saved).toMatchObject({ playback: 'page', lab: { experiment } })
+      const seg = new Segment()
+      await run(args, seg)
+      expect(chatParts(seg.cut().text)).toMatchObject([{ kind:'block', block:{ lab:{ experiment } } }])
+    }
+  })
+  it('guarda las unidades y la fórmula y acepta decisiones para materias sin ecuaciones', async () => {
+    const curve = {experiment:'curve',formula:'x^2',xMin:-5,xMax:5,xUnit:'m',yUnit:'m²'}
+    const result = await run({ kind:'lab', ...curve })
+    expect(result.ok).toBe(true)
+    expect(encodeBlock(decodeBlock(result.block)!)).toMatchObject({ lab: curve })
+    const choices = await run({ kind:'lab', experiment:'choices', title:'Voz', labels:['Yo','Ella'], captions:['Cercanía','Distancia'] })
+    expect(choices).toMatchObject({ ok:true, block:{lab:{experiment:'choices'}} })
+  })
   it('la película más larga también queda en el chat sin herramientas adicionales', async () => {
     const seg = new Segment()
     const reply = await run({ ...movie, assets: ['rain', 'drop', 'seed', 'sprout', 'leaf', 'tree'], labels: ['Lluvia', 'Agua', 'Semilla', 'Brote', 'Hoja', 'Árbol'], captions: ['A', 'B', 'C', 'D', 'E', 'F'] }, seg)
@@ -104,6 +124,10 @@ describe('compose_visual · el mismo contrato para agentes y API', () => {
   })
   it.each<JSONObject>([
     { kind: 'custom', block: { type: 'plot', prediction: true, xMin: -2, xMax: 3, curves: [{ expr: '1/x' }] } },
+    { kind: 'lab', experiment: 'choices' },
+    { kind: 'lab', experiment: 'unknown' },
+    { kind: 'lab', experiment: 'curve', formula: '1/x', xMin:-1, xMax:1 },
+    { kind: 'lab', experiment: 'solar', formula: 'x' },
     { kind: 'prediction', title: 'Prueba', formula: '1/x', xMin: -1, xMax: 1 },
     { kind: 'prediction', title: 'Prueba', world: 'solar', formula: 'x' },
     { kind: 'prediction', title: 'Prueba', world: '__proto__' },

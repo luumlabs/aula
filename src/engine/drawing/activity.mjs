@@ -1,3 +1,4 @@
+import { mountLab } from './labRuntime.mjs'
 // Same DOM in a lesson and in a standalone file. Model text is only assigned to textContent.
 export function mountActivity(root, data) {
   const { scenes, language } = data
@@ -38,17 +39,26 @@ export function mountActivity(root, data) {
   const head = el(root, 'header', 'ap-head')
   el(head, 'strong', '', data.title)
   const tabs = el(head, 'nav', '')
-  const explore = button(tabs, t[0], () => { practice = false; render() })
-  const start = () => { practice = true; order = shuffle(); cursor = 0; score = 0; missed = false; render() }
+  const panel = el(root, 'section', 'al-panel')
+  const lesson = el(root, 'div', 'ap-lesson')
+  let activeLab = !!data.lab
+  const labTab = data.lab && button(tabs, ({es:'Simular', en:'Simulate', 'zh-CN':'模拟'})[language], () => { activeLab = true; render() })
+  if (data.lab) mountLab(panel, data, el, button)
+  const explore = button(tabs, t[0], () => { activeLab = false; practice = false; render() })
+  const start = () => { activeLab = false; practice = true; order = shuffle(); cursor = 0; score = 0; missed = false; render() }
   const quiz = button(tabs, t[1], start)
-  const stage = el(root, 'section', 'ap-stage')
-  const feedback = el(root, 'div', 'ap-feedback')
+  const stage = el(lesson, 'section', 'ap-stage')
+  const feedback = el(lesson, 'div', 'ap-feedback')
   feedback.setAttribute('role', 'status')
-  const row = el(root, 'div', 'ap-row')
-  const controls = el(root, 'div', 'ap-controls')
+  const row = el(lesson, 'div', 'ap-row')
+  const controls = el(lesson, 'div', 'ap-controls')
   function render() {
-    explore.setAttribute('aria-pressed', String(!practice))
-    quiz.setAttribute('aria-pressed', String(practice))
+    panel.hidden = !activeLab
+    lesson.hidden = activeLab
+    labTab?.setAttribute('aria-pressed', String(activeLab))
+    explore.setAttribute('aria-pressed', String(!practice && !activeLab))
+    quiz.setAttribute('aria-pressed', String(practice && !activeLab))
+    if (activeLab) return
     for (const area of [stage, row, controls, feedback]) area.replaceChildren()
     const done = practice && cursor === n
     const active = practice ? order[cursor] : index

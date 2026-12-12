@@ -40,3 +40,43 @@
 }
 @media (prefers-color-scheme:dark){.aula-page {--paper:#282624;--ink:#fff8ed;--edge:#554b42;--quiet:#dfc8b5;--accent:#ffb79c;--wash:#583b30}}
 @media (prefers-reduced-motion:reduce){.aula-page .ap-main {animation:none}.aula-page button{transition:none}}
+
+/* Lab surfaces use the page's ink and paper, including inside an exported document. */
+.aula-page [hidden] { display:none!important }
+.aula-page .al-top,.aula-page .al-bottom,.aula-page .al-actions { display:flex; align-items:center; justify-content:space-between; gap:10px }
+.aula-page .al-top { padding:14px 0 }
+.aula-page .al-hint { font-size:15px; line-height:1.4; margin:0; max-width:42ch }
+.aula-page .al-result { display:flex; flex-direction:column; text-align:right; color:var(--accent); min-width:90px; font-size:13px }
+.aula-page .al-result output { white-space:nowrap; font:500 clamp(22px,4.6cqi,32px)/1.12 Georgia,serif; font-variant-numeric:tabular-nums }
+.aula-page .al-canvas { display:block; width:100%; height:auto; aspect-ratio:70/31; border-radius:14px; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none }
+.aula-page .al-canvas:active { cursor:grabbing }
+.aula-page .al-controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr)); gap:6px 22px; margin:16px 0 8px }
+.aula-page .al-controls label { min-width:0; font-size:13px }
+.aula-page .al-controls label>span { display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap }
+.aula-page .al-controls b { color:var(--accent); font-weight:600; font-variant-numeric:tabular-nums }
+.aula-page .al-controls input { display:block; width:100%; margin:0; height:32px; cursor:pointer; accent-color:var(--accent) }
+.aula-page .al-controls input:focus-visible,.aula-page summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+.aula-page .al-saved { background:var(--wash); border-radius:10px; padding:8px 11px; font-size:13px; margin:6px 0 12px }
+.aula-page .al-bottom { border-top:1px solid var(--edge); padding-top:12px; flex-wrap:wrap }
+.aula-page .al-actions { gap:2px; flex-wrap:wrap }
+.aula-page .al-actions button:first-child { border-color:var(--edge) }
+.aula-page .al-goal { font-size:14px; flex:1 1 210px; color:var(--accent); font-weight:500 }
+.aula-page .al-goal[data-solved=true] { color:#32775c }
+.aula-page .al-theory { margin-top:8px }
+.aula-page .al-theory summary { cursor:pointer; font-size:13px; color:var(--quiet); display:list-item }
+.aula-page .al-note { color:var(--quiet); font-size:14px; margin:8px 0 0 }
+.aula-page .al-decisions,.aula-page .al-outcomes { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(min(111px,100%),1fr)); margin:10px 0 }
+.aula-page .al-decisions button { border-radius:12px; border-color:var(--edge); font-size:14px }
+.aula-page .al-decisions img { display:block; width:72px; margin:0 auto }
+.aula-page .al-outcomes { grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)) }
+.aula-page .al-outcomes div { border-left:3px solid var(--accent); padding:8px 14px }
+.aula-page .al-outcomes p { font-size:15px }
+@container (max-width:485px) {
+  .aula-page .al-top { flex-wrap:wrap; gap:6px }
+  .aula-page .al-result { flex-direction:row; align-items:center; justify-content:space-between; width:100% }
+  .aula-page .al-hint { font-size:14px }
+  .aula-page .al-controls { grid-template-columns:1fr; gap:0 }
+  .aula-page nav { gap:0; max-width:100% }
+  .aula-page nav button { font-size:13px; padding:8px 9px }
+}
+@media (prefers-color-scheme:dark) { .aula-page .al-goal[data-solved=true] { color:#a3dab9 } }

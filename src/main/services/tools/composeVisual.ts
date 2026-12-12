@@ -5,6 +5,10 @@ import { decodeAIBlock } from '@engine/assistant/parser'
 import { distinctShotTitles } from '@engine/drawing/film'
 import { isObjectName, OBJECT_NAMES } from '@engine/drawing/objects'
 import { sampleCurve, worldIds, WORLDS } from '@engine/learn/intuition'
+import { LABS, decodeLab } from '@shared/schema/lab'
+import { tr } from '@shared/ai/i18n'
+import { labCurve } from '@engine/drawing/labCurve'
+import { labCatalog } from '@engine/drawing/labCatalog'
 import { SHOT_ACTIONS } from '@shared/schema/drawing'
 import type { AgentTool } from '../ai/model'
 import { defineTool, ToolOut, type ToolContext } from './context'
@@ -12,10 +16,14 @@ import { defineTool, ToolOut, type ToolContext } from './context'
 const schema: JSONObject = {
   type: 'object', additionalProperties: false,
   properties: {
-    kind: { type: 'string', enum: ['sequence', 'film', 'page', 'comparison', 'trend', 'prediction', 'custom'] },
+    kind: { type: 'string', enum: ['sequence', 'film', 'page', 'lab', 'comparison', 'trend', 'prediction', 'custom'] },
+    experiment: { type: 'string', enum: [...LABS], description: 'Lab preset. Solar, balance, dilution, wave, area and growth need no other arguments. For curve supply formula,xMin,xMax and optionally xUnit,yUnit. For choices use a question as title, labels for choices and captions for possible consequences.' },
+    kMin: { type: 'number', description: 'For a second variable k, give its range kMin to kMax.' }, kMax: { type: 'number' }, kUnit: { type: 'string', maxLength: 16 },
+    xUnit: { type: 'string', maxLength: 16 }, yUnit: { type: 'string', maxLength: 16 },
     world: { type: 'string', enum: worldIds, description: 'Prediction preset. Or supply formula, xMin and xMax instead.' },
     formula: { type: 'string', description: 'One smooth function of x, in radians.' },
     xMin: { type: 'number' }, xMax: { type: 'number' },
+    language: { type: 'string', enum: ['en', 'es', 'zh-CN'], description: 'Optional language for preset lab captions.' },
     title: { type: 'string', description: 'One short, specific title in the student’s language.' },
     labels: { type: 'array', items: { type: 'string' }, description: 'In reading order. Keep each short.' },
     assets: { type: 'array', items: { type: 'string', enum: [...OBJECT_NAMES] }, description: 'Sequence, film or page. One object per label.' },
@@ -32,7 +40,42 @@ const schema: JSONObject = {
 const custom = new Set(['plot', 'explore', 'chart', 'diagram', 'drawing', 'map', 'labeled', 'timeline', 'model3d', 'structure', 'datastructure', 'simulation', 'numberline'])
 const strings = (v: JSONValue | undefined): string[] => Array.isArray(v) && v.every((x) => typeof x === 'string') ? v.map((s) => s.trim()) : []
 
+function composeLab(a: JSONObject): JSONObject {
+  const experiment = a.experiment ?? (a.formula ? 'curve' : a.world)
+  const lab = decodeLab({ ...a, experiment })
+  if (!lab) throw new Error('Choose experiment from ' + LABS.join(', ') + '. For curve include formula, xMin and xMax.')
+  if (lab.experiment !== 'curve' && [a.formula, a.xMin, a.xMax, a.xUnit, a.yUnit, a.kMin, a.kMax, a.kUnit].some(x => x !== undefined)) {
+    throw new Error('Only experiment=curve accepts a custom formula, range or units.')
+  }
+  const local = (es: string, en: string, zh: string) => a.language === 'en' ? en : a.language === 'es' ? es : a.language === 'zh-CN' ? zh : tr(es, en, zh)
+  const defaults = labCatalog(lab.experiment, local)
+  let { title = defaults.title, labels, captions, assets } = a
+  if (lab.experiment === 'curve') {
+    if (!labCurve(lab)) throw new Error('Use a smooth function of x with finite values over the interval. For x and k include both kMin and kMax.')
+    title ??= 'y = ' + lab.formula.slice(0, 96)
+    labels ??= ['x', 'y']
+    if (!Array.isArray(labels) || labels.length !== 2) throw new Error('Provide two short labels, input then output.')
+    assets ??= ['gear', 'bulb']
+    captions ??= [local('La variable que puedes cambiar.', 'The variable you control.', '可以改变的变量。'), local('Resultado', 'Output', '函数值') + ' · ' + lab.formula]
+    if (lab.kMin !== undefined && Array.isArray(assets) && Array.isArray(captions)) {
+      labels = [...labels, 'k']
+      captions = [...captions, local('Al cambiar este parámetro se obtiene otra curva.', 'Change this parameter for a different curve.', '改变此参数，得到另一条曲线。')]
+      assets = [...assets, 'spring']
+    }
+  } else if (lab.experiment === 'choices') {
+    if (!Array.isArray(labels) || !Array.isArray(captions)) throw new Error('Supply a title, labels for decisions and captions for possible outcomes.')
+    assets ??= ['book', 'globe', 'person', 'house', 'tree', 'gear'].slice(0, labels.length)
+  } else if (defaults.scenes) {
+    labels ??= defaults.scenes.map(s => s.title)
+    assets ??= defaults.scenes.map(s => s.asset)
+    captions ??= defaults.scenes.map(s => s.caption)
+  }
+  const page = compose({ kind: 'page', title: title ?? '', labels: labels ?? [], captions: captions ?? [], assets: assets ?? [] })
+  return { ...page, lab: { ...lab } }
+}
+
 function compose(a: JSONObject): JSONObject {
+  if (a.kind === 'lab' || (a.kind === 'page' && a.experiment !== undefined)) return composeLab(a)
   if (a.kind === 'custom') {
     if (!isJSONObject(a.block) || typeof a.block.type !== 'string' || !custom.has(a.block.type)) throw new Error('Use block_reference and supply a native visual block with a type.')
     if (a.block.asset || a.block.source) throw new Error('Choose an offline drawing or a built-in model.')
@@ -101,6 +144,7 @@ export type ShowVisual = (block: JSONObject) => void
 export function composeVisualTool(ctx: Pick<ToolContext, 'validator' | 'bind'>, show?: ShowVisual): AgentTool {
   const destination = show ? 'On success Aula inserts the visual here. Explain the takeaway without copying JSON.' : 'Use the returned block inside your lesson or exercise.'
   return defineTool(ctx, 'compose_visual',
+    'For live interactive simulations call kind=lab and experiment=solar (drag the sun to light a bulb), balance (lever), dilution, wave, area or growth. These work with just kind and experiment. For any smooth relationship use experiment=curve with formula,xMin,xMax and two short labels (input, output). For a second variable k include kMin,kMax, e.g. x*k for distance at speed k. For qualitative scenarios use experiment=choices with title, labels and hypothetical outcomes in captions. ' +
     'For an interactive HTML page use kind=page with title, 2 to 6 short labels, one built-in asset and one explanatory caption per label. Aula builds navigation, artwork, a matching quiz and offline HTML export. Never write HTML, CSS or JavaScript. Make and check one offline visual. For a draw-first experiment use kind=prediction with title and world (solar: panel angle, cone: filling, garden: square area, lamp: distance), or title and formula,xMin,xMax. For sequence give title, labels and assets (e.g. ["Sun","Panel","Lamp"] and ["sun","panel","bulb"]). For a step-by-step animated explanation use kind=film: title, 2–6 distinct labels (up to 14 characters each), matching assets and captions in order. E.g. labels=["Seed","Plant"], assets=["seed","leaf"], captions=["The seed absorbs water.","Leaves open to the light."]. No timing or code needed. For comparison (bars) or trend (equally spaced observations), give title, labels and values in the same unit. Never invent measurements. For custom give a native block. ' + destination,
     schema, (a) => {
       const block = compose(a.v)

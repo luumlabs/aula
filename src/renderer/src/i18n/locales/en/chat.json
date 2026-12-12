@@ -1,4 +1,5 @@
 {
+  "lab": {"title": "Lab", "experiment": "Experiment", "curve": "Custom function", "choices": "Storytelling", "apply": "Apply", "invalid": "Choose a continuous function of x that changes over the interval. The maximum must exceed the minimum.", "min": "Minimum", "max": "Maximum"},
   "title": "Aula",
   "discover": {
     "course": "Find images and sources",

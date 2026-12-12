@@ -75,6 +75,19 @@ them to your draft. You can do this without an AI model. For videos, Aula distin
 Commons, check the credit, then add a paper or a video alongside it. A video description is identified as such
 when no captions are available. With web research enabled, the lesson author can also find a picture by topic.
 
+**Move the sun and light the bulb.** Open the flask in chat to try **Lab** without a model. Drag the sun,
+aim the panel with the red dot, then block part of the light. Pin a reading and see what changes.
+Try a lever, a solution, sound waves, a garden or compound growth. You can also enter a function of
+`x` and `k`, compare two curves or explore how a narrator changes a story.
+[How to make a lab for a lesson](docs/LABS.md).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/lab-en.png">
+    <img src="docs/media/landing/lab-en.gif" width="666" alt="Dragging the sun and tilting the panel changes the brightness of the bulb">
+  </picture>
+</p>
+
 **Make an interactive page.** Try “Make an interactive page showing how sunlight powers a lamp.” Explore
 the steps and match each explanation to its illustration. On desktop choose **Save HTML page** to take a
 self-contained activity offline. Aula supplies the layout, controls and artwork. Models only supply structured data.

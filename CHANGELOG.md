@@ -5,6 +5,13 @@ All notable changes to Aula. Versions follow `MAJOR.MINOR.PATCH`; each one is a
 
 ## [Unreleased]
 
+## [0.3.6] - 2026-12-12
+
+- **Move the sun.** Open the flask in chat. Drag the sun along its arc and the red dot to aim the panel. Watch the bulb brighten or dim. Block some light, pin a reading, then change one thing.
+- **Six illustrated experiments.** Explore sunlight, lever balance, dilution, sound waves, area and compound growth. Use the drawing or the sliders. Each experiment explains its assumptions and offers a challenge.
+- **Bring your own question.** Plot a function of x, add k as a second control and compare curves. For a discussion, try telling the same story from different perspectives. The lab works without a model.
+- **Take it with you.** Ask the tutor for a simulation in chat or in a lesson. Solar pages with a sun, panel and bulb gain the experiment when reopened. On desktop, save a single offline HTML file with the controls, explanations and quiz.
+
 ## [0.3.5] - 2026-12-12
 
 - **Interactive study pages.** Ask the tutor for an interactive page or choose *Interactive page* on a film. Explore each concept, use hints and check what you remember. On desktop, save a single HTML file with its illustrations and practice controls. It works offline.

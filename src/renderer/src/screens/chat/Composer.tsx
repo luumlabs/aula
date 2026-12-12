@@ -2,7 +2,8 @@
 // elegido queda como ficha), Enter envía, Mayús+Enter salto de línea. Mientras Aula responde se puede seguir escribiendo: Enter deja
 // el mensaje en cola (se envía al terminar) y «Detener» para solo la respuesta en curso. Si Aula espera una respuesta (una
 // pregunta o un permiso), lo que se escribe la contesta.
-import { forwardRef, useImperativeHandle, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
+import { lazy, Suspense, forwardRef, useImperativeHandle, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
+import { FlaskConical } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
 import { MAX_MESSAGE_CHARS, type AssistantRef } from '@shared/assistant/types'
@@ -13,6 +14,8 @@ import { PublicSearch } from './PublicSearch'
 import { MentionChip, MentionPicker, refKey, useMentionResults } from './Mentions'
 import { insertAt, mentionQueryAt, removeMentionQuery } from './mentionText'
 import './chat.css'
+
+const LabDialog = lazy(() => import('./LabDialog'))
 
 export interface ComposerHandle {
   /** Devuelve a la caja lo que se quitó de la cola o no se pudo enviar (solo si está vacía: nunca pisa lo que se está escribiendo). */
@@ -34,6 +37,7 @@ export interface ComposerProps {
 
 export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer({ busy, awaiting = false, onSend, onStop, autoFocus, initial = '', courseID }, ref) {
   const { t, i18n } = useTranslation('chat')
+  const [labs, setLabs] = useState(false)
   const [text, setText] = useState(initial)
   const [caret, setCaret] = useState(initial.length)
   const [files, setFiles] = useState<{ name: string; path: string }[]>([])
@@ -207,6 +211,8 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
             setValue(next, next.length)
             requestAnimationFrame(() => area.current?.focus())
           }} />}
+          {!awaiting && <IconButton label={t('lab.title')} onClick={() => setLabs(true)}><FlaskConical size={17} /></IconButton>}
+          {labs && <Suspense fallback={null}><LabDialog close={() => setLabs(false)} /></Suspense>}
           <input ref={picker} type="file" multiple hidden onChange={(e) => addFiles(e.target.files)} />
           <textarea
             ref={area}

@@ -1,4 +1,5 @@
 {
+  "lab": {"title": "Laboratorio", "experiment": "Experimento", "curve": "Función personalizada", "choices": "Narrativa", "apply": "Aplicar", "invalid": "Elige una función continua de x que cambie en el intervalo. El máximo debe superar al mínimo.", "min": "Mínimo", "max": "Máximo"},
   "title": "Aula",
   "discover": {
     "course": "Buscar imágenes y fuentes",
