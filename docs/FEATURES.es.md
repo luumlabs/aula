@@ -40,13 +40,13 @@ un cambio si no te convence.
 
 <table>
   <tr>
-    <td width="50%"><img src="media/screenshots/courses-light-es.png" alt="Tus cursos: filtros por examen o repaso, portada de pigmento mate e icono del curso dibujado a mano"></td>
+    <td width="50%"><img src="media/screenshots/courses-light-es.png" alt="La biblioteca de cursos con la portada en acuarela de trigonometría"></td>
     <td width="50%"><img src="media/screenshots/create-light-es.png" alt="Curso nuevo: qué quieres estudiar, la fecha y el nivel del examen, tus materiales y el tamaño del curso"></td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="media/screenshots/course-light-es.png" width="900" alt="Un curso: la nota estimada con un cuadrado por tema, la cuenta atrás del examen, qué hacer ahora y el mapa del curso">
+  <img src="media/screenshots/course-light-es.png" width="900" alt="Vista del curso con la nota estimada, el próximo examen, las actividades sugeridas y el inicio del mapa de temas">
 </p>
 
 ## Lecciones
@@ -77,9 +77,31 @@ Una simulación de física puede mostrar un dibujo que usa el mismo reloj que su
 
 ## Práctica
 
-- **Intuición.** En Herramientas, dibuja cómo cambia la luz, el agua o el área. Compara tu predicción con el modelo matemático en dos escenas, encuentra la mayor diferencia y resuelve la pregunta al revés. Hay cuatro experimentos en acuarela y un espacio para tu propia función.
-- **Dibuja primero.** Pide un reto de predicción en el chat o al tutor. Los cursos pueden incluirlo en una lección. Las gráficas compatibles ofrecen *Dibujar de memoria*. El trazo se queda en la actividad. *Preparar pregunta* en Herramientas crea un borrador editable con una comparación.
-- **Reconstruye un vídeo de memoria.** Ordena las escenas y vuelve a la primera que hayas colocado en otra posición. También funciona en vídeos anteriores con títulos de escena distintos.
+### Intuición
+
+En Herramientas, dibuja cómo cambia la luz, el agua o el área. Compara tu predicción con el modelo matemático en dos escenas, encuentra la mayor diferencia y resuelve la pregunta al revés. Hay cuatro experimentos en acuarela y un espacio para tu propia función.
+
+En la copa cónica, el volumen crece con el cubo de la altura. Al llegar a un octavo del volumen ya has alcanzado la mitad de la altura. Prueba esa relación en sentido inverso.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/landing/intuition-es.jpg">
+    <img src="media/landing/intuition-es.gif" width="680" alt="Una recta y una curva de raíz cúbica llenan dos copas en paralelo. Al 20 % del volumen, el modelo alcanza el 58,48 % de la altura.">
+  </picture>
+</p>
+
+**Dibuja primero.** Pide un reto de predicción en el chat o al tutor. Los cursos pueden incluirlo en una lección. Las gráficas compatibles ofrecen *Dibujar de memoria*. El trazo se queda en la actividad. *Preparar pregunta* en Herramientas crea un borrador editable con una comparación.
+
+**Reconstruye un vídeo de memoria.** Ordena las escenas y vuelve a la primera que hayas colocado en otra posición. También funciona en vídeos anteriores con títulos de escena distintos.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/landing/recall-es.jpg">
+    <img src="media/landing/recall-es.gif" width="660" alt="El estudiante pone la bombilla antes del panel. Aula señala el segundo paso y vuelve a la escena del panel.">
+  </picture>
+</p>
+
+### Ejercicios y repaso
 
 Aula corrige ella misma la mayoría de las respuestas, sin preguntar a la IA. Su motor matemático entiende fracciones,
 radicales, π y expresiones equivalentes, y hay 16 tipos de respuesta, desde opción múltiple y ecuaciones hasta
@@ -106,6 +128,8 @@ Una estructura esquelética puede formar parte de un dibujo, una figura etiqueta
 
 Prueba «Explícame con un vídeo animado cómo funciona un panel solar». El reproductor de Aula dibuja cada escena en acuarela y muestra su explicación. Pulsa una miniatura para repasar esa parte o usa la barra para recorrer el vídeo en ambos sentidos. **Ver todo** abre el dibujo completo y sus pasos. Las lecciones también admiten estas [animaciones en 2D](VISUALS.md).
 
+El sol del arco se mueve mientras Aula piensa. El reproductor local dibuja ocho fotogramas por segundo. El texto marca el tiempo de lectura de cada escena. Con movimiento reducido, puedes avanzar paso a paso. [Ver la demo completa en español](../README.es.md#aula-en-acción).
+
 Pide una secuencia ilustrada, una gráfica o unas diapositivas y ábrelas en el chat. Aula comprueba los datos y muestra las fórmulas con notación matemática. Puedes practicar ahí mismo y decidir después si guardas las tarjetas o los ejercicios en una lección.
 
 <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>2</kbd> abre un chat que conoce tus cursos, tu calendario y cómo vas. Dile *tengo un
@@ -125,7 +149,7 @@ Cada ejercicio tiene además un tutor al lado. Ve el ejercicio y tu respuesta, y
   eventos en vista de mes, semana o agenda. Escribe los eventos con tus palabras (*laboratorio de física todos los
   martes a las 4 hasta junio*), suscríbete a enlaces de calendario o importa y exporta archivos `.ics`. Cada examen
   tiene un botón *Preparar este examen*.
-- **Herramientas** (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>5</kbd>): calculadora, graficadora, tabla periódica, ayudas de
+- **Herramientas** (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>5</kbd>): Intuición, calculadora, graficadora, tabla periódica, ayudas de
   química, moléculas en 3D, conversor de unidades, temporizador Pomodoro, estadística, matrices, geometría,
   simulaciones de física y una lista de fórmulas y constantes.
 - **Estadísticas**: tiempo de estudio, aciertos, un mapa de constancia de 12 semanas, dominio por tema, tu nota
@@ -168,7 +192,7 @@ Aula tiene modo claro y oscuro, y las animaciones respetan el ajuste de *reducir
     <td width="50%"><img src="media/screenshots/stats-dark-es.png" alt="Estadísticas en modo oscuro: cifras de resumen, el mapa de constancia, minutos por día de la semana y aciertos por tema"></td>
   </tr>
   <tr>
-    <td width="50%"><img src="media/screenshots/tools-light-es.png" alt="Las herramientas: calculadora, graficadora, tabla periódica, química, moléculas en 3D, unidades, temporizador, estadística, matrices, geometría, física y fórmulas"></td>
+    <td width="50%"><img src="media/screenshots/tools-light-es.png" alt="Herramientas de estudio, entre ellas la graficadora, Intuición y las simulaciones de física"></td>
     <td width="50%"><img src="media/screenshots/inbox-light-es.png" alt="Novedades: una tarea nueva encontrada en la plataforma, un aviso de entrega y el resumen de la mañana"></td>
   </tr>
 </table>
@@ -222,10 +246,10 @@ Al crear un curso con una ventana pequeña, la IA puede consultar el encargo com
 OpenCode también funciona, si está instalado y con la sesión iniciada.
 
 <p align="center">
-  <img src="media/screenshots/settings-light-es.png" width="900" alt="Ajustes, Tu IA: Claude en uso con tu suscripción, un modelo gratis en este ordenador o una clave de API, y debajo tus plataformas y Aula siempre activa">
+  <img src="media/screenshots/settings-light-es.png" width="900" alt="Ajustes de la IA con opciones de modelo y conexión">
 </p>
 
-## Un corto sobre Aula
+## El corto original de Aula
 
 *Nueve días.* Un corto de animación sobre Aula, pintado con código: de noche, un estudiante con bufanda roja camina
 entre hojas que vuelan hacia un gran arco encendido. [Míralo](https://github.com/luumlabs/aula/releases/download/v0.1.0/Aula-film-web.mp4)

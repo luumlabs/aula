@@ -39,13 +39,13 @@ don't like it.
 
 <table>
   <tr>
-    <td width="50%"><img src="media/screenshots/courses-light-en.png" alt="Your courses: filter by exam or review, matte pigment cover and animated hand-drawn course icon"></td>
+    <td width="50%"><img src="media/screenshots/courses-light-en.png" alt="The course library with a watercolor cover for trigonometry"></td>
     <td width="50%"><img src="media/screenshots/create-light-en.png" alt="New course: what you want to study, the exam date and level, your materials and the course size"></td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="media/screenshots/course-light-en.png" width="900" alt="A course: the estimated grade with a square for each topic, the exam countdown, what to do now and the course map">
+  <img src="media/screenshots/course-light-en.png" width="900" alt="Course overview with a grade estimate, upcoming exam, suggested activities and the start of the course map">
 </p>
 
 ## Lessons
@@ -75,9 +75,31 @@ A physics simulation can show a drawing driven by the same clock as its equation
 
 ## Practice
 
-- **Intuition.** In Tools, draw how light, water or area changes. Watch your prediction and the mathematical model side by side, find their biggest gap and work backwards from a target. Start with four watercolor experiments or try your own function.
-- **Draw first.** Ask the chat or tutor for a prediction challenge. Course authors can use the same activity in a lesson. On compatible graphs, choose *Draw from memory*. Sketches stay in the activity. *Draft question* in the standalone tool prepares an editable message with one comparison.
-- **Rebuild a short film from memory.** Pick the scenes in order, then jump to the first one you placed differently. Existing films with distinct scene titles work too.
+### Intuition
+
+In Tools, draw how light, water or area changes. Watch your prediction and the mathematical model side by side, find their biggest gap and work backwards from a target. Start with four watercolor experiments or try your own function.
+
+In the conical glass, volume grows with the cube of the water height. Fill one eighth of the glass and the water is already halfway up. Try working backwards from that height.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/landing/intuition-en.jpg">
+    <img src="media/landing/intuition-en.gif" width="680" alt="A straight prediction and a cube-root curve fill two glasses side by side. At 20% volume the model reaches 58.48% height.">
+  </picture>
+</p>
+
+**Draw first.** Ask the chat or tutor for a prediction challenge. Course authors can use the same activity in a lesson. On compatible graphs, choose *Draw from memory*. Sketches stay in the activity. *Draft question* in the standalone tool prepares an editable message with one comparison.
+
+**Rebuild a short film from memory.** Pick the scenes in order, then jump to the first one you placed differently. Existing films with distinct scene titles work too.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/landing/recall-en.jpg">
+    <img src="media/landing/recall-en.gif" width="660" alt="The learner places the lamp before the panel. Aula flags step two and replays the panel scene.">
+  </picture>
+</p>
+
+### Exercises and review
 
 Aula grades most answers itself, without asking the AI. Its math engine understands fractions, radicals, π and
 equivalent expressions, and there are 16 kinds of answers, from multiple choice and equations to labeling a figure or
@@ -104,6 +126,8 @@ A skeletal molecule can appear inside a drawing, labeled figure or flashcard. In
 
 Try “Show me how a solar panel works in an animated video.” Aula draws each scene in watercolor and shows a caption. Select any thumbnail to review that scene or drag the playhead in either direction. **Show all** opens the complete diagram and its steps. Lessons also support these [2D animations](VISUALS.md).
 
+The sun inside the arch moves while Aula thinks. The local player draws eight frames per second. Each caption sets the reading time for its scene. With reduced motion you can advance one step at a time. [Watch the full tour](../README.md#aula-in-action).
+
 Ask for an illustrated sequence, chart or slides and open them directly in chat. Aula checks the data and typesets the math. Practise there and decide later whether to save your cards or exercises to a lesson.
 
 <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>2</kbd> opens a chat that knows your courses, your calendar and how you're doing.
@@ -124,7 +148,7 @@ answer away.
 - **Calendar** (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>3</kbd>): your exams, platform deadlines and your own events in month,
   week or agenda view. Type events in plain words (*Physics lab every Tuesday at 4pm until June*), subscribe to
   calendar links, or import and export `.ics` files. Every exam has a *Prepare for this exam* button.
-- **Tools** (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>5</kbd>): a calculator, a grapher, the periodic table, chemistry helpers,
+- **Tools** (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>5</kbd>): Intuition, a calculator, a grapher, the periodic table, chemistry helpers,
   3D molecules, a unit converter, a Pomodoro timer, statistics, matrices, geometry, physics simulations and a list of
   formulas and constants.
 - **Statistics**: study time, accuracy, a 12-week consistency heatmap, mastery by topic, your estimated grade over time
@@ -166,7 +190,7 @@ There's a light and a dark mode, and animations follow your system's *reduce mot
     <td width="50%"><img src="media/screenshots/stats-dark-en.png" alt="Statistics in dark mode: summary figures, the consistency heatmap, minutes by weekday and accuracy by topic"></td>
   </tr>
   <tr>
-    <td width="50%"><img src="media/screenshots/tools-light-en.png" alt="The tools: calculator, grapher, periodic table, chemistry, 3D molecules, units, timer, statistics, matrices, geometry, physics and formulas"></td>
+    <td width="50%"><img src="media/screenshots/tools-light-en.png" alt="Study tools including the grapher, Intuition and physics simulations"></td>
     <td width="50%"><img src="media/screenshots/inbox-light-en.png" alt="The Inbox: a new assignment found on the study platform, a deadline reminder and the morning summary"></td>
   </tr>
 </table>
@@ -220,10 +244,10 @@ When creating a course with a small working window, Aula keeps the full assignme
 OpenCode works too, if it's installed and signed in.
 
 <p align="center">
-  <img src="media/screenshots/settings-light-en.png" width="900" alt="Settings, Your AI: Claude in use with your subscription, a free model on this computer or an API key, then your study platforms and Aula always on">
+  <img src="media/screenshots/settings-light-en.png" width="900" alt="AI settings with model and connection options">
 </p>
 
-## A short film about Aula
+## The original short film about Aula
 
 *Nine days.* A short animated film about Aula, painted by code: at night, a student with a red scarf walks through
 flying pages towards a great lit arch. [Watch it](https://github.com/luumlabs/aula/releases/download/v0.1.0/Aula-film-web.mp4)

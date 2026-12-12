@@ -1,67 +1,113 @@
-<!-- Mantener a la par con README.md: mismas secciones en el mismo orden, mismas imágenes (las fijas en -es). -->
+<!-- Mantener a la par con README.md. docs/media/landing/README.md -->
 <p align="right"><a href="README.md">English</a> · <b>Español</b></p>
 
 <p align="center">
-  <img src="docs/media/landing/icon-176.png" width="88" height="88" alt="El icono de Aula: un arco pintado a pincel con un sol de ladrillo asomando sobre papel de algodón cálido">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/icon-176.png">
+    <img src="docs/media/landing/arch.gif" width="88" height="88" alt="El arco de Aula pintado en acuarela, con un sol dorado al amanecer">
+  </picture>
 </p>
 
-<h1 align="center">Aula · Una app de estudio con IA local para preparar exámenes</h1>
+<h1 align="center">Aula · Una tutora de IA que dibuja contigo</h1>
 
 <p align="center">
-  Convierte tus apuntes en lecciones, tarjetas de repaso y simulacros cronometrados. Aula es una aplicación gratuita
-  y de código abierto para Windows, macOS y Linux. Empieza con un PDF, unas diapositivas o un examen de otro año,
-  o trae materiales de Moodle o Canvas. Estudia sin conexión con un modelo local o conecta tu plan de ChatGPT o Claude.
-</p>
-
-<p align="center">
-  <a href="https://github.com/luumlabs/aula/releases/latest"><b>Descarga la última versión</b></a>
-  &nbsp;·&nbsp; <a href="#mírala-en-90-segundos">Mira la demo de 90 segundos</a>
+  Convierte tus apuntes en un curso. Sigue una explicación en acuarela, dibuja tu predicción y practica lo que te costó.
+  <br>
+  Gratis y de código abierto para Windows, macOS y Linux. Estudia sin conexión con un modelo local o conecta tu IA.
 </p>
 
 <p align="center">
-  <a href="https://github.com/luumlabs/aula/releases/latest"><img src="https://img.shields.io/github/v/release/luumlabs/aula?style=flat-square&label=descargar&color=B8502D" alt="Descargar la última versión"></a>
+  <a href="https://github.com/luumlabs/aula/releases/latest"><b>Descargar Aula</b></a>
+  &nbsp;·&nbsp; <a href="#aula-en-acción">Ver el recorrido de 55 segundos</a>
+  &nbsp;·&nbsp; <a href="docs/FEATURES.es.md">Ver todas las funciones</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/luumlabs/aula/releases/latest"><img src="https://img.shields.io/github/v/release/luumlabs/aula?style=flat-square&label=descargar&color=B8502D" alt="Última versión"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/c%C3%B3digo%20abierto-AGPL--3.0-1d1d1f?style=flat-square" alt="Código abierto con licencia AGPL-3.0"></a>
 </p>
 
-<p align="center">
-  <a href="#mírala-en-90-segundos">
-    <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/hero-still.jpg">
-      <img src="docs/media/landing/hero.gif" width="960" alt="Diez segundos de Aula: unos apuntes, unas diapositivas, una foto de la pizarra y la grabación de una clase entran en un curso nuevo, Statistics for psychology; un equipo de agentes de IA lo planifica, escribe las lecciones y los ejercicios y comprueba las respuestas, y el curso queda listo con 2 temas, 18 ejercicios y 12 tarjetas">
-    </picture>
-  </a>
-  <br>
-  <sub><a href="#mírala-en-90-segundos">Mira la demo de 90 segundos</a> · la app de verdad, acelerada y con la IA simulada de sus pruebas (rótulos en inglés)</sub>
-</p>
+<p align="center"><em>«Explícame con un vídeo animado cómo funciona un panel solar».</em></p>
 
 <p align="center">
-  Gratis, sin cuenta de Aula ni rastreo. <a href="https://github.com/luumlabs/aula/releases">Ver todas las versiones y sus novedades</a>.
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/solar-es.jpg">
+    <img src="docs/media/landing/solar-es.gif" width="660" alt="El sol, un panel solar y una bombilla aparecen en tres pasos. Cada escena explica cómo se transfiere la energía.">
+  </picture>
+  <br>
+  <sub>Reproductor de Aula grabado con la IA simulada de las pruebas.</sub>
 </p>
+
+El motor 2D de Aula pinta vídeos cortos en stop motion dentro del chat y de las lecciones. Puedes pausar en
+un fotograma, retroceder o pulsar **Ver todo** para estudiar el esquema completo. El modelo propone los objetos
+y los textos. Aula dibuja las escenas en tu dispositivo.
+
+## Practica con los dibujos
+
+### Reconstruye la explicación de memoria
+
+¿Qué ocurre entre la llegada de la luz del sol y el encendido de la bombilla? **Reconstruir de memoria**
+oculta los textos y mezcla las escenas. Ordénalas de nuevo. Si intercambias dos, puedes volver
+directamente al primer paso que fallaste.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/recall-es.jpg">
+    <img src="docs/media/landing/recall-es.gif" width="660" alt="El estudiante pone la bombilla antes del panel. Aula señala el segundo paso y vuelve a la escena del panel.">
+  </picture>
+</p>
+
+### Dibuja antes de ver la respuesta
+
+Llenas una copa cónica a ritmo constante. Con un **20 % del volumen**, ¿hasta dónde llega el agua?
+En **Herramientas → Intuición**, dibuja tu predicción. Compara las dos copas, busca la mayor diferencia
+y prueba la pregunta al revés. El agua ya alcanza el **58,48 %** de la altura.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/intuition-es.jpg">
+    <img src="docs/media/landing/intuition-es.gif" width="680" alt="Una recta y una curva de raíz cúbica llenan dos copas en paralelo. Al 20 % del volumen, el modelo alcanza el 58,48 % de la altura.">
+  </picture>
+</p>
+
+Prueba también la inclinación de un panel, el área de un jardín, la iluminación o tu propia función.
+En gráficas compatibles puedes **Dibujar de memoria**. Para crear actividades, consulta la
+[guía del motor visual](docs/VISUALS.md) y los [ejemplos para modelos](.agents/skills/aula-experiments/references/requests.json).
+
+## Aula en acción
+
+https://github.com/user-attachments/assets/c3a28f64-7293-4616-9f38-4d10d4239116
+
+<sub>Recorrido sin sonido con la IA simulada y un curso de ejemplo en inglés.
+<a href="https://github.com/luumlabs/aula/raw/main/docs/media/demo/aula-es.mp4">Descargar el MP4 (~3 MB)</a>
+· <a href="https://github.com/luumlabs/aula/releases">Versiones y novedades</a></sub>
 
 ## Cómo estudiar con Aula
 
+### De una consulta rápida a un curso
+
+Pide un cuestionario, tarjetas o una gráfica en el chat. Practica ahí y decide después qué guardar. Para
+crear un curso, añade un PDF, diapositivas, un examen anterior o materiales de Moodle o Canvas. Aula organiza
+el temario, escribe las lecciones y verifica las respuestas. **Hoy** reúne el trabajo pendiente de tus cursos.
+Sin cuenta de Aula ni rastreo.
+
+<p align="center">
+  <img src="docs/media/screenshots/home-light-es.png" width="950" alt="El plan de estudio de hoy, el próximo examen y el calendario de Aula">
+</p>
+
 ### Una alternativa a NotebookLM para estudiar con tus fuentes
 
-Si usas Gemini Notebook (antes NotebookLM) para hacer preguntas sobre tus lecturas, prueba a abrir un capítulo en
-Aula. La tutora busca en los materiales del curso y cita la página para que puedas comprobar la respuesta.
-Al pasar a los ejercicios, puede dibujar una explicación o darte una pista a partir de lo que has contestado.
+Pregunta por qué un coseno es negativo. La tutora puede buscar la página de tus apuntes, mostrar el valor
+exacto **−√3/2** y marcar el ángulo en la curva. Abre la cita para comprobarlo o pide una pista.
 
-![El chat de Aula responde «¿Por qué cos 210° es negativo?»: cita los apuntes de la unidad 3 del estudiante, dice la página 3 y dibuja y = cos x con 210° marcado](docs/media/landing/tutor-es.jpg)
+![Aula señala 210° en la gráfica del coseno y cita la página 3 de los apuntes](docs/media/landing/tutor-es.jpg)
 
-<sub>Esta respuesta es de la IA simulada que usan las pruebas de Aula, sobre el curso de ejemplo (en inglés). Tu IA escribe la suya.</sub>
+<sub>Respuesta de ejemplo de la IA simulada de las pruebas. Tu modelo redacta la suya.</sub>
 
 ### Una alternativa a Anki con tarjetas y repetición espaciada
 
-Convierte los apuntes de una clase en tarjetas de repaso (*flashcards*). El algoritmo de repetición espaciada FSRS
-programa la próxima revisión según cuánto te cueste recordar cada respuesta. Si una tarjeta se te resiste, puedes
-volver a la lección, ver un ejemplo resuelto y practicar con ejercicios del mismo curso.
-
-<p>
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/lesson-still.jpg">
-    <img src="docs/media/landing/lesson.gif" width="800" alt="Una lección de Aula: antes de seguir leyendo, el estudiante adivina el ángulo de referencia de 150°, elige 30° y recibe «¡Bien razonado!»; después una figura dibuja 150° y su ángulo de referencia de 30°">
-  </picture>
-</p>
+Convierte los apuntes de clase en tarjetas de repaso. FSRS programa cada repaso según cuánto te cueste
+recordar la respuesta. Si una tarjeta se te resiste, vuelve a la lección, mira un ejemplo o practica con un ejercicio.
 
 ### Apuntes
 
@@ -77,17 +123,6 @@ Un simulacro cronometrado con las mismas secciones, minutos y puntos que el exam
 por temas y un botón para practicar lo que fallaste. También puedes imprimir un examen de práctica.
 
 ![El simulacro de Aula para un examen de trigonometría: 15 preguntas, 75 minutos y 100 puntos, secciones con los puntos del examen real y el botón para empezar](docs/media/landing/exam-es.jpg)
-
-## Mírala en 90 segundos
-
-<!-- El vídeo es la URL del adjunto sola en su línea: GitHub la convierte en un reproductor que también funciona para
-     quien no ha iniciado sesión. Una etiqueta <video src="…"> deja la URL de github.com, que esas visitas no pueden abrir. -->
-
-https://github.com/user-attachments/assets/dfe84366-3f26-4372-8cc0-7e7ef3b6e00f
-
-<sub>Un curso entero, de principio a fin: se crea con cuatro archivos y después vienen una lección, un ejercicio que pilla
-un error típico, el cuaderno de errores, las tarjetas, un simulacro y el plan de hoy. Sin voz y con rótulos en inglés.
-¿No carga el reproductor? <a href="https://github.com/luumlabs/aula/raw/main/docs/media/demo/aula-demo-90s.mp4">Descarga el MP4 (9 MB)</a>.</sub>
 
 ## Cómo traer materiales de Moodle o Canvas
 

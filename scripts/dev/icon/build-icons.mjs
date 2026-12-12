@@ -207,6 +207,7 @@ async function buildRepoAssets(id) {
     write(at(`build/icons/${size}x${size}.png`), await icon(id, { size, platform: 'plain' }))
   write(at('resources/icon.png'), await icon(id, { size: 512, platform: 'plain' }))
   write(at('docs/media/aula-icon.png'), await icon(id, { size: 512 }))
+  write(at('docs/media/landing/icon-176.png'), await icon(id, { size: 176 }))
   // bandeja: plantilla negra para macOS (el sistema la tiñe; vector a la rejilla de píxeles, con la silueta del
   // icono) y en color para Windows/Linux
   const trayShape = PAINTINGS[id]?.tray ?? PROPOSALS[id]?.tray ?? {}

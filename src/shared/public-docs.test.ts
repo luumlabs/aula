@@ -87,7 +87,34 @@ describe('licencia y avisos (A6-P1-4, A6-P1-5)', () => {
 })
 
 describe('README coherente con la release (A6-P2-7, A6-P2-19)', () => {
-  // el corto está ahora en docs/FEATURES*.md (el README se quedó con la demo de 90 s)
+  it('las demos usan su idioma, ofrecen descarga y tienen alternativas sin movimiento', () => {
+    const attachments = new Set<string>()
+    for (const lang of ['en', 'es']) {
+      const md = read(lang === 'es' ? 'README.es.md' : 'README.md')
+      const urls = md.match(/^https:\/\/github\.com\/user-attachments\/assets\/[\da-f-]+$/gm) ?? []
+      expect(urls).toHaveLength(1)
+      attachments.add(urls[0])
+      const video = `docs/media/demo/aula-${lang}.mp4`
+      expect(md).toContain(`/raw/main/${video}`)
+      const mp4 = readFileSync(join(ROOT, video))
+      expect(mp4.toString('ascii', 4, 8)).toBe('ftyp')
+      expect(mp4.length).toBeLessThan(10_000_000)
+      const pictures = md.match(/<picture>[\s\S]*?<\/picture>/g) ?? []
+      for (const name of ['arch', `solar-${lang}`, `recall-${lang}`, `intuition-${lang}`]) {
+        const gif = `docs/media/landing/${name}.gif`
+        const still = 'docs/media/landing/' + (name === 'arch' ? 'icon-176.png' : name + '.jpg')
+        const block = pictures.find(p => p.includes(gif)) ?? ''
+        expect(block, name).toContain('prefers-reduced-motion: reduce')
+        expect(block, name).toContain(`srcset="${still}"`)
+        expect(block, name).toMatch(/alt="[^"]+"/)
+        expect(statSync(join(ROOT, still)).size).toBeGreaterThan(0)
+        expect(statSync(join(ROOT, gif)).size).toBeLessThan(4_000_000)
+      }
+    }
+    expect(attachments.size).toBe(2)
+  })
+
+  // El corto original se conserva en docs/FEATURES*.md.
   it('el corto no descarga el máster de 256 MB: enlaza al corte web y dice cuánto pesa', () => {
     for (const f of ['docs/FEATURES.md', 'docs/FEATURES.es.md']) {
       const md = read(f)

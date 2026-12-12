@@ -1,5 +1,5 @@
 // Fotos fijas de la portada del README (docs/media/landing): la app de verdad con el curso de ejemplo, a escala 2,
-// recortadas y pasadas a JPEG con sips (macOS). Las animaciones salen del vídeo con scripts/dev/landing-gif.swift.
+// recortadas y pasadas a JPEG con sips (macOS). Las animaciones se capturan aparte con scripts/dev/showcase.mjs.
 //   npm run build && node scripts/landing-shots.mjs [docs/media/landing] [tutor|notes|exam …]
 import { _electron as electron } from 'playwright'
 import { execFileSync } from 'node:child_process'

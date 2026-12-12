@@ -1,67 +1,111 @@
-<!-- Keep in sync with README.es.md: same sections in the same order, same media (the -es stills). -->
+<!-- Keep in sync with README.es.md. docs/media/landing/README.md -->
 <p align="right"><b>English</b> · <a href="README.es.md">Español</a></p>
 
 <p align="center">
-  <img src="docs/media/landing/icon-176.png" width="88" height="88" alt="Aula's app icon: a hand-brushed arch with a rising terracotta sun over warm cotton paper">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/icon-176.png">
+    <img src="docs/media/landing/arch.gif" width="88" height="88" alt="Aula’s hand-painted coral arch framing a golden sunrise">
+  </picture>
 </p>
 
-<h1 align="center">Aula · A local AI study app for exam prep</h1>
+<h1 align="center">Aula · An AI tutor that draws with you</h1>
 
 <p align="center">
-  Turn your class notes into lessons, flashcards and timed mock exams. Aula is a free, open-source study app for
-  Windows, macOS and Linux. Start with a PDF, slides or past exam, or bring in materials from Moodle or Canvas.
-  Study offline with a local model, or connect the ChatGPT or Claude plan you already use.
-</p>
-
-<p align="center">
-  <a href="https://github.com/luumlabs/aula/releases/latest"><b>Download the latest release</b></a>
-  &nbsp;·&nbsp; <a href="#see-it-in-90-seconds">Watch the 90-second demo</a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/luumlabs/aula/releases/latest"><img src="https://img.shields.io/github/v/release/luumlabs/aula?style=flat-square&label=download&color=B8502D" alt="Download the latest release"></a>
-  <a href="LICENSE.md"><img src="https://img.shields.io/badge/open%20source-AGPL--3.0-1d1d1f?style=flat-square" alt="Open source under the AGPL-3.0 license"></a>
-</p>
-
-<p align="center">
-  <a href="#see-it-in-90-seconds">
-    <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/hero-still.jpg">
-      <img src="docs/media/landing/hero.gif" width="960" alt="Ten seconds of Aula: lecture notes, slides, a whiteboard photo and a class recording are dropped into a new course, Statistics for psychology; a team of AI agents plans it, writes the lessons and exercises and checks the answers, and the course is ready with 2 topics, 18 exercises and 12 flashcards">
-    </picture>
-  </a>
+  Turn your notes into a course. Watch a watercolor explanation, draw your prediction and practice what you missed.
   <br>
-  <sub><a href="#see-it-in-90-seconds">Watch the 90-second demo</a> · the real app, sped up, with the simulated AI from its tests</sub>
+  Free and open source for Windows, macOS and Linux. Study offline with a local model or connect your own AI.
 </p>
 
 <p align="center">
-  Free to use, with no Aula account or tracking. <a href="https://github.com/luumlabs/aula/releases">Browse releases and changelogs</a>.
+  <a href="https://github.com/luumlabs/aula/releases/latest"><b>Download Aula</b></a>
+  &nbsp;·&nbsp; <a href="#aula-in-action">Watch the 54-second tour</a>
+  &nbsp;·&nbsp; <a href="docs/FEATURES.md">Explore all features</a>
 </p>
+
+<p align="center">
+  <a href="https://github.com/luumlabs/aula/releases/latest"><img src="https://img.shields.io/github/v/release/luumlabs/aula?style=flat-square&label=download&color=B8502D" alt="Latest release"></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/open%20source-AGPL--3.0-1d1d1f?style=flat-square" alt="Open source under AGPL-3.0"></a>
+</p>
+
+<p align="center"><em>“Show me how a solar panel works in an animated video.”</em></p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/solar-en.jpg">
+    <img src="docs/media/landing/solar-en.gif" width="660" alt="A sun, a solar panel and a lamp appear in three steps. The caption explains each transfer of energy.">
+  </picture>
+  <br>
+  <sub>Recorded in Aula using the simulated AI from its tests.</sub>
+</p>
+
+Aula’s 2D engine paints short stop-motion videos right in chat and in course lessons. Pause on a frame, scrub
+backwards or choose **Show all** to study the complete diagram. A model supplies the objects and captions.
+Aula draws the scenes on your device.
+
+## Practice with the drawings
+
+### Rebuild the explanation from memory
+
+What comes between sunlight and a glowing bulb? **Rebuild from memory** hides the captions and shuffles
+the scenes. Put them back in order. If you swap two, you can jump back to the first one you missed.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/recall-en.jpg">
+    <img src="docs/media/landing/recall-en.gif" width="660" alt="The learner places the lamp before the panel. Aula flags step two and replays the panel scene.">
+  </picture>
+</p>
+
+### Draw before you see the answer
+
+Water pours into a cone at a steady rate. At **20% of its capacity**, how high is the water?
+Open **Tools → Intuition** and sketch your guess. Compare the two glasses, find the biggest gap and
+try the reverse question. The water is already **58.48%** of the way up.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/intuition-en.jpg">
+    <img src="docs/media/landing/intuition-en.gif" width="680" alt="A straight prediction and a cube-root curve fill two glasses side by side. At 20% volume the model reaches 58.48% height.">
+  </picture>
+</p>
+
+Try panel tilt, garden area, light intensity or your own function. On compatible plots, **Draw from memory**
+lets you reconstruct the curve. For authors, the [visual guide](docs/VISUALS.md) and
+[example requests](.agents/skills/aula-experiments/references/requests.json) show how to build these activities.
+
+## Aula in action
+
+https://github.com/user-attachments/assets/cc938ed3-227a-4114-b482-ef9cf7374c44
+
+<sub>Silent tour of the app with simulated AI and a sample course.
+<a href="https://github.com/luumlabs/aula/raw/main/docs/media/demo/aula-en.mp4">Download the MP4 (~3 MB)</a>
+· <a href="https://github.com/luumlabs/aula/releases">All releases and changes</a></sub>
 
 ## How to study with Aula
 
+### From a quick chat to a full course
+
+Ask for a quiz, flashcards or a graph in chat. Practice there and decide later what to save. For a full course,
+bring a PDF, slides, an old exam or materials from Moodle or Canvas. Aula builds a topic map, writes lessons
+and checks answers. **Today** brings together the work due across your courses. No Aula account or tracking.
+
+<p align="center">
+  <img src="docs/media/screenshots/home-light-en.png" width="950" alt="Today’s study plan, the next exam and the calendar in Aula">
+</p>
+
 ### A NotebookLM alternative for studying from your sources
 
-If you use Gemini Notebook (formerly NotebookLM) to ask questions about readings, try opening a chapter in Aula.
-The tutor looks up your question in your course materials and cites the page so you can check the answer. When you
-move on to exercises, it can draw an explanation or give you a hint based on the answer you entered.
+Ask why a cosine is negative. The tutor can find the relevant page in your notes, typeset the exact value
+**−√3/2** and mark the angle on the curve. Open the citation to check the source or ask for a hint.
 
-![Aula's chat answering “Why is cos 210° negative?”: it quotes the student's Unit 3 lecture notes, cites page 3 and plots y = cos x with 210° marked](docs/media/landing/tutor-en.jpg)
+![Aula marks 210° on the cosine curve and cites page 3 of the lecture notes](docs/media/landing/tutor-en.jpg)
 
-<sub>This answer comes from the simulated AI that Aula's tests use, on the example course. Your AI writes its own.</sub>
+<sub>Sample answer from the simulated AI used in tests. Your model writes its own.</sub>
 
 ### An Anki alternative for flashcards and spaced repetition
 
-Turn a lecture into flashcards, then use FSRS spaced repetition to schedule each review based on how easily you
-recalled the answer. When a card is hard to remember, you can revisit the lesson, work through an example and
-practice with exercises from the same course.
-
-<p>
-  <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/lesson-still.jpg">
-    <img src="docs/media/landing/lesson.gif" width="800" alt="A lesson in Aula: asked to guess the reference angle of 150° before reading on, the student picks 30° and gets “Well reasoned!”; then a figure draws 150° and its 30° reference angle">
-  </picture>
-</p>
+Turn a lecture into flashcards. FSRS schedules each review based on how easily you recalled the answer.
+When a card is hard to remember, revisit the lesson, work through an example or practice with an exercise.
 
 ### Notes
 
@@ -76,17 +120,6 @@ A timed mock exam with the same sections, minutes and points as your real one. W
 topic and a button to practice what you missed. You can also print a practice exam.
 
 ![Aula's mock exam for a trigonometry exam: 15 questions, 75 minutes and 100 points, sections that keep the real exam's points, and the button to start](docs/media/landing/exam-en.jpg)
-
-## See it in 90 seconds
-
-<!-- The video is the bare attachment URL on a line of its own: GitHub turns it into a player that also plays for
-     visitors who aren't signed in. A <video src="…"> tag keeps the github.com URL, which they can't open. -->
-
-https://github.com/user-attachments/assets/dfe84366-3f26-4372-8cc0-7e7ef3b6e00f
-
-<sub>A whole course, end to end: built from four files, then a lesson, an exercise that catches a common mistake, the
-mistakes notebook, flashcards, a mock exam and the plan for today. No voice. Player not loading?
-<a href="https://github.com/luumlabs/aula/raw/main/docs/media/demo/aula-demo-90s.mp4">Download the MP4 (9 MB)</a>.</sub>
 
 ## Bring in materials from Moodle or Canvas
 
@@ -108,7 +141,7 @@ materials. You still submit assignments yourself.
 - **Wherever you study.** Windows, macOS and Linux. With Aula on a Mac or on a [server at home](docs/SERVER.md), you
   can open it from your [iPhone, iPad or Android](docs/DEVICES.md) too.
 
-Every screen, tool and shortcut: [docs/FEATURES.md](docs/FEATURES.md).
+[Explore every screen, tool and shortcut](docs/FEATURES.md).
 
 <sub>Aula is young and built in the open. If it looks useful, starring the repo (the Star button at the top of this
 page) helps other students find it.</sub>

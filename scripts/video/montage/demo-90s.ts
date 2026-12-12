@@ -1,4 +1,4 @@
-// Demo de 90 segundos para la portada del README (docs/media/demo/aula-demo-90s.mp4):
+// Montaje histórico de 90 segundos. Para las demos actuales, consulta docs/media/landing/README.md.
 // creación de un curso a partir de cuatro archivos (acelerada), lección paso a paso con figura matemática y ejemplo
 // resuelto, ejercicio que detecta un error típico, cuaderno de errores, tarjetas con repaso espaciado, simulacro,
 // Cursos y Hoy con la nueva interfaz editorial y el icono «El umbral».
