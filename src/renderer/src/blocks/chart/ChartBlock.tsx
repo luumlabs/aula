@@ -201,7 +201,7 @@ function CategoryLabels({ layout, centers, y, hl }: { layout: { lines: string[][
     <g fontSize={11.5} fill="var(--text2)" textAnchor="middle">
       {layout.lines.map((ls, i) =>
         visible[i] ? (
-          <text key={i} x={centers[i]} y={y} fill={hl?.[i] ? 'var(--text)' : undefined} fontWeight={hl?.[i] ? 600 : undefined}>
+          <text key={i} x={centers[i]} y={y} className={ls.every(isNumericLabel) ? 'tabular' : undefined} fill={hl?.[i] ? 'var(--text)' : undefined} fontWeight={hl?.[i] ? 600 : undefined}>
             {ls.map((l, k) => <tspan key={k} x={centers[i]} dy={k ? 13 : 0}>{l}</tspan>)}
           </text>
         ) : null
