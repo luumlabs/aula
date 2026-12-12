@@ -279,7 +279,7 @@ describe('qué puede pedir un dispositivo', () => {
       ['general', 'textScale', [0.85, 1, 1.15, 1.3]],
       ['general', 'motion', ['system', 'full', 'reduced']],
       ['general', 'name', ['', 'Ana', 'x'.repeat(80)]],
-      ['general', 'language', ['system', 'es', 'en']],
+      ['general', 'language', ['system', 'es', 'en', 'zh-CN']],
       ['general', 'reminders', [true, false]],
       ['general', 'reminderTime', ['00:00', '18:30', '23:59']],
       ['persistent', 'enabled', [true, false]],

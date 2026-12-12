@@ -28,6 +28,13 @@
     "watch": "Watch it step by step"
   },
   "figureExport": {
+    "frame": "Current frame · {{format}}",
+    "sheet": "All steps · {{format}}",
+    "attach": "Attach marked image",
+    "preparing": "Preparing image…",
+    "preview": "The tutor will receive this image. Notes are included as text.",
+    "remove": "Remove image",
+    "previewFailed": "Could not prepare the image. You can still send a text description of your marks.",
     "label": "Export figure",
     "svg": "Save SVG…",
     "png": "Save PNG…",

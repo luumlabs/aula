@@ -11,7 +11,8 @@ import { IDs } from '@engine/base/ids'
 import { AssistantTurns, bestCitationMatch, buildCatalog, extractCitations, figureContentOf, oneLine, readable, redactSecrets, refID, studentTextOf, titleFrom, type AssistantCatalog } from '@engine/assistant'
 import type { AssistantCalendar } from '@engine/calendar'
 import { ContentValidator } from '@engine/content/validator'
-import { aiLocale, tr } from '@shared/ai/i18n'
+import { AppLanguage } from '@engine/base/language'
+import { tr } from '@shared/ai/i18n'
 import type {
   AssistantCard, AssistantCitation, AssistantMessage, AssistantRef, AssistantRunState, AssistantStudySet, AssistantThread, AssistantThreadSummary, TutorContext
 } from '@shared/assistant/types'
@@ -255,7 +256,7 @@ export class AssistantService {
     if (this.opts.settings) return this.opts.settings()
     let allowWeb = true
     try { allowWeb = getSettings().data.webSearch } catch { allowWeb = true }
-    return { appLanguage: aiLocale(), dailyMinutes: 30, allowWeb }
+    return { appLanguage: AppLanguage.code, dailyMinutes: 30, allowWeb }
   }
 
   private async model(): Promise<ChatModel> {
@@ -492,13 +493,16 @@ export class AssistantService {
 
   /** Un mensaje del estudiante. Si Aula está respondiendo: contesta a la tarjeta que espera (si la hay) o espera en cola
    * (`queued`; se envía solo cuando termina la respuesta y se puede quitar con `cancelQueued`). */
-  send(args: { threadId: string; text: string; mentions?: unknown[]; attachments?: string[]; context?: unknown; messageId?: string }): { messageId: string; queued: boolean } {
+  send(args: { threadId: string; text: string; mentions?: unknown[]; attachments?: string[]; markedImage?: Buffer; context?: unknown; messageId?: string }): { messageId: string; queued: boolean } {
     const id = safeID(args.threadId)
     if (!id) throw invalidArgs(tr('Conversación no válida', 'Invalid conversation'))
     const { text, redacted } = redactSecrets((args.text ?? '').trim())
     const run = this.runFor(id)
     const clientID = safeID(args.messageId)
     const context = decodeContext(args.context)
+    if (args.markedImage && (!context?.blockID || !context.markedFigure?.context || args.attachments?.length)) {
+      throw invalidArgs(tr('La imagen necesita una figura marcada.', 'A marked figure is required for this image.', '图片必须与标记的图形一起发送。'))
+    }
     // contestar escribiendo a una pregunta o un permiso que espera
     const pendingCard = run.busy ? [...(run.live?.cards ?? [])].reverse().find((c) => isPendingCard(c) && (c.kind === 'question' || c.kind === 'approval') && run.broker.pendingIDs.includes(c.id)) : undefined
     if (pendingCard && text && !figureContentOf({ text, context })) {
@@ -520,6 +524,13 @@ export class AssistantService {
       run.thread.courseID = context.courseID
       run.store = this.storeFor(context.courseID)
       this.threadCourse.set(id, context.courseID)
+    }
+    if (args.markedImage) {
+      const asset = run.store.files(id).addAsset(args.markedImage, 'png')
+      attachments.push({
+        id: IDs.short(8), kind: 'image', name: 'Aula-marked.png', marked: true, bytes: args.markedImage.length,
+        status: 'ready', pages: 0, characters: 0, imageAssets: [asset], thumbnail: asset
+      })
     }
     const msg = newMessage('user', text, { ...(clientID ? { id: clientID } : {}), mentions, attachments, ...(context && !contextIsEmpty(context) ? { context } : {}) })
     if (clientID) run.clientIDs.add(clientID)

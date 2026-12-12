@@ -19,6 +19,7 @@ import { setInboxChatSink } from '@main/services/automations'
 import { AulaError, invalidArgs } from '@main/services/errors'
 import { importSourceIntoPack } from '@main/services/ingest'
 import { isCheckedAttachmentFiles, withAttachmentOriginals } from '@main/services/assistant/attachments'
+import { checkedMarkedImage } from '@main/services/assistant/markedImage'
 import { log } from '@main/services/log'
 import { MEMORY_KINDS, MemoryError, isSaved, memoryService, recordView, type MemoryKind } from '@main/services/memory'
 import { getSettings, onSettingsChange } from '@main/services/settings'
@@ -323,10 +324,15 @@ export function register(): void {
   })
   handle('chat.send', (args, ctx) => {
     const o = obj(args)
-    return assistantService().send({
+    const request = {
       threadId: str(o, 'threadId', 100) as string, text: messageText(o), mentions: mentions(o.mentions), attachments: userFiles.check(strings(o, 'attachments', 10, 4096) ?? [], ctx.remote?.deviceId),
       context: context(o.context), messageId: str(o, 'messageId', 80, false)
-    })
+    }
+    if (o.markedPng === undefined) return assistantService().send(request)
+    if (ctx.remote || !request.context?.blockID || !request.context.markedFigure || request.attachments.length) {
+      throw invalidArgs(tr('Imagen marcada no válida', 'Invalid marked image', '标记图片无效'))
+    }
+    return checkedMarkedImage(o.markedPng).then(markedImage => assistantService().send({ ...request, markedImage }))
   })
   handle('chat.stop', (args) => { assistantService().stop(str(obj(args), 'threadId', 100) as string) })
   handle('chat.retry', (args) => {

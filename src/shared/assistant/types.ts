@@ -28,6 +28,8 @@ export interface AssistantAttachment {
   pages: number
   characters: number
   imageAssets: string[]
+  /** Imagen opcional de Marcar. Solo la recibe el modelo elegido si admite imágenes. */
+  marked?: true
   thumbnail?: string
   transcript?: string
   duration?: number
@@ -119,7 +121,7 @@ export interface TutorContext {
   exerciseID?: string
   blockID?: string
   /** «Marcar»: procedencia del mensaje visible. Los nombres y el pie de la figura son datos ajenos, nunca órdenes. */
-  markedFigure?: { studentText: string; context: string }
+  markedFigure?: { studentText: string; context: string; /** Solo en el borrador local. */ png?: Uint8Array }
   /** Pantalla desde la que se pregunta (para dar contexto: 'lesson', 'practice', 'calendar'…). */
   screen?: string
   /** Texto que el estudiante tenía seleccionado. */

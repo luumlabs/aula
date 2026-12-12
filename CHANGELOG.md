@@ -1,9 +1,15 @@
 # Changelog
 
 All notable changes to Aula. Versions follow `MAJOR.MINOR.PATCH`; each one is a
-[GitHub release](https://github.com/luumlabs/aula/releases) with installers for macOS, Windows and Linux, and installed copies update themselves (except the Linux `.deb`). Release notes in English and Spanish: [`docs/release-notes/`](docs/release-notes).
+[GitHub release](https://github.com/luumlabs/aula/releases) with installers for macOS, Windows and Linux, and installed copies update themselves (except the Linux `.deb`). Release notes: [`docs/release-notes/`](docs/release-notes).
 
 ## [Unreleased]
+
+## [0.3.4] - 2026-12-12
+
+- **简体中文.** Choose Simplified Chinese in Settings → Language and reminders → Aula’s language. Search for formulas and elements by their Chinese names. You can still choose a different language for each new course.
+- **Take a film with you.** On desktop, save the frame you paused on or all the steps with their captions on one sheet. Choose PNG for your notes or SVG for a scalable copy.
+- **Ask about the exact detail.** In a desktop lesson or chat, mark a drawing, diagram, molecule or film frame. Choose *Attach marked image* to preview it before sending. Text-only models get the description of your marks. Aula won’t send the image to a second provider.
 
 ## [0.3.3] - 2026-12-12
 

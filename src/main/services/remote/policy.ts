@@ -8,6 +8,7 @@
 // menos lo que necesita la pantalla del equipo donde corre Aula o deja sin acceso a todos (`OWNER_DENIED`).
 import type { SettingsPatch } from '@shared/settings'
 import { settingsPatchChecks } from '@shared/settings/patch'
+import { UI_CHOICES } from '@shared/settings/interfaceLanguage'
 import { COURSE_LANGUAGE_CHOICES } from '@shared/settings/courseLanguage'
 
 // («live»: el navegador de Aula en vivo, para iniciar sesión o hacer una tarea desde el dispositivo)
@@ -99,7 +100,7 @@ const SETTINGS_OPEN: ReadonlyMap<string, ReadonlyMap<string, Check>> = new Map([
     ['textScale', (v, k) => num(v, k, 0.85, 1.3)],
     ['motion', (v, k) => oneOf(v, k, ['system', 'full', 'reduced'] as const)],
     ['name', (v, k) => text(v, k, 80)],
-    ['language', (v, k) => oneOf(v, k, ['system', 'es', 'en'] as const)],
+    ['language', (v, k) => oneOf(v, k, UI_CHOICES)],
     ['courseLanguage', (v, k) => oneOf(v, k, COURSE_LANGUAGE_CHOICES)],
     ['reminders', bool],
     ['reminderTime', time]

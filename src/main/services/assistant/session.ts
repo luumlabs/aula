@@ -386,9 +386,14 @@ export async function runTurn(input: TurnInput, deps: TurnDeps, events: TurnEven
   let attachments = [...message.attachments]
   const images: ImagePart[] = []
   const imageNames = new Set<string>()
-  const pictures = attachments.filter((a) => a.imageAssets.length > 0)
+  // Una anotación no da permiso para buscar un segundo proveedor de visión.
+  const seesImages = canSee(model)
+  if (!seesImages && attachments.some(a => a.marked)) {
+    events.notice(tr('Este modelo no ve imágenes. Uso la descripción de tus marcas.', 'This model cannot see images. I’ll use the description of your marks.', '此模型无法查看图片。将使用标记的文字说明。'))
+  }
+  const pictures = attachments.filter((a) => a.imageAssets.length > 0 && (seesImages || !a.marked))
   if (pictures.length) {
-    if (canSee(model)) {
+    if (seesImages) {
       for (const a of pictures) {
         for (const img of imagesOf(a, filesStore, a.kind === 'video' ? 6 : 1, deps.store.root, deps.strictAttachments)) {
           if (images.length >= 10) break
@@ -403,7 +408,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps, events: TurnEven
         events.status(tr(`Mirando las imágenes con ${helper.providerName}…`, `Looking at the images with ${helper.providerName}…`))
         let failedHere = false
         attachments = await Promise.all(attachments.map(async (a) => {
-          if (failedHere || !a.imageAssets.length || a.visionNote) return a
+          if (failedHere || a.marked || !a.imageAssets.length || a.visionNote) return a
           const parts = imagesOf(a, filesStore, a.kind === 'video' ? 6 : 1, deps.store.root, deps.strictAttachments)
           if (!parts.length) return a
           const note = await describeImages(parts, a, helper, signal)
@@ -413,7 +418,7 @@ export async function runTurn(input: TurnInput, deps: TurnDeps, events: TurnEven
         }))
         if (!failedHere) break
       }
-      const left = attachments.some((a) => a.imageAssets.length > 0 && !a.visionNote)
+      const left = attachments.some((a) => !a.marked && a.imageAssets.length > 0 && !a.visionNote)
       if (used) {
         events.attachments(attachments)
         events.notice(tr(`${model.providerName} no ve imágenes: las ha mirado ${(used as ChatModel).providerName}.`, `${model.providerName} can't see images: ${(used as ChatModel).providerName} looked at them.`))

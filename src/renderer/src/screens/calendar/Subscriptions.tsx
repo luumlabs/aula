@@ -13,7 +13,7 @@ import i18n from '@renderer/i18n'
 /** «hace 5 min», «hace 2 h», «ayer»… */
 function ago(iso: string): string {
   const s = Math.round((new Date(iso).getTime() - Date.now()) / 1000)
-  const f = new Intl.RelativeTimeFormat(i18n.language === 'es' ? 'es' : 'en', { numeric: 'auto' })
+  const f = new Intl.RelativeTimeFormat(i18n.language, { numeric: 'auto' })
   const a = Math.abs(s)
   if (a < 60) return f.format(0, 'second')
   if (a < 3600) return f.format(Math.round(s / 60), 'minute')

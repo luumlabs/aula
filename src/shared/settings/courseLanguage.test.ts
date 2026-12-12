@@ -12,7 +12,7 @@ describe('idioma de los cursos nuevos', () => {
   })
 
   it('«auto»: el primer idioma del sistema en el que Aula escribe cursos', () => {
-    // un alemán con la interfaz en inglés (la interfaz solo tiene es/en): cursos en alemán
+    // un alemán con la interfaz en inglés: cursos en alemán
     expect(autoCourseLanguage(['de-DE', 'en-US'], 'system', 'en')).toBe('de')
     expect(autoCourseLanguage(['tr-TR', 'pt-PT', 'en'], 'system', 'en')).toBe('pt-BR')
     expect(autoCourseLanguage(['es-419'], 'system', 'es')).toBe('es')
@@ -34,6 +34,13 @@ describe('idioma de los cursos nuevos', () => {
     expect(autoCourseLanguage(['es-ES'], 'en', 'en')).toBe('en')
     // con la interfaz «del sistema», manda el sistema
     expect(autoCourseLanguage(['en-US'], 'system', 'en')).toBe('en')
+  })
+
+  it('distingue el código de interfaz zh-CN del código de curso zh-Hans', () => {
+    expect(autoCourseLanguage(['es-ES'], 'unknown', 'en')).toBe('es')
+    expect(autoCourseLanguage(['en-US'], 'zh-CN', 'en')).toBe('zh-Hans')
+    expect(autoCourseLanguage(['zh-CN'], 'en', 'en')).toBe('en')
+    expect(resolveCourseLanguage('vi-VN', ['zh-CN'], 'zh-CN', 'zh-CN')).toBe('vi-VN')
   })
 
   it('un idioma elegido manda; «auto» o un valor desconocido se resuelven solos', () => {

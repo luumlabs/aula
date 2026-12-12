@@ -11,6 +11,15 @@ vi.mock('./window', () => ({ getMainWindow: () => null }))
 vi.mock('./visibility', () => ({ reveal: () => undefined }))
 
 describe('menú de la app', () => {
+  it('el menú nativo cambia a chino simplificado también en un equipo en inglés', async () => {
+    const { buildMenuTemplate, menuLanguage } = await import('./menu')
+    for (const platform of ['darwin', 'linux', 'win32'] as const) {
+      const menus = buildMenuTemplate(menuLanguage('zh-CN', 'en-US'), platform, false)
+      expect(menus.map(m => m.label)).toContain('文件')
+      expect(menus.map(m => m.label)).toContain('帮助')
+    }
+  })
+
   it('en macOS lleva los Servicios del sistema (sobre el texto seleccionado); en Windows y Linux no hay menú Aula', async () => {
     const { buildMenuTemplate } = await import('./menu')
     const appMenu = (platform: NodeJS.Platform, lang: 'es' | 'en') => {

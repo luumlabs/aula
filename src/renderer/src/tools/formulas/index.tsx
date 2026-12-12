@@ -18,7 +18,7 @@ const SUBJECT_TONE = { math: 'slate', physics: 'coral', chemistry: 'sage' } as c
 
 export default function FormulasTool(_props: ToolProps) {
   const { t, i18n } = useTranslation('tools')
-  const lang: Lang = i18n.language.startsWith('es') ? 'es' : 'en'
+  const lang: Lang = i18n.language === 'zh-CN' ? 'zh-CN' : i18n.language.startsWith('es') ? 'es' : 'en'
   const { dark } = useTheme()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useStored<Filter>('aula.tools.formulas.filter', 'all')

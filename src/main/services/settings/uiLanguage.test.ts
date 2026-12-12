@@ -23,6 +23,16 @@ describe('idioma de la interfaz en el proceso principal', () => {
     expect(AppLanguage.list(['Canvas', 'Moodle'])).toBe('Canvas and Moodle')
   })
 
+  it('reconoce chino simplificado sin sustituir el tradicional ni una elección explícita', () => {
+    for (const tag of ['zh', 'zh-CN', 'zh_SG', 'zh-Hans-CN']) expect(resolveUILanguage('system', tag)).toBe('zh-CN')
+    for (const tag of ['zh-TW', 'zh-Hant-CN', 'zh-HK', 'zh-MO']) expect(resolveUILanguage('system', tag)).toBe('en')
+    expect(applyUILanguage('zh-CN', 'es-ES')).toBe('zh-CN')
+    expect(AppLanguage.code).toBe('zh-CN')
+    expect(tr('Hola', 'Hello', '你好')).toBe('你好')
+    expect(tr('Hola', 'Hello')).toBe('Hello')
+    expect(resolveUILanguage('es', 'zh-CN')).toBe('es')
+  })
+
   it('en español une con «y»', () => {
     applyUILanguage('es', 'es-ES')
     expect(tr('Hola', 'Hello')).toBe('Hola')

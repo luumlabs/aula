@@ -1,0 +1,152 @@
+{
+  "title": "统计",
+  "allCourses": "所有课程",
+  "pickCourse": "选择课程",
+  "loading": "正在加载统计数据",
+  "summary": {
+    "lead_other": "过去 12 周内，你在 {{days}} 天里共学习了 {{time}}。",
+    "leadAccuracy_other": "过去 12 周内，你在 {{days}} 天里共学习了 {{time}}，答对了 {{percent}}。",
+    "underMinute": "不到 1 分钟",
+    "streakBest": "你已连续学习 {{current}} 天（最长纪录为 {{best}} 天）。",
+    "streakIsBest": "你已连续学习 {{current}} 天，创下了自己的最长纪录。",
+    "streakOne": "已学习 1 天，明天继续就能开始连续打卡。",
+    "bestOnly": "最长连续学习纪录：{{best}} 天。"
+  },
+  "heat": {
+    "title": "坚持学习",
+    "detail": "每日学习分钟数",
+    "less": "少",
+    "more": "更多",
+    "cell": "{{date}}: {{minutes}}",
+    "cellNone": "{{date}}：未学习",
+    "cellExercises_other": "{{date}}：{{minutes}} · {{count}} 道练习",
+    "cellOnlyExercises_other": "{{date}}：{{count}} 道练习"
+  },
+  "rhythm": {
+    "title": "学习节奏",
+    "avg": "每个学习日的平均时长",
+    "bestDay": "一周中表现最好的一天",
+    "bestWeek": "学习时间最长的一周",
+    "weekOf": "{{minutes}} · {{date}} 所在周",
+    "empty": "开始学习后，这里会显示平均时长、表现最好的一天和学习时间最长的一周。",
+    "byWeekday": "按星期统计学习分钟数"
+  },
+  "levels": {
+    "title": "每周掌握度",
+    "detail": "逐周查看各掌握阶段的主题数",
+    "today": "今天",
+    "weekOf": "{{date}} 所在周",
+    "empty": "暂无掌握度数据",
+    "emptyBody": "随着练习增多，主题会从“未学”逐渐变成“已掌握”。",
+    "names": {
+      "unseen": "未学",
+      "learning": "学习中",
+      "practicing": "练习中",
+      "solid": "已巩固",
+      "mastered": "已掌握"
+    }
+  },
+  "topics": {
+    "title": "各主题正确率",
+    "detail": "根据过去 12 周的练习统计",
+    "exercises_other": "{{count}} 道练习",
+    "empty": "完成练习后，你会在这里看到哪些主题的正确率最高、哪些最低。",
+    "showAll_other": "显示全部 {{count}} 个主题",
+    "showLess": "收起"
+  },
+  "score": {
+    "title": "预估成绩",
+    "detail": "含预计范围：最可能值、下限和上限",
+    "expected": "预估成绩",
+    "between": "{{low}} 至 {{high}}",
+    "covered": "已练习大纲的 {{percent}}",
+    "noEstimate": "暂无估算。练习任意主题后，这里将显示预估成绩及其范围。",
+    "needTwoDays": "完成至少两天的练习后即可看到趋势。",
+    "pass": "及格",
+    "exam": "考试",
+    "footnote": "根据已保存的练习还原。最后一点是今天的水平（含闪卡）。",
+    "open": "打开“{{course}}”"
+  },
+  "empty": {
+    "noCourses": "暂无统计数据",
+    "noCoursesBody": "创建第一门课程后，你可以查看学习频率、各主题正确率和预估成绩的变化。",
+    "create": "和 Aula 一起创建课程",
+    "nothing": "你还没有开始学习",
+    "nothingBody": "完成今日计划后再来，就能看到学习时长、连续学习天数和各主题的进度。",
+    "goToday": "返回“今天”"
+  },
+  "error": "无法计算统计数据。",
+  "achievements": {
+    "title": "成就",
+    "count": "{{earned}} / {{total}}",
+    "done": "已获得",
+    "progress": "{{value}} / {{goal}}",
+    "unlocked": "解锁新成就！",
+    "items": {
+      "firstAnswer": {
+        "name": "首次答题",
+        "how": "完成第一道练习。"
+      },
+      "creator": {
+        "name": "第一门课程",
+        "how": "和 Aula 一起创建一门课程。"
+      },
+      "streak3": {
+        "name": "连续三天",
+        "how": "连续学习三天。"
+      },
+      "streak7": {
+        "name": "坚持一周",
+        "how": "连续学习七天。"
+      },
+      "streak30": {
+        "name": "坚持一个月",
+        "how": "连续学习三十天。"
+      },
+      "hour1": {
+        "name": "第一个小时",
+        "how": "累计学习一小时。"
+      },
+      "hours10": {
+        "name": "十小时",
+        "how": "累计学习十小时。"
+      },
+      "correct100": {
+        "name": "答对百题",
+        "how": "答对一百道练习。"
+      },
+      "correct1000": {
+        "name": "答对千题",
+        "how": "答对一千道练习。"
+      },
+      "cards100": {
+        "name": "复习百张",
+        "how": "复习一百张闪卡。"
+      },
+      "cards1000": {
+        "name": "复习千张",
+        "how": "复习一千张闪卡。"
+      },
+      "firstMastered": {
+        "name": "掌握首个主题",
+        "how": "完全掌握一个主题。"
+      },
+      "mastered10": {
+        "name": "掌握十个主题",
+        "how": "掌握十个主题。"
+      },
+      "mistakes10": {
+        "name": "订正错题",
+        "how": "订正错题本中的十道错题。"
+      },
+      "mockPassed": {
+        "name": "模拟考及格",
+        "how": "通过一次模拟考试。"
+      },
+      "courseReady": {
+        "name": "备考就绪",
+        "how": "一门课程达到“已就绪”状态。"
+      }
+    }
+  }
+}

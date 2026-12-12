@@ -1,0 +1,97 @@
+{
+  "draft": {
+    "discard": "舍弃草稿",
+    "discardTitle": "要舍弃这份草稿吗？",
+    "discardBody": "标题、笔记和 Aula 已为这门课读取的资料将被删除。",
+    "discardConfirm": "舍弃",
+    "keep": "保留草稿",
+    "replaceTitle": "你有一门尚未设置完的课程",
+    "replaceBody": "你已经开始设置“{{title}}”。要舍弃它并改为设置这门课吗？",
+    "replaceBodyUntitled": "你已经开始设置另一门课程。要舍弃它并改为设置这门课吗？",
+    "replaceConfirm": "舍弃并开始新课程"
+  },
+  "title": "新建课程",
+  "heading": "你想学什么？",
+  "subheading": "输入科目或考试名称。添加笔记效果更好，也可以不加。",
+  "titlePlaceholder": "微积分 I · 第二次期中考试、英语 B2、艺术史…",
+  "examDate": "考试日期",
+  "addDate": "添加考试日期",
+  "clearDate": "移除日期",
+  "level": "学习阶段",
+  "levels": {
+    "school": "初中",
+    "highschool": "高中",
+    "university": "大学",
+    "official": "公务员考试",
+    "language": "语言学习",
+    "hobby": "兴趣学习"
+  },
+  "materials": "你的资料",
+  "materialsHint": "拖入 PDF、Word、PowerPoint、笔记或白板照片、历年试题、课堂录音或录像…",
+  "materialsHint_touch": "添加 PDF、Word、PowerPoint、笔记或白板照片、历年试题、课堂录音或录像…",
+  "drop": "将文件拖到这里",
+  "drop_touch": "在这里添加文件",
+  "browse": "选择文件",
+  "pasteText": "粘贴文本",
+  "addLink": "添加链接",
+  "add": "添加",
+  "addText": "将这段文字添加到资料中",
+  "addLinkNow": "将此链接添加到资料中",
+  "linkPlaceholder": "https://…",
+  "textPlaceholder": "粘贴笔记或老师说的话…",
+  "official": "官方资料（来自老师）",
+  "pages_other": "{{count}} 页",
+  "reading": "正在读取…",
+  "fromPlatform": "在 {{platform}} 上查找我的资料",
+  "fromPlatformHint": "Aula 会使用你已登录的会话，只读取内容并带回考试范围内的资料。",
+  "more": "更多详情（选填）",
+  "topics": "考试范围",
+  "topicsPlaceholder": "第 3 和第 4 单元：三角恒等式、方程…",
+  "examNotes": "考试形式",
+  "examNotesPlaceholder": "满分 100 分，可用计算器，需写出解题过程…",
+  "lessonMode": "授课方式",
+  "lessonModes": {
+    "stepByStep": {
+      "title": "循序渐进",
+      "body": "先讲解，再确认你已理解，然后继续。"
+    },
+    "explore": {
+      "title": "自主探索",
+      "body": "按自己的节奏学习，可以跳过问题。"
+    },
+    "read": {
+      "title": "只读模式",
+      "body": "只阅读讲解，中途没有问题打断。"
+    }
+  },
+  "courseLanguage": "课程语言",
+  "courseLanguageHint": "Aula 会用这种语言讲解，并在下次创建课程时沿用。",
+  "depth": "课程规模",
+  "depths": {
+    "quick": {
+      "title": "速成",
+      "body": "只学重点，适合明天就要考试的你。"
+    },
+    "standard": {
+      "title": "标准",
+      "body": "完整课程，含练习、闪卡和答案核验。"
+    },
+    "deep": {
+      "title": "深入",
+      "body": "更多主题、练习和幻灯片，需时较长。"
+    }
+  },
+  "web": "缺少资料时搜索网络",
+  "verify": "用另一个 AI 核验答案",
+  "create": "创建课程",
+  "creating": "正在准备…",
+  "emptyDraft": "无法恢复草稿中的文件。请在创建课程前重新添加。",
+  "restoreFailed": "无法打开草稿。请重新进入此页面再试。",
+  "failedMaterial": "请在创建课程前移除或替换无法读取的资料。",
+  "removeMaterial": "移除{{title}}",
+  "needTitle": "输入你想学习的内容",
+  "noAI": "创建课程需要 AI",
+  "noAIBody": "请在设置中选择 AI，Aula 会检测已有的选项。",
+  "chooseAI": "选择 AI",
+  "removed": "资料已移除"
+}

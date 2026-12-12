@@ -194,6 +194,11 @@ export function useConversation(id: string | null): Conversation {
       return false
     }
     context = draftContext(draft, context)
+    const markedPng = context?.markedFigure?.png
+    if (context?.markedFigure && markedPng) {
+      const { studentText, context: description } = context.markedFigure
+      context = { ...context, markedFigure: { studentText, context: description } }
+    }
     const optimistic = { ...userMessage(draft), ...(context ? { context } : {}) }
     revision.current++
     // mientras Aula responde (y no espera una respuesta), el mensaje espera en cola
@@ -204,7 +209,7 @@ export function useConversation(id: string | null): Conversation {
     setSending((n) => n + 1)
     try {
       const r = await api.invoke('chat.send', {
-        threadId, text: draft.text, attachments: draft.files, messageId: optimistic.id, ...(draft.mentions.length ? { mentions: draft.mentions } : {}), ...(context ? { context } : {})
+        threadId, text: draft.text, attachments: draft.files, ...(markedPng ? { markedPng } : {}), messageId: optimistic.id, ...(draft.mentions.length ? { mentions: draft.mentions } : {}), ...(context ? { context } : {})
       })
       // el proceso principal decide: si estaba respondiendo, a la cola; si no, enviado ya
       if (r.queued && !toQueue) {

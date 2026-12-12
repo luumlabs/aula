@@ -1,0 +1,292 @@
+{
+  "tabs": {
+    "overview": "概览",
+    "learn": "学习",
+    "review": "复习",
+    "exam": "模拟考试",
+    "materials": "资料"
+  },
+  "studyNow": "立即学习",
+  "refineMenu": "请 Aula 修改…",
+  "examLine_other": "{{date}} 考试，还有 {{count}} 天",
+  "examLineTomorrow": "明天考试，{{date}}",
+  "examLineToday": "今天 {{time}} 考试",
+  "readiness": "预估成绩",
+  "now": "接下来",
+  "nowDetail": "约 {{minutes}} 分钟，按提分效果从高到低排列",
+  "nowEmpty": "这门课今天的任务已完成。你也可以从课程地图中选择主题复习。",
+  "examCard": "考试信息",
+  "date": "日期",
+  "duration": "时长",
+  "points": "分值",
+  "aids": "已允许",
+  "notes": "老师的要求",
+  "map": "课程地图",
+  "masteryUnseen": "尚未学习",
+  "masteryOf": "掌握度 {{pct}}",
+  "minutes_other": "{{count}} 分钟",
+  "glossary": "术语表",
+  "formulas": "公式表",
+  "searchGlossary": "搜索术语表",
+  "noGlossary": "这门课还没有术语表。",
+  "noFormulas": "这门课还没有公式表。",
+  "notFound": "未找到课程",
+  "notFoundBody": "课程可能已被删除或移动。",
+  "noExam": "未设考试日期",
+  "daysUntil_other": "天后考试",
+  "export": "导出课程",
+  "terms_other": "{{count}} 个术语",
+  "edit": {
+    "title": "编辑课程",
+    "name": "名称",
+    "subject": "科目",
+    "code": "代码",
+    "color": "颜色",
+    "icon": "图标",
+    "selfPaced": "按自己的节奏学习，不设考试",
+    "selfPacedHint": "Aula 会安排不设截止日期的计划。",
+    "examTitle": "考试",
+    "examDate": "考试日期",
+    "defaultExam": "考试",
+    "saved": "课程已更新",
+    "failed": "无法保存",
+    "categories": {
+      "general": "常规",
+      "math": "数学",
+      "science": "自然科学",
+      "health": "健康",
+      "humanities": "人文",
+      "languages": "语言学习",
+      "society": "社会",
+      "technology": "技术",
+      "arts": "艺术"
+    }
+  },
+  "exportDialog": {
+    "title": "导出课程",
+    "body": "保存为 .aulapack 文件，可在其他电脑上打开或与他人分享。",
+    "progress": "包含我的进度",
+    "progressHint": "你的成绩、闪卡、笔记和高亮标记。",
+    "action": "导出…",
+    "done": "课程已导出",
+    "failed": "无法导出"
+  },
+  "deleteDialog": {
+    "title": "删除“{{title}}”？",
+    "body": "课程、资料和你的学习进度将被删除。此操作无法撤销。",
+    "done": "已删除“{{title}}”",
+    "failed": "无法删除"
+  },
+  "history": {
+    "title": "Aula 的更改",
+    "body": "Aula 在创建课程、按要求修改或聊天时对这门课程所做的更改。你可以撤销其中任何一项。",
+    "empty": "Aula 尚未修改这门课程。",
+    "undo": "撤销",
+    "undone": "已撤销更改",
+    "wasUndone": "已撤销",
+    "failed": "无法撤销",
+    "more_other": "另有 {{count}} 处更改",
+    "confirmTitle": "撤销这些更改？",
+    "alsoUndo_other": "Aula 后来对相同文件所做的 {{count}} 处更改也会撤销。",
+    "conflicts_other": "你后来修改的 {{count}} 处内容会保留。",
+    "kinds": {
+      "chat": "与 Aula 聊天",
+      "tutor": "导师",
+      "pipeline": "课程创建",
+      "automation": "自动化",
+      "memory": "记忆",
+      "undo": "撤销",
+      "other": "其他"
+    }
+  },
+  "changes": {
+    "title": "请 Aula 修改",
+    "body": "说说想修改或添加什么。团队会在后台处理并核验每道练习。",
+    "undoHint": "你可以在“Aula 的更改”中撤销。",
+    "send": "请求修改",
+    "where": "修改范围",
+    "wholeCourse": "整门课程",
+    "placeholder": "例如：添加比现有题目更难的二倍角公式练习…",
+    "materials": "资料（选填）",
+    "materialsHint": "供参考的笔记、幻灯片或试卷。",
+    "addFiles": "添加文件",
+    "failed": "无法开始",
+    "filesFailed": "无法读取文件",
+    "chip": {
+      "harder": "提高难度",
+      "simpler": "简化讲解",
+      "example": "例题详解",
+      "cards": "更多闪卡",
+      "mistake": "纠正错误",
+      "lesson": "新课时"
+    },
+    "suggest": {
+      "harder": "添加难度更高、接近考试水平的练习。",
+      "simpler": "用更简单的词讲解，放慢一点。",
+      "example": "添加一道分步讲解的例题。",
+      "cards": "围绕重点添加更多闪卡。",
+      "mistake": "我发现了一处错误：",
+      "lesson": "请添加一节课，主题是"
+    }
+  },
+  "freshReadiness": "练完第一个主题后就会显示预估成绩。每做一道练习，估算都会更准确。",
+  "selfPaced": "按自己的节奏学习，Aula 会安排不设截止日期的计划。",
+  "addExamDate": "添加考试日期",
+  "failure": {
+    "status": {
+      "failed": "课程创建失败",
+      "stopped": "尚未写完任何主题，创建已停止",
+      "limit": "创建因用量限制停止",
+      "building": "Aula 正在创建这门课程"
+    },
+    "title": {
+      "failed": "无法创建课程",
+      "stopped": "这门课还没有主题",
+      "limit": "因用量限制停止",
+      "building": "暂无主题",
+      "quota": "AI 余额已用尽"
+    },
+    "reason": {
+      "auth": "Aula 使用的 AI 尚未登录，无法开始编写。请登录后重试，操作方法见“设置 → 我的 AI”。",
+      "network": "Aula 无法连接 AI，可能是网络断开或服务未响应。请检查网络后重试。",
+      "notInstalled": "这台电脑尚未安装 Aula 使用的 AI 工具。请安装或前往“设置 → 我的 AI”选择其他工具。",
+      "timeout": "AI 响应超时，已停止。通常重试即可。",
+      "limit": "课程尚未完成，AI 用量已达上限。内容已保留，额度重置后请重试。",
+      "noMaterial": "缺少编写课程所需的内容。请添加资料、填写主题或允许搜索网络。",
+      "other": "Aula 准备课程时出了问题，尚未写完任何主题。可以按原要求重试。",
+      "stopped": "创建已暂停，可能是你主动停止或关闭了 Aula。内容已保留，可以从上次停止的地方继续。",
+      "quota": "尚未写完任何主题，AI 余额或配额已用尽。内容已保留，请充值或更换服务商后重试。"
+    },
+    "buildingBody": "主题写好后会立即出现在这里。你可以在进度面板中查看团队的工作。",
+    "building": {
+      "title": "Aula 仍在创建这门课程",
+      "body": "可以先学习已完成的主题。其余主题、术语表、公式表和模拟考试会自动出现。",
+      "progress": "已创建 {{pct}}"
+    },
+    "detail": "错误详情",
+    "retry": "再试一次",
+    "retryFailed": "无法重新开始",
+    "openLog": "打开创建日志",
+    "watch": "查看创建进度",
+    "delete": "删除课程",
+    "marker": {
+      "failed": "创建失败",
+      "stopped": "创建已停止",
+      "limit": "因达到上限暂停",
+      "building": "正在创建…",
+      "buildingReady": "正在创建 · 可以开始学习",
+      "partial": "创建已暂停"
+    },
+    "request": {
+      "title": "重试时使用",
+      "body": "使用原有要求，无需重新添加。",
+      "materials": "资料",
+      "noMaterials": "无资料：根据主题编写，获准后可搜索网络",
+      "ai": "AI",
+      "stopped": "停止位置",
+      "stoppedAt": "{{stage}} · {{time}}"
+    },
+    "partial": {
+      "title": {
+        "paused": "创建暂停于{{pct}}",
+        "failed": "创建因错误停止于{{pct}}",
+        "limit": "创建因用量限制暂停（{{pct}}）",
+        "quota": "创建已暂停：AI 余额已用尽（{{pct}}）"
+      },
+      "body": "课程尚未完成，可能缺少部分主题、术语表、公式表或模拟考试。",
+      "resume": "恢复",
+      "keep": "保留现有内容",
+      "kept": "完成，保留课程现状",
+      "quotaBody": "充值或更换服务商，然后点击“恢复”。你可以先学习已完成的部分。"
+    },
+    "studyReady": "从已完成的内容开始（{{n}}）",
+    "readyCount_other": "已完成 {{ready}} 个主题，共 {{count}} 个",
+    "limit": {
+      "renewsAt": "额度将在 {{time}} 左右重置。",
+      "renewsOn": "额度将在 {{day}} {{time}} 左右重置。",
+      "renewed": "额度应该已经重置，可以继续了。",
+      "switchProvider": "更换服务商",
+      "aiSettings": "AI 设置"
+    }
+  },
+  "research": {
+    "title": "网络来源的使用情况"
+  },
+  "examTodayAt": "{{time}}",
+  "examWasToday": "就是今天",
+  "examWasAgo_other": "已过去 {{count}} 天",
+  "examPastBody": "考得怎么样？偶尔花一点时间复习，学过的内容就不容易忘。Aula 会继续安排不设截止日期的计划。",
+  "keepReviewing": "继续复习",
+  "addNextExam": "添加下次考试",
+  "learn": {
+    "writing": "正在编写…",
+    "queued": "已排队",
+    "unwritten": "尚未编写",
+    "appendix": "公式表和术语表",
+    "continueHere": "从这里继续"
+  },
+  "overview": {
+    "gradeLine": "{{low}} 至 {{high}} · 已学完大纲的 {{seen}}",
+    "gradeLineAll": "{{low}} 至 {{high}} · 已学完整份大纲",
+    "rangeTip": "预计范围：{{low}} 至 {{high}}"
+  },
+  "review": {
+    "today": "今天：{{list}} · 约 {{minutes}} 分钟",
+    "cards_other": "{{count}} 张闪卡",
+    "mistakes_other": "{{count}} 道错题",
+    "cardsOf_other": "{{fit}} 张闪卡，共 {{count}} 张",
+    "mistakesOf_other": "{{fit}} 道错题，共 {{count}} 道",
+    "practice_other": "{{count}} 道练习题",
+    "start": "开始复习",
+    "nothing": "今天没有到期任务。",
+    "nothingNew_other": "今天没有到期任务。另有 {{count}} 张新闪卡，随时可以学习。",
+    "cardsTitle": "闪卡",
+    "mistakesTitle": "错题本",
+    "practiceTitle": "按主题练习",
+    "decksDetail": "进度条表示你对每组闪卡的记忆牢固程度",
+    "reviewCards": "复习闪卡",
+    "mixed": "混合练习",
+    "right": "答对 {{n}} 道，共 {{m}} 道",
+    "showAll_other": "显示全部 {{count}} 项",
+    "showFewer": "收起"
+  },
+  "exam": {
+    "take": "参加模拟考试",
+    "continue": "继续模拟考试",
+    "line_other": "{{count}} 道题 · {{minutes}} 分钟 · {{points}} 分",
+    "lineReal_other": "{{count}} 道题 · {{minutes}} 分钟 · {{points}} 分，按正式考试分卷",
+    "past": "我的模拟考试",
+    "none": "你还没有参加模拟考试。"
+  },
+  "materials": {
+    "add": "添加资料",
+    "dropHere": "拖入文件以添加到这门课程"
+  },
+  "colophon": {
+    "title": "课程生成记录",
+    "hybrid": "混合模式",
+    "hybridHint": "多个模型分工协作",
+    "viewRun": "查看运行日志",
+    "refine": "完善课程",
+    "tokens": "{{total}} 个词元",
+    "tokensCached": "{{total}} 个词元（缓存 {{cached}} 个）",
+    "verified_other": "已核验 {{count}} 项",
+    "fixed_other": "已修正 {{count}} 项",
+    "flagged_other": "已标记 {{count}} 项",
+    "depth": {
+      "quick": "快速创建",
+      "standard": "标准创建",
+      "deep": "深入创建"
+    },
+    "roles": {
+      "gatherer": "资料",
+      "reader": "阅读",
+      "planner": "规划",
+      "author": "课程与练习",
+      "crossCutting": "术语表与模拟考试",
+      "verifier": "核验",
+      "adjudicator": "质量检查",
+      "extender": "改进"
+    }
+  }
+}

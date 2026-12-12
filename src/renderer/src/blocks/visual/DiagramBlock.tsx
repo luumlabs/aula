@@ -17,6 +17,8 @@ import { revealedAt } from '@engine/content/diagram-forms'
 import type { BlockOf, DiagramBlock as DiagramData } from '@shared/schema/blocks'
 import { RichText } from '@renderer/lib/RichText'
 import { contentLang } from '@renderer/lib/contentLanguage'
+import type { FrameReceiver } from '@renderer/lib/figureExport/marked'
+import { useMarking } from '../ask/AskLayer'
 import { FigureExportAction } from '@renderer/lib/figureExport/FigureExportAction'
 import { captureDiagramPng } from '@renderer/lib/figureExport/diagram'
 import { freezeDiagramExportState, type DiagramCommittedState } from '@renderer/lib/figureExport/diagramState'
@@ -67,6 +69,7 @@ export default function DiagramBlock({ block, ctx, kindLabel, arrange = layoutDi
   const fitted = useMemo(() => ({ width: cw * fit, height: ch * fit }), [cw, ch, fit])
   const viewport = useMemo(() => ({ width: avail, height: Math.min(ch * fit, printing ? ch * fit : maxH) }), [avail, ch, fit, maxH, printing])
   const view = useRef<HTMLDivElement>(null)
+  const marking = useMarking()
   const exportCanvas = useRef<HTMLDivElement>(null)
   const committed = useRef<DiagramCommittedState | null>(null)
   const pz = usePanZoom(view, fitted, viewport, { enabled: !printing, maxScale: 4 })
@@ -79,18 +82,19 @@ export default function DiagramBlock({ block, ctx, kindLabel, arrange = layoutDi
     committed.current = { b, blockId: block.id, layout, form, hl, revealed, step, hover, dark, outsideText: t('diagram.outside'), ofStepsText: t('diagram.ofSteps', { count: b.steps.length }) }
     return () => { committed.current = null }
   })
-  const capturePng = useCallback((signal: AbortSignal): Promise<Uint8Array> => {
+  const capturePng = useCallback((signal: AbortSignal, receive?: FrameReceiver): Promise<Uint8Array> => {
     const state = committed.current, element = exportCanvas.current
     if (!state || !element) return Promise.reject(new Error('Diagram is unavailable'))
     const language = contentLang(ctx.language || i18n.language)
     // Entradas/revelación completas; el flujo conserva la fase de sus trazos sin pausar la reproducción.
     const scene = freezeDiagramExportState(state, element, language.lang || 'es', language.dir || 'ltr')
-    return captureDiagramPng(scene, signal)
+    return captureDiagramPng(scene, signal, receive)
   }, [ctx.language, i18n.language])
 
   // reproducir el proceso: un paso cada 2,8 s hasta el último
   useEffect(() => {
     if (!playing) return
+    if (marking) { setPlaying(false); return }
     const id = setInterval(() => {
       setStep((k) => {
         const next = (k ?? -1) + 1
@@ -99,7 +103,7 @@ export default function DiagramBlock({ block, ctx, kindLabel, arrange = layoutDi
       })
     }, STEP_MS)
     return () => clearInterval(id)
-  }, [playing, b.steps.length])
+  }, [playing, b.steps.length, marking])
 
   const go = useCallback((k: number) => {
     setPlaying(false)
@@ -116,6 +120,7 @@ export default function DiagramBlock({ block, ctx, kindLabel, arrange = layoutDi
   // ← → cambian de paso y Esc enseña la figura entera (solo dentro del bloque; nunca desde un campo de texto). Esc también
   // desde la barra de pasos (que lleva sus propias flechas): si no, llegaría a la lección y la cerraría
   const onKey = (e: KeyboardEvent<HTMLElement>): void => {
+    if (marking) return
     if (!b.steps.length || e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return
     const target = e.target as HTMLElement
     if (target.closest('input, textarea, select, [contenteditable="true"]')) return
@@ -176,7 +181,7 @@ export default function DiagramBlock({ block, ctx, kindLabel, arrange = layoutDi
           {pz.pannable && pz.t.scale <= 1.001 && !printing && <div className="pointer-events-none absolute left-2.5 bottom-2 t-caption text-text3 bg-raised/70 rounded-full px-2 py-0.5">{t('diagram.panHint', { mod: /mac/i.test(navigator.platform) ? '⌘' : 'Ctrl' })}</div>}
         </div>
       </div>
-      {b.steps.length > 0 && (printing ? <PrintedSteps b={b} /> : <StepsPanel b={b} step={step} playing={playing} onGo={go} onToggle={togglePlay} onAll={showAll} reduced={reducedMotion} />)}
+      {b.steps.length > 0 && (printing ? <PrintedSteps b={b} /> : <div inert={marking}><StepsPanel b={b} step={step} playing={playing} onGo={go} onToggle={togglePlay} onAll={showAll} reduced={reducedMotion} /></div>)}
       <Caption text={b.caption} />
     </section>
   )

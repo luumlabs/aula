@@ -102,7 +102,7 @@ function Donut({ v }: { v: MolarView }) {
   const size = 200
   const r = 78
   const focus = hover !== null ? v.parts[hover] : v.parts.reduce((a, b) => (b.percent > a.percent ? b : a), v.parts[0])
-  const lang = i18n.language.startsWith('es') ? 'es' : 'en'
+  const lang = i18n.language
   return (
     <div className="flex flex-col items-center gap-5">
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="shrink-0" onMouseLeave={() => setHover(null)}>

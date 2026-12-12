@@ -3,9 +3,11 @@
 export type AILocale = 'es' | 'en'
 
 let current: AILocale = 'es'
+let chinese = false
 
 /** Fija el idioma ('es', 'es-ES', 'en-US'…): todo lo que no sea español es inglés. */
 export function setAILocale(locale: string | null | undefined): void {
+  chinese = locale === 'zh-CN'
   current = (locale ?? '').toLowerCase().startsWith('es') ? 'es' : 'en'
 }
 
@@ -14,7 +16,8 @@ export function aiLocale(): AILocale {
 }
 
 /** El texto en el idioma actual. */
-export function tr(es: string, en: string): string {
+export function tr(es: string, en: string, zh?: string): string {
+  if (chinese && zh) return zh
   return current === 'en' ? en : es
 }
 

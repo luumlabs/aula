@@ -1,0 +1,53 @@
+{
+  "notice": {
+    "ready": "版本 {{version}} 已就绪",
+    "restart": "重启以更新",
+    "manual": "未安装版本 {{version}}",
+    "why": "查看原因",
+    "download": "版本 {{version}} 已发布",
+    "how": "如何安装",
+    "dismiss": "不再提醒此版本"
+  },
+  "status": {
+    "checking": "正在检查新版本…",
+    "upToDate": "已是最新版本。",
+    "downloading": "正在下载版本 {{version}}… {{percent}}%",
+    "verifying": "正在验证版本 {{version}}…",
+    "ready": "版本 {{version}} 已就绪。重启或下次退出 Aula 时将自动安装。",
+    "updatedFrom": "Aula 已从版本 {{from}} 更新。"
+  },
+  "available": {
+    "translocated": "新版本 {{version}} 已发布。请将 Aula 移至“应用程序”文件夹并从那里打开，以便自动更新。",
+    "readOnly": "新版本 {{version}} 已发布，但 Aula 无权写入所在文件夹。请将它移至可写入的文件夹以便自动更新，或请电脑管理员安装新版本。",
+    "failedBefore": "无法自动安装版本 {{version}}。请从网站下载或重试。",
+    "package": "新版本 {{version}} 已发布。你通过 .deb 包安装了 Aula，无法自动更新。请下载新包并按首次安装的方式安装。"
+  },
+  "error": {
+    "offline": "网络未连接，暂时无法检查。Aula 稍后会重试。",
+    "unavailable": "未找到可供下载的已发布版本。Aula 稍后会重试。",
+    "corrupt": "版本 {{version}} 的下载文件已损坏并被丢弃。当前版本保持不变。",
+    "signature": "Aula 无法验证版本 {{version}} 的真实性，因此未安装，当前版本保持不变。除非项目发布公告，否则请勿手动下载。",
+    "permission": "Aula 无权在此文件夹中自动更新。请下载新版本并手动安装。",
+    "disk": "磁盘空间不足，无法安装新版本。请释放一些空间后重新检查。",
+    "install": "无法安装版本 {{version}}。你仍可正常使用版本 {{current}}。",
+    "unknown": "暂时无法更新。Aula 稍后会重试。",
+    "offlineDownload": "下载版本 {{version}} 时连接中断。Aula 稍后会重试。",
+    "system": "版本 {{version}} 需要更高版本的 macOS，因此未安装。当前仍为版本 {{current}}。"
+  },
+  "unsupported": {
+    "dev": "这是开发版本，不会自动更新。",
+    "package": "此版本的 Aula 不会自动更新。新版本可从项目网站下载。",
+    "other": "此版本不会自动更新。"
+  },
+  "actions": {
+    "check": "检查更新",
+    "restart": "重启并更新",
+    "download": "下载",
+    "retry": "再试一次",
+    "notes": "更新内容"
+  },
+  "notes": {
+    "title": "版本 {{version}} 的新功能",
+    "close": "关闭"
+  }
+}

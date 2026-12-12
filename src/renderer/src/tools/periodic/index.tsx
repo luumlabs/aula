@@ -38,7 +38,7 @@ const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').to
 
 export default function PeriodicTool(_props: ToolProps) {
   const { t, i18n } = useTranslation('tools')
-  const lang = i18n.language.startsWith('es') ? 'es' : 'en'
+  const lang = i18n.language
   const { dark } = useTheme()
   const [saved, setSaved] = useStored<Saved>('aula.tools.periodic', { mode: 'family', prop: 'electronegativity', kelvin: 298, selected: 26 })
   const [hover, setHover] = useState<number | null>(null)

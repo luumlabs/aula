@@ -15,6 +15,8 @@ import {
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
+import { FigureExportAction } from '@renderer/lib/figureExport/FigureExportAction'
+import { MarkSource, markedImage, type CaptureMarked } from '@renderer/lib/figureExport/marked'
 import { Button, Icon, IconButton, SegmentedTabs, TextField, cx, useTheme } from '@renderer/design'
 import type { Block } from '@shared/schema/blocks'
 import type { AskFrom, BlockContext } from '../types'
@@ -59,6 +61,11 @@ interface AskApi {
 }
 
 const AskContext = createContext<AskApi | null>(null)
+
+/** Permite pausar sin sustituir el botón de marcar del bloque. */
+export function useMarking(): boolean {
+  return useContext(AskContext)?.control.open ?? false
+}
 
 /**
  * Para un bloque que pone el botón de marcar en su propia barra (o que lo apaga mientras se practica): devuelve el control
@@ -120,6 +127,41 @@ function AskHost({ block, ctx, onAsk, children }: { block: Block; ctx: BlockCont
   const [claimed, setClaimed] = useState<boolean | null>(null)
   const [tool, setTool] = useState<MarkTool>('pen')
   const [marks, setMarks] = useState<Mark[]>([])
+  const source = useRef<CaptureMarked | null>(null)
+  const [picture, setPicture] = useState<{ url: string; bytes: Uint8Array } | null>(null)
+  const [capturing, setCapturing] = useState(false)
+  const [captureFailed, setCaptureFailed] = useState(false)
+  const pendingImage = useRef<AbortController | null>(null)
+  useLayoutEffect(() => {
+    setPicture(null)
+    setCaptureFailed(false)
+    setCapturing(false)
+    return () => {
+      pendingImage.current?.abort()
+      pendingImage.current = null
+    }
+  }, [marks, open, slots, block.id])
+  useEffect(() => () => { if (picture) URL.revokeObjectURL(picture.url) }, [picture])
+  const attach = async (): Promise<void> => {
+    if (!source.current || !marks.length || !frame?.w || pendingImage.current) return
+    const job = new AbortController()
+    pendingImage.current = job
+    setCapturing(true)
+    setCaptureFailed(false)
+    try {
+      const brick = host.current && getComputedStyle(host.current).getPropertyValue('--pigment-brick').trim()
+      const bytes = await markedImage(source.current, marks, frame.w, brick || '#b4462b', job.signal)
+      if (job.signal.aborted) return
+      setPicture({ bytes, url: URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: 'image/png' })) })
+    } catch {
+      if (!job.signal.aborted) setCaptureFailed(true)
+    } finally {
+      if (pendingImage.current === job) {
+        pendingImage.current = null
+        setCapturing(false)
+      }
+    }
+  }
   const [question, setQuestion] = useState('')
   const [fading, setFading] = useState<number | null>(null)
   const [frame, setFrame] = useState<Frame | null>(null)
@@ -537,7 +579,7 @@ function AskHost({ block, ctx, onAsk, children }: { block: Block; ctx: BlockCont
     return () => cancelAnimationFrame(raf)
   }, [open, summarize])
 
-  const canSend = marks.length > 0 || question.trim().length > 0
+  const canSend = !capturing && (marks.length > 0 || question.trim().length > 0)
   const send = (): void => {
     if (!canSend) return
     const summary = summarize()
@@ -556,7 +598,7 @@ function AskHost({ block, ctx, onAsk, children }: { block: Block; ctx: BlockCont
     })
     // una figura del enunciado de un ejercicio: el tutor sabe cuál es (y, si está sin resolver, ayuda sin resolverlo)
     const from: AskFrom | undefined = ctx.exerciseId ? { exerciseId: ctx.exerciseId, unsolved: ctx.inPrompt === true } : undefined
-    onAsk(block.id, message, from, markedFigure)
+    onAsk(block.id, message, from, picture ? { ...markedFigure, png: picture.bytes } : markedFigure)
     ctx.onInteract?.(block.id, 'ask-tutor')
     setQuestion('')
     dismiss(true)
@@ -718,6 +760,21 @@ function AskHost({ block, ctx, onAsk, children }: { block: Block; ctx: BlockCont
                 ))}
               </div>
             )}
+            {marks.length > 0 && source.current && !ctx.inPrompt && (
+              <div className="flex flex-wrap items-center gap-2" aria-live="polite">
+                {picture ? <>
+                  <img src={picture.url} alt={t('figureExport.preview')} className="max-h-40 w-full rounded-lg object-contain bg-fill1" />
+                  <span className="flex-1 t-caption text-text2">{t('figureExport.preview')}</span>
+                  <FigureExportAction kind="marked" capturePng={async () => picture.bytes} />
+                  <Button size="sm" variant="ghost" onClick={() => setPicture(null)}>{t('figureExport.remove')}</Button>
+                </> : <>
+                  <Button size="sm" variant="secondary" disabled={capturing} onClick={() => void attach()}>
+                    {t(capturing ? 'figureExport.preparing' : 'figureExport.attach')}
+                  </Button>
+                  {captureFailed && <span role="alert" className="t-caption text-text2">{t('figureExport.previewFailed')}</span>}
+                </>}
+              </div>
+            )}
             <form
               className="flex flex-wrap items-center gap-2"
               onSubmit={(e) => {
@@ -758,7 +815,7 @@ function AskHost({ block, ctx, onAsk, children }: { block: Block; ctx: BlockCont
   return (
     <AskContext.Provider value={api}>
       <div ref={host} data-ask-host="">
-        {children}
+        <MarkSource.Provider value={source}>{children}</MarkSource.Provider>
       </div>
       {layerView}
       {headTrigger}

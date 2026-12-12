@@ -1,11 +1,12 @@
 // Instantánea portable: se dibuja aparte, sin alterar el lienzo ni congelar una animación a medias.
+import type { FrameReceiver } from './marked'
 import type { ReactElement } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { FIGURE_LIMITS, type FigureSvg, type FigureSvgNode } from '@shared/figures'
 import { serializeFigureSvg } from '@engine/figures/svg'
 
-const GEOMETRY = ['transform', 'd', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'width', 'height', 'points'] as const
+const GEOMETRY = ['transform', 'd', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'width', 'height', 'points', 'pathLength'] as const
 const TAGS = new Set(['g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'tspan'])
 
 export function checkFigureSize(width: number, height: number): void {
@@ -138,7 +139,7 @@ export function snapshotSvg(svg: SVGSVGElement, background: string): FigureSvg {
 
 export type FigureMeasure = (text: string, size: number, bold?: boolean) => number
 
-export async function captureFigure(render: (measure: FigureMeasure) => ReactElement, context: HTMLElement, signal: AbortSignal): Promise<FigureSvg> {
+export async function captureFigure(render: (measure: FigureMeasure) => ReactElement, context: HTMLElement, signal: AbortSignal, receive?: FrameReceiver): Promise<FigureSvg> {
   if (document.fonts) await bounded(document.fonts.ready, signal)
   abortIfNeeded(signal)
   if (!context.isConnected) throw new DOMException('Figure removed', 'AbortError')
@@ -162,7 +163,11 @@ export async function captureFigure(render: (measure: FigureMeasure) => ReactEle
     const svg = host.querySelector('svg')
     if (!svg) throw new Error('Figure drawing is unavailable')
     host.style.color = 'var(--paper)'
-    return snapshotSvg(svg, getComputedStyle(host).color)
+    const result = snapshotSvg(svg, getComputedStyle(host).color)
+    const [x, y, w, h] = result.viewBox
+    const box = svg.viewBox.baseVal
+    receive?.({ x: (box.x - x) / w, y: (box.y - y) / h, width: box.width / w, height: box.height / h })
+    return result
   } finally {
     canvas.width = canvas.height = 0
     root.unmount()

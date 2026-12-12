@@ -26,7 +26,7 @@ export default function SimulationBlock({ block, ctx }: BlockProps<BlockOf<'simu
   const { t, i18n } = useTranslation('visual')
   const ink = useInk(ctx.hue)
   const { reducedMotion } = useTheme()
-  const sep = (ctx.language || i18n.language).startsWith('en') ? '.' : ','
+  const sep = /^(en|zh)\b/i.test(ctx.language || i18n.language) ? '.' : ','
   const interactive = ctx.mode !== 'print'
   const b = useMemo(() => ({ ...block, params: saneParams(block.params) }), [block])
   const engine = useMemo(() => new SimulationEngine(b), [b])

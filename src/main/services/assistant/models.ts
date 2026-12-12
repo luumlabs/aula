@@ -63,7 +63,7 @@ export function decodeAttachment(raw: unknown): AssistantAttachment | undefined 
   return prune({
     id: s(raw.id) ?? IDs.short(8), kind: oneOf(raw.kind, ['document', 'image', 'video', 'audio', 'other'] as const) ?? 'other', name: s(raw.name) ?? '',
     bytes: n(raw.bytes) ?? 0, status: oneOf(raw.status, ['processing', 'ready', 'failed'] as const) ?? 'ready', sourceID: s(raw.sourceID), pages: n(raw.pages) ?? 0,
-    characters: n(raw.characters) ?? 0, imageAssets: arr(raw.imageAssets, s), thumbnail: s(raw.thumbnail), transcript: s(raw.transcript), duration: n(raw.duration),
+    characters: n(raw.characters) ?? 0, imageAssets: arr(raw.imageAssets, s), ...(raw.marked === true ? { marked: true as const } : {}), thumbnail: s(raw.thumbnail), transcript: s(raw.transcript), duration: n(raw.duration),
     visionNote: s(raw.visionNote), note: s(raw.note)
   })
 }

@@ -52,7 +52,7 @@ opening. Writes are atomic and durable (`writeFileAtomic`: temporary file + fsyn
 
 ## Rules
 - Strict TypeScript, no `any` except at boundaries with external JSON (validated there). Small functions with clear names.
-- Short code comments, in Spanish. Interface texts ALWAYS through i18n (`t('key')`), Spanish and English.
+- Short code comments, in Spanish. Interface texts ALWAYS through i18n (`t('key')`), Spanish, English and Simplified Chinese.
 - Pure logic with vitest tests next to it (`*.test.ts`).
 - Electron security: contextIsolation, sandbox, no nodeIntegration, CSP, validate IPC arguments, open external links
   with `shell.openExternal` only for http(s).

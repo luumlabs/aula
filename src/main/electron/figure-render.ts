@@ -3,7 +3,7 @@ import { BrowserWindow, screen, session, type Session, type NativeImage } from '
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { FIGURE_LIMITS, FigureValidationError } from '@shared/figures'
+import { FIGURE_LIMITS, FigureValidationError, type FigureBitmap } from '@shared/figures'
 import type { FigureRenderApi, FigureRenderBounds, FigureRenderInput } from '@shared/figuresRender'
 import { tr } from '@shared/ai/i18n'
 import { figureRenderLayout, validateFigureRenderInput } from '@engine/figures/render'
@@ -100,7 +100,7 @@ function measured(value: unknown): { bounds: FigureRenderBounds; layoutWidth: nu
   return { bounds, layoutWidth: v.layoutWidth as number, layoutHeight: v.layoutHeight as number }
 }
 
-async function renderFigurePng(kind: FigureRenderInput['kind'], value: unknown, owner: FigureRenderOwner): Promise<{ data: Uint8Array; width: number; height: number }> {
+async function renderFigurePng(kind: FigureRenderInput['kind'], value: unknown, owner: FigureRenderOwner): Promise<FigureBitmap> {
   return jobs.run(owner, () => object(value, ['jobId', 'scene']).jobId as string, async job => {
     try {
       const args = object(value, ['jobId', 'scene']), input = validateFigureRenderInput({ kind, scene: args.scene }), scene = input.scene
@@ -171,7 +171,10 @@ async function renderFigurePng(kind: FigureRenderInput['kind'], value: unknown, 
       const bytes = Buffer.from(normalized.data, 'base64'), outputSize = privatePngSize(bytes)
       if (outputSize.width !== size.outputWidth || outputSize.height !== size.outputHeight) throw failed()
       const data = await job.wait(canonicalizeFigurePng(bytes))
-      return { data: new Uint8Array(data), width: outputSize.width, height: outputSize.height }
+      // El lienzo original puede ocupar solo parte de la imagen: hay margen para rótulos y trazos.
+      const { x, y, width, height } = result.bounds
+      const frame = { x: -x / width, y: -y / height, width: result.layoutWidth / width, height: result.layoutHeight / height }
+      return { data: new Uint8Array(data), width: outputSize.width, height: outputSize.height, ...(kind === 'chart' ? {} : { frame }) }
     } catch (error) {
       if (error instanceof AulaError) throw error
       if (error instanceof FigureValidationError) throw error.reason === 'too_large' ? new AulaError('too_large', tr('La figura es demasiado grande para exportarla.', 'The figure is too large to export.')) : invalid()
@@ -179,9 +182,9 @@ async function renderFigurePng(kind: FigureRenderInput['kind'], value: unknown, 
     }
   })
 }
-export function renderDrawingPng(value: unknown, owner: FigureRenderOwner): Promise<{ data: Uint8Array; width: number; height: number }> { return renderFigurePng('drawing', value, owner) }
-export function renderDiagramPng(value: unknown, owner: FigureRenderOwner): Promise<{ data: Uint8Array; width: number; height: number }> { return renderFigurePng('diagram', value, owner) }
-export function renderChartPng(value: unknown, owner: FigureRenderOwner): Promise<{ data: Uint8Array; width: number; height: number }> { return renderFigurePng('chart', value, owner) }
+export function renderDrawingPng(value: unknown, owner: FigureRenderOwner): Promise<FigureBitmap> { return renderFigurePng('drawing', value, owner) }
+export function renderDiagramPng(value: unknown, owner: FigureRenderOwner): Promise<FigureBitmap> { return renderFigurePng('diagram', value, owner) }
+export function renderChartPng(value: unknown, owner: FigureRenderOwner): Promise<FigureBitmap> { return renderFigurePng('chart', value, owner) }
 export function cancelFigureRender(value: unknown, owner: FigureRenderOwner): void { jobs.cancel(owner, object(value, ['jobId']).jobId) }
 export const cancelDrawingRender = cancelFigureRender
 // Cada trabajo destruye su ventana; la sesión única es efímera y no conserva cookies ni datos de la aplicación.

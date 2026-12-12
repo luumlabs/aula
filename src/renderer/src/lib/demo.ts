@@ -5,7 +5,7 @@ import i18n from '@renderer/i18n'
 
 /** Un texto de los datos de ejemplo en el idioma de la interfaz (son contenido, no interfaz: van aquí y no en los JSON). */
 export function demoText(es: string, en: string): string {
-  return (i18n.language ?? 'es').startsWith('en') ? en : es
+  return (i18n.language ?? 'es').startsWith('es') ? es : en
 }
 
 // se lee una vez, al cargar: luego la dirección se reescribe al navegar (App.tsx deja solo la ruta) y, al pasar por Ajustes o

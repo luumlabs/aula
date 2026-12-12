@@ -6,7 +6,7 @@ import { CourseLanguages } from '@engine/base/language'
 export const COURSE_LANGUAGE_CHOICES: readonly string[] = ['auto', ...CourseLanguages.all.map((l) => l.id)]
 
 /** Los idiomas que también tiene la interfaz. */
-const UI_LANGUAGES: readonly string[] = ['es', 'en']
+const UI_LANGUAGES: readonly string[] = ['es', 'en', 'zh-Hans']
 
 /**
  * 'auto': el primer idioma preferido del sistema en el que Aula escribe cursos; si no hay ninguno, el de la interfaz. Si ese
@@ -15,9 +15,10 @@ const UI_LANGUAGES: readonly string[] = ['es', 'en']
  */
 export function autoCourseLanguage(systemLanguages: readonly string[], uiPreference: string | undefined, uiLanguage: string): string {
   const first = systemLanguages.map((code) => CourseLanguages.find(code)).find((l) => l !== undefined)
-  const turnedDown = !!first && !!uiPreference && uiPreference !== 'system' && UI_LANGUAGES.includes(first.id) && first.id !== uiPreference
+  const preferred = CourseLanguages.find(uiPreference ?? '')?.id
+  const turnedDown = !!first && !!preferred && UI_LANGUAGES.includes(preferred) && UI_LANGUAGES.includes(first.id) && first.id !== preferred
   if (first && !turnedDown) return first.id
-  return CourseLanguages.find(uiLanguage)?.id ?? 'es'
+  return (preferred && UI_LANGUAGES.includes(preferred) ? preferred : undefined) ?? CourseLanguages.find(uiLanguage)?.id ?? 'es'
 }
 
 /** El idioma de un curso nuevo cuando no se elige otro: el del ajuste o, con 'auto' (o un valor desconocido), `autoCourseLanguage`. Puro. */

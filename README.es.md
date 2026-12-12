@@ -94,6 +94,10 @@ o pulsar **Ver todo** para ver el diagrama completo. El modelo describe los paso
   </picture>
 </p>
 
+En el ordenador puedes [guardar los tres pasos en una lámina](docs/media/landing/solar-sheet.png) o exportar un fotograma en SVG o PNG.
+Rodea lo que te cuesta entender y pulsa **Adjuntar imagen marcada** para ver la imagen que recibirá el tutor.
+Si tu modelo solo acepta texto, Aula describe las marcas sin compartir la imagen con otro proveedor.
+
 ### Reconstruye la explicación de memoria
 
 ¿Qué ocurre entre la llegada de la luz del sol y el encendido de la bombilla? **Reconstruir de memoria**
@@ -269,7 +273,7 @@ Aula se hace en abierto, y no hace falta ser experto para echar una mano.
   con lo que hiciste, lo que pasó, tu sistema, la versión de Aula (*Ajustes → Acerca de*) y tu IA. Los issues son
   públicos: no pegues nunca claves, contraseñas, enlaces privados de calendario ni nada personal.
 - **Propón una idea** [aquí](https://github.com/luumlabs/aula/issues/new?template=idea.yml).
-- **Traduce.** La interfaz está en inglés y en español. Los issues con la etiqueta
+- **Traduce.** La interfaz está en inglés, español y chino simplificado. Los issues con la etiqueta
   [translation](https://github.com/luumlabs/aula/labels/translation) son una buena forma de empezar.
 - **Cuéntaselo a alguien que esté estudiando**, o compártela en el grupo de tu clase. Ayuda más de lo que parece.
 - **Apóyala** con [GitHub Sponsors](https://github.com/sponsors/luumlabs), cada mes o una sola vez. Aula es gratis y lo
@@ -314,7 +318,7 @@ flowchart LR
 
 | Carpeta | Qué hay |
 | --- | --- |
-| `src/renderer` | La interfaz en React. Todo texto pasa por i18n (`i18n/locales/{en,es}`) |
+| `src/renderer` | La interfaz en React. Todo texto pasa por i18n (`i18n/locales/{en,es,zh-CN}`) |
 | `src/preload` | El único puente entre la interfaz y el proceso principal (`window.aula`), con `contextIsolation` y sandbox |
 | `src/main/electron` | El único código que importa Electron: ventanas, el IPC tipado, el llavero, actualizaciones, el servidor de dispositivos |
 | `src/main/services` | Node sin Electron: cursos, proveedores de IA, los agentes que crean los cursos, la tutora, importación, plataformas |

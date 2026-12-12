@@ -4,9 +4,9 @@ import { addDays, civilDaysBetween } from './civil'
 
 export { addDays, daysFrom, startOfDay } from './civil'
 
-const loc = () => (i18n.language === 'es' ? 'es-ES' : 'en-US')
+const loc = () => (i18n.language === 'es' ? 'es-ES' : i18n.language === 'zh-CN' ? 'zh-CN' : 'en-US')
 
-/** El idioma con su región para `Intl` (es-ES, en-US). */
+/** El idioma con su región para `Intl` (es-ES, en-US, zh-CN). */
 export const uiLocale = loc
 
 /** Días naturales entre hoy y `date` (0 = hoy, 1 = mañana, negativo = pasado). */

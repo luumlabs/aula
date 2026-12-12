@@ -1,15 +1,16 @@
 // Ajustes de Aula (settings.json). Pocos, sencillos y con valores por defecto que funcionan sin tocar nada.
 // Cada sección vive en su archivo; el dueño de cada dominio la amplía.
+import type { UI_CHOICES } from './interfaceLanguage'
 import type { AISettings } from './ai'
 import type { PlatformSettings } from './platforms'
 import { defaultAISettings } from './ai'
 import { defaultPlatformSettings } from './platforms'
 
 export type ThemeMode = 'system' | 'light' | 'dark'
-export type AppLanguageCode = 'system' | 'es' | 'en'
+export type AppLanguageCode = (typeof UI_CHOICES)[number]
 
 export interface GeneralSettings {
-  /** Idioma de la interfaz ('system' = el del sistema si es es/en; si no, inglés). */
+  /** Idioma de la interfaz ('system' = el del sistema si es compatible; si no, inglés). */
   language: AppLanguageCode
   theme: ThemeMode
   /** Movimiento: 'full' (por defecto), 'reduced' (sin flotantes ni fondo animado). 'system' sigue a macOS/Windows. */

@@ -359,7 +359,8 @@ function GeneralSection({ s, update }: { s: AppSettings; update: Upd }) {
           options={[
             { value: 'system', label: t('general.languageSystem') },
             { value: 'es', label: 'Español' },
-            { value: 'en', label: 'English' }
+            { value: 'en', label: 'English' },
+            { value: 'zh-CN', label: '简体中文' }
           ]}
         />
         <Select

@@ -1,0 +1,19 @@
+{
+  "hello": "让笔记变成课程。",
+  "helloBody": "我是 Aula。把笔记、幻灯片或一个主题交给我，我就能为你准备备考课程、练习和闪卡。然后我们一起学。",
+  "name": "怎么称呼你？",
+  "namePlaceholder": "你的名字（选填）",
+  "start": "开始",
+  "aiTitle": "选择你的 AI",
+  "aiBody": "我已查看这台电脑上可用的选项。如果拿不准，先用我标出的那个，随时可以更换。",
+  "later": "稍后再说",
+  "continue": "继续",
+  "platformTitle": "你在用学习平台吗？",
+  "platformBody": "Canvas、Moodle、Classroom、Blackboard… 登录一次，Aula 就能导入日程和资料。也可以跳过。",
+  "platformSkip": "我不用学习平台",
+  "doneTitle": "准备好了",
+  "doneBody": "新建课程，或打开示例了解用法。",
+  "create": "创建我的第一门课程",
+  "explore": "打开示例课程",
+  "step": "第 {{n}} 步，共 {{total}} 步"
+}

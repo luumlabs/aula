@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { MarkSource, type FrameReceiver } from './marked'
+import { useContext, useLayoutEffect, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FigureSvg } from '@shared/figures'
 import { Icon, IconButton, Menu, Spinner, toast } from '@renderer/design'
@@ -6,21 +7,31 @@ import { api } from '@renderer/lib/api'
 import { figurePng } from './png'
 
 /** Acción común: la figura aporta una instantánea, no rutas ni datos ocultos del bloque. */
-export function FigureExportAction({ captureSvg, capturePng, kind }: { captureSvg?: (signal: AbortSignal) => Promise<FigureSvg>; capturePng?: (signal: AbortSignal) => Promise<Uint8Array>; kind: string }) {
+export function FigureExportAction({ captureSvg, capturePng, captureSheet, kind }: { captureSheet?: (signal: AbortSignal) => Promise<FigureSvg>; captureSvg?: (signal: AbortSignal, receive?: FrameReceiver) => Promise<FigureSvg>; capturePng?: (signal: AbortSignal, receive?: FrameReceiver) => Promise<Uint8Array>; kind: string }) {
   const { t } = useTranslation('visual')
+  const source = useContext(MarkSource)
+  useLayoutEffect(() => {
+    if (!source || api.remote || (!captureSvg && !capturePng)) return
+    const capture = capturePng ?? (async (signal: AbortSignal, receive?: FrameReceiver) =>
+      figurePng(await captureSvg!(signal, receive), signal))
+    source.current = capture
+    return () => { if (source.current === capture) source.current = null }
+  }, [source, capturePng, captureSvg])
   const [busy, setBusy] = useState(false)
   const pending = useRef<AbortController | null>(null)
   useEffect(() => () => pending.current?.abort(), [])
-  const save = async (format: 'svg' | 'png'): Promise<void> => {
+  const save = async (format: 'svg' | 'png', sheet = false): Promise<void> => {
     if (pending.current) return
     const controller = new AbortController()
     pending.current = controller
     setBusy(true)
     try {
-      if (format === 'svg' && !captureSvg) return
+      const svg = sheet ? captureSheet : captureSvg
+      const suggestedName = sheet ? 'storyboard' : kind
+      const signal = controller.signal
       const request = format === 'svg'
-        ? { format, suggestedName: kind, svg: await captureSvg!(controller.signal) }
-        : { format, suggestedName: kind, data: capturePng ? await capturePng(controller.signal) : await figurePng(await captureSvg!(controller.signal), controller.signal) }
+        ? { format, suggestedName, svg: await svg!(signal) }
+        : { format, suggestedName, data: !sheet && capturePng ? await capturePng(signal) : await figurePng(await svg!(signal), signal) }
       if (controller.signal.aborted) return
       const result = await api.invoke('figures.save', request)
       if (result && !controller.signal.aborted) toast.success(t('figureExport.saved'))
@@ -49,7 +60,12 @@ export function FigureExportAction({ captureSvg, capturePng, kind }: { captureSv
           }}>
           {busy ? <Spinner size={14} /> : <Icon name="download" size={15} />}
         </IconButton>}
-        items={(captureSvg ? ['svg', 'png'] as const : ['png'] as const).map((format) => ({ label: t(`figureExport.${format}`), disabled: busy, onSelect: () => void save(format) }))}
+        items={captureSheet
+          ? [false, true].flatMap(sheet => (['svg', 'png'] as const).map(format => ({
+            label: t(sheet ? 'figureExport.sheet' : 'figureExport.frame', { format: format.toUpperCase() }),
+            disabled: busy, onSelect: () => void save(format, sheet)
+          })))
+          : (captureSvg ? ['svg', 'png'] as const : ['png'] as const).map((format) => ({ label: t(`figureExport.${format}`), disabled: busy, onSelect: () => void save(format) }))}
       />
       <span className="sr-only" role="status">{busy ? t('figureExport.saving') : ''}</span>
     </span>

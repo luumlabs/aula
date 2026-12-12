@@ -28,6 +28,13 @@
     "watch": "Verlo paso a paso"
   },
   "figureExport": {
+    "frame": "Fotograma actual · {{format}}",
+    "sheet": "Todos los pasos · {{format}}",
+    "attach": "Adjuntar imagen marcada",
+    "preparing": "Preparando la imagen…",
+    "preview": "Se enviará esta imagen al tutor. Las notas se incluyen en el texto.",
+    "remove": "Quitar imagen",
+    "previewFailed": "No pude preparar la imagen. Puedes enviar la pregunta con las marcas descritas en el texto.",
     "label": "Exportar figura",
     "svg": "Guardar SVG…",
     "png": "Guardar PNG…",

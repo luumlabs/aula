@@ -10,8 +10,7 @@ import { emit } from './rpc'
 import { getMainWindow } from './window'
 import { reveal } from './visibility'
 import { AULA_COPYRIGHT } from '@shared/legal'
-
-type Lang = 'es' | 'en'
+import { pickLanguage, type UILang as Lang } from '@shared/settings/interfaceLanguage'
 
 const TEXT = {
   es: {
@@ -23,6 +22,16 @@ const TEXT = {
     window: 'Ventana', minimize: 'Minimizar', zoom: 'Zoom', front: 'Traer todo al frente',
     help: 'Ayuda', report: 'Informar de un problema…', logs: 'Mostrar los registros', data: 'Mostrar la carpeta de datos', support: 'Apoyar a Aula…',
     legal: 'Software libre con la licencia GNU AGPL v3 · Sin ninguna garantía'
+  },
+  'zh-CN': {
+    about: '关于 Aula', settings: '设置…', services: '服务', hide: '隐藏 Aula', hideOthers: '隐藏其他', showAll: '显示全部', quit: '退出 Aula',
+    file: '文件', newCourse: '新建课程…', importCourse: '导入课程…', close: '关闭窗口',
+    edit: '编辑', undo: '撤销', redo: '重做', cut: '剪切', copy: '复制', paste: '粘贴', pasteMatch: '粘贴并匹配样式', del: '删除', selectAll: '全选', find: '搜索 Aula…',
+    view: '显示', sidebar: '显示或隐藏侧边栏', zoomIn: '放大', zoomOut: '缩小', zoomReset: '实际大小', fullscreen: '切换全屏', reload: '重新加载', devtools: '开发者工具',
+    go: '前往', home: '今天', chat: 'Aula', calendar: '日历', tools: '工具', documents: '文档', inbox: '收件箱', stats: '统计', back: '后退', forward: '前进', ask: '提问 Aula',
+    window: '窗口', minimize: '最小化', zoom: '缩放', front: '前置全部窗口',
+    help: '帮助', report: '报告问题…', logs: '显示日志', data: '显示数据文件夹', support: '支持 Aula…',
+    legal: '依据 GNU AGPL v3 许可的自由软件 · 不提供任何担保'
   },
   en: {
     about: 'About Aula', settings: 'Settings…', services: 'Services', hide: 'Hide Aula', hideOthers: 'Hide Others', showAll: 'Show All', quit: 'Quit Aula',
@@ -38,11 +47,7 @@ const TEXT = {
 
 const ISSUES_URL = 'https://github.com/luumlabs/aula/issues/new/choose'
 
-/** Idioma del menú: el de los ajustes o, con «sistema», el del sistema si es español. */
-export function menuLanguage(pref: string, locale: string): Lang {
-  if (pref === 'es' || pref === 'en') return pref
-  return locale.toLowerCase().startsWith('es') ? 'es' : 'en'
-}
+export const menuLanguage = pickLanguage
 
 function send(command: AppCommand): void {
   reveal(getMainWindow(), { focus: false })

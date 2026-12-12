@@ -404,3 +404,35 @@ describe('elegibilidad y límites de lectura del reintento', () => {
     expect(() => checked.loadChunks('s')).toThrow(/adjuntos guardados/)
   })
 })
+
+it('Marcar mantiene un único PNG y la procedencia del texto también al reintentar', async () => {
+  const h = setup()
+  const threadId = h.chat.newThread().id
+  const markedImage = readFileSync(h.file)
+  const text = '¿Cómo?\n\nPanel'
+  const context = { blockID: 'solar', markedFigure: { studentText: '¿Cómo?', context: 'Panel' } }
+  expect(() => h.chat.send({ threadId, text, markedImage })).toThrow()
+  h.chat.send({ threadId, text, markedImage, context })
+  await h.chat.idle(threadId)
+  const saved = h.chat.thread(threadId)!
+  expect(saved.messages[0].context?.markedFigure).toEqual(context.markedFigure)
+  expect(saved.messages[0].attachments).toMatchObject([{ marked: true, status: 'ready', kind: 'image' }])
+  expect(JSON.stringify(saved)).not.toContain(markedImage.toString('base64'))
+  h.chat.retry({ threadId, failedMessageId: saved.messages.at(-1)!.id })
+  await h.chat.idle(threadId)
+  expect(images(h).map(x => x.length)).toEqual([1, 1])
+  expect(images(h)[1][0].base64).toBe(markedImage.toString('base64'))
+})
+
+it('una marca con un modelo de texto no activa un proveedor de visión aparte', async () => {
+  const helper = vi.fn(async () => [new MockChatModel([success()], { vision: true })])
+  const model = new MockChatModel([success()], { vision: false })
+  const h = setup([], { visionHelpers: helper, model: async () => model })
+  const threadId = h.chat.newThread().id
+  const context = { blockID: 'solar', markedFigure: { studentText: '¿Cómo?', context: 'Panel marcado' } }
+  h.chat.send({ threadId, text: '¿Cómo?\n\nPanel marcado', markedImage: readFileSync(h.file), context })
+  await h.chat.idle(threadId)
+  expect(helper).not.toHaveBeenCalled()
+  expect(model.requests[0].messages.flatMap(messageImages)).toHaveLength(0)
+  expect(model.requests[0].messages.map(messageText).join(' ')).toContain('Panel marcado')
+})

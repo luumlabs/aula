@@ -158,7 +158,7 @@ export default function StructureBlock({ block, ctx }: BlockProps<BlockOf<'struc
             items={view.styles.map((st) => ({ id: st, label: t(`structure.styles.${st}`) }))}
             onChange={(st) => { setStyle(st); ctx.onInteract?.(block.id, 'structure-style') }}
           />)}
-          <FigureExportAction kind="structure" captureSvg={(signal) => {
+          <FigureExportAction kind="structure" captureSvg={(signal, receive) => {
             const context = viewRef.current
             if (!context) return Promise.reject(new Error('Structure drawing is unavailable'))
             return captureFigure((portableMeasure) => {
@@ -170,7 +170,7 @@ export default function StructureBlock({ block, ctx }: BlockProps<BlockOf<'struc
                 dark={dark} groups={groups} groupColor={groupColor} groupLabel={groupLabel}
                 active={active} activeSet={activeSet} hover={null} setHover={() => undefined}
                 animate={false} run seed={block.id} atomAsk={() => ''} portable />
-            }, context, signal)
+            }, context, signal, receive)
           }} />
         </> : undefined}
       />

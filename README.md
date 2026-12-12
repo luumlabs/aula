@@ -94,6 +94,10 @@ choose **Show all** to see the whole diagram. The model describes the steps. Aul
   </picture>
 </p>
 
+On desktop you can [save all three steps on one sheet](docs/media/landing/solar-sheet.png) or export a single frame as SVG or PNG.
+Circle the part you’re stuck on and choose **Attach marked image** to preview exactly what your tutor will receive.
+If your model only reads text, Aula describes the marks without sharing the picture with another provider.
+
 ### Rebuild the explanation from memory
 
 What comes between sunlight and a glowing bulb? **Rebuild from memory** hides the captions and shuffles
@@ -265,7 +269,7 @@ Aula is made in the open, and you don't need to be an expert to help.
   what you did, what happened, your system, Aula's version (*Settings → About*) and your AI. Issues are public, so never
   paste keys, passwords, private calendar links or anything personal.
 - **Suggest an idea** [here](https://github.com/luumlabs/aula/issues/new?template=idea.yml).
-- **Translate.** The interface is in English and Spanish. Issues labelled
+- **Translate.** The interface is in English, Spanish and Simplified Chinese. Issues labelled
   [translation](https://github.com/luumlabs/aula/labels/translation) are a good way in.
 - **Tell someone who's studying**, or share Aula in your class group. It helps more than you'd think.
 - **Sponsor it** through [GitHub Sponsors](https://github.com/sponsors/luumlabs), monthly or once. Aula is free and will
@@ -310,7 +314,7 @@ flowchart LR
 
 | Folder | What's there |
 | --- | --- |
-| `src/renderer` | The React interface. Every text goes through i18n (`i18n/locales/{en,es}`) |
+| `src/renderer` | The React interface. Every text goes through i18n (`i18n/locales/{en,es,zh-CN}`) |
 | `src/preload` | The only bridge between the interface and the main process (`window.aula`), with `contextIsolation` and a sandbox |
 | `src/main/electron` | The only code that imports Electron: windows, the typed IPC, the keychain, updates, the device server |
 | `src/main/services` | Plain Node: courses, AI providers, the agents that build courses, the tutor, file import, study platforms |

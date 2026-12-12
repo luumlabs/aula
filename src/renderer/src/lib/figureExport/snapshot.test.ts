@@ -22,7 +22,7 @@ describe('instantánea portable', () => {
     expect(() => figureBounds(natural, { x: -9000, y: 0, width: 9500, height: 100 }, 1)).toThrow()
   })
   it('conserva los guiones semánticos y sólo copia geometría, sin datos del tutor ni eventos', () => {
-    const attributes: Record<string, string> = { d: 'M0 0 L10 10', 'data-ask-label': 'respuesta secreta', onclick: 'unsafe()', class: 'animated' }
+    const attributes: Record<string, string> = { d: 'M0 0 L10 10', pathLength: '1', 'data-ask-label': 'respuesta secreta', onclick: 'unsafe()', class: 'animated' }
     const path = { localName: 'path', hasAttribute: (key: string) => key in attributes, getAttribute: (key: string) => attributes[key], getCTM: () => null, childNodes: [] }
     vi.stubGlobal('getComputedStyle', () => ({ opacity: '1', fill: 'none', stroke: '#123456', fillOpacity: '1', strokeOpacity: '1', strokeWidth: '2px', strokeLinecap: 'round', strokeLinejoin: 'round', strokeDasharray: '4px, 2px', strokeDashoffset: '2px' }))
     vi.stubGlobal('CSS', { supports: () => true })
@@ -34,7 +34,7 @@ describe('instantánea portable', () => {
       getBBox: () => ({ x: 10, y: 10, width: 20, height: 20 })
     } as unknown as SVGSVGElement
     const result = snapshotSvg(svg, '#123456')
-    expect(result.children[1].attrs).toMatchObject({ d: 'M0 0 L10 10', stroke: 'rgba(18, 52, 86, 1)', 'stroke-dasharray': '4, 2', 'stroke-dashoffset': 2 })
+    expect(result.children[1].attrs).toMatchObject({ d: 'M0 0 L10 10', pathLength: '1', stroke: 'rgba(18, 52, 86, 1)', 'stroke-dasharray': '4, 2', 'stroke-dashoffset': 2 })
     expect(JSON.stringify(result)).not.toMatch(/data-ask|onclick|class|secret/)
     expect(canvas.width).toBe(0)
     expect(canvas.height).toBe(0)

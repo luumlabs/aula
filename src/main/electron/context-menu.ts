@@ -3,11 +3,11 @@
 // un enlace. En el simulacro solo copiar (y editar en los campos): nada de ayudas. En los campos de respuesta de un
 // ejercicio no hay sugerencias de ortografía (darían la respuesta). La plantilla es pura: window.ts la abre.
 import type { MenuItemConstructorOptions } from 'electron'
-
-type Lang = 'es' | 'en'
+import type { UILang as Lang } from '@shared/settings/interfaceLanguage'
 
 const TEXT = {
   es: { copy: 'Copiar', cut: 'Cortar', paste: 'Pegar', selectAll: 'Seleccionar todo', lookUp: 'Consultar', translate: 'Traducir', search: 'Buscar en la web', copyLink: 'Copiar enlace' },
+  'zh-CN': { copy: '复制', cut: '剪切', paste: '粘贴', selectAll: '全选', lookUp: '查询', translate: '翻译', search: '搜索网页', copyLink: '复制链接' },
   en: { copy: 'Copy', cut: 'Cut', paste: 'Paste', selectAll: 'Select All', lookUp: 'Look Up', translate: 'Translate', search: 'Search the web', copyLink: 'Copy Link' }
 } as const
 

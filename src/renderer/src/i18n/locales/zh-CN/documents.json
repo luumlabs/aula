@@ -1,0 +1,258 @@
+{
+  "title": "文档",
+  "retry": "再试一次",
+  "cancel": "取消",
+  "save": "保存",
+  "clear": "清除",
+  "colors": {
+    "yellow": "黄色",
+    "green": "绿色",
+    "blue": "蓝色",
+    "pink": "粉色"
+  },
+  "library": {
+    "search": "搜索所有文档的正文",
+    "all": "全部",
+    "imports": "已导入",
+    "importedShort": "已导入",
+    "recent": "继续阅读",
+    "dropNow": "松开即可让 Aula 读取",
+    "kinds": "Aula 会读取文档（包括扫描件），方便你搜索、标记和提问。",
+    "pick": "添加文档",
+    "create": "创建文档",
+    "reading": "正在读取“{{name}}”…",
+    "readingAny": "正在读取…",
+    "importedOne": "已将“{{title}}”添加到文档",
+    "imported_other": "已添加 {{count}} 份文档",
+    "importFailed": "无法读取“{{name}}”",
+    "importError": "无法添加文档",
+    "open": "打开",
+    "remove": "从文档中移除",
+    "removed": "文档已移除",
+    "options": "文档选项",
+    "toCourse": "前往课程",
+    "count_other": "{{count}} 份文档",
+    "pages_other": "{{count}} 页",
+    "marks_other": "{{count}} 条批注",
+    "more_other": "再显示 {{count}} 项",
+    "less": "收起",
+    "processing": "正在读取…",
+    "failed": "无法读取",
+    "noneHere": "没有符合筛选条件的文档。",
+    "emptyTitle": "还没有文档",
+    "emptyBody": "课程资料会显示在这里。你也可以单独添加 PDF、笔记或照片。",
+    "error": "无法加载文档库",
+    "summaryPages_other": "{{count}} 页",
+    "summaryMarks_other": "{{count}} 条批注",
+    "byAula": "由 Aula 创建"
+  },
+  "search": {
+    "title": "正文中",
+    "count_other": "{{count}} 条结果",
+    "searching": "正在搜索…",
+    "none": "文档中没有“{{q}}”。请换个词试试。"
+  },
+  "reader": {
+    "opening": "正在打开文档…",
+    "openFailed": "无法在此打开",
+    "gone": "文档已不存在",
+    "badLink": "文档链接无效。",
+    "back": "返回文档",
+    "library": "文档",
+    "sidebar": "显示或隐藏侧边栏",
+    "prev": "上一页",
+    "next": "下一页",
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "fit": "适合宽度",
+    "find": "在文档中查找",
+    "highlight": "高亮选中内容（⌘⇧H）",
+    "addNote": "添加笔记",
+    "more": "更多",
+    "makeDocument": "创建学习文档…",
+    "toCourse": "前往课程",
+    "reveal": "在文件夹中显示",
+    "revealFailed": "无法显示文件",
+    "pageField": "页",
+    "goToPage": "跳转到页码",
+    "pageShort": "第 {{n}} 页",
+    "pageOf": "第 {{n}} 页，共 {{total}} 页",
+    "ocr": "从扫描页识别出的文字",
+    "emptyPage": "本页没有文字。",
+    "copied": "已复制"
+  },
+  "sidebar": {
+    "pages": "页面",
+    "outline": "目录",
+    "marks": "我的批注",
+    "search": "搜索",
+    "noOutline": "无目录",
+    "noOutlineBody": "该文档没有目录。请使用搜索或缩略图。",
+    "searchPlaceholder": "在文档中搜索",
+    "results_other": "{{count}} 条结果",
+    "prev": "上一个",
+    "next": "下一步"
+  },
+  "marks": {
+    "empty": "还没有批注",
+    "emptyBody": "在页面上选中文字，就可以高亮、加下划线或写笔记。批注保存在 Aula 中，原文件保持不变。",
+    "editNote": "编辑笔记",
+    "delete": "删除",
+    "deleteTitle": "删除这条批注？",
+    "deleteBody": "批注及其笔记将被删除，无法撤销。",
+    "options": "批注选项",
+    "byAula": "Aula 建议",
+    "note": "笔记",
+    "saveFailed": "无法保存批注",
+    "kind": {
+      "highlight": "高亮",
+      "underline": "下划线",
+      "strike": "删除线",
+      "note": "笔记"
+    }
+  },
+  "selection": {
+    "label": "选中内容",
+    "highlight": {
+      "yellow": "黄色高亮",
+      "green": "绿色高亮",
+      "blue": "蓝色高亮",
+      "pink": "粉色高亮"
+    },
+    "underline": "下划线",
+    "strike": "添加删除线",
+    "note": "添加笔记",
+    "copy": "复制",
+    "explain": "解释这段内容",
+    "cards": "闪卡"
+  },
+  "note": {
+    "title": "笔记",
+    "onPage": "第 {{n}} 页",
+    "placeholder": "写下你不想忘记的事…"
+  },
+  "aula": {
+    "toggle": "向 Aula 询问这份文档",
+    "close": "关闭",
+    "more": "更多选项",
+    "clear": "清除回答",
+    "noAI": "Aula 需要 AI",
+    "noAIBody": "在“设置 → 我的 AI”中选择一个 AI，Aula 就能总结和讲解文档。",
+    "openSettings": "打开设置",
+    "hello": "我在陪你一起读。",
+    "helloBody": "可以让我总结内容、讲解选中的文字，或分析“{{title}}”中可能会考到的内容。我会标明页码，方便你核对。",
+    "ask": "提问 Aula",
+    "suggest": {
+      "page": "总结本页",
+      "chapter": "总结本章",
+      "document": "总结文档",
+      "exam": "考试会考什么？",
+      "explain": "解释选中内容",
+      "cards": "根据选中内容制作闪卡",
+      "practice": "根据选中内容出题"
+    },
+    "actions": {
+      "summarizePage": "总结第 {{n}} 页",
+      "summarizeChapter": "总结本章",
+      "summarizeDocument": "总结文档",
+      "explain": "解释这段内容",
+      "cards": "根据选中内容制作闪卡",
+      "practice": "根据选中内容出题",
+      "examFocus": "考试会考什么？"
+    },
+    "reading": "正在阅读文档…",
+    "failed": "Aula 无法回答",
+    "goTo": "跳转到：",
+    "placeholder": "就文档提问…",
+    "send": "提问",
+    "stop": "停止",
+    "saveInLesson": "保存到课时",
+    "saveInCourse": "保存到课程",
+    "savedIn": "已保存到“{{lesson}}”",
+    "cardsSaved_other": "已将 {{count}} 张闪卡保存到“{{lesson}}”",
+    "cardsFailed": "无法保存闪卡",
+    "noCourses": "请先创建课程以保存闪卡。"
+  },
+  "kinds": {
+    "guide": {
+      "title": "学习指南",
+      "detail": "含目录、课程讲解、你的高亮标记、公式表和术语表。"
+    },
+    "summary": {
+      "title": "摘要",
+      "detail": "每个主题的重点，包括核心概念、定义、公式和一道例题详解。"
+    },
+    "cheatsheet": {
+      "title": "速查表",
+      "detail": "用一页列出公式、定义和易错点。"
+    },
+    "flashcards": {
+      "title": "可打印闪卡",
+      "detail": "正面是问题，背面是答案，附裁切线。"
+    },
+    "exam": {
+      "title": "练习试卷",
+      "detail": "题目附分值，答案单独列出。"
+    },
+    "slides": {
+      "title": "幻灯片",
+      "detail": "课程演示文稿，每页一张或排成可做笔记的讲义。"
+    }
+  },
+  "export": {
+    "title": "创建文档",
+    "subtitle": "Aula 会根据课程制作文档，方便你打印或随时随地学习。",
+    "course": "课程",
+    "lessons": "课时",
+    "scope": {
+      "all": "整门课程",
+      "done": "仅已完成",
+      "pick": "选择…"
+    },
+    "picked": "{{n}} 个课时，共 {{total}} 个",
+    "opt": {
+      "formulas": "公式表",
+      "glossary": "术语表",
+      "mistakes": "常见错误",
+      "notes": "我的高亮和笔记",
+      "formulasEnd": "在末尾附上公式表",
+      "perPage": "每页闪卡数",
+      "duplex": "双面",
+      "duplexOn": "背面答案已镜像排版，请选择双面打印并沿长边翻转。",
+      "duplexOff": "问题和答案并排，裁切后对折。",
+      "questions": "题目",
+      "asExam": "按课程的考试大纲出题。",
+      "asExamShort": "与考试一致",
+      "reshuffle": "更换题目",
+      "answers": "单独附答案",
+      "solutions": "包含分步解答",
+      "handout": "带笔记区的讲义",
+      "handoutHint": "每页三张幻灯片，附笔记横线。"
+    },
+    "paper": "纸张大小",
+    "letter": "美式信纸",
+    "font": "字号",
+    "small": "小",
+    "normal": "标准",
+    "large": "大",
+    "color": "颜色",
+    "colorHint": "使用黑白打印机时节省墨水。",
+    "format": "格式",
+    "preparing": "Aula 正在准备文档…",
+    "failed": "无法准备文档",
+    "previewNote": "这是 PDF 预览，文件将保存为 {{format}}。",
+    "pages_other": "{{count}} 页",
+    "saveCourse": "保存到课程",
+    "saveAs": "另存为…",
+    "saved": "文档已保存",
+    "savedInCourse": "已保存到课程，可以在“文档”中找到。",
+    "show": "显示",
+    "saveFailed": "无法保存"
+  },
+  "media": {
+    "transcript": "转写文本",
+    "playFrom": "从 {{time}} 开始播放",
+    "cannotPlay": "这台电脑无法播放录音，但所有语音内容都已转写在这里。",
+    "empty": "未能从录音中转写出文字。"
+  }
+}

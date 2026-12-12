@@ -1,9 +1,10 @@
 // La captura privada se cancela junto a su acción; el guardado sigue el flujo común de figuras.
 import type { DiagramRenderSceneV1 } from '@shared/figuresDiagram'
+import type { FrameReceiver } from './marked'
 import { api } from '@renderer/lib/api'
 import { abortIfNeeded, bounded } from './snapshot'
 
-export async function captureDiagramPng(scene: DiagramRenderSceneV1, signal: AbortSignal): Promise<Uint8Array> {
+export async function captureDiagramPng(scene: DiagramRenderSceneV1, signal: AbortSignal, receive?: FrameReceiver): Promise<Uint8Array> {
   abortIfNeeded(signal)
   const jobId = crypto.randomUUID()
   let cancelled = false
@@ -16,6 +17,7 @@ export async function captureDiagramPng(scene: DiagramRenderSceneV1, signal: Abo
   try {
     const result = await bounded(api.invoke('figures.renderDiagramPng', { jobId, scene }), signal, 25_000)
     abortIfNeeded(signal)
+    if (result.frame) receive?.(result.frame)
     return result.data
   } catch (error) { cancel(); throw error }
   finally { signal.removeEventListener('abort', cancel) }

@@ -1,8 +1,9 @@
-// i18n de la interfaz: es (base) y en. Cada pantalla tiene su espacio de nombres en locales/<idioma>/<espacio>.json.
+// i18n de la interfaz: es (base), en y zh-CN. Cada pantalla tiene su espacio de nombres en locales/<idioma>/<espacio>.json.
 // Variantes por dispositivo: en un teléfono o una tableta, una clave `<clave>_device` sustituye a `<clave>` (lo que
 // depende de la ventana del equipo) y, si se maneja con el dedo, `<clave>_touch` también (sin «haz clic», «pasa el ratón»,
 // teclas ni rueda). Es el mismo sufijo que el «contexto» de i18next: `t(clave, { context: 'touch' })` también vale.
 // Solo los 5 espacios base van en el paquete inicial; los demás (14) se cargan bajo demanda junto con su pantalla.
+import { pickLanguage, type UILang } from '@shared/settings/interfaceLanguage'
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { isTouchOnly } from '@renderer/design/input'
@@ -33,14 +34,7 @@ export function prepareBundle(raw: Record<string, unknown>): Record<string, unkn
   return copy
 }
 
-export const SUPPORTED = ['es', 'en'] as const
-export type UILang = (typeof SUPPORTED)[number]
-
-export function pickLanguage(pref: string | undefined, system: string): UILang {
-  if (pref === 'es' || pref === 'en') return pref
-  const s = (system || 'en').toLowerCase()
-  return s.startsWith('es') ? 'es' : 'en'
-}
+export { pickLanguage, UI_LANGUAGES as SUPPORTED, type UILang } from '@shared/settings/interfaceLanguage'
 
 const initialLng = pickLanguage(undefined, typeof navigator !== 'undefined' ? navigator.language : 'en')
 
@@ -90,6 +84,7 @@ void i18n
   .init({
     resources,
     partialBundledLanguages: true,
+    load: 'currentOnly',
     lng: initialLng,
     fallbackLng: 'en',
     defaultNS: 'common',

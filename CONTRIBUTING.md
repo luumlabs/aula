@@ -22,7 +22,7 @@ You need Node.js 22.12 or later and Git. The essentials:
 
 - **TypeScript strict**, no `any` except at boundaries with external JSON (and then it's validated). Small functions
   with clear names.
-- **Every interface text goes through i18n** (`t('key')`), in both Spanish and English.
+- **Every interface text goes through i18n** (`t('key')`), in Spanish, English and Simplified Chinese.
 - **Pure logic gets vitest tests** next to it (`*.test.ts`).
 - **Electron security stays on**: `contextIsolation`, sandbox, no `nodeIntegration`, the CSP, validated IPC arguments.
   Keys and secrets never leave the main process.

@@ -1,0 +1,332 @@
+{
+  "title": "收件箱",
+  "subtitle": {
+    "unread_other": "{{count}} 条未读",
+    "allRead": "全部已读",
+    "what": "你离开时 Aula 为你做的事",
+    "attention_other": "{{count}} 项待处理"
+  },
+  "tabs": {
+    "inbox": "收件箱",
+    "automations": "自动化任务"
+  },
+  "views": {
+    "open": "打开",
+    "snoozed": "已推迟",
+    "archived": "已归档"
+  },
+  "filters": {
+    "all": "全部",
+    "unread": "未读",
+    "label": "按类型筛选",
+    "attention": "需要处理",
+    "show": "显示：{{filter}}",
+    "selected": "已选"
+  },
+  "kinds": {
+    "platform": "平台",
+    "reminder": "提醒",
+    "summary": "摘要",
+    "offer": "待准备的考试",
+    "followup": "跟进",
+    "automation": "自动化",
+    "system": "Aula",
+    "problem": "需要处理",
+    "digest": "通知摘要"
+  },
+  "sections": {
+    "snoozedBack": "推迟已结束",
+    "today": "今天",
+    "yesterday": "昨天",
+    "week": "本周",
+    "earlier": "更早",
+    "unread_other": "{{count}} 条未读",
+    "needsYou": "需要处理"
+  },
+  "actions": {
+    "markAllRead": "全部标为已读",
+    "markRead": "标为已读",
+    "markUnread": "标为未读",
+    "archive": "归档",
+    "unarchive": "取消归档",
+    "snooze": "稍后提醒",
+    "unsnooze": "取消稍后提醒",
+    "reply": "回复",
+    "openAutomation": "查看自动化任务",
+    "openRoutine": "查看例行任务",
+    "why": "为什么会看到这条消息？",
+    "clearRead": "归档已读项",
+    "search": "搜索收件箱",
+    "groupByDay": "按日期分组",
+    "groupByKind": "按类型分组",
+    "more": "更多选项",
+    "pauseThis": "暂停此自动化任务",
+    "pauseRoutine": "暂停此例行任务",
+    "settings": "通知与风格…",
+    "showSnoozed": "显示已推迟",
+    "showArchived": "显示已归档",
+    "showOpen": "返回待处理",
+    "only": "仅显示：{{kind}}",
+    "clearFilter": "清除筛选",
+    "searchOpen": "搜索"
+  },
+  "snooze": {
+    "oneHour": "1 小时",
+    "thisEvening": "今晚",
+    "tomorrow": "明天",
+    "weekend": "本周末",
+    "nextWeek": "下周"
+  },
+  "badges": {
+    "dueSoon": "即将到期",
+    "resurfaced": "已推迟",
+    "back": "{{when}} 再次提醒"
+  },
+  "why": {
+    "platform": "检查学习平台时发现新内容。",
+    "platformNamed": "自动化任务“{{name}}”在学习平台上发现了新内容。",
+    "reminder": "Aula 会在日历中的每个截止日期和考试前提醒你。",
+    "summary": "这是“Aula 常驻”的摘要，包含今天和近期的安排。",
+    "offer": "考试临近，你还没有为它创建课程。",
+    "followup": "Aula 在对话中安排了这次跟进，有新消息就会通知你。",
+    "automation": "这是自动化任务的结果。",
+    "automationNamed": "这是自动化任务“{{name}}”的结果。",
+    "problem": "出现了需要你处理的问题。任务失败时始终会通知你。",
+    "system": "这是 Aula 发来的工作进度说明。"
+  },
+  "empty": {
+    "title": "没有待处理的事项",
+    "body": "Aula 为你准备的晨间摘要、提醒和学习平台的新消息等都会显示在这里。",
+    "filteredTitle": "这里暂无内容",
+    "filteredBody": "请换个筛选条件或清空搜索。",
+    "snoozedTitle": "没有推迟的消息",
+    "snoozedBody": "到你指定的时间，推迟的消息会自动以未读状态回到顶部。",
+    "archivedTitle": "归档为空",
+    "archivedBody": "已归档的消息会保留在这里，方便日后查看。",
+    "showAll": "显示全部"
+  },
+  "detail": {
+    "onlyHere": "此消息仅保存在你的收件箱中。",
+    "replyPrompt": "关于“{{title}}”："
+  },
+  "error": {
+    "title": "无法打开收件箱",
+    "retry": "重试"
+  },
+  "proactive": {
+    "title": "Aula 常驻",
+    "off": "已关闭",
+    "on": "已开启",
+    "paused": "已暂停",
+    "pausedUntil": "暂停至 {{when}}",
+    "working": "正在检查",
+    "next": "下次：{{what}} · {{when}}",
+    "nothing": "暂无计划",
+    "offer": "每天早晨汇总日程，在截止日期和考试前提醒你，并检查学习平台。即使关闭窗口也会运行。对平台只读。",
+    "offer_device": "每天早晨汇总日程，在截止日期和考试前提醒你，并检查学习平台。即使电脑上没有打开 Aula 也会运行。对平台只读。",
+    "activate": "开启",
+    "resume": "恢复",
+    "pause": "暂停",
+    "pauseHour": "1 小时",
+    "pauseTomorrow": "直到明天",
+    "pauseWeek": "一周",
+    "routines": "例行任务",
+    "light": "Aula 打开期间",
+    "lightHint": "提醒和备考建议免费。只要 Aula 处于打开状态，即使关闭此模式也能收到。",
+    "usage": "今日用量",
+    "runsLeft_other": "今日剩余额度约够再检查 {{count}} 次。",
+    "exhausted": "今日预算已用完。紧急事项仍会使用预留额度送达，其余明天恢复。",
+    "upNext": "即将执行",
+    "upNextEmpty": "开启“Aula 常驻”后，这里会显示任务和执行时间。",
+    "moreDetail": "任务与时间",
+    "lessDetail": "隐藏详情"
+  },
+  "routines": {
+    "morningBrief": "晨间摘要",
+    "platformCheck": "平台检查",
+    "deadlineReminders": "截止日期和考试",
+    "examOffers": "备考建议",
+    "weeklySummary": "每周总结",
+    "morningBriefDetail": "今天的课、即将到期的任务和学习安排。",
+    "platformCheckDetail": "学习平台上的新内容及简要概览。",
+    "deadlineRemindersDetail": "在每个截止日期和考试前提醒你。",
+    "examOffersDetail": "如果考试临近且尚未创建课程，会提议帮你备考。",
+    "weeklySummaryDetail": "本周回顾与近期安排。",
+    "examOffersWhen_other": "≤ {{count}} 天",
+    "prepareAhead": "提前准备",
+    "prepareAheadDetail": "测验或截止日期临近时，为你准备复习材料或指南。",
+    "prepareAheadWhen": "每 3 小时"
+  },
+  "health": {
+    "paused": "已暂停",
+    "pausedDetail": "恢复前不会执行任何检查。",
+    "pausedUntilDetail": "将在 {{when}} 自动恢复。",
+    "noAI": "Aula 需要 AI",
+    "noAIDetail": "提醒会照常送达。要检查平台并生成摘要，请先在设置中选择 AI。",
+    "signIn": "{{site}} 的会话已过期",
+    "signInDetail": "Aula 不会自行登录，请手动登录后重新检查。",
+    "aiUnavailable": "你的 AI 没有响应",
+    "aiUnavailableDetail": "{{reason}}。Aula 将在 {{when}} 重试，提醒会照常送达。",
+    "budget": "因今日预算用完暂停",
+    "budgetDetail": "紧急事项仍会送达，其余将在 {{when}} 恢复。",
+    "failing": "“{{title}}”持续失败",
+    "fixSignIn": "登录",
+    "fixAI": "前往设置选择",
+    "fixRetry": "再试一次",
+    "fixBudget": "调整",
+    "onMac": "请在 Mac 上的 Aula 中处理。",
+    "onWin": "请在 Windows 电脑上的 Aula 中处理。",
+    "onLinux": "请在 Linux 电脑上的 Aula 中处理。",
+    "onServer": "请让 Aula 服务器的所有者在设置中处理。"
+  },
+  "automations": {
+    "yours": "我的自动化任务",
+    "new": "新建自动化任务",
+    "count_other": "{{count}} 个自动化任务",
+    "overviewTitle": "你离开时，Aula 也能为你工作",
+    "overviewBody": "让它关注学习平台、提醒重要日期或定时准备摘要。它只读取内容，不会提交、发送或更改任何信息。结果都在收件箱中等你。",
+    "examples": [
+      "每天 8:00 检查 Canvas，有新内容就告诉我",
+      "每天检查三次新学期作业是否已发布，发布后告诉我",
+      "每项任务截止前 24 小时和 2 小时各提醒我一次",
+      "每周五 18:00 告诉我下周有哪些待办事项"
+    ],
+    "fromAula": "由 Aula 创建",
+    "completed": "已结束",
+    "paused": "已暂停",
+    "nextRun": "下次：{{when}}",
+    "lastRun": "上次：{{when}}",
+    "running": "正在检查…",
+    "runNow": "立即运行",
+    "edit": "编辑…",
+    "recent": "最近活动",
+    "history": "历史记录",
+    "delete": "删除…",
+    "deleteTitle": "删除“{{title}}”？",
+    "deleteBody": "历史记录也会删除。",
+    "deleteConfirm": "删除",
+    "noRuns": "尚未运行。",
+    "started": "正在运行，结果将送到收件箱。",
+    "skipped": "已跳过（只读）：{{what}}",
+    "created": "已准备：{{what}}",
+    "tokens_other": "{{count}} 个词元",
+    "outcomes": {
+      "news": "有新内容",
+      "conditionMet": "已找到",
+      "nothingNew": "没有新内容",
+      "done": "完成",
+      "needsSignIn": "登录",
+      "failed": "失败",
+      "budget": "等待预算恢复",
+      "missed": "未运行（电脑正在睡眠）",
+      "skipped": "已跳过"
+    },
+    "triggers": {
+      "catchUp": "补执行",
+      "manual": "手动",
+      "retry": "重试"
+    }
+  },
+  "editor": {
+    "newTitle": "新建自动化任务",
+    "editTitle": "编辑自动化任务",
+    "subtitle": "Aula 会按时自动执行，并将结果放入收件箱。",
+    "name": "名称",
+    "namePlaceholder": "检查 Canvas",
+    "what": "需要我做什么？",
+    "whatPlaceholder": "检查我的 Canvas 通知，如果有新作业、公告或成绩就告诉我。",
+    "when": "何时执行？",
+    "kinds": {
+      "daily": "固定时间",
+      "interval": "每隔几小时",
+      "once": "仅一次",
+      "beforeEvents": "截止日期前"
+    },
+    "addTime": "添加时间",
+    "removeTime": "移除此时间",
+    "every": "每隔",
+    "hours": "小时",
+    "from": "从",
+    "to": "至",
+    "eventKinds": {
+      "assignment": "截止日期",
+      "exam": "考试",
+      "quiz": "测验"
+    },
+    "where": "在哪里查找？",
+    "capabilities": {
+      "platform": "我的平台",
+      "calendar": "日历",
+      "courses": "我的课程",
+      "web": "互联网",
+      "study": "准备复习材料"
+    },
+    "notify": "通知",
+    "notifyPolicies": {
+      "news": "仅有新内容时",
+      "always": "始终通知",
+      "chatOnly": "不通知"
+    },
+    "untilFound": "找到后告诉我并停止查找",
+    "firstRun": "首次：{{when}}",
+    "safety": "在学习平台上只会读取内容，不会提交、发送、开始考试、修改内容或自行登录。",
+    "create": "排期",
+    "save": "保存",
+    "needsWhat": "请说明希望 Aula 做什么。",
+    "invalidSchedule": "时间安排不完整。"
+  },
+  "schedule": {
+    "everyDay": "每天",
+    "weekdays": "周一至周五",
+    "weekend": "周末",
+    "dailyAt": "{{days}} {{times}}",
+    "every": "每 {{hours}} 小时，从 {{from}} 到 {{to}}",
+    "once": "仅一次：{{when}}",
+    "onceEmpty": "仅一次",
+    "before": "在{{what}}前{{hours}}",
+    "whatAssign": "截止日期",
+    "whatExams": "考试",
+    "whatBoth": "截止日期和考试",
+    "days_other": "{{count}} 天",
+    "minutes_other": "{{count}} 分钟"
+  },
+  "when": {
+    "today": "今天 {{time}}",
+    "tomorrow": "明天 {{time}}",
+    "yesterday": "昨天",
+    "day": "{{day}} {{time}}"
+  },
+  "settingsCard": {
+    "hint": "开启后，即使关闭窗口，Aula 也会继续为你工作，无需其他设置。",
+    "hint_device": "开启后，即使电脑上没有打开 Aula，它也会继续为你工作，无需其他设置。",
+    "style": "风格",
+    "styles": {
+      "quiet": "安静",
+      "balanced": "均衡",
+      "attentive": "积极"
+    },
+    "styleDetail": {
+      "quiet": "只有紧急事项会发出声音，其他消息留在收件箱中。",
+      "balanced": "适度提醒你关注新消息和紧急事项。",
+      "attentive": "更频繁地检查和通知你。",
+      "custom": "使用你手动设置的数值。"
+    },
+    "quietHours": "免打扰时段",
+    "quietHint": "此时段内 Aula 不安排任务，非紧急事项会等到时段结束。",
+    "notifications": "通知我",
+    "notificationsHint": "关闭后，所有消息只保留在收件箱中。",
+    "badge": "在 Aula 图标上显示未读数",
+    "openAtLogin": "登录时打开 Aula",
+    "openAtLoginHint": "关闭窗口后，Aula 会留在系统托盘中，继续执行计划任务。",
+    "followups": "允许 Aula 安排跟进",
+    "followupsHint": "例如“今晚我会检查老师是否发布了幻灯片并告诉你”。跟进使用同一份预算。",
+    "manage": "例行任务与自动化任务",
+    "does": [
+      "检查学习平台和日历，告诉你近期安排。",
+      "测验或截止日期临近时，为你准备简短的复习材料或规划指南。",
+      "仅读取你的平台，不会在上面提交、撰写或修改任何内容。"
+    ],
+    "more": "更多选项",
+    "less": "收起选项"
+  }
+}

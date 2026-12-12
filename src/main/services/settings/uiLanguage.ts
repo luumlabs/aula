@@ -1,17 +1,13 @@
-// Un solo idioma de interfaz para todo el proceso principal: el de la interfaz de Aula. Con «system», el del sistema si es
-// español; cualquier otro idioma del sistema (francés, alemán…) es inglés, igual que hace la interfaz (`pickLanguage`).
+// El proceso principal y el renderizador resuelven la misma preferencia de interfaz.
 // Lo fija `src/main/index.ts` antes de registrar los handlers, y lo siguen tr(), el motor (matemáticas, química), las
 // listas («A y B» / «A and B»), los documentos, el estudio, los diálogos y el menú.
 import { aiLocale, type AILocale } from '@shared/ai/i18n'
+import { pickLanguage, type UILang } from '@shared/settings/interfaceLanguage'
 import { applyEngineLanguage } from '@engine/language'
 import { AppLanguage } from '@engine/base/language'
 import { getSettings, onSettingsChange } from './index'
 
-/** 'es' | 'en' a partir de la preferencia guardada ('system', 'es', 'en'…) y del locale del sistema. */
-export function resolveUILanguage(pref: string | null | undefined, systemLocale: string | null | undefined): AILocale {
-  const code = (pref && pref !== 'system' ? pref : systemLocale || 'en').toLowerCase()
-  return code.startsWith('es') ? 'es' : 'en'
-}
+export const resolveUILanguage = pickLanguage
 
 /** La región del sistema («es-MX» → «MX»), para formatear listas y fechas dentro de las frases. */
 function regionOf(locale: string | null | undefined): string | null {
@@ -20,7 +16,7 @@ function regionOf(locale: string | null | undefined): string | null {
 }
 
 /** Fija el idioma en todos los módulos que generan textos. Devuelve el idioma elegido. */
-export function applyUILanguage(pref: string | null | undefined, systemLocale: string | null | undefined): AILocale {
+export function applyUILanguage(pref: string | null | undefined, systemLocale: string | null | undefined): UILang {
   const lang = resolveUILanguage(pref, systemLocale)
   applyEngineLanguage(lang)
   AppLanguage.set(lang, regionOf(systemLocale))
@@ -28,7 +24,7 @@ export function applyUILanguage(pref: string | null | undefined, systemLocale: s
 }
 
 /** Lo llama el arranque una vez: fija el idioma y lo sigue cuando cambian los ajustes. */
-export function installUILanguage(systemLocale: () => string): AILocale {
+export function installUILanguage(systemLocale: () => string): UILang {
   const lang = applyUILanguage(getSettings().general.language, systemLocale())
   onSettingsChange((next, prev) => {
     if (next.general.language !== prev.general.language) applyUILanguage(next.general.language, systemLocale())
@@ -36,7 +32,7 @@ export function installUILanguage(systemLocale: () => string): AILocale {
   return lang
 }
 
-/** El idioma de la interfaz que usan los textos del proceso principal. */
+/** Idioma de respaldo para los servicios que solo admiten es/en. */
 export function uiLanguage(): AILocale {
   return aiLocale()
 }

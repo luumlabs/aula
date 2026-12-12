@@ -1,4 +1,8 @@
 // Figuras autónomas para exportar: sin HTML, referencias externas ni rutas del equipo.
+export const MARKED_IMAGE = { maxBytes: 2 * 1024 * 1024, maxSide: 1280 } as const
+export interface FigureFrame { x: number; y: number; width: number; height: number }
+export interface FigureBitmap { data: Uint8Array; width: number; height: number; frame?: FigureFrame }
+
 export const FIGURE_LIMITS = {
   maxDimension: 4096,
   maxPixels: 16 * 1024 * 1024,
