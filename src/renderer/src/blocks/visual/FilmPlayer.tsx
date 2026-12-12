@@ -4,7 +4,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SplitMix64 } from '@engine/learn/seededRandom'
 import { objectShape, DEFAULT_SHAPE_CONTEXT } from '@engine/drawing'
-import { filmFrame, FILM_FPS, type Film } from '@engine/drawing/film'
+import { distinctShotTitles, filmFrame, FILM_FPS, type Film } from '@engine/drawing/film'
 import { Icon, IconButton, useTheme } from '@renderer/design'
 import { seedOf } from '@renderer/design/paint/random'
 import { RichText } from '@renderer/lib/RichText'
@@ -80,7 +80,7 @@ function Stage({ film, pose }: { film: Film; pose: Frame }) {
 
 // El orden se compara exclusivamente con la película. Dos escenas con el mismo
 // título podrían confundirse y se dejan fuera de este modo.
-function Recall({ film, back }: { film: Film; back: (i?: number) => void }) {
+function Recall({ film, back }: { film: Film; back: (i?: number | 'replay') => void }) {
   const { t } = useTranslation('visual')
   const [round, setRound] = useState(0)
   const [picked, setPicked] = useState<number[]>([])
@@ -125,7 +125,7 @@ function Recall({ film, back }: { film: Film; back: (i?: number) => void }) {
         <button type="button" disabled={!complete} onClick={() => setChecked(true)}>{t('recall.check')}</button>
       </> : <>
         <button type="button" onClick={restart}>{t('recall.retry')}</button>
-        <button type="button" onClick={() => back(miss < 0 ? 0 : miss)}>{miss < 0 ? t('film.replay') : t('recall.review',{ n: miss + 1 })}</button>
+        <button type="button" onClick={() => back(miss < 0 ? 'replay' : miss)}>{miss < 0 ? t('film.replay') : t('recall.review',{ n: miss + 1 })}</button>
       </>}
     </div>
     <button type="button" className="film-memory" onClick={() => back()}>{t('recall.close')}</button>
@@ -143,7 +143,7 @@ export function FilmPlayer({ film, title, onInteract }: { film: Film; title: str
   const root = useRef<HTMLDivElement>(null)
   const visible = useInView(root)
   const [recall, setRecall] = useState(false)
-  const canRecall = new Set(film.shots.map(s => s.title.trim().toLowerCase())).size === film.shots.length
+  const canRecall = distinctShotTitles(film.shots.map(s => s.title))
   const [at, setAt] = useState(0)
   const [playing, setPlaying] = useState(false)
   const end = film.frames - 1
@@ -176,12 +176,17 @@ export function FilmPlayer({ film, title, onInteract }: { film: Film; title: str
       document.removeEventListener('visibilitychange', pause)
     }
   }, [playing, visible, finished, end])
+  const elapsed = stamp(finished ? film.frames : at)
   const current = t('diagram.stepOf', { k: index + 1, n: film.shots.length })
   return (
     <div ref={root} role="group" aria-label={title} className="aula-film" data-scene={index} data-playing={playing}>
       {recall && canRecall ? <Recall film={film} key={film.shots.map(s => s.title).join('|')} back={i => {
         setRecall(false)
-        if (i !== undefined) jump(i)
+        if (i === 'replay') {
+          setAt(0)
+          setPlaying(true)
+          onInteract()
+        } else if (i !== undefined) jump(i)
       }}/> : <>
       <div className="relative" data-ask-canvas onPointerDownCapture={() => setPlaying(false)}>
         <Stage film={film} pose={pose} />
@@ -198,8 +203,8 @@ export function FilmPlayer({ film, title, onInteract }: { film: Film; title: str
         <IconButton size="sm" label={t('diagram.prev')} disabled={!index} onClick={() => jump(index - 1)}><Icon name="chevron-left" size={16} /></IconButton>
         <IconButton label={t(playing ? 'pause' : finished ? 'film.replay' : 'play')} onClick={toggle}><Icon name={playing ? 'pause' : finished ? 'undo' : 'play'} size={16} /></IconButton>
         <IconButton size="sm" label={t('diagram.next')} disabled={index === film.shots.length - 1} onClick={() => jump(index + 1)}><Icon name="chevron-right" size={16} /></IconButton>
-        <input type="range" min={0} max={end} value={at} aria-label={t('film.seek')} aria-valuetext={current + ', ' + stamp(at)} onChange={(e) => seek(e.target.valueAsNumber)} />
-        <span className="t-footnote tabular text-text2" dir="ltr">{stamp(finished ? film.frames : at)} / {stamp(film.frames)}</span>
+        <input type="range" min={0} max={end} value={at} aria-label={t('film.seek')} aria-valuetext={current + ', ' + elapsed} onChange={(e) => seek(e.target.valueAsNumber)} />
+        <span className="t-footnote tabular text-text2" dir="ltr">{elapsed} / {stamp(film.frames)}</span>
       </div>
       <div className="aula-film-caption" aria-live="polite" aria-atomic>
         <div className="flex justify-between items-baseline gap-3">

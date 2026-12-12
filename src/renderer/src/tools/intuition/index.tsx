@@ -32,7 +32,7 @@ export default function Intuition() {
       <label>{t('rightEnd')}<input name="hi" inputMode="decimal" defaultValue={custom.hi}/></label>
       <button type="submit">{t('start')}</button>
     </form>}
-    {invalid || !trial ? <p role="alert">{t('invalid')}</p> :
-      <Board key={JSON.stringify(def)} trial={trial} draft={prompt => navigate({ name: 'chat', prompt })}/>}
+    {(invalid || !trial) && <p role="alert">{t('invalid')}{trial && ' ' + t('kept')}</p>}
+    {trial && <Board key={JSON.stringify(def)} trial={trial} draft={prompt => navigate({ name: 'chat', prompt })}/>}
   </section>
 }

@@ -2,6 +2,7 @@
 // con las mismas reglas que la lección. No hay red, ejecución de código ni escritura en el curso.
 import { isJSONObject, type JSONObject, type JSONValue } from '@engine/base/json'
 import { decodeAIBlock } from '@engine/assistant/parser'
+import { distinctShotTitles } from '@engine/drawing/film'
 import { isObjectName, OBJECT_NAMES } from '@engine/drawing/objects'
 import { sampleCurve, worldIds, WORLDS } from '@engine/learn/intuition'
 import { SHOT_ACTIONS } from '@shared/schema/drawing'
@@ -62,6 +63,7 @@ function compose(a: JSONObject): JSONObject {
   if (sequence) {
     const assets = strings(a.assets)
     if (assets.length !== n || !assets.every(isObjectName)) throw new Error('Choose one asset per label from ' + OBJECT_NAMES.join(', '))
+    if (film && !distinctShotTitles(labels)) throw new Error('Give each scene a distinct short title so the student can put them back in order.')
     const captions = strings(a.captions), actions = strings(a.actions)
     if (film && (captions.length !== n || captions.some((s) => !s || s.length > 180 || /[\r\n]/.test(s)))) throw new Error('Provide one short caption (1–180 characters) per scene.')
     if (film && a.actions !== undefined && (actions.length !== n || actions.some((action) => !SHOT_ACTIONS.some((v) => v === action)))) throw new Error('Omit actions or give one per scene from ' + SHOT_ACTIONS.join(', '))
@@ -99,7 +101,7 @@ export type ShowVisual = (block: JSONObject) => void
 export function composeVisualTool(ctx: Pick<ToolContext, 'validator' | 'bind'>, show?: ShowVisual): AgentTool {
   const destination = show ? 'On success Aula inserts the visual here. Explain the takeaway without copying JSON.' : 'Use the returned block inside your lesson or exercise.'
   return defineTool(ctx, 'compose_visual',
-    'Make and check one offline visual. For a draw-first experiment use kind=prediction with title and world (solar: panel angle, cone: filling, garden: square area, lamp: distance), or title and formula,xMin,xMax. For sequence give title, labels and assets (e.g. ["Sun","Panel","Lamp"] and ["sun","panel","bulb"]). For a step-by-step animated explanation use kind=film: title, 2–6 short labels, matching assets and captions in order. E.g. labels=["Seed","Plant"], assets=["seed","leaf"], captions=["The seed absorbs water.","Leaves open to the light."]. No timing or code needed. For comparison (bars) or trend (equally spaced observations), give title, labels and values in the same unit. Never invent measurements. For custom give a native block. ' + destination,
+    'Make and check one offline visual. For a draw-first experiment use kind=prediction with title and world (solar: panel angle, cone: filling, garden: square area, lamp: distance), or title and formula,xMin,xMax. For sequence give title, labels and assets (e.g. ["Sun","Panel","Lamp"] and ["sun","panel","bulb"]). For a step-by-step animated explanation use kind=film: title, 2–6 distinct labels (up to 14 characters each), matching assets and captions in order. E.g. labels=["Seed","Plant"], assets=["seed","leaf"], captions=["The seed absorbs water.","Leaves open to the light."]. No timing or code needed. For comparison (bars) or trend (equally spaced observations), give title, labels and values in the same unit. Never invent measurements. For custom give a native block. ' + destination,
     schema, (a) => {
       const block = compose(a.v)
       const json = JSON.stringify(block)

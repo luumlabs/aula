@@ -158,6 +158,20 @@ describe('notación de modelos en chat, tarjetas y lecciones', () => {
       expect(h).not.toContain('katex-error')
     })
   }
+  it('admite raíces cúbicas, índices y radicandos numéricos inequívocos', () => {
+    const h = html('√25, ∛(8), ∜16, \\sqrt[3]{27} y $2√(x+1)$')
+    expect(h.match(/<msqrt>/g)).toHaveLength(2)
+    expect(h.match(/<mroot>/g)).toHaveLength(3)
+    expect(h).not.toContain('katex-error')
+    expect(html('Código `∛8` y https://example.org/√25')).not.toContain('<mroot>')
+  })
+  it('mantiene la fórmula de bloque entre dos frases y separa los dólares de moneda', () => {
+    const h = html('Primero \\[sqrt(9)=3\\] y después √(16).')
+    expect(h).toContain('katex-display')
+    expect(h.match(/<msqrt>/g)).toHaveLength(2)
+    expect(h).toContain('después')
+    expect(html('Cuesta \\$5. Ejemplo: $sqrt(16)=4$')).toContain('<msqrt>')
+  })
   it('respeta código, enlaces, texto propio, y raíces anidadas', () => {
     expect(html('sqrt(2+sqrt(3))').match(/<msqrt>/g)).toHaveLength(2)
     expect(html('`sqrt(3)` y [web](https://example.org/sqrt(2)) y Math.sqrt(4)')).not.toContain('<msqrt>')

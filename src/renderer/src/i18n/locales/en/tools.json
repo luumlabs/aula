@@ -72,6 +72,7 @@
     "axis": "Scrub along the curve",
     "worlds": "Experiments",
     "custom": "Your function",
+    "kept": "Your previous graph is still here.",
     "invalid": "Try a smooth, varying function on a shorter interval. For example, sqrt(x) from 0 to 9.",
     "start": "Try it",
     "left": "From",

@@ -17,6 +17,11 @@ export interface Film {
   frames: number
 }
 
+// Un único criterio para validar el guion y ofrecer el repaso.
+export function distinctShotTitles(titles: readonly string[]): boolean {
+  return new Set(titles.map(t => t.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase())).size === titles.length
+}
+
 function direction(asset: string): ShotAction {
   switch (asset) {
     case 'sun': case 'rocket': case 'moon': return 'rise'

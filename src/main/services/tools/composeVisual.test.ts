@@ -101,6 +101,8 @@ describe('compose_visual · el mismo contrato para agentes y API', () => {
     { ...sequence, assets: ['sun', 'invalid', 'house'] },
     { ...sequence, highlight: 0 },
     { ...movie, actions: ['spin', 'script', 'fall'] },
+    { ...movie, labels: ['Sol', 'Panel', ' sol '] },
+    { ...movie, labels: ['Luz solar', 'Panel', 'Luz   solar'] },
     { ...movie, captions: ['un paso'] },
     { ...movie, captions: ['a', '   ', 'c'] },
     { kind: 'comparison', title: 'Errores', labels: ['A', 'B'], values: [1] },

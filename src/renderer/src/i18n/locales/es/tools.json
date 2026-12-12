@@ -72,6 +72,7 @@
     "axis": "Recorrer la curva",
     "worlds": "Experimentos",
     "custom": "Tu función",
+    "kept": "Conservamos tu gráfica anterior.",
     "invalid": "Prueba una función continua y variable en un intervalo más corto. Por ejemplo, sqrt(x) entre 0 y 9.",
     "start": "Probar",
     "left": "Desde",
