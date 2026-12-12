@@ -3,21 +3,20 @@ import { emptyProgress } from '@shared/schema'
 import { coalesceOps, sendOps, type SyncOp } from './sync'
 
 describe('operaciones de estudio', () => {
-  it('junta los «learning» por habilidad y deja un solo «save» en el sitio del último', () => {
+  it('la instantánea incluye todo el lote y sin ella se conserva el último learning por habilidad', () => {
     const ops: SyncOp[] = [
       { kind: 'learning', skillId: 'a' },
       { kind: 'save' },
       { kind: 'time', seconds: 5 },
       { kind: 'learning', skillId: 'b' },
       { kind: 'learning', skillId: 'a' },
-      { kind: 'save' },
       { kind: 'review', cardId: 'c1', rating: 3 }
     ]
-    expect(coalesceOps(ops)).toEqual([
+    expect(coalesceOps(ops)).toEqual([{ kind: 'save' }])
+    expect(coalesceOps(ops.filter(op => op.kind !== 'save'))).toEqual([
       { kind: 'time', seconds: 5 },
       { kind: 'learning', skillId: 'b' },
       { kind: 'learning', skillId: 'a' },
-      { kind: 'save' },
       { kind: 'review', cardId: 'c1', rating: 3 }
     ])
   })

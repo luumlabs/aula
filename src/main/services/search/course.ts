@@ -66,9 +66,7 @@ export function loadCourseIndex(packDir: string): SearchIndex {
     index = new SearchIndex(allChunks(packDir))
     saveCourseIndex(packDir, index)
   }
-  cache.set(key, { signature: chunksSignature(packDir).signature, index })
-  while (cache.size > MAX_CACHED_COURSES) cache.delete(cache.keys().next().value as string)
-  return index
+  return rememberCourseIndex(packDir, index)
 }
 
 /** ¿El índice guardado tiene exactamente las fuentes del curso? */
@@ -94,7 +92,12 @@ export function rebuildCourseIndex(packDir: string): SearchIndex {
   invalidateCourseIndex(packDir)
   const index = new SearchIndex(allChunks(packDir))
   saveCourseIndex(packDir, index)
+  return rememberCourseIndex(packDir, index)
+}
+
+function rememberCourseIndex(packDir: string, index: SearchIndex): SearchIndex {
   cache.set(resolve(packDir), { signature: chunksSignature(packDir).signature, index })
+  while (cache.size > MAX_CACHED_COURSES) cache.delete(cache.keys().next().value as string)
   return index
 }
 

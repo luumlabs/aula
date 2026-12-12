@@ -9,6 +9,9 @@
     "plan": "Study now"
   },
   "common": {
+    "unsaved": "Progress has not been saved yet",
+    "unsavedBody": "Your changes are still in this window. Try saving again before closing Aula.",
+    "retrySave": "Retry",
     "nOfM": "{{n}} of {{m}}",
     "aOfB": "{{a}} of {{b}}",
     "backToCourse": "Back to the course",

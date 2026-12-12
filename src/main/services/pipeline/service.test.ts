@@ -1,7 +1,7 @@
 // «Crear curso» de punta a punta con la IA simulada (`AULA_FAKE_AI`) sobre una carpeta de datos temporal: el área de
 // preparación lee .txt/.md, el curso se crea al momento («en preparación»), el equipo lo escribe y verifica, el registro se
 // guarda y se reanuda, «Pedir cambios» se deshace con el historial y recoge la petición de «Preparar más ejercicios».
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -62,6 +62,28 @@ describe('crear un curso', () => {
     expect(svc.drafts.metas(d.draftId)).toHaveLength(1)
     expect(getLibrary().listPacks().some((p) => p.title === req.title)).toBe(false)
     svc.drafts.discard(d.draftId)
+  })
+
+  it('si falta un archivo de la segunda fuente, conserva todo el borrador y no deja un curso a medias', async () => {
+    const d = svc.drafts.addText(undefined, 'La energía del Sol alcanza la superficie terrestre.', 'Radiación')
+    svc.drafts.addText(d.draftId, 'El panel convierte una parte de la energía en electricidad.', 'Panel')
+    await svc.drafts.idle(d.draftId)
+    const ids = svc.drafts.metas(d.draftId).map(m => m.id)
+    expect(ids).toHaveLength(2)
+    const chunks = (id: string) => join(svc.drafts.directory(d.draftId), 'sources', id, 'chunks.json')
+    renameSync(chunks(ids[1]), chunks(ids[1]) + '.bak')
+    const req = { ...BASE, title: 'Energía del sol', topics: 'Fotovoltaica', materialIds: ids, officialIds: [ids[1]] }
+    await expect(svc.start(d.draftId, req)).rejects.toMatchObject({ code: 'generation_no_material' })
+    expect(getLibrary().listPacks().some(p => p.title === req.title)).toBe(false)
+    expect(svc.drafts.metas(d.draftId).map(m => m.id)).toEqual(ids)
+    expect(existsSync(chunks(ids[0]))).toBe(true)
+    renameSync(chunks(ids[1]) + '.bak', chunks(ids[1]))
+    const r = await svc.start(d.draftId, req)
+    await svc.whenFinished(r.runId)
+    const sources = store(r.packId).loadPack().sources
+    expect(sources.map(m => m.id)).toEqual(ids)
+    expect(sources[1].trust).toBe('official')
+    expect(svc.drafts.metas(d.draftId)).toEqual([])
   })
 
   it('el área de preparación lee textos, .md y .txt (y avisa del avance o del error)', async () => {

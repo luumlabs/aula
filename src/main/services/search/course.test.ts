@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { loadChunks, searchIndexPath, sourceIDs } from '../ingest/packFiles'
 import { tempDir, type TempDir } from '../ingest/testing/files'
-import { invalidateCourseIndex, loadCourseIndex, plainSnippet, rebuildCourseIndex, searchCourse } from './course'
+import { isCourseIndexReady, invalidateCourseIndex, loadCourseIndex, plainSnippet, rebuildCourseIndex, searchCourse } from './course'
 import { decodeIndexChunks } from './searchIndex'
 
 const DEMO = resolve(__dirname, '../../../../tests/fixtures/demo-course/exam-2-math112')
@@ -57,6 +57,18 @@ describe('Búsqueda en un curso (curso de demostración de la app Swift)', () =>
     expect((await searchCourse(pack, 'zarzaparrilla')).map((h) => h.chunkID)).toEqual(['x1'])
     expect(statSync(searchIndexPath(pack)).size).toBeGreaterThan(10)
     expect(rebuildCourseIndex(pack).count).toBe(5)
+  })
+
+  it('limita también los índices reconstruidos al importar materiales y respeta el uso reciente', () => {
+    const dirs = Array.from({ length: 9 }, (_, i) => join(tmp.path, 'curso-' + i))
+    for (const dir of dirs) cpSync(DEMO, dir, { recursive: true })
+    dirs.slice(0, 8).forEach(rebuildCourseIndex)
+    loadCourseIndex(dirs[0])
+    rebuildCourseIndex(dirs[8])
+    expect(isCourseIndexReady(dirs[1])).toBe(false)
+    expect(isCourseIndexReady(dirs[0])).toBe(true)
+    expect(isCourseIndexReady(dirs[8])).toBe(true)
+    expect(loadCourseIndex(dirs[1]).count).toBe(7)
   })
 
   it('con vectores, fusiona con RRF; si fallan, se queda con BM25', async () => {

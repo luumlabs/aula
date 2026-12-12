@@ -226,12 +226,22 @@ export class GenerationService {
     // mientras se leían (un PDF grande: minutos) el curso ya estaba en la biblioteca y lo pudieron borrar (y crear otro con el
     // mismo título): entonces no se mueve nada (los materiales siguen en el borrador) ni se lanza el equipo
     const target = this.claim(store.id, epoch)
+    let finishDraft: (() => void) | undefined
     if (fromDraft) {
-      requireMaterials()
-      const moved = this.drafts.moveToPack(draftId, target, { only: req.materialIds, official: req.officialIds })
-      if (moved.length !== req.materialIds.length) throw new AulaError('generation_no_material',
-        tr('No se pudieron pasar todos los materiales al curso. Revisa el espacio libre y los archivos del curso antes de continuar.',
-          'Some materials could not be transferred. Check free space and the course files before continuing.'))
+      try {
+        requireMaterials()
+        finishDraft = this.drafts.stageForCreation(draftId, target, req.materialIds, req.officialIds)
+      } catch (error) {
+        log.warn('[generation] no se completó la entrega de materiales', error)
+        // claim ya comprobó la identidad. Sin otra espera, aparta sólo el curso nuevo sin iniciar.
+        try {
+          const pack = target.loadPack()
+          if (!pack.skills.length && !pack.sources.length) await this.library.deletePack(store.id)
+        } catch (cleanup) { log.warn('[generation] no se pudo apartar el curso incompleto', cleanup) }
+        throw new AulaError('generation_no_material',
+          tr('No se pudieron copiar todos los materiales. Conservé el borrador. Revisa los archivos y el espacio libre.',
+            'Some materials could not be copied. Your draft was kept. Check the files and available disk space.'))
+      }
     }
     const request = this.buildCreateRequest(store.id, req, language)
     const pipeline = this.makePipeline(request, agents)
@@ -240,6 +250,7 @@ export class GenerationService {
       try { this.o.linkEvent?.(req.eventId, store.id) } catch (err) { log.warn('[generation] no se pudo vincular el evento', err) }
     }
     this.launch(pipeline, store.id)
+    try { finishDraft?.() } catch (error) { log.warn('[generation] quedaron copias en el borrador', error) }
     return { runId: pipeline.runID, packId: store.id }
   }
 

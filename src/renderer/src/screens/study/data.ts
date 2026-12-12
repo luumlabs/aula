@@ -7,6 +7,8 @@
 import { useEffect } from 'react'
 import { create } from 'zustand'
 import { decodeProgress, decodeSkill, emptyProgress, orderedSkills, type Pack, type Skill, type StudyProgress } from '@shared/schema'
+import { toast } from '@renderer/design/Toast'
+import i18n from '@renderer/i18n'
 import { api } from '@renderer/lib/api'
 import { demoPacks, isDemo, isDeviceDemo } from '@renderer/lib/demo'
 import { coalesceOps, sendOps, type SyncOp } from './sync'
@@ -90,25 +92,29 @@ export function loadCourse(id: string, force = false): Promise<void> {
   if (!st.courses[id]) useStudyStore.setState((s) => ({ status: { ...s.status, [id]: 'loading' } }))
   const p = fetchCourse(id)
     .then((data) => {
+      if (loading.get(id) !== p) return
       useStudyStore.setState((s) => {
         if (!data) return { status: { ...s.status, [id]: 'missing' } }
         // lo que aún no se ha guardado gana a lo que llega del disco (en la demostración, lo de memoria es lo único que hay)
-        const keep = (busy(id) || s.courses[id]?.demo) && s.courses[id] ? s.courses[id].progress : data.progress
+        const keep = (busy(id) || s.courses[id]?.demo || s.courses[id]?.progress !== st.courses[id]?.progress) && s.courses[id] ? s.courses[id].progress : data.progress
         return { courses: { ...s.courses, [id]: { ...data, progress: keep } }, status: { ...s.status, [id]: 'ready' } }
       })
     })
-    .catch(() => useStudyStore.setState((s) => ({ status: { ...s.status, [id]: s.courses[id] ? 'ready' : 'error' } })))
-    .finally(() => loading.delete(id))
+    .catch(() => {
+      if (loading.get(id) === p) useStudyStore.setState((s) => ({ status: { ...s.status, [id]: s.courses[id] ? 'ready' : 'error' } }))
+    })
+    .finally(() => { if (loading.get(id) === p) loading.delete(id) })
   loading.set(id, p)
   return p
 }
 
 async function reloadProgress(id: string, force = false): Promise<void> {
-  if (busy(id) || useStudyStore.getState().courses[id]?.demo) return
+  const before = useStudyStore.getState().courses[id]
+  if (busy(id) || !before || before.demo) return
   if (!force && Date.now() - (lastFlushedAt.get(id) ?? 0) < 500) return
   try {
     const progress = (await invoke('progress.get', { id })) as StudyProgress
-    if (busy(id)) return
+    if (busy(id) || useStudyStore.getState().courses[id]?.progress !== before.progress) return
     useStudyStore.setState((s) => (s.courses[id] ? { courses: { ...s.courses, [id]: { ...s.courses[id], progress } } } : s))
   } catch {
     /* se queda la copia local */
@@ -145,7 +151,7 @@ export function useCourseData(id: string): { data: CourseData | undefined; statu
 // MARK: Cambios del progreso
 
 const pending = new Map<string, { ops: SyncOp[]; timer: ReturnType<typeof setTimeout> | null }>()
-const inflight = new Set<string>()
+const inflight = new Map<string, Promise<boolean>>()
 const lastFlushedAt = new Map<string, number>()
 const busy = (id: string): boolean => pending.has(id) || inflight.has(id)
 
@@ -187,26 +193,53 @@ export function patchLocalProgress(packId: string, fn: (p: StudyProgress) => Stu
 /** Llamada directa al proceso principal (simulacros: los arma y los corrige él). */
 export const invokeMain = invoke
 
-/** Manda ya lo pendiente (al salir de una sesión o antes de entregar un simulacro). */
-export async function flushProgress(packId: string): Promise<void> {
-  const q = pending.get(packId)
-  if (!q) return
-  if (q.timer) clearTimeout(q.timer)
-  pending.delete(packId)
-  const data = useStudyStore.getState().courses[packId]
-  if (!data || data.demo) return
-  inflight.add(packId)
-  try {
-    await sendOps(packId, coalesceOps(q.ops), () => useStudyStore.getState().courses[packId]?.progress ?? data.progress, invoke)
-  } catch (e) {
-    console.warn('[aula] no se pudo guardar el progreso:', e)
-  } finally {
+// Una sola secuencia de escrituras por curso. Incluso si ya se consumió la cola,
+// el simulacro debe esperar a que termine la última operación antes de empezar.
+export function flushProgress(packId: string): Promise<boolean> {
+  const running = inflight.get(packId)
+  if (running) return running
+  if (!pending.has(packId)) return Promise.resolve(true)
+  const write = drain(packId).finally(() => {
     inflight.delete(packId)
-    lastFlushedAt.set(packId, Date.now())
-  }
-  // lo que quedó en disco (con los ids y fechas del proceso principal) sustituye a la copia local una sola vez
-  if (!busy(packId)) void reloadProgress(packId, true)
+    if (!pending.has(packId)) {
+      lastFlushedAt.set(packId, Date.now())
+      void reloadProgress(packId, true)
+    }
+  })
+  inflight.set(packId, write)
+  return write
 }
+
+async function drain(packId: string): Promise<boolean> {
+  for (;;) {
+    const q = pending.get(packId)
+    if (!q) return true
+    if (q.timer) clearTimeout(q.timer)
+    pending.delete(packId)
+    const data = useStudyStore.getState().courses[packId]
+    if (!data || data.demo) return true
+    try {
+      // No leer el estado del lote siguiente si se necesita una copia de respaldo.
+      await sendOps(packId, coalesceOps(q.ops), () => data.progress, invoke)
+    } catch (e) {
+      // Puede haberse registrado una parte del lote. Sólo es seguro repetir la
+      // instantánea completa, que ya incluye lo que llegó durante la escritura.
+      console.warn('[aula] no se pudo guardar el progreso:', e)
+      const timer = pending.get(packId)?.timer
+      if (timer) clearTimeout(timer)
+      const retry = () => { void flushProgress(packId) }
+      const auto = !retrying.has(packId)
+      retrying.add(packId)
+      pending.set(packId, { ops: [{ kind: 'save' }], timer: auto ? setTimeout(retry, 2500) : null })
+      if (!auto) toast.action(i18n.t('study:common.unsaved'), {
+        label: i18n.t('study:common.retrySave'), run: retry
+      }, i18n.t('study:common.unsavedBody'))
+      return false
+    }
+    retrying.delete(packId)
+  }
+}
+const retrying = new Set<string>()
 
 /** Guarda todo lo pendiente al cerrar la ventana. */
 if (typeof window !== 'undefined') {

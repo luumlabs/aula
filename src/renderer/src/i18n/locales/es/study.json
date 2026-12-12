@@ -9,6 +9,9 @@
     "plan": "Estudiar ahora"
   },
   "common": {
+    "unsaved": "El progreso aún no se ha guardado",
+    "unsavedBody": "Los cambios siguen en esta ventana. Vuelve a intentar guardarlos antes de cerrar Aula.",
+    "retrySave": "Reintentar",
     "nOfM": "{{n}} de {{m}}",
     "aOfB": "{{a}} de {{b}}",
     "backToCourse": "Volver al curso",

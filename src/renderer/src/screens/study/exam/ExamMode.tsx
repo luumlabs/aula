@@ -56,7 +56,7 @@ export function ExamMode({ data }: { data: CourseData }) {
     try {
       if (!data.demo) {
         // el proceso principal monta el simulacro y lo guarda; aquí sólo se pone al día la copia local
-        await flushProgress(packId)
+        if (!await flushProgress(packId)) return void toast.warning(i18n.t('study:common.unsaved'), i18n.t('study:common.unsavedBody'))
         try {
           const r = (await invokeMain('study.startExam', { packId })) as StartExamResult | null
           // sin ejercicios no hay simulacro: se dice (antes el botón no hacía nada, A3-P2-8)
@@ -96,7 +96,7 @@ export function ExamMode({ data }: { data: CourseData }) {
       if (submitting.current) return
       submitting.current = true
       try {
-        await flushProgress(packId)
+        if (!await flushProgress(packId)) return void toast.warning(i18n.t('study:common.unsaved'), i18n.t('study:common.unsavedBody'))
         const res = (await invokeMain('study.submitExam', { packId, runId: r.id, inputs, secondsByItem, activeSeconds: r.items.reduce((a, it) => a + it.seconds, 0) })) as SubmitExamResult
         const graded: ExamGrade = { result: res.result, grades: res.grades }
         // el proceso principal ya lo guardó: la copia local se pone al día sin volver a mandarlo

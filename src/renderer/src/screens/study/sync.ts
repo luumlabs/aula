@@ -18,15 +18,15 @@ export type SyncOp =
 
 type Invoke = (method: string, args?: unknown) => Promise<unknown>
 
-/** Junta las operaciones repetidas: un solo «learning» por habilidad y un solo «save» (en el sitio del último). */
+// Una instantánea incluye TODOS los cambios del lote, incluso los posteriores a
+// deshacer. Aplicar una nota o sumar minutos después de guardarla los duplicaría.
 export function coalesceOps(ops: readonly SyncOp[]): SyncOp[] {
+  if (ops.some(op => op.kind === 'save')) return [{ kind: 'save' }]
   const lastLearning = new Map<string, number>()
-  let lastSave = -1
   ops.forEach((op, i) => {
     if (op.kind === 'learning') lastLearning.set(op.skillId, i)
-    if (op.kind === 'save') lastSave = i
   })
-  return ops.filter((op, i) => (op.kind === 'learning' ? lastLearning.get(op.skillId) === i : op.kind === 'save' ? i === lastSave : true))
+  return ops.filter((op, i) => op.kind !== 'learning' || lastLearning.get(op.skillId) === i)
 }
 
 /** Los argumentos de `study.recordAttempt` para un intento. */
@@ -77,6 +77,7 @@ export async function sendOps(packId: string, ops: readonly SyncOp[], latest: ()
           break
       }
     } catch (e) {
+      if (op.kind === 'save') throw e
       const code = (e as { code?: string }).code
       // argumentos que el proceso principal no acepta (un ejercicio raro): se sigue con lo demás y se guarda todo al final
       fallback = true

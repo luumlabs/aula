@@ -1,7 +1,7 @@
 // Área de preparación de «Crear curso» (y de «Materiales» de un curso): los archivos, textos y páginas se leen y trocean en
-// `<datos>/Drafts/<borrador>/sources/` ANTES de que exista el curso; al empezar, pasan al curso (`moveSourceToPack`).
+// `<datos>/Drafts/<borrador>/sources/` ANTES de que exista el curso; al empezar, pasan al curso.
 // Cada material avisa de su avance ('create.material'): leyendo, OCR, páginas, o el error en el idioma de la interfaz.
-import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs'
+import { constants, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { IDs } from '@engine/base/ids'
 import { tr } from '@shared/ai/i18n'
@@ -10,6 +10,10 @@ import type { SourceMeta, SourceTrust } from '@shared/schema'
 import { AulaError } from '../errors'
 import { readJSON, writeJSONAtomic } from '../fs'
 import { detectKind, importSourceIntoPack, moveSourceToPack, newSourceID, removeSourceFromPack, type IngestInput } from '../ingest'
+import { chunksPath, pagesPath, sourceDirectory, sourcesDirectory } from '../ingest/packFiles'
+import { rebuildCourseIndex } from '../search/course'
+import { validChunk } from '../search/searchIndex'
+import { SafePath } from '../store/safePath'
 import { titleFromFileName } from '../ingest/pipeline'
 import { log } from '../log'
 import { paths } from '../paths'
@@ -219,6 +223,50 @@ export class DraftStore {
   idle(draftId: string): Promise<void> {
     if (!(this.active.get(draftId) ?? 0) && !(this.queue.get(draftId)?.length)) return Promise.resolve()
     return new Promise((resolve) => { const l = this.waiters.get(draftId) ?? []; l.push(resolve); this.waiters.set(draftId, l) })
+  }
+
+  /** Crear un curso es una sola entrega. Copiamos primero (clon local si lo admite el disco)
+   * y sólo retiramos los originales cuando ya ha arrancado la generación. */
+  stageForCreation(id: string, store: PackStore, only: readonly string[], official: readonly string[]): () => void {
+    const dir = this.directory(id)
+    const selected = new Set(only)
+    const metas = this.metas(id).filter(m => selected.has(m.id)).map(m =>
+      official.includes(m.id) ? { ...m, trust: 'official' as const } : m)
+    if (metas.length !== selected.size || new Set(metas.map(m => m.id)).size !== selected.size) throw new Error('Borrador incompleto')
+    for (const m of metas) {
+      const from = sourceDirectory(dir, m.id), to = sourceDirectory(store.directory, m.id)
+      if (!SafePath.isComponent(m.id) || !SafePath.isInside(from, sourcesDirectory(dir)) ||
+          !SafePath.isInside(to, store.directory) || existsSync(to)) throw new Error('Carpeta de material no disponible')
+      cpSync(from, to, {
+        recursive: true, force: false, errorOnExist: true, mode: constants.COPYFILE_FICLONE,
+        filter(file) {
+          if (lstatSync(file).isSymbolicLink()) throw new Error('Enlace en un material')
+          return true
+        }
+      })
+      const chunks = readJSON<unknown>(chunksPath(store.directory, m.id))
+      const pages = readJSON<{ sourceID?: string; pages?: unknown }>(pagesPath(store.directory, m.id))
+      if (!Array.isArray(chunks) || !chunks.every(c => validChunk(c)?.sourceID === m.id) ||
+          pages?.sourceID !== m.id || !Array.isArray(pages.pages) || pages.pages.length !== m.pages ||
+          (m.filename && (!SafePath.isComponent(m.filename) || !existsSync(join(to, m.filename))))) {
+        throw new Error('Material incompleto')
+      }
+    }
+    store.updatePack(pack => {
+      if (pack.sources.some(m => selected.has(m.id))) throw new Error('Material ya registrado')
+      pack.sources.push(...metas)
+    })
+    // El índice se puede reconstruir al buscar. Un error de caché tras registrar
+    // todas las fuentes no debe presentar la entrega del curso como fallida.
+    try { rebuildCourseIndex(store.directory) } catch (error) { log.warn('[drafts] índice del curso', error) }
+    return () => {
+      const d = this.load(id)
+      d.materials = d.materials.filter(m => !selected.has(m.view.id))
+      if (!d.materials.length) return this.discard(id)
+      this.save(d)
+      for (const m of metas) rmSync(sourceDirectory(dir, m.id), { recursive: true, force: true })
+      rebuildCourseIndex(dir)
+    }
   }
 
   /**
