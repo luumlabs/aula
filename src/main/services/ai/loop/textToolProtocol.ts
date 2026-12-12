@@ -28,8 +28,17 @@ export interface ParsedTextTools {
   problems: string[]
 }
 
+export const useBriefCatalog = (window: number) => window > 0 && window < 5120
+
 /** Texto que se añade al prompt del sistema para enseñar el protocolo, con el catálogo de herramientas. */
-export function textToolInstructions(tools: ToolSpec[]): string {
+export function textToolInstructions(tools: ToolSpec[], compact = false): string {
+  if (compact && tools.length) {
+    return [
+      'Call tools with valid JSON. Escape backslashes. Stop after the block and wait for <tool_result>. Never invent results.',
+      '```tool', '{"name":"TOOL","arguments":{"key":"value"}}', '```',
+      ...tools.map((t) => t.name + ' ' + t.description + '\n' + canonicalJSON(objectSchema(t.inputSchema)))
+    ].join('\n')
+  }
   let s = `## Uso de herramientas (modo de texto)
 
 En esta conversación no tienes llamadas a herramientas nativas. Para usar una herramienta escribe un bloque de código con la etiqueta \`tool\` que contenga UN objeto JSON con \`name\` (el nombre exacto de la herramienta) y \`arguments\` (un objeto con los argumentos), así:

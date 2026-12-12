@@ -71,6 +71,14 @@ uses a numbered marker for unfamiliar concepts. Add a caption per label to teach
 {"kind":"scene","title":"Water and light","labels":["Water","Light","Tree","Harvest"],"assets":["rain","sun","tree","apple"],"setting":"nature","controls":[{},{}],"responses":[{"rule":"both","effect":"grow","frames":["seed","sprout","tree"]},{"rule":"both","effect":"count","states":["Small","Medium","Large"]}],"explanation":"Illustration of two limiting resources in a range without excess. This does not estimate crop yield."}
 ```
 
+**Writing lessons with a small model.** In `write_lesson.blocks`, use `type` in place of `kind` for a scene.
+Aula builds and validates the drawing before saving, so the model only has to send the short recipe.
+A compact course author can look up the full asset list with `course_reference(section="compose_visual", find="sprout")`.
+
+```json
+{"type":"scene","title":"What changes with distance?","labels":["Distance","Apparent size"],"responses":[{"rule":"less"}],"explanation":"A qualitative comparison for the same object, not a scale model."}
+```
+
 **Teach a qualitative change.** Set two to eight named stops, with corresponding phrases and
 illustrations in order. State what changes. Use a sequence for chronology without claiming causation.
 

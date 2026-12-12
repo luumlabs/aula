@@ -4,17 +4,27 @@ import type { JSONObject } from '@shared/ai/json'
 import type { AgentTool } from '../ai/model'
 import { lmStudioContextError } from '../ai/errors'
 import { CHARS_PER_TOKEN, compactCharUnits, estimateText, estimateTools } from '../ai/loop/contextManager'
-import { textToolInstructions } from '../ai/loop/textToolProtocol'
+import { textToolInstructions, useBriefCatalog } from '../ai/loop/textToolProtocol'
 import { sharedContextBlock } from '../ai/loop/toolLoop'
 import type { AgentTask } from './agents'
 
 type CourseInput = Pick<AgentTask, 'system' | 'prompt' | 'sharedContext' | 'tools'>
 
-function briefTool(tool: AgentTool): AgentTool {
-  // Sólo quitamos anotaciones. El esquema conserva los campos, los tipos y las restricciones originales.
-  const schema = JSON.stringify(tool.inputSchema, (key, value: unknown) =>
-    key === 'description' && typeof value === 'string' ? undefined : value)
-  const description = Array.from(tool.description.split(/\.\s/)[0]).slice(0, 72).join('')
+function briefTool(tool: AgentTool, small: boolean): AgentTool {
+  // En ventanas pequeñas el catálogo completo sigue disponible en course_reference.
+  // El ejecutor original comprueba igualmente cada asset, etapa y efecto antes de crear el bloque.
+  const compactVisual = small && tool.name === 'compose_visual'
+  const schema = JSON.stringify(tool.inputSchema, (key, value: unknown) => {
+    if (key === 'description' && typeof value === 'string') return undefined
+    if (compactVisual && (key === 'responses' || key === 'controls')) {
+      return { type: 'array', items: { type: 'object', additionalProperties: true } }
+    }
+    if (compactVisual && key === 'assets') return { type: 'array', items: { type: 'string' } }
+    return value
+  })
+  const description = compactVisual
+    ? 'Simulation: kind=scene, title, labels. Or type=scene in write_lesson. First moves, rest grow. Assets auto. Optional controls with stops, responses with states or rule. See course_reference(section="compose_visual").'
+    : Array.from(tool.description.split(/\.\s/)[0]).slice(0, 72).join('')
   return { ...tool, description, inputSchema: JSON.parse(schema) as JSONObject }
 }
 
@@ -77,13 +87,14 @@ function referenceTool(task: AgentTask, fullPrompt: string, pageTokens: number):
 export function compactCourseInput(task: AgentTask, window: number, native = false): CourseInput {
   const system = task.compactSystem ?? task.system
   const fullPrompt = sharedContextBlock(task.sharedContext, task.prompt) + task.prompt
-  const briefTools = task.tools.map(briefTool)
+  const small = useBriefCatalog(window)
+  const briefTools = task.tools.map((tool) => briefTool(tool, small))
   const specs = [...briefTools, referenceSpec]
   // Reservamos salida e historial incluyendo el puente por texto cuando cabe. El bucle vuelve a comprobar
   // el protocolo real después de cualquier cambio de modo, antes de enviar la petición.
   const available = Math.floor(window * 0.75) - estimateText(system, true) - 32
   const nativeTokens = estimateTools(specs, true)
-  const textTokens = estimateText(textToolInstructions(specs), true)
+  const textTokens = estimateText(textToolInstructions(specs, small), true)
   const worst = Math.max(nativeTokens, textTokens)
   const schemaTokens = available - worst >= 128 ? worst : (native ? nativeTokens : textTokens)
   const remaining = available - schemaTokens

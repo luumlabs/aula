@@ -51,7 +51,7 @@ const schema: JSONObject = {
 const custom = new Set(['plot', 'explore', 'chart', 'diagram', 'drawing', 'map', 'labeled', 'timeline', 'model3d', 'structure', 'datastructure', 'simulation', 'numberline'])
 const strings = (v: JSONValue | undefined): string[] => Array.isArray(v) && v.every((x) => typeof x === 'string') ? v.map((s) => s.trim()) : []
 
-function composeScene(a: JSONObject): JSONObject {
+export function composeScene(a: JSONObject): JSONObject {
   const labels = strings(a.labels)
   if(labels.length<2 || labels.length>6 || labels.some(s=>!s||s.length>28)) throw Error('Give 2–6 short labels. Put controls first, then the objects that react.')
   const direct = a.formula !== undefined

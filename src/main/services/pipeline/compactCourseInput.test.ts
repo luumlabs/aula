@@ -77,6 +77,40 @@ describe('peticiones reales de los agentes de curso para contextos pequeños', (
     })
   }
 
+  for (const native of [true, false]) {
+    it(`crea una simulación de idiomas con 4096 tokens y herramientas ${native ? 'nativas' : 'por texto'}`, async () => {
+      const task = agentTask('author')
+      const scene = {
+        type: 'scene', title: 'Time and tense', labels: ['Time', 'Verb'],
+        controls: [{ stops: ['Yesterday', 'Today'] }],
+        responses: [{ states: ['walked', 'walk'] }]
+      }
+      const args = { skill_id: skill.id, blocks: [scene] }
+      const call = native
+        ? step({ calls: [{ id: 'scene', name: 'write_lesson', args: JSON.stringify(args) }] })
+        : step({ text: '```tool\n' + JSON.stringify({ name: 'write_lesson', arguments: args }) + '\n```' })
+      const { agents, requests } = localModel(4096, native, [call, step({ text: 'Done.' })])
+      await agents.run(task)
+      expect(requests).toHaveLength(2)
+      requests.forEach((r) => checkBudget(r, 4096))
+      expect(store.loadSkill(skill.id).lesson).toMatchObject([{
+        type: 'drawing', lab: { experiment: 'scene', responses: [{ states: ['walked', 'walk'] }] }
+      }])
+    })
+  }
+
+  it('descarta la lección entera si una escena en línea tiene una dependencia imposible', async () => {
+    const args = { skill_id: skill.id, blocks: ['Intro', {
+      type: 'scene', title: 'Time and tense', labels: ['Time', 'Verb'], responses: [{ rule: 'a + 1' }]
+    }] }
+    const { agents, requests } = localModel(4096, true, [
+      step({ calls: [{ id: 'wrong', name: 'write_lesson', args: JSON.stringify(args) }] }), step({ text: 'Done.' })
+    ])
+    await agents.run(agentTask('author'))
+    expect(requests[1].messages.map(messageText).join(' ')).toContain('can reference only')
+    expect(store.hasSkill(skill.id) && store.loadSkill(skill.id).lesson.length > 0).toBe(false)
+  })
+
   it('presupuesta el texto japonés denso en el encargo y en las páginas recuperadas', async () => {
     const text = '認知心理学の入門として、人間の記憶と学習、注意と問題解決を具体例で学びます。'.repeat(550)
     for (const window of [4096, 8192]) {

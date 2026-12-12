@@ -22,7 +22,7 @@ import { abortableSleep, type SleepFn } from '../http/options'
 import { waitText, wholeSeconds } from '../http/providerErrors'
 import type { AgentTool, ChatModel } from '../model'
 import { droppedNote, estimateMessage, estimateMessages, estimateTools, fitTurns, reportChanged, reportSummary, turnMessages, type ResultItem, type Turn } from './contextManager'
-import { parseTextTools, textToolInstructions, TextToolStreamFilter } from './textToolProtocol'
+import { parseTextTools, textToolInstructions, TextToolStreamFilter, useBriefCatalog } from './textToolProtocol'
 import { ToolExecutor } from './toolExecutor'
 
 export interface ToolLoopOptions {
@@ -186,7 +186,7 @@ export async function runToolLoop(opts: ToolLoopOptions): Promise<AgentResult> {
     const useNativeTools = allowTools && !state.textMode && visible.length > 0
     const withTextProtocol = state.textMode && visible.length > 0
     let systemText = opts.system ?? ''
-    if (withTextProtocol) systemText += (systemText ? '\n\n' : '') + textToolInstructions(visible)
+    if (withTextProtocol) systemText += (systemText ? '\n\n' : '') + textToolInstructions(visible, opts.enforceInputBudget && useBriefCatalog(caps.contextWindow))
     const head: ChatMessage[] = []
     if (systemText) head.push(msg.system(systemText))
     head.push(...(opts.messages ?? []))
