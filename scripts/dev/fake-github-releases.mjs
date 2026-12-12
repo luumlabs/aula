@@ -54,6 +54,9 @@ function sendFile(req, res, file) {
 }
 
 createServer((req, res) => {
+  // El ejecutor HTTP de las pruebas añade un temporizador por petición.
+  // No conservar su socket entre instalaciones simuladas.
+  res.setHeader('Connection', 'close')
   const url = new URL(req.url || '/', `http://127.0.0.1:${port}`)
   const p = decodeURIComponent(url.pathname)
   console.log(new Date().toISOString().slice(11, 19), req.method, p, req.headers.range || '')
