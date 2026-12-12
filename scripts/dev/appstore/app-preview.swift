@@ -1,10 +1,10 @@
-// Monta una vista previa del App Store (App Preview) a partir de grabaciones del simulador, sin ffmpeg: AVFoundation +
+// Monta una vista previa del App Store (App Preview) a partir de grabaciones o secuencias del cliente, sin ffmpeg: AVFoundation +
 // Core Image + Core Graphics, en una sola pasada. Coloca cada toma en su segundo de la salida, la remuestrea a 30 fps
 // constantes, la escala y recorta al tamaño que acepta Apple, funde una toma con la anterior si se pide, pinta encima los
 // rótulos (PNG con alfa a tamaño de cuadro, de store-art.mjs) y codifica H.264 High 4.0 + AAC-LC 256 kb/s estéreo a 48 kHz,
 // con el moov delante.
 //   xcrun swift -suppress-warnings scripts/dev/appstore/app-preview.swift <edl.json> <salida.mp4>
-// Después: xcrun swift -suppress-warnings scripts/dev/appstore/preview-probe.swift <salida.mp4> iphone|ipad --duration 27
+// Después: xcrun swift -suppress-warnings scripts/dev/appstore/preview-probe.swift <salida.mp4> iphone|ipad|mac --duration 27
 // (usa la API clásica de lectura y escritura, que el SDK de macOS 27 marca como obsoleta: de ahí -suppress-warnings)
 //
 // edl.json (rutas relativas a la carpeta del EDL; tiempos en segundos):
@@ -24,7 +24,22 @@ import CoreImage
 import Foundation
 import ImageIO
 
-struct Clip: Decodable { let src: String; let from: Double; let to: Double; let at: Double?; let dissolveIn: Double? }
+// Grabaciones fotograma a fotograma del cliente de Aula. «matte» contiene una ventana
+// transparente. «crop» está en píxeles de origen, «box» en píxeles de salida (origen superior).
+struct Touch: Decodable { let x, y, frame: Double; let drag: Bool }
+struct Strip: Decodable {
+    let touches: [Touch]
+    let files: [String]
+    let matte: String
+    let box: [Double]
+    let crop: [Double]
+    let zoom: Double
+    let mark: [Double]
+    let marks: [String]
+    let stroke: String
+    let line: [Double]
+}
+struct Clip: Decodable { let src: String; let from: Double; let to: Double; let at: Double?; let dissolveIn: Double?; let strip: Strip? }
 struct Overlay: Decodable { let png: String; let start: Double; let end: Double; let fade: Double }
 struct EDL: Decodable {
     let width: Int; let height: Int; let fps: Int32; let bitrate: Int
@@ -264,21 +279,94 @@ func fitted(_ pb: CVPixelBuffer) -> CIImage {
 }
 
 // ── Cada fotograma de salida ──────────────────────────────────────────────────────────────────────────────────────────
+// Las capas fijas y el último fotograma de cada toma se conservan sólo mientras dure la toma.
+final class PaintedScene {
+    let art: Strip
+    let matte, stroke: CIImage
+    let marks: [CIImage]
+    var path = ""
+    var last: CIImage?
+    static func load(_ path: String) -> CIImage {
+        guard let result = CIImage(contentsOf: base.appendingPathComponent(path)) else { fail("no se puede leer \(path)") }
+        return result
+    }
+    init(_ a: Strip) {
+        guard !a.files.isEmpty, a.box.count == 4, a.crop.count == 4, a.crop[2] > 0, a.crop[3] > 0,
+              a.mark.count == 2, a.marks.count == 20, a.line.count == 2 else { fail("capas de animación incompletas") }
+        art = a
+        matte = Self.load(a.matte)
+        stroke = Self.load(a.stroke)
+        marks = a.marks.map(Self.load)
+    }
+    func showTouches(_ ctx: CGContext, _ u: Double) {
+        let a = art, b = a.box, c = a.crop
+        let frame = u * Double(a.files.count)
+        let factor = max(b[2]/c[2], b[3]/c[3]) * (1.0 + a.zoom * (0.5 - 0.5 * cos(Double.pi*u)))
+        let unit = Double(min(W,H))/1000.0
+        ctx.saveGState()
+        for tap in a.touches {
+            let age = frame - tap.frame
+            guard tap.drag ? (age >= 0 && age < 1) : (age >= -1.2 && age < 4.2) else { continue }
+            let x = b[0]+b[2]/2+(tap.x-c[0]-c[2]/2)*factor
+            let y = Double(H)-b[1]-b[3]/2-(tap.y-c[1]-c[3]/2)*factor
+            let t = tap.drag ? 0.2 : max(0,age/4.2)
+            let r = (tap.drag ? 13 : 15+26*t)*unit
+            ctx.setLineWidth(2.8*unit)
+            ctx.setStrokeColor(red:0.65,green:0.25,blue:0.13,alpha:0.92*(1-t))
+            ctx.setFillColor(red:0.96,green:0.60,blue:0.26,alpha:0.48*(1-t))
+            ctx.addEllipse(in:CGRect(x:x-r,y:y-r,width:2*r,height:2*r))
+            ctx.drawPath(using:.fillStroke)
+        }
+        ctx.restoreGState()
+    }
+    func composite(_ t: Double, _ u: Double, _ absolute: Double) -> CIImage {
+        let file = art.files[max(0, min(art.files.count-1, Int(u * Double(art.files.count))))]
+        if path != file || last == nil { last = Self.load(file); path = file }
+        let src = last!, crop = art.crop, box = art.box
+        let viewport = CGRect(x: 0, y: 0, width: W, height: H)
+        let ease = 0.5 - 0.5 * cos(Double.pi * u)
+        let factor = max(box[2] / crop[2], box[3] / crop[3]) * (1.0 + art.zoom * ease)
+        let dx = box[0] + box[2]/2 - (crop[0] + crop[2]/2) * factor
+        let dy = Double(H) - box[1] - box[3]/2 - (src.extent.height - crop[1] - crop[3]/2) * factor
+        let scaled = src.transformed(by: CGAffineTransform(a: factor, b: 0, c: 0, d: factor, tx: dx, ty: dy))
+        var image = matte.composited(over: scaled).cropped(to: viewport)
+        // Dibuja el arco al principio. El sol se mueve en el chat.
+        let i = absolute < 1.04 ? Int(absolute / 0.13) : (absolute < 7.9 ? 12 + Int(absolute * 5) % 8 : 8 + Int(absolute / 0.42) % 4)
+        let stamp = marks[i].transformed(by: CGAffineTransform(translationX: art.mark[0], y: Double(H) - art.mark[1] - marks[i].extent.height))
+        image = stamp.composited(over: image)
+        let progress = min(1.0, max(0.0, (t - 0.16) * 1.55))
+        if progress > 0 {
+            let edge = art.line[0] + (art.line[1] - art.line[0]) * (1 - pow(1.0 - progress, 2))
+            image = stroke.cropped(to: CGRect(x: 0, y: 0, width: ceil(edge), height: Double(H))).composited(over: image)
+        }
+        return image.cropped(to: viewport)
+    }
+}
+var scenes: [Int: PaintedScene] = [:]
+@MainActor func source(_ s: Span, _ t: Double) async throws -> CIImage {
+    if let a = s.clip.strip {
+        if scenes[s.index] == nil { scenes[s.index] = PaintedScene(a) }
+        return scenes[s.index]!.composite(t - s.start, (t - s.start)/(s.end - s.start), t)
+    }
+    return fitted(try await cursor(s).frame(at: s.clip.from + (t - s.start)))
+}
+
 func wait(_ input: AVAssetWriterInput) { while !input.isReadyForMoreMediaData { usleep(2000) } }
 var dissolves = 0
 for n in 0..<totalFrames {
     let t = Double(n) / Double(fps)
     guard let a = active(at: t) else { fail("hueco en \(t) s") }
     let (cur, prev, mix) = a
-    var img = fitted(try await cursor(cur).frame(at: cur.clip.from + (t - cur.start)))
+    var img = try await source(cur, t)
     if let p = prev {
-        let under = fitted(try await cursor(p).frame(at: p.clip.from + (t - p.start)))
+        let under = try await source(p, t)
         img = under.applyingFilter("CIDissolveTransition", parameters: [kCIInputTargetImageKey: img, kCIInputTimeKey: mix])
             .cropped(to: CGRect(x: 0, y: 0, width: W, height: H))
         dissolves += 1
     }
     // las tomas que ya acabaron sueltan su lector
     for s in spans where s.end <= t {
+        scenes[s.index] = nil
         guard let c = cursors[s.index] else { continue }
         c.reader.cancelReading()
         cursors[s.index] = nil
@@ -291,11 +379,12 @@ for n in 0..<totalFrames {
 
     // rótulos encima, con su fundido, en el orden del EDL
     let live = overlays.filter { overlayAlpha($0.0, t) > 0 }
-    if !live.isEmpty {
+    if !live.isEmpty || cur.clip.strip?.touches.isEmpty == false {
         CVPixelBufferLockBaseAddress(dst, [])
         let ctx = CGContext(data: CVPixelBufferGetBaseAddress(dst), width: W, height: H, bitsPerComponent: 8,
                             bytesPerRow: CVPixelBufferGetBytesPerRow(dst), space: srgb,
                             bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)!
+        scenes[cur.index]?.showTouches(ctx, (t - cur.start)/(cur.end - cur.start))
         for (o, png) in live {
             ctx.setAlpha(overlayAlpha(o, t))
             ctx.draw(png, in: CGRect(x: 0, y: 0, width: W, height: H))

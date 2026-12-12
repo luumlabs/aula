@@ -2,6 +2,10 @@
 
 Aula ships under `com.luumlabs.aula` on macOS. The [iPhone and iPad companion](listing.md) has a separate App Store record and release history. Both apps are free. An external AI service can charge the student for usage.
 
+## Screenshots and previews
+
+The [gallery workflow](../../scripts/dev/appstore/README.md) produces seven 2880 × 1800 screenshots and a 1920 × 1080 preview in each language. The Qwen4-35B-A3B slide describes a local server connection. The Mac App Store package does not install that model.
+
 ## Building the store package
 
 Use macOS with Xcode, a matching Mac App Store provisioning profile, an Apple Distribution identity and a Mac Installer Distribution identity in Keychain. Keep the profile, signing keys and App Review contact details outside the repository. Choose a new build number for each upload.

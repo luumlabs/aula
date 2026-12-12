@@ -243,8 +243,11 @@ submission.
 
 ## Screenshots
 
-Apple asks for iPhone with Dynamic Island, medium display (6.3", 1206 × 2622), and iPad 13" (2064 × 2752), without
-transparency; upload the 6.9" set (1320 × 2868) too. They go in `docs/app-store/screenshots/` (`iphone-6.9/`,
+The [gallery workflow](../../scripts/dev/appstore/README.md) captures seven views for iPhone (1320 × 2868 and 1206 × 2622) and iPad (2752 × 2064) in English and Spanish. It also renders 27-second previews for both devices. Keep the private App Review walkthrough separate from these public assets.
+
+### Optional simulator captures
+
+The original five-screen set used portrait iPad (2064 × 2752) and both iPhone sizes. The files go in `docs/app-store/screenshots/` (`iphone-6.9/`,
 `iphone-6.3/` and `ipad-13/`, five each, JPEG; git does not keep them), taken from the app's demo in the simulators, in
 English, after recording the demo with the current interface:
 

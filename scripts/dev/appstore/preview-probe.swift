@@ -1,9 +1,9 @@
 // Comprueba una vista previa del App Store contra lo que pide Apple y lo que decidimos (sin ffprobe), con AVFoundation:
-//   xcrun swift -suppress-warnings scripts/dev/appstore/preview-probe.swift <archivo> iphone|ipad [--duration 27] [--size 886x1920]
+//   xcrun swift -suppress-warnings scripts/dev/appstore/preview-probe.swift <archivo> iphone|ipad|mac [--duration 27] [--size 886x1920]
 //        [--stills 2.5,5.0 --stills-dir <carpeta>] [--sheet <hoja.jpg>] [--sheet-step 1]
 // Falla (sale con 1) si algo no cuadra: contenedor y peso (≤ 500 MB), moov delante del mdat, duración (15–30 s, o la de
 // --duration), una pista de vídeo y una de audio, todas activadas; H.264 High con nivel ≤ 4.0 (del avcC), tamaño exacto
-// (iPhone 886×1920, iPad 1600×1200 en horizontal, o --size), sin giro, píxeles cuadrados, 30 fps CONSTANTES (muestra a
+// (iPhone 886×1920, iPad 1600×1200 en horizontal, Mac 1920×1080, o --size), sin giro, píxeles cuadrados, 30 fps CONSTANTES (muestra a
 // muestra, sin decodificar), tasa ≤ 25 Mb/s; audio AAC-LC estéreo a 48 kHz y 256 kb/s (del esds), que dura lo mismo
 // que el vídeo; y que todo se decodifica. Avisa (sin fallar) si la tasa de vídeo sale de 10–12 Mb/s o falta BT.709.
 // Con --stills exporta esos instantes como PNG (pósteres), y con --sheet, una hoja de contacto cada --sheet-step s.
@@ -15,14 +15,14 @@ import ImageIO
 import UniformTypeIdentifiers
 
 func usage() -> Never {
-    print("uso: preview-probe.swift <archivo> iphone|ipad [--duration s] [--size WxH] [--stills t1,t2 --stills-dir dir] [--sheet hoja.jpg] [--sheet-step s]")
+    print("uso: preview-probe.swift <archivo> iphone|ipad|mac [--duration s] [--size WxH] [--stills t1,t2 --stills-dir dir] [--sheet hoja.jpg] [--sheet-step s]")
     exit(2)
 }
 let a = CommandLine.arguments
-guard a.count >= 3, ["iphone", "ipad"].contains(a[2]) else { usage() }
+guard a.count >= 3, ["iphone", "ipad", "mac"].contains(a[2]) else { usage() }
 func opt(_ k: String) -> String? { a.firstIndex(of: k).flatMap { $0 + 1 < a.count ? a[$0 + 1] : nil } }
 let url = URL(fileURLWithPath: a[1])
-let expectedSize = opt("--size") ?? (a[2] == "iphone" ? "886x1920" : "1600x1200")
+let expectedSize = opt("--size") ?? (a[2] == "iphone" ? "886x1920" : (a[2] == "mac" ? "1920x1080" : "1600x1200"))
 let expectedDuration = opt("--duration").flatMap(Double.init)
 var fails: [String] = []
 var warnings: [String] = []
