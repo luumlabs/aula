@@ -93,7 +93,7 @@ describe('README coherente con la release (A6-P2-7, A6-P2-19)', () => {
       const md = read(lang === 'es' ? 'README.es.md' : 'README.md')
       const urls = md.match(/^https:\/\/github\.com\/user-attachments\/assets\/[\da-f-]+$/gm) ?? []
       expect(urls).toHaveLength(1)
-      attachments.add(urls[0])
+      for (const url of urls) attachments.add(url)
       const video = `docs/media/demo/aula-${lang}.mp4`
       expect(md).toContain(`/raw/main/${video}`)
       const mp4 = readFileSync(join(ROOT, video))

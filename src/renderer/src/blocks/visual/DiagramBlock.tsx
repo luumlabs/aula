@@ -258,7 +258,7 @@ function GraphCanvas({ layout, b, blockId, hl, revealed, step, hover, onHover, a
           >
             <span
               className={cx('viz-label block -translate-x-1/2 -translate-y-1/2 whitespace-nowrap truncate rounded-full px-2 py-[1px] t-caption font-medium border-[0.5px] transition-[opacity,background-color,color] duration-300', lit(e) ? 'bg-accent-wash text-accent-text border-accent-line' : 'bg-surface text-text2 border-line')}
-              style={{ opacity: hl && !lit(e) ? 0.3 : 1, maxWidth: 200 }}
+              style={{ opacity: hl && !lit(e) ? DIM : 1, maxWidth: 200 }}
             >
               <RichText text={e.label} inline />
             </span>

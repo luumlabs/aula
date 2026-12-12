@@ -3,7 +3,8 @@ import type { DiagramNode } from '@shared/schema/blocks'
 import type { Pt } from '../lib/diagramLayout'
 import { INK, vizColor, wash } from '../shared/colors'
 
-export const DIAGRAM_DIM = 0.24
+// El paso anterior sigue siendo contexto de lectura, incluso para un solo glifo de KaTeX.
+export const DIAGRAM_DIM = 0.68
 export const MAX_INK_EDGES = 40
 export const VENN_COLORS = ['var(--viz-blue)', 'var(--viz-amber)', 'var(--viz-teal)']
 

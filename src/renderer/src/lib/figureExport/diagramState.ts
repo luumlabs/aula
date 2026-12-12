@@ -98,7 +98,7 @@ export function projectDiagramScene(state: DiagramCommittedState, appearance: Di
     }
     for (const e of edges) if (e.label && e.labelAt) {
       const on = edgeLit(e.key)
-      primitives.push(label({ x: e.labelAt[0], y: e.labelAt[1], w: 0, h: 0 }, [line(e.label, { ...caption, color: color(on ? 'var(--accent-text)' : 'var(--text2)') })], { width: null, height: null, maxWidth: 200, anchor: 'center', paddingX: rootFontPx * 0.5, paddingY: 1, wrap: 'nowrap', truncate: true, shape: 'round', background: color(on ? 'var(--accent-wash)' : 'var(--surface)'), border: color(on ? 'var(--accent-line)' : 'var(--line)'), borderWidth: 0.5, opacity: hl && !on ? 0.3 : 1 }))
+      primitives.push(label({ x: e.labelAt[0], y: e.labelAt[1], w: 0, h: 0 }, [line(e.label, { ...caption, color: color(on ? 'var(--accent-text)' : 'var(--text2)') })], { width: null, height: null, maxWidth: 200, anchor: 'center', paddingX: rootFontPx * 0.5, paddingY: 1, wrap: 'nowrap', truncate: true, shape: 'round', background: color(on ? 'var(--accent-wash)' : 'var(--surface)'), border: color(on ? 'var(--accent-line)' : 'var(--line)'), borderWidth: 0.5, opacity: hl && !on ? DIAGRAM_DIM : 1 }))
     }
     for (const group of groups) {
       const title = line(group.label, { content: 'plain', size: 12, lineHeight: 16, weight: 600, color: color('var(--text2)') })

@@ -4,6 +4,7 @@ import type { DiagramLeaf, DiagramRenderSceneV1 } from '@shared/figuresDiagram'
 import { revealedAt } from '@engine/content/diagram-forms'
 import { validateDiagramRenderScene } from '@engine/figures/diagram'
 import { estimateMeasure, layoutDiagram, stepHighlight } from '@renderer/blocks/visual/lib/diagramLayout'
+import { DIAGRAM_DIM } from '@renderer/blocks/visual/diagram/presentation'
 import { layoutForm } from '@renderer/blocks/visual/lib/diagramForms'
 import { projectDiagramScene, type DiagramCommittedState } from './diagramState'
 
@@ -30,8 +31,17 @@ describe('proyección completa Diagram desde el commit', () => {
     expect(labels(first)[0]).toMatchObject({ lines: [{ text: 'Lectura' }] })
     expect(JSON.stringify(first)).not.toContain('Resultado')
     const next = validateDiagramRenderScene(freeze(committed(raw, 1)))
-    expect(next.primitives[0]).toMatchObject({ kind: 'path', opacity: 0.24 })
+    expect(next.primitives[0]).toMatchObject({ kind: 'path', opacity: DIAGRAM_DIM })
     expect(labels(next)).toContainEqual(expect.objectContaining({ opacity: 1, lines: [expect.objectContaining({ text: 'Resultado' })] }))
+  })
+  it('mantiene legible la fórmula central mientras se explica una rama del mapa', () => {
+    const state = committed({ kind: 'tree', form: 'mindmap', nodes: [{ id: 'a', label: 'Central $\\alpha$' }, ...nodes.slice(1)],
+      edges: [{ from: 'a', to: 'b' }, { from: 'a', to: 'c' }], steps: [{ nodes: ['b'], md: 'Rama' }] }, 0)
+    const ls = labels(freeze(state))
+    const center = ls.find(l => l.lines[0].text.includes('\\alpha'))
+    expect(center?.opacity).toBeGreaterThanOrEqual(0.65)
+    expect(center?.opacity).toBeLessThan(1)
+    expect(ls.find(l => l.lines[0].text === 'Beta')?.opacity).toBe(1)
   })
   it.each([1.75, 1.8])('congela el contexto de zoom %s sin cambiar el layout ni la fase visible', cssZoom => {
     const state = committed({ nodes, edges, steps: [{ nodes: ['a', 'b'], edges: [['a', 'b']], md: 'Paso' }] }, 0)
@@ -162,7 +172,7 @@ describe('proyección completa Diagram desde el commit', () => {
     expect(ls[2].shadow).toBe('e1')
     expect(ls.every((l) => l.lines[0].clamp === 6 && l.lines[1].clamp === 3)).toBe(true)
     const diamond = scene.primitives.find((p) => p.kind === 'group' && p.children.some((c) => c.kind === 'label' && c.lines[0].text === 'diamond'))!
-    expect(diamond).toMatchObject({ opacity: 0.24, children: [{ opacity: 1 }, { opacity: 1 }, { opacity: 1 }] })
+    expect(diamond).toMatchObject({ opacity: DIAGRAM_DIM, children: [{ opacity: 1 }, { opacity: 1 }, { opacity: 1 }] })
     expect(ls[3].paddingX).toBeCloseTo(ls[3].width! * 0.18)
   })
   it.each([40, 41])('respeta el umbral comprometido de %i aristas y las discontinuas', (count) => {
