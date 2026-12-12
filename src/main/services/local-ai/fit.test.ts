@@ -1,10 +1,14 @@
 // Port de `Tests/LocalAIKitTests/{FitTests,HardwareTests}.swift`: el catálogo integrado, el estimador de encaje y velocidad con
 // ordenadores de ejemplo (cifras reales de `recommendedMaxWorkingSetSize`) y la tabla de chips; más casos de Windows/Linux con GPU.
 import { describe, expect, it } from 'vitest'
+import { modelGroups } from '@shared/agents/modelChoice'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import type { FitLevel, HardwareProfile, ModelCard } from '@shared/agents'
 import { BUILTIN_CATALOG, catalogCard, downloadBytes, ggufFileName, hubDownloadURL, modelAlias } from './catalog'
-import { DEFAULT_FIT_POLICY, F16_FIT_POLICY, estimateFit, fitBudget, fitMemory, generationSpeed, kvShapeBytes, promptSpeed, recommendedModels } from './fit'
-import { chipName, cleanChipName, lookupChip, parseIoreg, parseNvidiaSmi, parseSysctl, probeHardware } from './hardware'
+import { DEFAULT_FIT_POLICY, F16_FIT_POLICY, estimateFit, fitBudget, fitMemory, gpuBudget, generationSpeed, kvShapeBytes, promptSpeed, recommendedModels } from './fit'
+import { amdLinuxGPU, parseWindowsGPU, chipName, cleanChipName, lookupChip, parseIoreg, parseNvidiaSmi, parseSysctl, probeHardware } from './hardware'
 
 const GB = 1_073_741_824
 
@@ -201,5 +205,82 @@ describe('Ficha del ordenador', () => {
     expect(parseIoreg('  "gpu-core-count" = 16\n  "model" = "Apple M4 Pro"\n')).toEqual({ gpuCores: 16, model: 'Apple M4 Pro' })
     expect(parseNvidiaSmi('NVIDIA GeForce RTX 3060, 12288\nNVIDIA GeForce RTX 4090, 24564\n')).toEqual({ vendor: 'nvidia', name: 'NVIDIA GeForce RTX 4090', vramBytes: 24564 * 1_048_576 })
     expect(parseNvidiaSmi('basura')).toBeUndefined()
+  })
+})
+
+
+describe('Variantes y presupuesto real del dispositivo', () => {
+  const family = (hw: HardwareProfile) => BUILTIN_CATALOG.filter((c) => c.family === 'qwen3.5-9b')
+    .map((card) => ({ card, fit: estimateFit(card, hw) }))
+
+  it('compara variantes del mismo entrenamiento y respeta las preferencias sin inventar etiquetas', () => {
+    for (const id of ['qwen3.5-4b', 'qwen3.5-9b', 'gemma-4-12b']) {
+      const variants = BUILTIN_CATALOG.filter((c) => c.family === id)
+      expect(variants.map((c) => c.gguf!.quantization).sort()).toEqual(['Q3_K_M', 'Q4_K_M', 'Q5_K_M', 'Q6_K', 'Q8_0'])
+      expect(new Set(variants.map((c) => c.gguf!.path)).size).toBe(5)
+      expect(new Set(variants.map((c) => c.gguf!.visionProjector?.sha256)).size).toBe(1)
+      expect(variants.filter((c) => c.ollamaTag).map((c) => c.id)).toEqual([id])
+      expect(variants[0].ollamaBytes).toBeGreaterThan(0)
+    }
+    const list = family(M4PRO_24)
+    expect(modelGroups(list)[0][0].card.id).toBe('qwen3.5-9b')
+    expect(modelGroups(list, 'light')[0][0].card.gguf!.quantization).toBe('Q3_K_M')
+    expect(modelGroups(list, 'precision')[0][0].card.gguf!.quantization).toBe('Q8_0')
+    expect(modelGroups(family(M2_16), 'precision')[0][0].card.gguf!.quantization).not.toBe('Q8_0')
+    const required = downloadBytes(card('qwen3.5-9b-q5-k-m'))! + 2 * GB
+    const preferred = (freeDiskBytes: number) => modelGroups(family({ ...M4PRO_24, freeDiskBytes }), 'precision')[0][0].card.id
+    expect(preferred(required)).toBe('qwen3.5-9b-q5-k-m')
+    expect(preferred(required - 1)).toBe('qwen3.5-9b')
+  })
+
+  it('no toma la RAM como VRAM aunque sobre RAM, incluso en la elección de contexto', () => {
+    const hw = pc('win32', 128, { name: 'RTX 4060', vramGB: 8.5 })
+    const fit = estimateFit(card('qwen3.5-9b'), hw)
+    expect(fit.device).toBe('gpu')
+    expect(fit.contextTokens).toBeLessThan(65_536)
+    expect(fit.budgetBytes).toBe(gpuBudget(hw))
+    expect(fit.memoryBytes).toBeLessThanOrEqual(fit.budgetBytes)
+    const cpu = estimateFit(card('qwen3.5-9b-q8-0'), hw)
+    expect(cpu).toMatchObject({ device: 'cpu', level: 'tight', reason: 'cpuOnly' })
+    expect(modelGroups(family(hw), 'precision')[0][0].fit.device).toBe('gpu')
+    expect(recommendedModels(BUILTIN_CATALOG, { ...hw, backend: 'cpu' })).toEqual([])
+    expect(estimateFit(card('qwen3.5-9b'), { ...hw, backend: 'cpu' }).device).toBe('cpu')
+  })
+
+  it('las recomendaciones caben en el dispositivo anunciado en Mac y en PC', () => {
+    const machines = [M1_8, M2_16, M4PRO_24, M3MAX_64, M2ULTRA_192, ...[4, 6, 8, 12, 16, 24, 32, 48].map((vramGB) =>
+      pc('linux', 128, { name: 'RTX', vramGB }))]
+    for (const hw of machines) {
+      for (const c of recommendedModels(BUILTIN_CATALOG, hw)) {
+        const fit = estimateFit(c, hw)
+        expect(fit.device).toBe(hw.isAppleSilicon ? 'unified' : 'gpu')
+        expect(fit.memoryBytes).toBeLessThanOrEqual(fit.budgetBytes)
+        expect(fit.memoryBytes).toBe(fitMemory(c, fit.contextTokens))
+        expect(fit.diskOK).toBe(true)
+      }
+    }
+  })
+
+  it('identifica VRAM de 64 bits en Windows sin sumar varias GPU ni contar entradas inválidas', () => {
+    expect(parseWindowsGPU('8086|8589934592|Intel Arc\n1002|17179869184|AMD Radeon RX 7800 XT\n10de|0|NVIDIA')).toEqual({
+      vendor: 'amd', vramBytes: 16 * GB, name: 'AMD Radeon RX 7800 XT'
+    })
+    expect(parseWindowsGPU('10de|12884901888|NVIDIA RTX 3060')?.vendor).toBe('nvidia')
+    expect(parseWindowsGPU('error\n8086|invalid|Intel')).toBeUndefined()
+  })
+
+  it('un adaptador sin información de VRAM no oculta la Radeon en Linux', () => {
+    const root = mkdtempSync(join(tmpdir(), 'aula-drm-'))
+    try {
+      for (const id of ['card0', 'card1']) {
+        const device = join(root, id, 'device')
+        mkdirSync(device, { recursive: true })
+        writeFileSync(join(device, 'vendor'), '0x1002')
+        if (id === 'card1') writeFileSync(join(device, 'mem_info_vram_total'), String(16 * GB))
+      }
+      expect(amdLinuxGPU(root)).toMatchObject({ vendor: 'amd', vramBytes: 16 * GB })
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
   })
 })

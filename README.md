@@ -50,8 +50,9 @@ Run [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) on your own compu
 2. Look for **Qwen4-35B-A3B** and choose **Download and use**. Aula checks the files before loading the model.
 3. Try asking in chat, *“Quiz me on the unit circle. Give me a hint if I miss a sign.”*
 
-**Why don’t I see it?** Aula checks available memory and disk space. The smallest download is about 28.5 GB.
-If Qwen4 needs more memory than your computer can spare, Aula suggests a smaller model when one fits.
+**Which version fits?** Search for Qwen4 and compare its four variants. The smallest download is about 28.5 GB.
+Aula shows the memory needed for the model and its context, and suggests a lighter option if available.
+For a smaller model, try Qwen3.5 9B and switch between **Balanced**, **Lightweight** and **Precision**.
 [Compare the four downloads and see how to use Ollama or LM Studio](docs/FEATURES.md#qwen4-35b-a3b).
 
 Already use ChatGPT, Claude or another provider? [Pick an AI](#pick-an-ai). You can also study the example courses without a model.
@@ -196,8 +197,8 @@ can still study the example courses and any course you already have.
 - **Claude subscription** (Pro or Max): the official `claude` CLI, signed in. Included in your plan.
 - **ChatGPT subscription** (Plus or Pro): *Connect with ChatGPT* in Aula (it uses the official Codex CLI). Included in
   your plan.
-- **A model on your computer**: nothing to set up. Aula suggests one that fits your RAM and downloads `llama.cpp` and a
-  verified model. Ollama and LM Studio are detected too. Free, and it works offline.
+- **A model on your computer** runs offline after setup. [Compare local variants](docs/FEATURES.md#choosing-a-local-model)
+  for Apple Silicon, dedicated GPUs and CPU. Aula can install a verified model and its engine or use Ollama or LM Studio.
 - **An API key** from Anthropic, OpenAI, Google Gemini, OpenRouter, DeepSeek and more, or from any OpenAI-compatible
   service. You pay the provider, with an optional daily limit.
 

@@ -29,9 +29,9 @@ import { log } from '../log'
 import { getSettings } from '../settings'
 import { CancelledError, isCancellation } from '../agents/errors'
 import { BUILTIN_CATALOG, catalogCard, ggufFileName, hubDownloadURL, modelAlias } from './catalog'
-import { Downloader, DownloadError, progressFraction, type FetchLike, type FileDownload, type TransferProgress } from './downloader'
+import { Downloader, DownloadError, progressFraction, remainingDownloadBytes, type FetchLike, type FileDownload, type TransferProgress } from './downloader'
 import { AulaEngine, type RunningServer } from './engine'
-import { DEFAULT_FIT_POLICY, F16_FIT_POLICY, estimateFit, fitBudget, recommendedModels } from './fit'
+import { DEFAULT_FIT_POLICY, F16_FIT_POLICY, estimateFit, fitBudget, recommendedChoices } from './fit'
 import { probeHardware } from './hardware'
 import { LoopbackHTTP } from './loopback'
 import { DEFAULT_ORIGINS, detectLocalServers, OllamaClient, type ServerOrigins } from './servers'
@@ -109,12 +109,13 @@ export class LocalAIService {
   // MARK: Ordenador
 
   async hardware(): Promise<HardwareSummary> {
-    const hw = await this.hardwareProbe()
+    const profile = await this.hardwareProbe()
+    const hw = { ...profile, backend: this.engine.backend(profile) }
     return { ...hw, budgetBytes: fitBudget(hw) }
   }
 
   estimate(card: ModelCard, hw: HardwareProfile, engine: 'aula' | 'other' = 'aula'): FitEstimate {
-    return estimateFit(card, hw, engine === 'aula' ? DEFAULT_FIT_POLICY : F16_FIT_POLICY)
+    return estimateFit(card, hw, engine === 'aula' ? DEFAULT_FIT_POLICY : { ...F16_FIT_POLICY, packageBytes: card.ollamaBytes })
   }
 
   // MARK: Registro
@@ -178,20 +179,33 @@ export class LocalAIService {
     return tr('El motor nuevo de Aula necesita macOS 13.3 o posterior. También puedes elegir otro proveedor de IA.', 'Aula’s new engine needs macOS 13.3 or later. You can also choose another AI provider.')
   }
 
+  private plan(card: ModelCard, hardware: HardwareProfile, installed: boolean): LocalCatalogEntry {
+    const remainingBytes = installed || !card.gguf ? 0 : remainingDownloadBytes(this.modelFiles(card))
+    const fit = this.estimate(card, hardware)
+    fit.diskOK = installed || hardware.freeDiskBytes === undefined || hardware.freeDiskBytes >= remainingBytes + this.downloader.diskMargin
+    return {
+      card, fit, installed, remainingBytes,
+      downloading: this.downloads.has(card.id),
+      downloadProblem: this.runtimeProblem(card, hardware),
+      ollamaFit: card.ollamaTag ? this.estimate(card, { ...hardware, backend: undefined }, 'other') : undefined,
+      recommended: false
+    }
+  }
+
   async localCatalog(): Promise<LocalCatalog> {
     const hardware = await this.hardware()
     const installed = new Set(this.installed().map((m) => m.id))
-    const compatible = this.catalog.filter((c) => !this.runtimeProblem(c, hardware))
-    const recommended = recommendedModels(compatible, hardware).map((c) => c.id)
-    const entries: LocalCatalogEntry[] = this.catalog.map((card) => ({
-      card,
-      fit: this.estimate(card, hardware),
-      installed: installed.has(card.id),
-      downloading: this.downloads.has(card.id),
-      downloadProblem: this.runtimeProblem(card, hardware),
-      recommended: recommended.includes(card.id)
-    }))
+    const entries = this.catalog.map((card) => this.plan(card, hardware, installed.has(card.id)))
+    const recommended = recommendedChoices(entries, hardware).map((c) => c.id)
+    for (const entry of entries) entry.recommended = recommended.includes(entry.card.id)
     return { hardware, entries, recommended, engine: this.engineStatus() }
+  }
+
+  private checkMemory(fit: FitEstimate): void {
+    if (fit.level === 'tooBig') throw new AulaError('local_fit', tr(
+      'Esta variante necesita más memoria. Elige una más ligera en los modelos locales de Aula.',
+      'This variant needs more memory. Choose a lighter one in Aula’s local models.'
+    ))
   }
 
   engineStatus(): LocalEngineStatus {
@@ -209,6 +223,7 @@ export class LocalAIService {
   download(modelId: string): Promise<InstalledLocalModel> {
     const existing = this.downloads.get(modelId)
     if (existing) return existing.promise
+    if (this.downloads.size || this.ollamaDownload) return Promise.reject(new AulaError('busy', tr('Ya hay una descarga local en curso.', 'A local download is already running.')))
     const card = catalogCard(modelId, this.catalog)
     if (!card) return Promise.reject(new AulaError('not_found', tr(`No conozco el modelo «${modelId}».`, `I don’t know the model “${modelId}”.`)))
     const controller = new AbortController()
@@ -220,7 +235,7 @@ export class LocalAIService {
   /** Ollama verifica sus capas y conserva las descargas parciales. Solo un modelo curado y un servidor en loopback. */
   downloadOllama(modelId: string): Promise<string> {
     if (this.ollamaDownload?.modelId === modelId) return this.ollamaDownload.promise
-    if (this.ollamaDownload) throw new AulaError('busy', tr('Hay otra descarga en Ollama.', 'An Ollama download is already running.'))
+    if (this.ollamaDownload || this.downloads.size) throw new AulaError('busy', tr('Ya hay una descarga local en curso.', 'A local download is already running.'))
     const card = catalogCard(modelId, this.catalog)
     if (!card?.ollamaTag) throw new AulaError('not_found', tr('Esa variante no está disponible en Ollama.', 'This variant is unavailable in Ollama.'))
     const tag = card.ollamaTag
@@ -298,14 +313,25 @@ export class LocalAIService {
     let phase: DownloadPhase = 'engine'
     let last: TransferProgress | undefined
     try {
-      const hw = await this.hardwareProbe()
-      const problem = this.runtimeProblem(card, hw)
-      if (problem) throw new AulaError('local_engine_unsupported', problem)
+      const hw = await this.hardware()
+      const plan = this.plan(card, hw, false)
+      const { downloadProblem, remainingBytes } = plan
+      let fit = plan.fit
+      if (downloadProblem) throw new AulaError('local_engine_unsupported', downloadProblem)
+      this.checkMemory(fit)
+      if (!fit.diskOK) throw DownloadError.noSpace(remainingBytes + this.downloader.diskMargin, hw.freeDiskBytes ?? 0)
+      if (signal.aborted) throw new CancelledError()
       if (!this.engine.isInstalled && this.canRunCurrentEngine(hw)) {
         await this.engine.install((p) => {
           last = p
           report('engine', 'running', p)
         }, signal)
+        // El repositorio del motor puede haber ofrecido únicamente la variante CPU.
+        const backend = this.engine.backend(hw)
+        if (backend !== hw.backend) {
+          fit = this.estimate(card, { ...hw, backend })
+          this.checkMemory(fit)
+        }
       }
       phase = 'model'
       const files = this.modelFiles(card)
@@ -316,7 +342,6 @@ export class LocalAIService {
       }, signal)
       phase = 'preparing'
       report('preparing', 'running', last)
-      const fit = this.estimate(card, hw)
       const alias = modelAlias(card)
       const model: InstalledLocalModel = {
         id: card.id,
@@ -363,7 +388,14 @@ export class LocalAIService {
     if (signal?.aborted) throw new CancelledError()
     const m = this.installedModel(idOrAlias)
     if (!m) throw new AulaError('not_found', tr(`El modelo «${idOrAlias}» no está descargado.`, `The model “${idOrAlias}” isn’t downloaded.`))
-    const ctx = context && context > 0 ? Math.min(Math.trunc(context), m.card.contextLength || context) : m.contextTokens
+    // Un registro antiguo puede venir de otra máquina o contener el contexto calculado con la RAM en lugar de la VRAM.
+    const hw = await this.hardware()
+    if (signal?.aborted) throw new CancelledError()
+    const fit = this.estimate(m.card, hw)
+    this.checkMemory(fit)
+    const fallback = estimateFit(m.card, hw, F16_FIT_POLICY)
+    const requested = context && context > 0 ? Math.trunc(context) : m.contextTokens
+    const ctx = Math.max(1, Math.min(requested, fit.contextTokens))
     const key = `${m.alias}#${ctx}`
     if (this.startTask?.key !== key) {
       const bytes = m.card.gguf ? ggufDownloadBytes(m.card.gguf) : 0
@@ -384,6 +416,8 @@ export class LocalAIService {
         alias: m.alias,
         modelId: m.id,
         context: ctx,
+        cpuOnly: fit.device === 'cpu',
+        f16Context: fallback.level !== 'tooBig' && fallback.device === fit.device ? fallback.contextTokens : 0,
         requiresCurrentBuild,
         loadTimeoutMs
       }, lifetime))
@@ -491,9 +525,9 @@ export class LocalAIService {
 
   /** El recomendado para este ordenador (el primero de la lista), con su encaje. */
   async recommended(): Promise<{ id: string; name: string; fit: FitEstimate } | undefined> {
-    const hw = await this.hardwareProbe()
-    const card = recommendedModels(this.catalog.filter((c) => !this.runtimeProblem(c, hw)), hw)[0]
-    return card ? { id: card.id, name: card.name, fit: this.estimate(card, hw) } : undefined
+    const { entries, recommended } = await this.localCatalog()
+    const entry = entries.find((e) => e.card.id === recommended[0])
+    return entry ? { id: entry.card.id, name: entry.card.name, fit: entry.fit } : undefined
   }
 }
 

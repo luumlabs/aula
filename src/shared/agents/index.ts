@@ -63,6 +63,8 @@ export interface HardwareProfile {
   /** «Apple M4 Pro», «Intel Core i7-9750H», «AMD Ryzen 7 7840U». */
   chip: string
   isAppleSilicon: boolean
+  /** Paquete instalado o previsto para Aula. Otros motores eligen su propia aceleración. */
+  backend?: 'metal' | 'vulkan' | 'cpu'
   performanceCores: number
   efficiencyCores: number
   logicalCores: number
@@ -139,6 +141,8 @@ export interface ModelCard {
   kv?: KVShape
   gguf?: GGUFFile
   ollamaTag?: string
+  /** Bytes observados en el manifiesto de Ollama (la etiqueta puede cambiar). */
+  ollamaBytes?: number
   mlxRepo?: string
   downloads?: number
   likes?: number
@@ -164,7 +168,9 @@ export interface FitEstimate {
   reason: FitReason
   contextTokens: number
   memoryBytes: number
+  /** Presupuesto del dispositivo para el contexto elegido. */
   budgetBytes: number
+  device: 'unified' | 'gpu' | 'cpu'
   tokensPerSecond?: number
   promptTokensPerSecond?: number
   diskOK: boolean
@@ -197,6 +203,8 @@ export interface LocalCatalogEntry {
   installed: boolean
   downloading: boolean
   downloadProblem?: string
+  remainingBytes: number
+  ollamaFit?: FitEstimate
   recommended: boolean
 }
 

@@ -4,6 +4,7 @@
 import { existsSync, readdirSync, readFileSync, statfsSync } from 'node:fs'
 import { arch, cpus, homedir, release, totalmem } from 'node:os'
 import { dirname, join } from 'node:path'
+import { macAppStore } from '@shared/distribution'
 import type { GPUInfo, HardwareProfile } from '@shared/agents'
 import { captureCommand } from '../agents/child-process'
 
@@ -168,24 +169,57 @@ function nvidiaSmiPath(): string | undefined {
   return candidates.find((c) => existsSync(c))
 }
 
-/** GPU AMD con amdgpu (Linux): memoria propia en `/sys/class/drm/card*\/device/mem_info_vram_total`. */
-function amdLinuxGPU(): GPUInfo | undefined {
+/** Windows: AdapterRAM en WMI es de 32 bits. Usamos el valor de 64 bits del controlador activo, si lo publica. */
+export function parseWindowsGPU(output: string): GPUInfo | undefined {
+  let best: GPUInfo | undefined
+  for (const line of output.split(/\r?\n/)) {
+    const match = /^(1002|10DE|8086)\|(\d+)\|(.+)$/i.exec(line.trim())
+    if (!match) continue
+    const bytes = Number(match[2])
+    if (!Number.isSafeInteger(bytes) || bytes <= 512 * 1_048_576 || bytes <= (best?.vramBytes ?? 0)) continue
+    const vendor = match[1] === '1002' ? 'amd' : match[1] === '8086' ? 'intel' : 'nvidia'
+    best = { vendor, name: match[3].trim(), vramBytes: bytes }
+  }
+  return best
+}
+
+async function windowsGPU(): Promise<GPUInfo | undefined> {
+  const exe = join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
+  const script = [
+    '$root = "HKLM:\\SYSTEM\\CurrentControlSet"',
+    'Get-CimInstance Win32_VideoController -Filter "ConfigManagerErrorCode=0" | ForEach-Object {',
+    '  if ($_.PNPDeviceID -match "VEN_(1002|10DE|8086)") {',
+    '    $driver = (Get-ItemProperty -LiteralPath "$root\\Enum\\$($_.PNPDeviceID)").Driver',
+    '    $bytes = (Get-ItemProperty -LiteralPath "$root\\Control\\Class\\$driver")."HardwareInformation.qwMemorySize"',
+    '    if ($bytes -is [long]) { "$($Matches[1])|$bytes|$($_.Name)" }',
+    '  }',
+    '}'
+  ].join('\n')
+  return parseWindowsGPU(await run(exe, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script]) ?? '')
+}
+
+/** Un adaptador sin datos (p. ej. la integrada) no debe ocultar los demás. */
+export function amdLinuxGPU(root = '/sys/class/drm'): GPUInfo | undefined {
+  let cards: string[]
   try {
-    let best: GPUInfo | undefined
-    for (const card of readdirSync('/sys/class/drm')) {
-      if (!/^card\d+$/.test(card)) continue
-      const device = `/sys/class/drm/${card}/device`
-      const vendor = readFileSync(`${device}/vendor`, 'utf8').trim()
-      if (vendor !== '0x1002') continue
-      const vram = Number(readFileSync(`${device}/mem_info_vram_total`, 'utf8').trim())
-      if (!Number.isFinite(vram) || vram <= 512 * 1_048_576) continue // las integradas reservan poca
-      const gpu: GPUInfo = { vendor: 'amd', name: 'AMD Radeon', vramBytes: vram }
-      if (!best || vram > (best.vramBytes ?? 0)) best = gpu
-    }
-    return best
+    cards = readdirSync(root)
   } catch {
     return undefined
   }
+  let best: GPUInfo | undefined
+  for (const card of cards) {
+    if (!/^card\d+$/.test(card)) continue
+    try {
+      const device = join(root, card, 'device')
+      if (readFileSync(join(device, 'vendor'), 'utf8').trim() !== '0x1002') continue
+      const vram = Number(readFileSync(join(device, 'mem_info_vram_total'), 'utf8').trim())
+      if (!Number.isSafeInteger(vram) || vram <= 512 * 1_048_576 || vram <= (best?.vramBytes ?? 0)) continue
+      best = { vendor: 'amd', name: 'AMD Radeon', vramBytes: vram }
+    } catch {
+      continue
+    }
+  }
+  return best
 }
 
 /** Núcleos físicos en Linux (pares «physical id / core id» distintos de /proc/cpuinfo). */
@@ -204,12 +238,15 @@ function linuxPhysicalCores(): number | undefined {
   }
 }
 
-let cachedStatic: Omit<HardwareProfile, 'freeDiskBytes'> | undefined
+let cachedStatic: Promise<Omit<HardwareProfile, 'freeDiskBytes'>> | undefined
 
 /** La ficha de este ordenador. `folder` es donde se guardan los modelos (para medir su disco libre). */
 export async function probeHardware(folder: string = homedir()): Promise<HardwareProfile> {
-  if (!cachedStatic) cachedStatic = await probeStatic()
-  return { ...cachedStatic, freeDiskBytes: freeSpace(folder) }
+  cachedStatic ??= probeStatic().catch((error) => {
+    cachedStatic = undefined
+    throw error
+  })
+  return { ...await cachedStatic, freeDiskBytes: freeSpace(folder) }
 }
 
 /** Olvida la ficha en caché (pruebas). */
@@ -245,7 +282,13 @@ async function probeStatic(): Promise<Omit<HardwareProfile, 'freeDiskBytes'>> {
       else perf += n
     }
     if (perf + eff === 0) perf = Number(sys.get('hw.physicalcpu') ?? logical)
-    const version = (await run('/usr/bin/sw_vers', ['-productVersion']))?.trim()
+    // Consulta de solo lectura a Metal. Sin JavaScript for Automation se usa la estimación por RAM.
+    const [version, metal] = await Promise.all([
+      run('/usr/bin/sw_vers', ['-productVersion']),
+      appleSilicon && !macAppStore ? run('/usr/bin/osascript', ['-l', 'JavaScript', '-e',
+        'ObjC.import("Metal"); Number($.MTLCreateSystemDefaultDevice().recommendedMaxWorkingSetSize)'], 1500) : undefined
+    ])
+    const workingSet = Number(metal)
     return {
       ...base,
       chip: cleanChipName(chip),
@@ -254,14 +297,16 @@ async function probeStatic(): Promise<Omit<HardwareProfile, 'freeDiskBytes'>> {
       efficiencyCores: eff,
       gpuCores: appleSilicon ? ioreg.gpuCores : undefined,
       gpu: appleSilicon ? { vendor: 'apple', name: cleanChipName(chip) } : undefined,
-      osVersion: version || '' // uname devuelve la versión de Darwin, que no se puede comparar con macOS
+      gpuWorkingSetBytes: Number.isSafeInteger(workingSet) && workingSet > 0 && workingSet <= base.memoryBytes ? workingSet : undefined,
+      osVersion: version?.trim() || '' // uname devuelve la versión de Darwin, que no se puede comparar con macOS
     }
   }
   // Windows y Linux
   const smi = nvidiaSmiPath()
   let gpu: GPUInfo | undefined
   if (smi) gpu = parseNvidiaSmi((await run(smi, ['--query-gpu=name,memory.total', '--format=csv,noheader,nounits'])) ?? '')
-  if (!gpu && process.platform === 'linux') gpu = amdLinuxGPU()
+  const other = process.platform === 'linux' ? amdLinuxGPU() : process.platform === 'win32' && !gpu ? await windowsGPU() : undefined
+  if ((other?.vramBytes ?? 0) > (gpu?.vramBytes ?? 0)) gpu = other
   const physical = process.platform === 'linux' ? linuxPhysicalCores() : undefined
   return {
     ...base,

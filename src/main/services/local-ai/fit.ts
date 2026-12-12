@@ -2,6 +2,7 @@
 // En Apple Silicon se sigue exactamente el estimador de la app Swift (memoria unificada, ancho de banda del chip). En Windows y
 // Linux se añade la GPU dedicada: si el modelo cabe en su memoria, va a la velocidad de la GPU; si no, solo con la CPU.
 import type { FitEstimate, FitLevel, FitReason, HardwareProfile, ModelCard } from '@shared/agents'
+import { available, modelGroups, type ModelChoice } from '@shared/agents/modelChoice'
 import { downloadBytes, isMoE } from './catalog'
 import { chipSpecOf } from './hardware'
 
@@ -16,6 +17,8 @@ export interface FitPolicy {
   kvBytesPerElement: number
   /** Búferes de cálculo y del motor, aparte de pesos y caché. */
   overheadBytes: number
+  /** Otro empaquetado de los mismos pesos, p. ej. el registro de Ollama. */
+  packageBytes?: number
   idealFraction: number
   worksFraction: number
 }
@@ -47,9 +50,11 @@ export function kvShapeBytes(kv: NonNullable<ModelCard['kv']>, context: number, 
   return Math.trunc(2 * kv.kvHeads * kv.headDim * bytesPerElement * (full + slid))
 }
 
+const unified = (hw: HardwareProfile): boolean => hw.isAppleSilicon && hw.backend !== 'cpu'
+
 /** Memoria propia de la GPU dedicada que puede usar el modelo (0 si no hay). */
 export function gpuBudget(hw: HardwareProfile): number {
-  if (hw.isAppleSilicon || !hw.gpu?.vramBytes) return 0
+  if (hw.isAppleSilicon || hw.backend === 'cpu' || !hw.gpu?.vramBytes) return 0
   return Math.max(0, Math.trunc(hw.gpu.vramBytes * GPU_USABLE_FRACTION - GPU_RESERVE_BYTES))
 }
 
@@ -72,7 +77,7 @@ function cpuBudget(hw: HardwareProfile): number {
  */
 export function fitBudget(hw: HardwareProfile): number {
   const ram = hw.memoryBytes
-  if (hw.isAppleSilicon) {
+  if (unified(hw)) {
     const reserve = ram <= 16.5 * GB ? 4 * GB : ram <= 32.5 * GB ? 6 * GB : 8 * GB
     const ws = hw.gpuWorkingSetBytes ?? ram * (ram > 36 * GB ? 0.75 : 0.66)
     return Math.trunc(Math.max(0, Math.min(ws - 1 * GB, ram - reserve)))
@@ -94,7 +99,7 @@ function weightBytes(card: ModelCard): number {
 
 /** Memoria total con `context` tokens (pesos + caché + búferes). */
 export function fitMemory(card: ModelCard, context: number, policy: FitPolicy = DEFAULT_FIT_POLICY): number {
-  const weights = weightBytes(card)
+  const weights = policy.packageBytes ?? weightBytes(card)
   return weights + kvBytes(card, context, policy) + policy.overheadBytes + Math.trunc(weights / 50)
 }
 
@@ -123,12 +128,12 @@ export function discreteGPUBandwidth(name: string): number {
  * Eficiencias de llama.cpp en Apple: ~0,78 base, ~0,72 Pro, ~0,63 Max, ~0,5 Ultra; los MoE rinden algo menos (×0,7).
  */
 export function generationSpeed(card: ModelCard, hw: HardwareProfile, policy: FitPolicy = DEFAULT_FIT_POLICY): number | undefined {
-  const weights = weightBytes(card) - (card.gguf?.visionProjector?.bytes ?? 0)
+  const weights = (policy.packageBytes ?? weightBytes(card)) - (card.gguf?.visionProjector?.bytes ?? 0)
   const activeFraction = Math.min(1, (card.activeParametersB ?? card.parametersB) / Math.max(card.parametersB, 0.01))
   const active = weights * activeFraction
   if (active <= 0) return undefined
   const moe = isMoE(card) ? 0.7 : 1
-  if (hw.isAppleSilicon) {
+  if (unified(hw)) {
     const spec = chipSpecOf(hw)
     const bw = (spec?.bandwidthGBs ?? 100) * 1e9
     const tier = spec?.tier ?? 'base'
@@ -145,7 +150,7 @@ export function generationSpeed(card: ModelCard, hw: HardwareProfile, policy: Fi
 /** Tokens por segundo al leer la entrada (con 16–32 k tokens es lo que más tarda). */
 export function promptSpeed(card: ModelCard, hw: HardwareProfile, policy: FitPolicy = DEFAULT_FIT_POLICY): number | undefined {
   const activeB = Math.max(0.5, (card.activeParametersB ?? card.parametersB) * (isMoE(card) ? 1.6 : 1))
-  if (hw.isAppleSilicon) {
+  if (unified(hw)) {
     const cores = hw.gpuCores ?? 8
     const factor = chipSpecOf(hw)?.gpuCoreFactor ?? 1
     return (15.5 * cores * factor * 6.74) / activeB
@@ -160,15 +165,18 @@ function hasPositiveContexts(card: ModelCard, policy: FitPolicy): boolean {
 
 /** Veredicto completo. */
 export function estimateFit(card: ModelCard, hw: HardwareProfile, policy: FitPolicy = DEFAULT_FIT_POLICY): FitEstimate {
-  const budget = fitBudget(hw)
+  // Con RAM amplia y VRAM limitada, el contexto y la velocidad deben corresponder al mismo dispositivo.
+  const gpu = fitsInGPU(card, hw, policy) || gpuBudget(hw) > cpuBudget(hw)
+  const device = unified(hw) ? 'unified' : gpu ? 'gpu' : 'cpu'
+  const budget = device === 'gpu' ? gpuBudget(hw) : device === 'cpu' ? cpuBudget(hw) : fitBudget(hw)
   const positive = hasPositiveContexts(card, policy)
   const native = positive ? Math.min(card.contextLength, policy.maximumContext) : Math.max(policy.minimumContext, card.contextLength)
   const minimum = positive ? Math.min(policy.minimumContext, native) : policy.minimumContext
   const candidates = [65_536, 49_152, 32_768, 24_576, 16_384].filter((c) => c <= Math.min(policy.maximumContext, native) && c >= minimum)
   const tps = generationSpeed(card, hw, policy)
   const pps = promptSpeed(card, hw, policy)
-  const size = downloadBytes(card)
-  const diskOK = hw.freeDiskBytes === undefined || size === undefined ? true : hw.freeDiskBytes > size + 2 * GB
+  const size = policy.packageBytes ?? downloadBytes(card)
+  const diskOK = hw.freeDiskBytes === undefined || size === undefined ? true : hw.freeDiskBytes >= size + 2 * GB
   const preferred = Math.min(policy.targetContext, candidates[0] ?? minimum)
   const target = positive ? Math.max(minimum, preferred) : preferred
   const need = (c: number): number => fitMemory(card, c, policy)
@@ -212,13 +220,9 @@ export function estimateFit(card: ModelCard, hw: HardwareProfile, policy: FitPol
     }
   }
   // solo CPU (Mac Intel u ordenador sin GPU dedicada donde quepa): leer 16 k tokens tarda minutos
-  const cpuOnly = !hw.isAppleSilicon && !fitsInGPU(card, hw, policy)
-  const cpuReason: FitReason = hw.platform === 'darwin' ? 'intelCPU' : 'cpuOnly'
-  if (cpuOnly && rank(level) > rank('tight')) {
+  if (device === 'cpu' && level !== 'tooBig') {
     level = 'tight'
-    reason = cpuReason
-  } else if (cpuOnly && level === 'tight' && reason !== 'needsMoreMemory') {
-    reason = cpuReason
+    reason = hw.platform === 'darwin' && !hw.isAppleSilicon ? 'intelCPU' : 'cpuOnly'
   }
   const returnedContext = level === 'tooBig' ? minimum : context
   return {
@@ -226,6 +230,7 @@ export function estimateFit(card: ModelCard, hw: HardwareProfile, policy: FitPol
     reason,
     contextTokens: returnedContext,
     memoryBytes: positive ? need(returnedContext) : mem,
+    device,
     budgetBytes: budget,
     tokensPerSecond: tps,
     promptTokensPerSecond: pps,
@@ -235,39 +240,28 @@ export function estimateFit(card: ModelCard, hw: HardwareProfile, policy: FitPol
 
 /** ¿Hay con qué mover un modelo con soltura? (Apple Silicon o una GPU dedicada con 4 GB o más) */
 export function hasAccelerator(hw: HardwareProfile): boolean {
-  return hw.isAppleSilicon || (hw.gpu?.vramBytes ?? 0) >= 4 * GB
+  return unified(hw) || (gpuBudget(hw) > 0 && (hw.gpu?.vramBytes ?? 0) >= 4 * GB)
 }
 
-/**
- * Los mejores para este ordenador: con herramientas y que quepan («Ideal» o «Funciona»; si ninguno, los «Justo»), por la
- * preferencia del catálogo (`rank`) con penalización según el encaje (Funciona +3, Justo +8) y como mucho dos del mismo editor.
- * Sin acelerador (solo CPU), ninguno: la interfaz lo explica.
- */
-export function recommendedModels(cards: ModelCard[], hw: HardwareProfile, policy: FitPolicy = DEFAULT_FIT_POLICY, limit = 4): ModelCard[] {
+/** Mismas elecciones para Bienvenida, Ajustes y la primera fila de cada familia. La CPU se ofrece solo a petición. */
+export function recommendedChoices(choices: ModelChoice[], hw: HardwareProfile, policy = DEFAULT_FIT_POLICY, limit = 4): ModelCard[] {
   if (!hasAccelerator(hw)) return []
-  const scored = cards
-    .filter((c) => c.capabilities.includes('tools') && c.gguf)
-    .map((c) => [c, estimateFit(c, hw, policy)] as const)
-    .filter(([c, e]) => !hasPositiveContexts(c, policy) || e.contextTokens >= policy.minimumContext)
-    .filter(([, e]) => e.reason !== 'cpuOnly' && e.reason !== 'intelCPU')
-  let good = scored.filter(([, e]) => rank(e.level) >= rank('works') && e.diskOK)
-  if (good.length === 0) good = scored.filter(([, e]) => e.level === 'tight' && e.diskOK)
-  const penalty = (l: FitLevel): number => (l === 'ideal' ? 0 : l === 'works' ? 3 : l === 'tight' ? 8 : 100)
-  const score = (x: readonly [ModelCard, FitEstimate]): number => (x[0].rank ?? 50) + penalty(x[1].level)
-  const sorted = [...good].sort((a, b) => {
-    const sa = score(a)
-    const sb = score(b)
-    return sa !== sb ? sa - sb : b[0].parametersB - a[0].parametersB
-  })
+  const eligible = choices.filter((e) => e.card.capabilities.includes('tools') && e.card.gguf && available(e)
+    && e.fit.device !== 'cpu' && (!hasPositiveContexts(e.card, policy) || e.fit.contextTokens >= policy.minimumContext))
+  const groups = modelGroups(eligible)
   const out: ModelCard[] = []
   const perPublisher = new Map<string, number>()
-  for (const [card] of sorted) {
-    if (card.family && out.some((c) => c.family === card.family)) continue
+  for (const [{ card, fit }] of groups) {
     if (out.length >= limit) break
+    if (fit.level === 'tight' && groups[0][0].fit.level !== 'tight') break
     const n = perPublisher.get(card.publisher) ?? 0
     if (n >= 2) continue
     perPublisher.set(card.publisher, n + 1)
     out.push(card)
   }
   return out
+}
+
+export function recommendedModels(cards: ModelCard[], hw: HardwareProfile, policy: FitPolicy = DEFAULT_FIT_POLICY, limit = 4): ModelCard[] {
+  return recommendedChoices(cards.map((card) => ({ card, fit: estimateFit(card, hw, policy) })), hw, policy, limit)
 }

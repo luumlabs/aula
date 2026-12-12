@@ -105,6 +105,9 @@ describe('AulaEngine · arrancar y apagar', () => {
     const args = cpu.serverArguments({ model: '/m.gguf', projector: '/p.gguf', alias: 'x', context: 16_384, parallel: 2, port: 1, keyFile: '/k' })
     expect(args[args.indexOf('--n-gpu-layers') + 1]).toBe('0')
     expect(args[args.indexOf('--mmproj') + 1]).toBe('/p.gguf')
+    const vulkan = new AulaEngine({ folder, variant: 'win-vulkan-x64' })
+    const forced = vulkan.serverArguments({ model: '/m.gguf', alias: 'x', context: 16_384, parallel: 2, port: 1, keyFile: '/k', cpuOnly: true })
+    expect(forced[forced.indexOf('--n-gpu-layers') + 1]).toBe('0')
     expect(variantUsesGPU('win-vulkan-x64')).toBe(true)
     expect(variantUsesGPU('win-cpu-x64')).toBe(false)
   })
@@ -133,7 +136,10 @@ describe('AulaEngine · arrancar y apagar', () => {
     process.env.FAKE_LLAMA_CACHE_FAIL = '1'
     const argsFile = join(folder, 'args.json')
     process.env.FAKE_LLAMA_ARGS = argsFile
-    const s = await engine.start({ model, alias: 'x', context: 16_384 })
+    const options = { model, alias: 'x', context: 32_768, f16Context: 16_384 }
+    const s = await engine.start(options)
+    expect(s.contextTokens).toBe(16_384)
+    expect((await engine.start(options)).pid).toBe(s.pid)
     expect(await engine.healthy(s)).toBe(true)
     const args: string[] = JSON.parse(readFileSync(argsFile, 'utf8'))
     expect(args[args.indexOf('--cache-type-k') + 1]).toBe('f16')

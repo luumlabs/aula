@@ -106,6 +106,8 @@ export interface LMStudioSearchResult {
   format?: 'gguf' | 'mlx' | 'other'
   parameters?: string
   quantizations?: string[]
+  /** Variantes verificadas en el mismo repositorio, por orden de preferencia para el host. */
+  variants?: { quantization: string; bytes: number; fit: import('./index').FitEstimate }[]
   sizeBytes?: number
   downloads?: number
   likes?: number

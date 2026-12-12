@@ -106,7 +106,7 @@
       "verifying": "Verifying the download…",
       "preparing": "Getting it ready…"
     },
-    "localNone": "This computer doesn’t have enough memory for a local model to run well. If you install Ollama or LM Studio, Aula will use them automatically.",
+    "localNone": "Open the catalog to check memory limits and CPU options.",
     "localChecking": "Checking what this computer can run…",
     "recommended": "recommended",
     "models": {
@@ -123,22 +123,66 @@
       "reasoningAuto": "The service decides"
     },
     "localCatalog": {
-      "qwenMemory": "Qwen4-35B-A3B needs more memory than Aula can use on this computer. Aula recommends a smaller model when one fits.",
       "quality": {
         "Q2_K": "Smaller download",
         "Q4_K_M": "Balanced",
         "Q6_K": "Higher precision",
-        "Q8_0": "Highest precision"
+        "Q8_0": "Highest precision",
+        "Q3_K_M": "Lightweight",
+        "Q5_K_M": "Less compression"
       },
       "diskFull": "Not enough free disk space",
       "useOllama": "Download and use with Ollama",
       "manage": "Manage Aula local models",
-      "download": "Download",
       "use": "Use",
       "delete": "Delete",
       "downloaded": "Downloaded",
       "downloading": "Downloading…",
-      "deleted": "Model deleted"
+      "deleted": "Model deleted",
+      "refresh": "Refresh catalog and free space",
+      "unified": "unified",
+      "free": "{{size}} free on disk",
+      "cpu": "Aula will use the CPU. A lightweight model will shorten the wait when building courses.",
+      "noVulkan": "Aula’s engine is in CPU mode. Check the Vulkan driver or connect Ollama or LM Studio to use your graphics card.",
+      "priority": {
+        "balanced": "Balanced",
+        "light": "Lightweight",
+        "precision": "Precision"
+      },
+      "hint": {
+        "balanced": "Favors tool use and memory headroom. A suitable model you already have comes first.",
+        "light": "Starts with models that leave the most memory for other apps.",
+        "precision": "For each model, finds the least compressed version that runs well on this computer."
+      },
+      "search": "Find a model or variant, like Qwen4 or Q6_K",
+      "empty": "No matches in Aula’s catalog.",
+      "collapse": "Hide variants",
+      "compare_one": "Compare {{count}} variant",
+      "compare_other": "Compare {{count}} variants",
+      "hideUnavailable": "Show available models only",
+      "showUnavailable_one": "Why {{count}} other model was excluded",
+      "showUnavailable_other": "Why {{count}} other models were excluded",
+      "external": "To use local models, open Ollama or LM Studio on the computer.",
+      "vision": "Image input",
+      "remaining": "{{size}} left",
+      "tooBig": "Exceeds Aula’s memory budget by {{missing}} even with the shortest context.",
+      "alternative": "See a model that fits · {{model}}",
+      "memoryLimit": "Exceeds the model memory budget",
+      "unverified": "Variant unverified in this repository",
+      "cpuOption": "CPU option",
+      "pick": "Recommended for your computer",
+      "resume": "Resume and use",
+      "usage": "≈{{memory}} of {{budget}} ({{device}})",
+      "installedOllama": "Use in Ollama",
+      "reason": {
+        "comfortable": "Leaves room for longer lessons.",
+        "fits": "Fits in memory at this context length.",
+        "shortContextOnly": "Aula will shorten the context. Long documents may lose detail.",
+        "closeOtherApps": "Little headroom. Close memory-intensive apps before using this version.",
+        "slow": "Fits in memory, but generation may be slow.",
+        "intelCPU": "Runs on your Intel Mac’s CPU. Building a course may take several minutes.",
+        "cpuOnly": "CPU only. Reading long texts can take several minutes."
+      }
     },
     "lmstudioPanel": {
       "manage": "Manage models & port",

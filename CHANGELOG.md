@@ -5,6 +5,12 @@ All notable changes to Aula. Versions follow `MAJOR.MINOR.PATCH`; each one is a
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-12
+
+- **Choose a local model.** In Settings → Your AI, compare variants by download size, memory, context and estimated speed. Select Balanced, Lightweight or Precision. Look up a model that exceeds your budget to see the shortfall and a smaller alternative when available.
+- **More choices.** Qwen3.5 4B, Qwen3.5 9B and Gemma 4 12B now have five variants each. Aula estimates the package size separately for supported Ollama tags and suggests a quantization in LM Studio for verified families.
+- **Hardware and downloads.** Aula reads the Metal memory limit when available, keeps dedicated VRAM separate from system RAM and labels CPU fallback. The installer checks memory and remaining disk space before downloading the engine. You can resume a partial download or reuse an installed model.
+
 ## [0.3.2] - 2026-12-12
 
 - **Reviews and exams.** Undoing a grade and quickly answering again counts once. Exams wait for pending saves. If saving fails, Aula keeps your changes in the open window, retries automatically and offers a retry button if needed.

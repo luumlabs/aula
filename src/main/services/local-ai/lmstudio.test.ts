@@ -293,6 +293,11 @@ describe('LMStudioService', () => {
 
     const found = await svc.search({ query: 'qwen' })
     expect(found.some((r) => r.source === 'catalog')).toBe(true)
+    const qwen = found.filter((r) => r.id === 'unsloth/Qwen3.5-9B-GGUF')
+    expect(qwen).toHaveLength(1)
+    expect(qwen[0].variants).toHaveLength(5)
+    expect(qwen[0].variants?.find((v) => v.quantization === 'Q4_K_M')?.bytes).toBe(6_598_688_544)
+    expect(qwen[0].quantizations).not.toContain('Q2_K')
     expect(found.some((r) => r.id === 'lmstudio-community/Qwen3-4B-GGUF' && r.format === 'gguf')).toBe(true)
     expect(found.some((r) => r.id === 'org/private-model')).toBe(false)
   })

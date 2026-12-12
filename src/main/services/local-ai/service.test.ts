@@ -165,6 +165,7 @@ describe('LocalAIService', () => {
     service.onProgress((e) => events.push(e))
     const first = service.download('m1')
     expect(service.download('m1')).toBe(first)
+    await expect(service.download('m2')).rejects.toMatchObject({ code: 'busy' })
     expect(service.isDownloading('m1')).toBe(true)
     await new Promise((r) => setTimeout(r, 300))
     service.cancel('m1')
@@ -173,9 +174,34 @@ describe('LocalAIService', () => {
     expect(events[events.length - 1].state).toBe('cancelled')
     expect(service.isDownloading('m1')).toBe(false)
     expect(existsSync(join(service.root, 'm1', 'm1-Q4_K_M.gguf.part'))).toBe(true)
+    const partial = (await service.localCatalog()).entries.find((e) => e.card.id === 'm1')!
+    expect(partial.remainingBytes).toBeLessThan(weights.length)
+    expect(partial.remainingBytes).toBeGreaterThan(0)
     slow = false
     await service.download('m1')
     expect(hub.requests.pop()?.headers.range).toMatch(/^bytes=\d+-$/) // se reanudó
+  })
+
+  it('comprueba memoria y disco antes de descargar el motor o los pesos', async () => {
+    let requests = 0
+    const hw = { ...M4PRO, memoryBytes: 4 * GB }
+    const service = new LocalAIService({ root: folder, hardware: async () => hw, fetch: async () => { requests++; throw Error('offline') } })
+    await expect(service.download('qwen3.5-9b')).rejects.toMatchObject({ code: 'local_fit' })
+    Object.assign(hw, M4PRO, { freeDiskBytes: 3 * GB })
+    await expect(service.download('qwen3.5-9b')).rejects.toMatchObject({ code: 'local_no_space' })
+    expect(requests).toBe(0)
+    expect((await service.localCatalog()).recommended).toEqual([])
+  })
+
+  it('el modelo ya instalado no vuelve a exigir espacio para otra copia', async () => {
+    const service = makeService()
+    await service.download('m2')
+    const fresh = new LocalAIService({ root: service.root, catalog: service.catalog, engine: service.engine,
+      hardware: async () => ({ ...M4PRO, freeDiskBytes: 1 }) })
+    expect((await fresh.recommended())?.id).toBe('m2')
+    const { entries } = await fresh.localCatalog()
+    expect(entries.find((e) => e.card.id === 'm2')).toMatchObject({ installed: true, remainingBytes: 0, fit: { diskOK: true } })
+    expect(entries.find((e) => e.card.id === 'm1')?.fit.diskOK).toBe(false)
   })
 
   it('un modelo que no está en el catálogo o un id raro se rechaza', async () => {

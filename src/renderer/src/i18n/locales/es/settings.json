@@ -106,7 +106,7 @@
       "verifying": "Comprobando la descarga…",
       "preparing": "Dejándolo listo…"
     },
-    "localNone": "Este ordenador no tiene memoria suficiente para que un modelo local vaya bien. Si instalas Ollama o LM Studio, Aula los usará sola.",
+    "localNone": "Abre el catálogo para consultar los límites de memoria y las opciones de CPU.",
     "localChecking": "Comprobando qué puede ejecutar este ordenador…",
     "recommended": "recomendado",
     "models": {
@@ -123,22 +123,66 @@
       "reasoningAuto": "Lo decide el servicio"
     },
     "localCatalog": {
-      "qwenMemory": "Qwen4-35B-A3B necesita más memoria de la que Aula puede usar en este equipo. Aula recomienda un modelo más pequeño cuando cabe.",
       "quality": {
         "Q2_K": "Descarga más pequeña",
         "Q4_K_M": "Equilibrado",
         "Q6_K": "Mayor precisión",
-        "Q8_0": "Máxima precisión"
+        "Q8_0": "Máxima precisión",
+        "Q3_K_M": "Ligero",
+        "Q5_K_M": "Más detalle"
       },
       "diskFull": "Poco espacio libre en el disco",
       "useOllama": "Descargar y usar con Ollama",
       "manage": "Gestionar modelos locales de Aula",
-      "download": "Descargar",
       "use": "Usar",
       "delete": "Borrar",
       "downloaded": "Descargado",
       "downloading": "Descargando…",
-      "deleted": "Modelo borrado"
+      "deleted": "Modelo borrado",
+      "refresh": "Actualizar catálogo y espacio libre",
+      "unified": "de memoria unificada",
+      "free": "{{size}} libres en disco",
+      "cpu": "Aula usará la CPU. Elige un modelo ligero para reducir la espera al crear cursos.",
+      "noVulkan": "El motor de Aula está en modo CPU. Para usar la gráfica, revisa el controlador Vulkan o conecta Ollama o LM Studio.",
+      "priority": {
+        "balanced": "Equilibrado",
+        "light": "Ligero",
+        "precision": "Precisión"
+      },
+      "hint": {
+        "balanced": "Prioriza el uso de herramientas y el margen de memoria. Si ya tienes un modelo adecuado, lo verás primero.",
+        "light": "Empieza por los modelos que dejan más memoria libre para otras aplicaciones.",
+        "precision": "Para cada modelo, busca la versión con menos compresión que funcione bien en este equipo."
+      },
+      "search": "Buscar modelo o variante, como Qwen4 o Q6_K",
+      "empty": "No hay coincidencias en el catálogo de Aula.",
+      "collapse": "Ocultar variantes",
+      "compare_one": "Comparar {{count}} variante",
+      "compare_other": "Comparar las {{count}} variantes",
+      "hideUnavailable": "Mostrar solo los disponibles",
+      "showUnavailable_one": "Ver por qué se excluyó {{count}} modelo",
+      "showUnavailable_other": "Ver por qué se excluyeron otros {{count}} modelos",
+      "external": "Para usar modelos locales, abre Ollama o LM Studio en el ordenador.",
+      "vision": "Admite imágenes",
+      "remaining": "Faltan {{size}}",
+      "tooBig": "Supera en {{missing}} la memoria que Aula puede usar, incluso con el contexto mínimo.",
+      "alternative": "Ver una opción que cabe · {{model}}",
+      "memoryLimit": "Supera la memoria disponible para modelos",
+      "unverified": "Variante sin verificar en este repositorio",
+      "cpuOption": "Opción para CPU",
+      "pick": "Recomendado para tu equipo",
+      "resume": "Reanudar y usar",
+      "usage": "≈{{memory}} de {{budget}} ({{device}})",
+      "installedOllama": "Usar en Ollama",
+      "reason": {
+        "comfortable": "Cabe con margen para trabajar con lecciones largas.",
+        "fits": "Cabe en memoria con el contexto indicado.",
+        "shortContextOnly": "Aula reducirá el contexto. Los documentos largos pueden perder detalle.",
+        "closeOtherApps": "Queda poco margen. Cierra otras aplicaciones pesadas antes de usarlo.",
+        "slow": "Cabe en memoria, pero la generación puede ser lenta.",
+        "intelCPU": "Usa el procesador de tu Mac Intel. Crear un curso puede tardar varios minutos.",
+        "cpuOnly": "Solo CPU. La lectura de textos largos puede tardar varios minutos."
+      }
     },
     "lmstudioPanel": {
       "manage": "Gestionar modelos y puerto",

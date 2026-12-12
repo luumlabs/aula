@@ -231,6 +231,22 @@ already have.
 | A model on your computer | Nothing. Aula checks how much RAM your computer has and suggests a model that fits | One click downloads the official `llama.cpp` server and a verified model (from about 1 GB to tens of GB, depending on your computer). After that it's free and works offline. Ollama and LM Studio are detected too, with built-in LM Studio control (load/unload models, context presets, custom port and model downloads). |
 | An API key | A key from Anthropic, OpenAI, Google Gemini, OpenRouter, DeepSeek, Mistral, Groq, xAI, Xiaomi MiMo, OpenCode Zen or any OpenAI-compatible service | You pay the provider directly. Aula shows what you've spent and can stop at a daily limit. Keys are encrypted with your system's keychain. |
 
+### Choosing a local model
+
+In the GitHub edition open **Settings → Your AI → Manage Aula local models**. When you connect from another device, the figures refer to the computer running Aula. The Mac App Store edition connects to local servers that are already running.
+
+Search for **Qwen3.5 9B** and select **Compare 5 variants**. Each version stores the same model’s weights at a different precision. Qwen3.5 4B and Gemma 4 12B offer the same options.
+
+| Preference | When to use it |
+| --- | --- |
+| Balanced | Start here for courses. Favors tool use, memory headroom and suitable models you already have. |
+| Lightweight | Leave more memory for other apps. |
+| Precision | Keep more detail in the weights. Less compressed variants take more space and may generate text more slowly. |
+
+Downloads use decimal GB. Memory estimates use GiB. On Apple Silicon, Aula reads Metal’s recommended working set when available. On x64 Windows and Linux, Aula checks for Vulkan support and sizes the context against dedicated graphics memory. If a model fits only in system RAM, Aula flags CPU use. Speed estimates can vary with drivers and other running apps.
+
+**Download and use** installs the engine and checks the model files. Canceling saves the partial download so you can resume later. Search also shows models that exceed the memory budget. For LM Studio, review the suggested quantization and check the context when loading. Ollama package sizes may change with the tag.
+
 ### Qwen4-35B-A3B
 
 Aula has supported [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) since

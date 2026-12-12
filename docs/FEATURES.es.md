@@ -233,6 +233,22 @@ ya tengas.
 | Un modelo en tu ordenador | Nada. Aula mira cuánta RAM tiene tu ordenador y te sugiere un modelo que quepa | Un clic descarga el servidor oficial de `llama.cpp` y un modelo verificado (desde 1 GB hasta decenas de GB, según tu ordenador). Después es gratis y funciona sin conexión. También detecta Ollama y LM Studio, con panel integrado para controlar LM Studio (cargar/descargar modelos, perfiles de contexto, puerto personalizado y descarga de modelos). |
 | Una clave de API | Una clave de Anthropic, OpenAI, Google Gemini, OpenRouter, DeepSeek, Mistral, Groq, xAI, Xiaomi MiMo, OpenCode Zen o cualquier servicio compatible con OpenAI | Pagas directamente al proveedor. Aula te enseña lo que llevas gastado y puede pararse en un límite diario. Las claves se cifran con el llavero del sistema. |
 
+### Elegir un modelo local
+
+En la edición de GitHub abre **Ajustes → Tu IA → Gestionar modelos locales de Aula**. Si accedes desde otro dispositivo, las cifras corresponden al ordenador que ejecuta Aula. La edición de la Mac App Store se conecta a servidores locales que ya estén en marcha.
+
+Busca **Qwen3.5 9B** y pulsa **Comparar las 5 variantes**. Cada variante guarda los pesos del mismo modelo con distinta precisión. Qwen3.5 4B y Gemma 4 12B ofrecen las mismas opciones.
+
+| Preferencia | Cuándo elegirla |
+| --- | --- |
+| Equilibrado | Empieza aquí para crear cursos. Da prioridad a las herramientas, el margen de memoria y los modelos adecuados que ya tienes. |
+| Ligero | Si quieres dejar memoria libre para otras aplicaciones. |
+| Precisión | Si quieres conservar más detalle en los pesos. Una variante menos comprimida ocupa más y puede generar texto más despacio. |
+
+Aula mide las descargas en GB y estima la memoria en GiB. En Apple Silicon usa el límite recomendado por Metal cuando puede leerlo. En Windows y Linux x64 comprueba si puede usar Vulkan y calcula el contexto con la memoria de la gráfica. Si el modelo solo cabe en la RAM, verás una advertencia de CPU. Las cifras de velocidad son estimaciones y pueden variar con los controladores y las aplicaciones abiertas.
+
+**Descargar y usar** instala el motor y comprueba los archivos del modelo. Al cancelar se conserva el progreso para reanudar la descarga. Puedes ver los modelos que no caben con el buscador. Si usas LM Studio, comprueba la cuantización propuesta y confirma el contexto al cargarlo. Los tamaños de los paquetes de Ollama pueden cambiar con la etiqueta.
+
 ### Qwen4-35B-A3B
 
 Aula admite [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) desde la

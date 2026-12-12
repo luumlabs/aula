@@ -29,10 +29,23 @@ const qwen4 = {
   blurbEn: 'A local Qwen model for studying with images and tools. Aula sizes the working context to your computer’s memory.'
 }
 
+// Mismo entrenamiento y proyector. El tag de Ollama y el repo MLX de la base no identifican otras cuantizaciones.
+function variants(base: ModelCard, files: [string, number, string][]): ModelCard[] {
+  const gguf = base.gguf!
+  return [{ ...base, family: base.id }, ...files.map(([quantization, bytes, sha256]) => {
+    const suffix = quantization.toLowerCase().replaceAll('_', '-')
+    return {
+      ...base, family: base.id, id: base.id + '-' + suffix, name: base.name + ' · ' + quantization,
+      ollamaTag: undefined, ollamaBytes: undefined, mlxRepo: undefined,
+      gguf: { ...gguf, path: gguf.path.replace(gguf.quantization, quantization), quantization, bytes, sha256 }
+    }
+  })]
+}
+
 export const BUILTIN_CATALOG: ModelCard[] = [
   {
     ...qwen4, id: 'qwen4-35b-a3b-q4-k-m', name: 'Qwen4-35B-A3B · Q4_K_M', parametersB: 56.4, rank: -4,
-    ollamaTag: 'qwen4:35b-a3b-q4_K_M',
+    ollamaTag: 'qwen4:35b-a3b-q4_K_M', ollamaBytes: 36_981_025_364,
     gguf: {
       repo: 'lmstudio-community/Qwen4-35B-A3B-GGUF', revision: 'bfb8d610311d828f233e15a756c7e99210ec1bf2', quantization: 'Q4_K_M',
       path: 'Qwen4-35B-A3B-Q4_K_M.gguf', bytes: 36_078_191_840, sha256: 'f471cd0986419792f35f7f8459f710490375c91eec7960a3a72bbde8fd50b88b',
@@ -146,17 +159,22 @@ export const BUILTIN_CATALOG: ModelCard[] = [
   },
 
   // ── Medianos (16–24 GB) ──
-  {
+  ...variants({
     id: 'qwen3.5-9b', name: 'Qwen3.5 9B', publisher: 'Qwen (Alibaba)', license: 'Apache-2.0', released: '2026-02-27', parametersB: 9.65,
     contextLength: 262_144, capabilities: ttv, multilingual: true,
-    blurb: 'El mejor equilibrio para 16 GB: herramientas muy fiables, razona y ve imágenes.',
-    blurbEn: 'The best balance for 16 GB: very reliable tools, reasons and sees images.',
+    blurb: 'Combina herramientas, razonamiento y análisis de imágenes.',
+    blurbEn: 'Combines tool use, reasoning and image analysis.',
     kv: { layers: 8, kvHeads: 4, headDim: 256 },
     gguf: f('unsloth/Qwen3.5-9B-GGUF', 'Qwen3.5-9B-Q4_K_M.gguf', 5_680_522_464, '03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8', 'Q4_K_M', '3885219b6810b007914f3a7950a8d1b469d598a5',
       ['mmproj-F16.gguf', 918_166_080, 'f70dc3509053962b0d0d3ee8a7eacebf5d60aa560cad78254ae8698516ae029f']),
-    ollamaTag: 'qwen3.5:9b', mlxRepo: 'mlx-community/Qwen3.5-9B-MLX-4bit', downloads: 1_220_000, rank: 6
-  },
-  {
+    ollamaTag: 'qwen3.5:9b', ollamaBytes: 6_550_825_550, mlxRepo: 'mlx-community/Qwen3.5-9B-MLX-4bit', downloads: 1_220_000, rank: 6
+  }, [
+    ['Q3_K_M', 4_673_643_744, '8fed90306e4f019e2bf35f3766470b7bc59ea1a9dae00f5ceb20b43cb5514393'],
+    ['Q5_K_M', 6_577_841_376, 'dc2a39aef291f91a9116ad214058da0d86eb648743a124bd8c333787c4b9c91c'],
+    ['Q6_K', 7_458_301_152, '91898433cf5ce0a8f45516a4cc3e9343b6e01d052d01f684309098c66a326c59'],
+    ['Q8_0', 9_527_502_048, '809626574d0cb43d4becfa56169980da2bb448f2299270f7be443cb89d0a6ae4']
+  ]),
+  ...variants({
     id: 'gemma-4-12b', name: 'Gemma 4 12B', publisher: 'Google', license: 'Apache-2.0', released: '2026-06-01', parametersB: 11.96,
     contextLength: 262_144, capabilities: ttv, multilingual: true,
     blurb: 'Escribe muy bien en español, usa bien las herramientas y ve imágenes.',
@@ -164,8 +182,13 @@ export const BUILTIN_CATALOG: ModelCard[] = [
     kv: { layers: 48, kvHeads: 4, headDim: 128, slidingLayers: 40, slidingWindow: 4096 },
     gguf: f('unsloth/gemma-4-12b-it-GGUF', 'gemma-4-12b-it-Q4_K_M.gguf', 7_121_861_440, '0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42', 'Q4_K_M', 'fc034cfff751157913579611efad8462ac1be606',
       ['mmproj-F16.gguf', 175_115_840, '91f086971e56d7a7d8d39e271873fccdb49541bd259d6e02c401a4f1cb7a219e']),
-    ollamaTag: 'gemma4:12b', mlxRepo: 'mlx-community/gemma-4-12B-it-4bit', downloads: 1_700_000, rank: 7
-  },
+    ollamaTag: 'gemma4:12b', ollamaBytes: 8_021_618_941, mlxRepo: 'mlx-community/gemma-4-12B-it-4bit', downloads: 1_700_000, rank: 7
+  }, [
+    ['Q3_K_M', 5_693_872_960, 'dbf58f4c413b82b27106867eb42f7087e4172a172f6f201e2e11598a6582e504'],
+    ['Q5_K_M', 8_413_576_000, '32c554c7d1338a23837ae39b3db482213a4a642f96df3b2619f516a2375d16cd'],
+    ['Q6_K', 9_786_022_720, '6f394336500bb5409bd68c31aa9d75097b5e6104f6cf30c82a09a7b64df41faf'],
+    ['Q8_0', 12_669_647_680, 'f20e7ff1be28c283eeeb18fc895733791c56a5851d5cd3fe9691b7f7d12afa72']
+  ]),
   {
     id: 'gpt-oss-20b', name: 'gpt-oss 20B', publisher: 'OpenAI', license: 'Apache-2.0', released: '2025-08-05', parametersB: 20.9, activeParametersB: 3.6,
     contextLength: 131_072, capabilities: tt, multilingual: false,
@@ -204,15 +227,20 @@ export const BUILTIN_CATALOG: ModelCard[] = [
   },
 
   // ── Pequeños (8–16 GB) ──
-  {
+  ...variants({
     id: 'qwen3.5-4b', name: 'Qwen3.5 4B', publisher: 'Qwen (Alibaba)', license: 'Apache-2.0', released: '2026-02-27', parametersB: 4.66,
     contextLength: 262_144, capabilities: tt, multilingual: true,
-    blurb: 'Pequeño pero muy capaz con herramientas: el mejor para 8–16 GB.',
-    blurbEn: 'Small but very capable with tools: the best for 8–16 GB.',
+    blurb: 'Modelo compacto con razonamiento y herramientas.',
+    blurbEn: 'A compact model with reasoning and tool use.',
     kv: { layers: 8, kvHeads: 4, headDim: 256 },
     gguf: f('unsloth/Qwen3.5-4B-GGUF', 'Qwen3.5-4B-Q4_K_M.gguf', 2_740_937_888, '00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4', 'Q4_K_M', 'e87f176479d0855a907a41277aca2f8ee7a09523'),
-    ollamaTag: 'qwen3.5:4b', mlxRepo: 'mlx-community/Qwen3.5-4B-MLX-4bit', downloads: 1_200_000, rank: 13
-  },
+    ollamaTag: 'qwen3.5:4b', ollamaBytes: 3_324_173_934, mlxRepo: 'mlx-community/Qwen3.5-4B-MLX-4bit', downloads: 1_200_000, rank: 13
+  }, [
+    ['Q3_K_M', 2_293_388_448, 'd6981ab4d77ba712b48ef69d69042d75b5e39b9dce5fb5a5b054fd08e06afb95'],
+    ['Q5_K_M', 3_143_656_608, '8814232b85594dcd46c50e5b8b29324a7efe9e746edbe8a3d1df3d3fce7aad39'],
+    ['Q6_K', 3_525_956_768, 'fdedd781c9ce676ab66b018ca247ff78e8a33c98098a822c1e2d5075e7718f66'],
+    ['Q8_0', 4_482_403_488, '10cc391b403021dd11c614679d2fd92f611c3681d29e29651b717316965d61e1']
+  ]),
   {
     id: 'gemma-4-e4b', name: 'Gemma 4 E4B', publisher: 'Google', license: 'Apache-2.0', released: '2026-04-01', parametersB: 8, activeParametersB: 4.5,
     contextLength: 131_072, capabilities: tt, multilingual: true,

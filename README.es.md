@@ -50,8 +50,9 @@ Puedes usar [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) en tu pro
 2. Busca **Qwen4-35B-A3B** y pulsa **Descargar y usar**. Aula comprueba los archivos antes de cargar el modelo.
 3. Pruébalo en el chat con algo como *«Hazme un test sobre la circunferencia unidad. Si me equivoco de signo, dame una pista»*.
 
-**¿Por qué no me aparece?** Aula comprueba la memoria disponible y el espacio en disco. La descarga más pequeña ocupa unos 28,5 GB.
-Si Qwen4 necesita más memoria de la que puede usar tu equipo, Aula te recomienda un modelo más ligero que quepa.
+**¿Cuál me conviene?** Busca Qwen4 y compara sus cuatro variantes. La descarga más pequeña ocupa unos 28,5 GB.
+Aula muestra la memoria que necesitan el modelo y su contexto y te sugiere una alternativa más ligera si la hay.
+Para un equipo con menos memoria, prueba Qwen3.5 9B y alterna entre **Equilibrado**, **Ligero** y **Precisión**.
 [Compara las cuatro descargas y consulta cómo usar Ollama o LM Studio](docs/FEATURES.es.md#qwen4-35b-a3b).
 
 Si ya usas ChatGPT, Claude u otro proveedor, puedes [elegir tu IA](#elige-una-ia). También puedes estudiar los cursos de ejemplo sin configurar ningún modelo.
@@ -199,8 +200,8 @@ IA puedes seguir estudiando los cursos de ejemplo y los que ya tengas.
 - **Suscripción a Claude** (Pro o Max): la herramienta oficial `claude`, con la sesión iniciada. Incluido en tu plan.
 - **Suscripción a ChatGPT** (Plus o Pro): *Conectar con ChatGPT* en Aula (usa Codex, la herramienta oficial). Incluido
   en tu plan.
-- **Un modelo en tu ordenador**: no hay que preparar nada. Aula te sugiere uno que quepa en tu RAM y descarga
-  `llama.cpp` y un modelo verificado. También detecta Ollama y LM Studio. Gratis y sin conexión.
+- **Un modelo en tu ordenador** funciona sin conexión tras la instalación. [Compara las variantes](docs/FEATURES.es.md#elegir-un-modelo-local)
+  para Apple Silicon, gráficas dedicadas y CPU. Aula puede instalar un modelo verificado y su motor o usar Ollama o LM Studio.
 - **Una clave de API** de Anthropic, OpenAI, Google Gemini, OpenRouter, DeepSeek y más, o de cualquier servicio
   compatible con OpenAI. Pagas al proveedor, con un límite diario si quieres.
 

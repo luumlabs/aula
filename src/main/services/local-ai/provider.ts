@@ -79,7 +79,7 @@ export function serverProviderConfig(config: AIProviderConfig, server: RunningSe
     supportsVision: caps.vision,
     supportsStreaming: true,
     supportsJSONMode: true,
-    contextWindow: caps.contextWindow,
+    contextWindow: server.contextTokens,
     maxOutputTokens: caps.maxOutputTokens,
     enabled: true
   }

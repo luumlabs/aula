@@ -118,6 +118,15 @@ export function isDownloadComplete(f: FileDownload): boolean {
   return f.sha256 ? noted === f.sha256.toLowerCase() : /^[0-9a-f]{64}$/.test(noted)
 }
 
+function resumableBytes(f: FileDownload): number {
+  const bytes = fileSize(partPath(f)) ?? 0
+  return bytes <= f.bytes ? bytes : 0
+}
+
+export function remainingDownloadBytes(files: FileDownload[]): number {
+  return files.reduce((sum, f) => sum + (isDownloadComplete(f) ? 0 : f.bytes - resumableBytes(f)), 0)
+}
+
 /** SHA-256 de un archivo, a trozos. */
 export function sha256OfFile(path: string, signal?: AbortSignal): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -201,12 +210,11 @@ export class Downloader {
     }
     const total = files.reduce((s, f) => s + f.bytes, 0)
     const onDisk = (except?: FileDownload): number =>
-      files.reduce((s, f) => (f === except ? s : s + (isDownloadComplete(f) ? f.bytes : Math.min(fileSize(partPath(f)) ?? 0, f.bytes))), 0)
+      files.reduce((s, f) => (f === except ? s : s + (isDownloadComplete(f) ? f.bytes : resumableBytes(f))), 0)
     const missing = files.filter((f) => !isDownloadComplete(f))
     if (missing.length > 0) {
       if (signal?.aborted) throw new CancelledError()
-      const partial = missing.reduce((s, f) => s + Math.min(fileSize(partPath(f)) ?? 0, f.bytes), 0)
-      const needed = missing.reduce((s, f) => s + f.bytes, 0) - partial
+      const needed = remainingDownloadBytes(missing)
       mkdirSync(dirname(missing[0].destination), { recursive: true })
       const free = this.freeSpace(dirname(missing[0].destination))
       if (free !== undefined && free < needed + this.diskMargin) throw DownloadError.noSpace(needed + this.diskMargin, free)

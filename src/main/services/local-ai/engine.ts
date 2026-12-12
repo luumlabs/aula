@@ -159,8 +159,8 @@ function hasVulkanLoader(platform: NodeJS.Platform): boolean {
 }
 
 export function platformTarget(hw?: HardwareProfile): PlatformTarget {
-  const platform = process.platform
-  return { platform, arch: process.arch, dedicatedGPU: !!hw?.gpu?.vramBytes && hw.gpu.vendor !== 'apple', vulkan: hasVulkanLoader(platform) }
+  const platform = (hw?.platform ?? process.platform) as NodeJS.Platform
+  return { platform, arch: hw?.arch ?? process.arch, dedicatedGPU: !!hw?.gpu?.vramBytes && hw.gpu.vendor !== 'apple', vulkan: hasVulkanLoader(platform) }
 }
 
 // MARK: Servidor en marcha
@@ -183,6 +183,9 @@ export interface StartOptions {
   modelId?: string
   context: number
   parallel?: number
+  cpuOnly?: boolean
+  /** Contexto seguro si el servidor pide f16. Cero impide un segundo arranque sin memoria suficiente. */
+  f16Context?: number
   requiresCurrentBuild?: boolean
   loadTimeoutMs?: number
 }
@@ -225,7 +228,7 @@ export class AulaEngine {
   private variant?: string
   private readonly verify: boolean
   private readonly pollMs: number
-  private current?: { server: RunningServer; child: ChildProcess; watchdog?: ChildProcess }
+  private current?: { cacheType: string; server: RunningServer; child: ChildProcess; watchdog?: ChildProcess }
   private generation = 0
   private chain: Promise<unknown> = Promise.resolve()
 
@@ -406,6 +409,16 @@ export class AulaEngine {
 
   // MARK: Arrancar y apagar
 
+  /** Mismo criterio para el catálogo y para la descarga. Una instalación CPU no se convierte en Vulkan por tener VRAM. */
+  backend(hw: HardwareProfile): NonNullable<HardwareProfile['backend']> {
+    const target = platformTarget(hw)
+    const variant = engineVariants(target)[0]
+    const accelerated = this.availableBuild ? this.usesGPU() : !!variant && variantUsesGPU(variant)
+    if (!accelerated) return 'cpu'
+    if (hw.isAppleSilicon && target.arch === 'arm64') return 'metal'
+    return target.dedicatedGPU && target.vulkan && target.arch === 'x64' ? 'vulkan' : 'cpu'
+  }
+
   /** ¿Lleva la instalación aceleración por GPU? */
   private usesGPU(): boolean {
     const variant = this.variant ?? (existsSync(join(this.folder, 'variant')) ? readFileSync(join(this.folder, 'variant'), 'utf8').trim() : undefined)
@@ -419,7 +432,7 @@ export class AulaEngine {
    * `--alias`, `--jinja` (herramientas nativas con la plantilla del GGUF), `--ctx-size` + `--parallel 2` + `--kv-unified`,
    * `--flash-attn on` + caché KV q8_0, `--no-webui --offline`; sin GPU, `--n-gpu-layers 0`.
    */
-  serverArguments(o: { model: string; projector?: string; alias: string; context: number; parallel: number; port: number; keyFile: string; cacheType?: string }): string[] {
+  serverArguments(o: { model: string; projector?: string; alias: string; context: number; parallel: number; port: number; keyFile: string; cacheType?: string; cpuOnly?: boolean }): string[] {
     const cache = o.cacheType ?? 'q8_0'
     const args = [
       '--model', o.model, '--alias', o.alias, '--host', '127.0.0.1', '--port', String(o.port), '--api-key-file', o.keyFile,
@@ -427,7 +440,7 @@ export class AulaEngine {
       '--jinja', '--flash-attn', 'on', '--cache-type-k', cache, '--cache-type-v', cache,
       '--no-webui', '--offline'
     ]
-    if (!this.usesGPU()) args.push('--n-gpu-layers', '0')
+    if (o.cpuOnly || !this.usesGPU()) args.push('--n-gpu-layers', '0')
     if (o.projector) args.push('--mmproj', o.projector)
     return args
   }
@@ -449,7 +462,8 @@ export class AulaEngine {
       if (signal?.aborted || generation !== this.generation) throw new CancelledError()
     }
     const now = this.current
-    if (now && now.server.alias === o.alias && now.server.contextTokens === o.context && now.child.exitCode === null && now.child.signalCode === null) {
+    const expected = now?.cacheType === 'f16' && o.f16Context !== undefined ? Math.min(o.context, o.f16Context) : o.context
+    if (now && now.server.alias === o.alias && now.server.contextTokens === expected && now.child.exitCode === null && now.child.signalCode === null) {
       if (await this.healthy(now.server)) {
         check()
         return now.server
@@ -463,7 +477,14 @@ export class AulaEngine {
         return await this.launch(o, cacheType, randomPort, check)
       } catch (err) {
         if (!(err instanceof EngineError) || err.kind !== 'startFailed' || attempt >= 2) throw err
-        if (/cache type|cache_type/i.test(err.message) && cacheType !== 'f16') cacheType = 'f16'
+        if (/cache type|cache_type/i.test(err.message) && cacheType !== 'f16') {
+          if (o.f16Context === 0) throw EngineError.startFailed(tr(
+            'La caché de este modelo necesita más memoria. Elige una variante más ligera.',
+            'This model’s cache needs more memory. Choose a lighter variant.'
+          ))
+          cacheType = 'f16'
+          if (o.f16Context) o = { ...o, context: Math.min(o.context, o.f16Context) }
+        }
         else if (/bind|address already in use/i.test(err.message) && !randomPort) randomPort = true
         else throw err
       }
@@ -489,7 +510,7 @@ export class AulaEngine {
     const fd = openSync(this.logFile, 'a')
     let child: ChildProcess
     try {
-      child = spawn(exe, this.serverArguments({ model: o.model, projector: o.projector, alias: o.alias, context: o.context, parallel: o.parallel ?? 2, port, keyFile: this.keyFile, cacheType }), {
+      child = spawn(exe, this.serverArguments({ model: o.model, projector: o.projector, alias: o.alias, context: o.context, parallel: o.parallel ?? 2, port, keyFile: this.keyFile, cacheType, cpuOnly: o.cpuOnly }), {
         cwd: dirname(exe),
         env: engineEnvironment(),
         stdio: ['ignore', fd, fd],
@@ -505,7 +526,7 @@ export class AulaEngine {
     child.once('error', (err) => (spawnError = err))
     const server: RunningServer = { port, apiKey: key, alias: o.alias, modelId: o.modelId ?? o.alias, contextTokens: o.context, pid: child.pid ?? -1, baseURL: `http://127.0.0.1:${port}/v1` }
     const watchdog = startWatchdog(server.pid)
-    this.current = { server, child, watchdog }
+    this.current = { cacheType, server, child, watchdog }
     this.installExitHook()
     if (child.pid) writeFileAtomic(this.pidFile, `${child.pid}\n${exe}`)
     const deadline = Date.now() + (o.loadTimeoutMs ?? 240_000)
