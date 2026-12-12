@@ -4,6 +4,7 @@ import { invalidArgs } from '@main/services/errors'
 import { log } from '@main/services/log'
 import { librarySearch } from '@main/services/search'
 import { getSettings, onSettingsChange } from '@main/services/settings'
+import { imagePage, selectable } from '@main/services/pipeline/publicMaterials'
 import { LiveWebAccess } from '@main/services/tools/web'
 import { SEARCH_SOURCES, LIBRARY_SEARCH_MAX } from '@shared/ipc/search'
 
@@ -19,14 +20,17 @@ export function register(): void {
     if (typeof args?.key === 'string') pending.get(args.key)?.abort()
   })
   handle('search.public', async args => {
-    if (!args || typeof args.query !== 'string' || !SEARCH_SOURCES.includes(args.source) ||
+    if (!args || typeof args.query !== 'string' || (args.source !== 'images' && !SEARCH_SOURCES.includes(args.source)) ||
         !['expanded', 'duck'].includes(args.index) || typeof args.key !== 'string' || !/^[a-zA-Z0-9-]{16,64}$/.test(args.key)) return { results: [], issue: 'invalid' }
     if (!getSettings().data.webSearch) return { results: [], issue: 'disabled' }
     if (pending.has(args.key) || pending.size >= 4) return { results: [], issue: 'limit' }
     const ctl = new AbortController()
     pending.set(args.key, ctl)
     try {
-      return await new LiveWebAccess({ index: () => args.index }).discover(args.query, args.source, 7, ctl.signal)
+      const web = new LiveWebAccess({ index: () => getSettings().data.webSearch ? args.index : 'disabled' })
+      if (args.source === 'images') return await imagePage(web, args.query, ctl.signal)
+      const page = await web.discover(args.query, args.source, 7, ctl.signal)
+      return args.course === true ? selectable(page) : page
     } catch {
       return { results: [], issue: 'unavailable' }
     } finally {

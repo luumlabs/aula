@@ -138,7 +138,11 @@ export function sourcesBrief(course: PromptCourse, request: GenerationRequest): 
     const head = first ? clip(first.replace(/\n/g, ' '), 160) : ''
     const tags = [m.kind, m.pages > 0 ? `${m.pages} pages` : undefined, `trust: ${m.trust}`, examples.has(m.id) ? 'REVIEW/EXAMPLE QUESTIONS — imitate their style' : undefined]
       .filter((x): x is string => !!x).join(', ')
-    return `- id \`${m.id}\` — ${m.title} (${tags})` + (head ? `\n  starts: “${head}”` : '')
+    const image = m.kind === 'image' && m.filename?.startsWith('commons.') && m.note && m.url?.startsWith('https://commons.wikimedia.org/')
+      ? '\n  Selected offline picture. Use in the relevant lesson, explain what to observe, translate alt and keep credit: ' +
+        JSON.stringify({ type: 'image', source: { source: m.id, page: 1 }, alt: m.title, credit: m.note })
+      : ''
+    return `- id \`${m.id}\` — ${m.title} (${tags})` + image + (head ? `\n  starts: “${head}”` : '')
   }).join('\n')
 }
 
@@ -176,6 +180,8 @@ export function courseContext(request: GenerationRequest, course: PromptCourse, 
   } else {
     s += `\nWeb research is ${request.allowWeb ? 'ALLOWED (use it to fill gaps in the materials, never to override instructor/official material)' : 'NOT allowed: rely on the materials and your own knowledge, and say so when unsure'}.\n`
   }
+  s += 'For an interactive study page, use compose_visual with kind=page, title, 2–6 short labels, one asset and one caption per label. Insert the returned block where the student should explore and test recall. Never author raw HTML or scripts.\n'
+  if (request.allowWeb) s += 'If you have web_search, choose source=academic for papers, web_only for official references, youtube for tutorials, reddit or social for perspectives only. Verify the actual page with fetch_url and preserve its link with save_web_source. Video descriptions are not transcripts. Prefer student-selected pictures. If an extra picture teaches something concrete and add_image is available, call add_image with query (short public keywords only) and alt. Use the returned block with its credit, never invent a URL or license. If no suitable result, build an original diagram.\n'
   s += 'If you have `upcoming_dates`, it lists the exam and due dates from the calendars of the student\'s study platforms. If you have `canvas_*` tools, the student connected their Canvas: the instructor\'s syllabus, modules, pages and due dates there are official material (`canvas_course_outline`, `canvas_read_page`; bring a key file into the course with `canvas_import_file` before relying on it).\n'
   return s
 }

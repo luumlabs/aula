@@ -7,6 +7,7 @@
   "zoomIn": "放大",
   "zoomOut": "缩小",
   "zoomFit": "适应视图",
+  "activity": { "saved": "页面已保存", "open": "互动页面", "save": "保存 HTML 页面" },
   "recall": {
     "open": "凭记忆还原",
     "close": "返回视频",

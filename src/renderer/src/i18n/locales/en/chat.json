@@ -1,6 +1,12 @@
 {
   "title": "Aula",
   "discover": {
+    "course": "Find images and sources",
+    "images": "Images",
+    "commons": "Wikimedia Commons receives your search terms and serves previews.",
+    "courseTip": "Open a title to check the original. Adding it saves a copy in Materials.",
+    "import_one": "Add to course",
+    "import_other": "Add {{count}} to course",
     "title": "Search the internet",
     "query": "Topic or keywords",
     "web": "Web + Reddit",

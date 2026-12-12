@@ -15,6 +15,9 @@ import { rebuildCourseIndex } from '../search/course'
 import { validChunk } from '../search/searchIndex'
 import { SafePath } from '../store/safePath'
 import { titleFromFileName } from '../ingest/pipeline'
+import { getSettings } from '../settings'
+import { LiveWebAccess } from '../tools/web'
+import { importPublic, type PublicMaterial } from './publicMaterials'
 import { log } from '../log'
 import { paths } from '../paths'
 import type { PackStore } from '../store'
@@ -32,7 +35,7 @@ interface DraftFile { id: string; created: string; materials: DraftEntry[] }
 export type MaterialListener = (draftId: string, material: MaterialView) => void
 
 /** Una tarea de lectura pendiente. */
-interface Job { draftId: string; id: string; input: IngestInput; trust: SourceTrust }
+interface Job { draftId: string; id: string; input: IngestInput; trust: SourceTrust; selected?: PublicMaterial }
 
 export class DraftStore {
   private readonly queue = new Map<string, Job[]>()
@@ -93,7 +96,7 @@ export class DraftStore {
     return this.load(id).materials.flatMap((m) => (m.meta && m.view.status === 'ready' ? [m.meta] : []))
   }
 
-  private add(draftId: string, title: string, kind: string, input: IngestInput, trust: SourceTrust): MaterialView {
+  private add(draftId: string, title: string, kind: string, input: IngestInput, trust: SourceTrust, selected?: PublicMaterial): MaterialView {
     let view: MaterialView | undefined
     this.mutate(draftId, (d) => {
       const id = newSourceID(title, d.materials.map((m) => m.view.id))
@@ -101,7 +104,7 @@ export class DraftStore {
       d.materials.push({ view })
     })
     const v = view as MaterialView
-    this.enqueue({ draftId, id: v.id, input, trust })
+    this.enqueue({ draftId, id: v.id, input, trust, selected })
     return v
   }
 
@@ -128,6 +131,14 @@ export class DraftStore {
     if (!clean) throw new AulaError('invalid_args', tr('El texto está vacío.', 'The text is empty.'))
     const name = title?.trim() || Array.from(clean.split('\n')[0].replace(/^#+\s*/, '')).slice(0, 60).join('') || tr('Texto pegado', 'Pasted text')
     this.add(id, name, 'text', { type: 'text', text: clean, title: name }, 'notes')
+    return { draftId: id, materials: this.materials(id) }
+  }
+
+  addSearch(draftId: string | undefined, sources: PublicMaterial[]) {
+    const id = this.open(draftId)
+    for (const source of sources) {
+      this.add(id, source.title, source.image ? 'image' : 'web', { type: 'url', url: source.url, title: source.title }, 'web', source)
+    }
     return { draftId: id, materials: this.materials(id) }
   }
 
@@ -198,7 +209,10 @@ export class DraftStore {
     let last = 0
     try {
       this.update(job.draftId, job.id, { progress: 0, detail: tr('Leyendo…', 'Reading…') })
-      const r = await importSourceIntoPack(this.directory(job.draftId), job.input, {
+      const r = job.selected
+        ? await importPublic(this.directory(job.draftId), job.id, job.selected,
+          new LiveWebAccess({ index: () => getSettings().data.webSearch ? 'duck' : 'disabled' }), ctl.signal)
+        : await importSourceIntoPack(this.directory(job.draftId), job.input, {
         sourceID: job.id, trust: job.trust, register: false, signal: ctl.signal,
         onProgress: (f, message) => {
           // como mucho un aviso cada 5 %

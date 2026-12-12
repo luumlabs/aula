@@ -12,14 +12,14 @@ import { defineTool, ToolOut, type ToolContext } from './context'
 const schema: JSONObject = {
   type: 'object', additionalProperties: false,
   properties: {
-    kind: { type: 'string', enum: ['sequence', 'film', 'comparison', 'trend', 'prediction', 'custom'] },
+    kind: { type: 'string', enum: ['sequence', 'film', 'page', 'comparison', 'trend', 'prediction', 'custom'] },
     world: { type: 'string', enum: worldIds, description: 'Prediction preset. Or supply formula, xMin and xMax instead.' },
     formula: { type: 'string', description: 'One smooth function of x, in radians.' },
     xMin: { type: 'number' }, xMax: { type: 'number' },
     title: { type: 'string', description: 'One short, specific title in the student’s language.' },
     labels: { type: 'array', items: { type: 'string' }, description: 'In reading order. Keep each short.' },
-    assets: { type: 'array', items: { type: 'string', enum: [...OBJECT_NAMES] }, description: 'Sequence or film. One object per label.' },
-    captions: { type: 'array', items: { type: 'string' }, description: 'Film only. One sentence per scene (up to 180 characters). Explain the change.' },
+    assets: { type: 'array', items: { type: 'string', enum: [...OBJECT_NAMES] }, description: 'Sequence, film or page. One object per label.' },
+    captions: { type: 'array', items: { type: 'string' }, description: 'Film or page. One sentence per scene (up to 180 characters). Explain the change.' },
     actions: { type: 'array', items: { type: 'string', enum: [...SHOT_ACTIONS] }, description: 'Optional film motion per scene. Omit to use automatic direction.' },
     values: { type: 'array', items: { type: 'number' }, description: 'Comparison or trend only. Use supplied data.' },
     unit: { type: 'string', description: 'Shared unit of the values.' },
@@ -39,7 +39,7 @@ function compose(a: JSONObject): JSONObject {
     return a.block
   }
   const labels = strings(a.labels)
-  const n = labels.length, film = a.kind === 'film', sequence = a.kind === 'sequence' || film
+  const n = labels.length, film = a.kind === 'film' || a.kind === 'page', sequence = a.kind === 'sequence' || film
   if (typeof a.title !== 'string' || !a.title.trim() || a.title.length > 100) throw new Error('Provide a title of 1–100 characters.')
   const title = a.title.trim()
   if (a.kind === 'prediction') {
@@ -79,12 +79,12 @@ function compose(a: JSONObject): JSONObject {
     return {
       type: 'drawing', style: 'hand', title, width: step * columns, height: 150 * Math.ceil(n / columns), items,
       ...(film ? {
-        playback: 'film',
+        playback: a.kind === 'page' ? 'page' : 'film',
         steps: labels.map((title, i) => ({ title, md: captions[i], highlight: ['item' + i], ...(actions[i] ? { action: actions[i] } : {}) }))
       } : {})
     }
   }
-  if (a.kind !== 'comparison' && a.kind !== 'trend') throw new Error('Choose prediction, sequence, film, comparison, trend or custom.')
+  if (a.kind !== 'comparison' && a.kind !== 'trend') throw new Error('Choose page, prediction, sequence, film, comparison, trend or custom.')
   const values = a.values
   if (!Array.isArray(values) || values.length !== n || !values.every((v) => typeof v === 'number' && Number.isFinite(v))) throw new Error('Provide exactly one finite number for each label.')
   if (new Set(labels).size !== n) throw new Error('Give each category or time step a distinct label.')
@@ -101,7 +101,7 @@ export type ShowVisual = (block: JSONObject) => void
 export function composeVisualTool(ctx: Pick<ToolContext, 'validator' | 'bind'>, show?: ShowVisual): AgentTool {
   const destination = show ? 'On success Aula inserts the visual here. Explain the takeaway without copying JSON.' : 'Use the returned block inside your lesson or exercise.'
   return defineTool(ctx, 'compose_visual',
-    'Make and check one offline visual. For a draw-first experiment use kind=prediction with title and world (solar: panel angle, cone: filling, garden: square area, lamp: distance), or title and formula,xMin,xMax. For sequence give title, labels and assets (e.g. ["Sun","Panel","Lamp"] and ["sun","panel","bulb"]). For a step-by-step animated explanation use kind=film: title, 2–6 distinct labels (up to 14 characters each), matching assets and captions in order. E.g. labels=["Seed","Plant"], assets=["seed","leaf"], captions=["The seed absorbs water.","Leaves open to the light."]. No timing or code needed. For comparison (bars) or trend (equally spaced observations), give title, labels and values in the same unit. Never invent measurements. For custom give a native block. ' + destination,
+    'For an interactive HTML page use kind=page with title, 2 to 6 short labels, one built-in asset and one explanatory caption per label. Aula builds navigation, artwork, a matching quiz and offline HTML export. Never write HTML, CSS or JavaScript. Make and check one offline visual. For a draw-first experiment use kind=prediction with title and world (solar: panel angle, cone: filling, garden: square area, lamp: distance), or title and formula,xMin,xMax. For sequence give title, labels and assets (e.g. ["Sun","Panel","Lamp"] and ["sun","panel","bulb"]). For a step-by-step animated explanation use kind=film: title, 2–6 distinct labels (up to 14 characters each), matching assets and captions in order. E.g. labels=["Seed","Plant"], assets=["seed","leaf"], captions=["The seed absorbs water.","Leaves open to the light."]. No timing or code needed. For comparison (bars) or trend (equally spaced observations), give title, labels and values in the same unit. Never invent measurements. For custom give a native block. ' + destination,
     schema, (a) => {
       const block = compose(a.v)
       const json = JSON.stringify(block)

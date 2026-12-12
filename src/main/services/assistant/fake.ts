@@ -215,9 +215,10 @@ export function streamingFake(base: ChatModel, delayMs = 35): ChatModel {
         }, delayMs * 4)
         return say(tr('Prueba a dibujarlo antes de ver la solución.', 'Try sketching it before revealing the model.'))
       }
-      if (/animated video|v[ií]deo animado/i.test(asked) && has('compose_visual')) {
+      const studyPage = /interactive (?:web |html )?page|página (?:html )?interactiva/i.test(asked)
+      if ((studyPage || /animated video|v[ií]deo animado/i.test(asked)) && has('compose_visual')) {
         if (can('compose_visual')) return call('fake-film', 'compose_visual', {
-          kind: 'film', title: tr('De la luz a la electricidad', 'From light to electricity'),
+          kind: studyPage ? 'page' : 'film', title: tr('De la luz a la electricidad', 'From light to electricity'),
           assets: ['sun', 'panel', 'bulb'], actions: ['rise', 'flow', 'glow'],
           labels: [tr('Sol', 'Sun'), tr('Panel solar', 'Solar panel'), tr('Bombilla', 'Lamp')],
           captions: [

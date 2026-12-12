@@ -50,6 +50,15 @@ describe('compose_visual · el mismo contrato para agentes y API', () => {
     expect(filmFrame(film, k, true)).toMatchObject({ dy: 0, cel: 0, draw: 1, fill: 1 })
     expect(filmFromDrawing({ ...saved, items: [] })).toBeUndefined()
   })
+  it('una página se conserva en la lección y el mismo guion se abre desde el chat', async () => {
+    const page = { ...movie, kind: 'page' }
+    const r = await run(page)
+    expect(r.ok).toBe(true)
+    expect(encodeBlock(decodeBlock(r.block)!)).toMatchObject({ playback: 'page' })
+    const seg = new Segment()
+    expect(await run(page, seg)).toMatchObject({ ok: true, shown: true })
+    expect(chatParts(seg.cut().text)).toMatchObject([{ kind: 'block', block: { playback: 'page' } }])
+  })
   it('la película más larga también queda en el chat sin herramientas adicionales', async () => {
     const seg = new Segment()
     const reply = await run({ ...movie, assets: ['rain', 'drop', 'seed', 'sprout', 'leaf', 'tree'], labels: ['Lluvia', 'Agua', 'Semilla', 'Brote', 'Hoja', 'Árbol'], captions: ['A', 'B', 'C', 'D', 'E', 'F'] }, seg)

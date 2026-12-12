@@ -6,6 +6,8 @@ import { assetCredit, captionHasCredit, imageSize, type AssetMeta } from '@engin
 import type { AgentTool } from '../ai'
 import { saveAssetMeta } from '../study/assets'
 import { defineTool, ToolOut, type ToolContext, type WebAccess } from './context'
+import { courseImages } from './courseImages'
+import { queryIssue } from './searchChannels'
 import { stripTags } from './research'
 
 /** Máximo que se descarga por imagen y por modelo. */
@@ -69,10 +71,10 @@ export function findImage(ctx: ToolContext): AgentTool {
     Schema.object([['query', Schema.string('What the picture must show; English terms usually find more (e.g. \'animal cell diagram unlabeled\')')], ['limit', Schema.integer('default 6, max 10', 1, 10)]], { required: ['query'] }),
     async (a, signal) => {
       const q = a.string('query')
-      if (!q) return ToolOut.error("Missing required argument 'query'.")
+      if (!q || queryIssue(q)) return ToolOut.error("Use short public keywords for the image.")
       if (!ctx.web) return ToolOut.error('Web access is not available.')
       try {
-        const found = await ctx.web.searchImages(q, Math.min(10, Math.max(1, a.int('limit') ?? 6)), signal)
+        const found = await courseImages(ctx.web, q, Math.min(10, Math.max(1, a.int('limit') ?? 6)), signal)
         if (!found.length) return ToolOut.json({ ok: true, count: 0, images: [], tip: "Nothing found: try other (English) terms ('… diagram', '… blank', '… no labels'), or draw it with a drawing/labeled block." })
         const images = found.map((r) => ({ title: r.title, url: r.url, page: r.pageURL, width: r.width, height: r.height, license: r.license, author: r.author, description: r.description }))
         ctx.webGate?.noteFound(found.flatMap((r) => [r.url, r.pageURL]))
@@ -84,13 +86,22 @@ export function findImage(ctx: ToolContext): AgentTool {
 }
 
 export function addImage(ctx: ToolContext): AgentTool {
-  return defineTool(ctx, 'add_image', 'Download an image (PNG/JPEG/GIF/WebP, max 8 MB) into the course so lessons, labeled diagrams, exercises, cards and slides can show it offline. Only freely licensed images (e.g. from find_image). For Wikimedia Commons files the author and license are read automatically. Returns the asset id, its pixel size and aspect, the credit line and ready-to-use `image` and `labeled` blocks (for labeled diagrams, add `parts` with x,y as fractions of width/height: divide pixel coordinates by the returned width/height).',
-    Schema.object([['url', Schema.string('Direct https URL of the image file')], ['alt', Schema.string('What the image shows, for accessibility (in the course language)')],
+  return defineTool(ctx, 'add_image', 'Pass query + alt to search and save a relevant licensed Wikimedia Commons picture in ONE call, or pass url + alt to choose one yourself. Download an image (PNG/JPEG/GIF/WebP, max 8 MB) into the course so lessons, labeled diagrams, exercises, cards and slides can show it offline. Only freely licensed images (e.g. from find_image). For Wikimedia Commons files the author and license are read automatically. Returns the asset id, its pixel size and aspect, the credit line and ready-to-use `image` and `labeled` blocks (for labeled diagrams, add `parts` with x,y as fractions of width/height: divide pixel coordinates by the returned width/height).',
+    Schema.object([['query', Schema.string('Short public terms for the exact subject, e.g. animal cell diagram')], ['url', Schema.string('Direct https URL of the image file')], ['alt', Schema.string('What the image shows, for accessibility (in the course language)')],
       ['caption', Schema.string('Caption (what to look at); the credit goes in its own field')], ['author', Schema.string('Author (if known; read automatically for Wikimedia Commons)')],
-      ['license', Schema.string("License short name, e.g. 'CC BY-SA 4.0', 'Public domain'")], ['page', Schema.string('Page of the work (e.g. the Commons file page)')]], { required: ['url', 'alt'] }),
+      ['license', Schema.string("License short name, e.g. 'CC BY-SA 4.0', 'Public domain'")], ['page', Schema.string('Page of the work (e.g. the Commons file page)')]], { required: ['alt'] }),
     async (a, signal) => {
-      const raw = a.string('url')?.trim()
       const alt = a.string('alt')
+      const query = a.string('query')?.trim()
+      let raw = a.string('url')?.trim()
+      let auto
+      if (!raw && query && alt && ctx.web) {
+        if (queryIssue(query)) return ToolOut.error('Use short public keywords for the image.')
+        try { auto = (await courseImages(ctx.web, query, 1, signal))[0] } catch { return ToolOut.error('Image lookup unavailable. Use a native figure instead.') }
+        if (!auto) return ToolOut.error('No usable licensed image. Use another term or create an original diagram.')
+        raw = auto.url
+        ctx.webGate?.noteFound([raw, auto.pageURL])
+      }
       if (!raw || !alt) return ToolOut.error("Missing required arguments 'url' and 'alt'.")
       let url: URL
       try { url = new URL(raw) } catch { return ToolOut.error("Missing required arguments 'url' and 'alt'.") }
@@ -105,11 +116,12 @@ export function addImage(ctx: ToolContext): AgentTool {
         const [width, height] = size
         if (width < 32 || height < 32) return ToolOut.error(`The image is too small (${width}×${height}).`)
         const meta: AssetMeta = { kind: 'image', width, height, fileURL: url.toString() }
-        const author = a.string('author'), license = a.string('license'), page = a.string('page')
+        const author = auto ? auto.author : a.string('author'), license = auto ? auto.license : a.string('license'), page = auto ? auto.pageURL : a.string('page')
         if (author) meta.author = author
         if (license) meta.license = license
         if (page) meta.pageURL = page
-        const w = await commonsMetadata(url, ctx.web, signal)
+        if (auto) meta.title = auto.title
+        const w = auto ? undefined : await commonsMetadata(url, ctx.web, signal)
         if (w) {
           if (!meta.author) meta.author = w.author || undefined
           if (!meta.license) meta.license = w.license || undefined

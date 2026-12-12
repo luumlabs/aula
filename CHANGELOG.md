@@ -7,6 +7,8 @@ All notable changes to Aula. Versions follow `MAJOR.MINOR.PATCH`; each one is a
 
 ## [0.3.5] - 2026-12-12
 
+- **Interactive study pages.** Ask the tutor for an interactive page or choose *Interactive page* on a film. Explore each concept, use hints and check what you remember. On desktop, save a single HTML file with its illustrations and practice controls. It works offline.
+- **Pictures and sources for new courses.** In Materials, choose *Find images and sources*. Preview a Wikimedia Commons picture, see its attribution and add it to the course. When web research is enabled, lesson authors can also find a licensed picture by topic and save it locally.
 - **Find sources in chat.** Select the globe and search the web, YouTube, Reddit, public social posts or academic papers. Open a result or add up to five links to your draft. You can search without an AI model.
 - **Choose who receives a search.** In the globe panel, use Exa or YouTube, or switch to DuckDuckGo. AI searches in chat and courses keep using DuckDuckGo unless you enable *Use Exa and YouTube with AI* under Privacy and data.
 - **Aula always on.** See what’s running, stop a check or remove one from the queue. Choose how often Aula can interrupt you. When a lesson fits between classes, Today offers a study time you can edit before adding it to your calendar.

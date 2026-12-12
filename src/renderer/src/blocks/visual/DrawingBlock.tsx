@@ -26,7 +26,8 @@ import { DrawingCanvas } from './shared/DrawingCanvas'
 import { Clock, ParamSlider } from './shared/SimControls'
 import { useSimClock } from './shared/useSimClock'
 import { Caption, useInView, useInk, useSize } from './shared/ui'
-import { filmFromDrawing } from '@engine/drawing/film'
+import { StudyPage } from './StudyPage'
+import { distinctShotTitles, filmFromDrawing } from '@engine/drawing/film'
 import { FilmPlayer } from './FilmPlayer'
 import { DrawingSteps, PrintedDrawingSteps } from './DrawingSteps'
 
@@ -51,6 +52,8 @@ function DrawingBlockContent({ block, ctx }: BlockProps<BlockOf<'drawing'>>) {
   const printing = ctx.mode === 'print'
   const film = useMemo(() => !printing && !ctx.inPrompt ? filmFromDrawing(block) : undefined, [block, printing, ctx.inPrompt])
   const [overview, setOverview] = useState(false)
+  const [pageOpen, setPageOpen] = useState(block.playback === 'page')
+  const activity = film && pageOpen && !overview && !marking
   const screening = film && !overview
   const animate = !printing && !reducedMotion
   const maxW = Math.min(W * 1.6, ctx.mode === 'chat' ? 560 : 760)
@@ -168,12 +171,15 @@ function DrawingBlockContent({ block, ctx }: BlockProps<BlockOf<'drawing'>>) {
       <figure className="flex flex-col gap-2 m-0">
         {(block.title || !printing) && (
           <div className="flex items-start justify-between gap-3">
-            {block.title ? <figcaption className="font-serif text-[19px] leading-[26px] font-medium text-text"><RichText text={block.title} inline /></figcaption> : <span />}
-            {film && <Button variant="ghost" size="sm" disabled={marking} onClick={() => setOverview(!overview)}>{t(overview ? 'film.watch' : 'diagram.all')}</Button>}
+            {block.title && !activity ? <figcaption className="font-serif text-[19px] leading-[26px] font-medium text-text"><RichText text={block.title} inline /></figcaption> : <span />}
+            {film && <div className="flex flex-wrap justify-end gap-1">
+              {!overview && distinctShotTitles(film.shots.map(s => s.title)) && <Button size="sm" variant="ghost" disabled={marking} onClick={() => setPageOpen(!pageOpen)}>{t(pageOpen ? 'film.watch' : 'activity.open')}</Button>}
+              <Button variant="ghost" size="sm" disabled={marking} onClick={() => { setOverview(!overview); if (overview) setPageOpen(false) }}>{t(overview ? 'film.watch' : 'diagram.all')}</Button>
+            </div>}
             {!printing && !screening && <FigureExportAction kind="drawing" capturePng={capturePng} />}
           </div>
         )}
-        {screening ? <FilmPlayer key={block.id} film={film} marking={marking} title={label} onInteract={() => ctx.onInteract?.(block.id, 'drawing-play')} /> : (
+        {activity ? <StudyPage film={film} title={label} onInteract={() => ctx.onInteract?.(block.id, 'drawing-play')} /> : screening ? <FilmPlayer key={block.id} film={film} marking={marking} title={label} onInteract={() => ctx.onInteract?.(block.id, 'drawing-play')} /> : (
           <div className="w-full flex justify-center">
             <div ref={box} className="relative w-full" style={{ maxWidth: maxW, aspectRatio: `${W} / ${H}` }}>
               {size.width > 0 && (

@@ -4,6 +4,7 @@
   "zoomIn": "Zoom in",
   "zoomOut": "Zoom out",
   "zoomFit": "Fit to view",
+  "activity": { "saved": "Page saved", "open": "Interactive page", "save": "Save HTML page" },
   "recall": {
     "open": "Rebuild from memory",
     "close": "Back to the video",

@@ -35,9 +35,16 @@ export interface FigureSvg {
   children: FigureSvgNode[]
 }
 
+export interface StudyPageSpec {
+  title: string
+  language: string
+  scenes: Array<{ title: string; caption: string; asset: string }>
+}
+
 export type FigureSaveArgs = { suggestedName: string } & (
   | { format: 'svg'; svg: FigureSvg }
   | { format: 'png'; data: Uint8Array }
+  | { format: 'html'; page: StudyPageSpec }
 )
 export interface FigureSaveResult { path: string }
 

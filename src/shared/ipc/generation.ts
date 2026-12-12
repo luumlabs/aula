@@ -6,6 +6,7 @@ declare module './contract' {
     /** Lee archivos (PDF, Word, PowerPoint, imágenes, EPUB…) al área de preparación; el progreso llega por 'create.material'. */
     'create.addFiles': { args: { paths: string[]; draftId?: string }; result: { draftId: string; materials: MaterialView[] } }
     'create.addText': { args: { text: string; title?: string; draftId?: string }; result: { draftId: string; materials: MaterialView[] } }
+    'create.addSearch': { args: { selections: string[]; draftId?: string }; result: { draftId: string; materials: MaterialView[] } }
     'create.addURL': { args: { url: string; draftId?: string }; result: { draftId: string; materials: MaterialView[] } }
     'create.removeMaterial': { args: { draftId: string; materialId: string }; result: MaterialView[] }
     /** Los materiales de un borrador (al volver a «Nuevo curso» o tras cerrar Aula: A3-P1-3). */

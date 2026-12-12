@@ -60,6 +60,10 @@ export function assetLookup(store: PackStore): AssetLookup {
   const list = (): SourceMeta[] => { if (!sources) { try { sources = store.loadPack().sources } catch { sources = [] } } return sources }
   return {
     meta: (id) => loadAssetMeta(store, id),
+    sourceCredit: ref => {
+      const m = list().find(s => s.id === ref.source)
+      return m?.kind === 'image' && m.filename?.startsWith('commons.') && m.url?.startsWith('https://commons.wikimedia.org/wiki/File:') ? m.note : undefined
+    },
     sourceAspect: (ref) => locateSourcePage(ref, sourceOriginal(store, list(), ref))?.aspect
   }
 }

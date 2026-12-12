@@ -21,7 +21,7 @@ const METHODS_OPEN: ReadonlySet<string> = new Set([
   'calendar.add', 'calendar.delete', 'calendar.get', 'calendar.link', 'calendar.list', 'calendar.quickAdd', 'calendar.refreshFeeds', 'calendar.reminders',
   'calendar.search', 'calendar.snapshot', 'calendar.subscriptions', 'calendar.toggleTask', 'calendar.upcomingExams', 'calendar.update',
   'courses.get', 'courses.getSkill', 'courses.getSkills', 'courses.list', 'courses.update',
-  'create.addFiles', 'create.addText', 'create.addURL', 'create.attachToCourse', 'create.discardDraft', 'create.draft', 'create.removeMaterial', 'create.start',
+  'create.addFiles', 'create.addText', 'create.addSearch', 'create.addURL', 'create.attachToCourse', 'create.discardDraft', 'create.draft', 'create.removeMaterial', 'create.start',
   'documents.aiCancel', 'documents.aiStart', 'documents.aiStatus', 'documents.annotate', 'documents.annotations', 'documents.cardTargets', 'documents.fileData',
   'documents.find', 'documents.import', 'documents.kinds', 'documents.library', 'documents.open', 'documents.saveCards', 'documents.search', 'documents.setPage', 'documents.unannotate',
   'lmstudio.status',

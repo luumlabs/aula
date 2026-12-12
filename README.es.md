@@ -72,6 +72,14 @@ Reddit, Redes o Artículos científicos. Abre la fuente para comprobarla. Puedes
 varias búsquedas y añadirlos al borrador sin configurar una IA. En los vídeos, Aula distingue los subtítulos
 públicos de la descripción.
 
+**Crea un curso ilustrado.** En **Nuevo curso → Buscar imágenes y fuentes** elige un diagrama de Wikimedia
+Commons, comprueba su crédito y añade un artículo o vídeo. Si faltan subtítulos, Aula identifica la descripción
+como tal. Con acceso a internet, Aula también puede buscar una imagen por tema al escribir una lección.
+
+**Haz una página interactiva.** Prueba «Crea una página interactiva sobre cómo la luz del sol enciende una
+bombilla». Explora los pasos y empareja cada explicación con su dibujo. En el ordenador, pulsa **Guardar página HTML**
+para practicar sin conexión. El modelo aporta los conceptos y Aula se encarga de las ilustraciones y los controles.
+
 **Aula siempre activa.** En Novedades puedes ver qué está haciendo, detener una revisión y elegir cuántos
 avisos y seguimientos quieres. En Hoy puedes ver qué parte del plan cabe entre clases y editar el horario antes
 de guardarlo en el calendario.

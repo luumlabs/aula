@@ -14,6 +14,7 @@ import { useScreenTitle } from '@renderer/app/title'
 import { api } from '@renderer/lib/api'
 import { useRpc } from '@renderer/lib/useRpc'
 import { useSettings } from '@renderer/lib/settings'
+import { SearchSheet } from '../chat/PublicSearch'
 import { isDemo } from '@renderer/lib/demo'
 import { formAfterStart, formFromPrefill, hasDraftContent, useCreateDraft, type LessonMode, type PendingMaterial } from './draftStore'
 
@@ -63,6 +64,7 @@ export default function CreateScreen() {
   const locked = !!draft.working || restoring
   const failed = materials.some((m) => m.status === 'failed')
   const [prefillConflict, setPrefillConflict] = useState<string | null>(null)
+  const [searching, setSearching] = useState(false)
   const [confirmDiscard, setConfirmDiscard] = useState(false)
   const filled = hasDraftContent(draft, materials)
   const { data: platforms } = useRpc('platforms.list', undefined)
@@ -224,7 +226,10 @@ export default function CreateScreen() {
 
         <div className="col-span-12 @4xl:col-span-7 flex flex-col">
           <div className="contents" inert={restoring || restoreFailed}>
-            <Materials materials={materials} official={official} onToggleOfficial={(id) => set({ official: official.has(id) ? draft.official.filter((x) => x !== id) : [...draft.official, id] })} onFiles={(paths) => { if (paths.length) void changeMaterial(async () => addResult(await api.invoke('create.addFiles', { paths, draftId }))) }} pending={pending} onPending={setPending} onAddPending={() => changeMaterial(addPending)} onRemove={(id) => changeMaterial(() => removeMaterial(id))} />
+            {searching && webEnabled && <SearchSheet course close={() => setSearching(false)} insert={selections => {
+              void changeMaterial(async () => addResult(await api.invoke('create.addSearch', { selections, draftId })))
+            }} />}
+            <Materials search={webEnabled && !isDemo() ? () => setSearching(true) : undefined} materials={materials} official={official} onToggleOfficial={(id) => set({ official: official.has(id) ? draft.official.filter((x) => x !== id) : [...draft.official, id] })} onFiles={(paths) => { if (paths.length) void changeMaterial(async () => addResult(await api.invoke('create.addFiles', { paths, draftId }))) }} pending={pending} onPending={setPending} onAddPending={() => changeMaterial(addPending)} onRemove={(id) => changeMaterial(() => removeMaterial(id))} />
           </div>
           {signedPlatforms.length > 0 && (
             <Card padded="sm" className="mt-4">
@@ -361,7 +366,7 @@ function LessonModePicker({ value, onChange }: { value: LessonMode; onChange: (m
   )
 }
 
-function Materials({ materials, official, onToggleOfficial, onFiles, pending, onPending, onAddPending, onRemove }: { materials: MaterialView[]; official: Set<string>; onToggleOfficial: (id: string) => void; onFiles: (paths: string[]) => void; pending: PendingMaterial; onPending: (p: PendingMaterial) => void; onAddPending: () => Promise<void>; onRemove: (id: string) => Promise<void> }) {
+function Materials({ search, materials, official, onToggleOfficial, onFiles, pending, onPending, onAddPending, onRemove }: { search?: () => void; materials: MaterialView[]; official: Set<string>; onToggleOfficial: (id: string) => void; onFiles: (paths: string[]) => void; pending: PendingMaterial; onPending: (p: PendingMaterial) => void; onAddPending: () => Promise<void>; onRemove: (id: string) => Promise<void> }) {
   const { t } = useTranslation('create')
   const [drag, setDrag] = useState(false)
   const { mode, value } = pending
@@ -400,6 +405,9 @@ function Materials({ materials, official, onToggleOfficial, onFiles, pending, on
             <Button size="md" variant="ghost" icon={<Icon name="link" size={15} />} onClick={() => setMode(mode === 'url' ? 'none' : 'url')}>
               {t('addLink')}
             </Button>
+            {search && <Button size="md" variant="secondary" icon={<Icon name="globe" size={15} />} onClick={search}>
+              {t('chat:discover.course')}
+            </Button>}
           </div>
           <input ref={picker} type="file" multiple hidden onChange={(e) => onFiles(filesToPaths(e.target.files))} />
         </div>

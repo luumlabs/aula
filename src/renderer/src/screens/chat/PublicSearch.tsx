@@ -19,14 +19,17 @@ export function PublicSearch({ insert }: { insert: (urls: string[]) => void }) {
   )
 }
 
-function SearchSheet({ close, insert }: { close: () => void; insert: (urls: string[]) => void }) {
+type Scope = SearchSource | 'images'
+const materialScopes: readonly Scope[] = ['images', 'academic', 'web_only', 'youtube', 'web', 'reddit', 'social']
+
+export function SearchSheet({ close, insert, course = false }: { close: () => void; insert: (values: string[]) => void; course?: boolean }) {
   const { t } = useTranslation('chat')
   const [q, setQ] = useState('')
-  const [scope, setScope] = useState<SearchSource>('web')
+  const [scope, setScope] = useState<Scope>(course ? 'images' : 'web')
   const [duck, setDuck] = useState(false)
   const [page, setPage] = useState<SearchPage>()
   const [busy, setBusy] = useState(false)
-  const [chosen, setChosen] = useState<string[]>([])
+  const [chosen, setChosen] = useState<PublicHit[]>([])
   const current = useRef<string | null>(null)
   const cancel = () => {
     const key = current.current
@@ -42,7 +45,7 @@ function SearchSheet({ close, insert }: { close: () => void; insert: (urls: stri
     setBusy(true)
     setPage(undefined)
     try {
-      const result = await api.invoke('search.public', { query: q.trim(), source: scope, index: duck ? 'duck' : 'expanded', key })
+      const result = await api.invoke('search.public', { query: q.trim(), source: scope, index: duck ? 'duck' : 'expanded', key, course })
       if (key === current.current) setPage(result)
     } catch {
       if (key === current.current) setPage({ results: [], issue: 'unavailable' })
@@ -50,15 +53,15 @@ function SearchSheet({ close, insert }: { close: () => void; insert: (urls: stri
       if (key === current.current) { current.current = null; setBusy(false) }
     }
   }
-  const toggle = (url: string) => setChosen(prev => prev.includes(url) ? prev.filter(x => x !== url) : [...prev, url])
+  const toggle = (hit: PublicHit) => setChosen(prev => prev.some(x => x.url === hit.url) ? prev.filter(x => x.url !== hit.url) : [...prev, hit])
   const footer = chosen.length ? (
     <div className="flex items-center gap-2 flex-wrap">
       <Button variant="ghost" onClick={() => setChosen([])}>{t('discover.clear')}</Button>
-      <Button onClick={() => { insert(chosen); close() }}>{t('discover.attach', { count: chosen.length })}</Button>
+      <Button onClick={() => { insert(chosen.map(hit => course ? hit.selection! : hit.url)); close() }}>{t(course ? 'discover.import' : 'discover.attach', { count: chosen.length })}</Button>
     </div>
   ) : undefined
   return (
-    <Dialog open onClose={close} size="lg" title={t('discover.title')} footer={footer}>
+    <Dialog open onClose={close} size="lg" title={t(course ? 'discover.course' : 'discover.title')} footer={footer}>
       <div className="min-w-0">
         <form className="flex gap-2 items-center" onSubmit={e => { e.preventDefault(); void submit() }}>
           <div className="min-w-0 flex-1">
@@ -69,16 +72,16 @@ function SearchSheet({ close, insert }: { close: () => void; insert: (urls: stri
             : <Button type="submit" disabled={!q.trim()}>{t('search')}</Button>}
         </form>
         <div className="flex flex-wrap gap-1 mt-3">
-          {SEARCH_SOURCES.map(source => (
+          {(course ? materialScopes : SEARCH_SOURCES).map(source => (
             <button type="button" aria-pressed={scope === source} key={source} onClick={() => { clear(); setScope(source) }}
               className={cx('px-2.5 py-1.5 t-ui rounded-full font-medium outline-none focus-visible:ring-2 focus-visible:ring-accent-line',
                 scope === source ? 'bg-accent-wash text-accent-text' : 'hover:bg-fill2 text-text2')}>{t('discover.' + source)}</button>
           ))}
         </div>
         <div className="border-t border-rule pt-3 mt-3 flex items-center gap-3">
-          <p className="flex-1 t-footnote text-text2">{t(duck ? 'discover.duck' : scope === 'youtube' ? 'discover.direct' : 'discover.exa')}</p>
-          <span className="t-ui text-text2">DuckDuckGo</span>
-          <Switch size="sm" checked={duck} label={t('discover.privateIndex')} onChange={v => { clear(); setDuck(v) }} />
+          <p className="flex-1 t-footnote text-text2">{t(scope === 'images' ? 'discover.commons' : duck ? 'discover.duck' : scope === 'youtube' ? 'discover.direct' : 'discover.exa')}</p>
+          {scope !== 'images' && <><span className="t-ui text-text2">DuckDuckGo</span>
+          <Switch size="sm" checked={duck} label={t('discover.privateIndex')} onChange={v => { clear(); setDuck(v) }} /></>}
         </div>
         <div aria-live="polite">
           {busy && <div className="flex items-center gap-3 py-6"><AulaMark size={34} state="working" />{t('discover.searching')}</div>}
@@ -88,9 +91,9 @@ function SearchSheet({ close, insert }: { close: () => void; insert: (urls: stri
         </div>
         {!!page?.results.length && (
           <>
-            <div className="t-footnote text-text2 mt-4">{t('discover.tip')}</div>
+            <div className="t-footnote text-text2 mt-4">{t(course ? 'discover.courseTip' : 'discover.tip')}</div>
             <ul className="max-h-[40dvh] overflow-y-auto overscroll-contain mt-2">
-              {page.results.map(hit => <Listing key={hit.url} hit={hit} chosen={chosen.includes(hit.url)} full={chosen.length >= 5} toggle={() => toggle(hit.url)} />)}
+              {page.results.map(hit => <Listing key={hit.url} hit={hit} chosen={chosen.some(x => x.url === hit.url)} full={chosen.length >= 5} toggle={() => toggle(hit)} />)}
             </ul>
           </>
         )}
@@ -102,13 +105,15 @@ function SearchSheet({ close, insert }: { close: () => void; insert: (urls: stri
 function Listing({ hit, chosen, full, toggle }: { hit: PublicHit; chosen: boolean; full: boolean; toggle: () => void }) {
   const { t } = useTranslation('chat')
   const host = new URL(hit.url).hostname.replace(/^www\./, '')
-  const icon = hit.kind === 'video' ? 'play' : hit.kind === 'thread' || hit.kind === 'post' ? 'chat' : hit.kind === 'paper' ? 'sources' : 'globe'
+  const icon = hit.kind === 'image' ? 'image' : hit.kind === 'video' ? 'play' : hit.kind === 'thread' || hit.kind === 'post' ? 'chat' : hit.kind === 'paper' ? 'sources' : 'globe'
   return (
     <li className="py-3 border-t border-line-soft flex items-start gap-3">
-      <Icon name={icon} size={17} className="mt-1 text-accent-text shrink-0" />
+      {hit.thumbnail ? <button type="button" aria-pressed={chosen} disabled={!chosen && full} onClick={toggle} className="w-28 phone:w-20 shrink-0 rounded-lg overflow-hidden bg-white">
+        <img src={hit.thumbnail} alt={hit.title} className="w-full h-20 phone:h-16 object-contain" />
+      </button> : <Icon name={icon} size={17} className="mt-1 text-accent-text shrink-0" />}
       <div className="min-w-0 flex-1">
         <div className="t-caption text-text2 flex gap-1">
-          <span className="truncate">{[host, hit.author].filter(Boolean).join(' · ')}</span>
+          <span className="truncate">{[hit.license || host, hit.author].filter(Boolean).join(' · ')}</span>
           {hit.duration && <span className="shrink-0">· {hit.duration}</span>}
         </div>
         <a href={hit.url} rel="noopener noreferrer" target="_blank" className="text-left t-headline hover:underline break-words line-clamp-2" title={hit.url}

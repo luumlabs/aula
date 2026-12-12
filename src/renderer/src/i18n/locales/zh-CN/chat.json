@@ -1,6 +1,11 @@
 {
   "title": "Aula",
   "discover": {
+    "course": "搜索图片和资料",
+    "images": "图片",
+    "commons": "维基共享资源会接收搜索词并提供缩略图。",
+    "courseTip": "点击标题查看原文。添加后会在课程资料中保存副本。",
+    "import_other": "向课程添加 {{count}} 项",
     "title": "搜索互联网",
     "query": "主题或关键词",
     "web": "网页 + Reddit",

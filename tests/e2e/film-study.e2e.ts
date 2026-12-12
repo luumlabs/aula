@@ -66,3 +66,44 @@ test('fotograma, lámina y pregunta con imagen marcada desde la película del ch
     expect(errors).toEqual([])
   } finally { await app.close() }
 })
+
+test('una página pedida al tutor funciona en el chat y en un HTML local sin red', async () => {
+  const { app, page, home } = await launch({ env: { AULA_FAKE_AI_DELAY_MS: '5' } })
+  try {
+    await go(page, { name: 'chat' })
+    const box = page.getByRole('textbox', { name: 'Message Aula…' })
+    await box.fill('Make an interactive HTML page about solar energy')
+    await box.press('Enter')
+    const activity = page.locator('.aula-page')
+    await expect(activity).toContainText('Sunlight carries energy')
+    await activity.getByRole('button', { name: 'Next →' }).click()
+    await expect(activity).toContainText('The cells in the panel')
+    const path = join(home, 'solar.html')
+    await app.evaluate(({ dialog }, filePath) => {
+      dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
+    }, path)
+    await page.getByRole('button', { name: 'Save HTML page' }).click()
+    await expect.poll(() => existsSync(path)).toBe(true)
+    const win = app.waitForEvent('window')
+    await app.evaluate(async ({ BrowserWindow }, file) => {
+      const preview = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } })
+      await preview.loadFile(file)
+    }, path)
+    const offline = await win
+    await offline.setViewportSize({ width: 375, height: 760 })
+    const root = offline.locator('.aula-page')
+    await expect(root).toContainText('Sunlight carries energy')
+    await expect(root.locator('img')).toHaveCount(4)
+    expect(await root.evaluate(m => m.clientWidth >= m.scrollWidth)).toBe(true)
+    await root.getByRole('button', { name: 'Practice' }).click()
+    for (let i = 0; i < 3; i++) {
+      const prompt = await root.locator('.ap-copy p').innerText()
+      const answer = prompt.includes('Sunlight carries') ? 'Sun' : prompt.includes('cells in the panel') ? 'Solar panel' : 'Lamp'
+      if (i === 1) await root.getByRole('button', { name: 'Hint' }).click()
+      await root.getByRole('button', { name: answer, exact: true }).click()
+      await root.getByRole('button', { name: 'Next →' }).click()
+    }
+    await expect(root).toContainText('Correct on the first try · 2 / 3')
+    await offline.close()
+  } finally { await app.close() }
+})

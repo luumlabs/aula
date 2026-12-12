@@ -71,6 +71,14 @@ Already use ChatGPT, Claude or another provider? [Pick an AI](#pick-an-ai). You 
 social posts or academic papers. Open the source to check it. Select up to five links across searches and add
 them to your draft. You can do this without an AI model. For videos, Aula distinguishes public captions from a description.
 
+**Build an illustrated course.** Open **New course → Find images and sources**. Choose a diagram from Wikimedia
+Commons, check the credit, then add a paper or a video alongside it. A video description is identified as such
+when no captions are available. With web research enabled, the lesson author can also find a picture by topic.
+
+**Make an interactive page.** Try “Make an interactive page showing how sunlight powers a lamp.” Explore
+the steps and match each explanation to its illustration. On desktop choose **Save HTML page** to take a
+self-contained activity offline. Aula supplies the layout, controls and artwork. Models only supply structured data.
+
 **Aula always on.** In the inbox, see what’s running, stop a check, or choose how many notifications and
 follow-ups to allow. Today can suggest a lesson that fits between your classes. Review the time before saving it.
 

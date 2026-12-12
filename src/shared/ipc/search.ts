@@ -38,7 +38,10 @@ export interface PublicHit {
   url: string
   title: string
   snippet: string
-  kind: 'page' | 'video' | 'thread' | 'post' | 'paper'
+  kind: 'page' | 'video' | 'thread' | 'post' | 'paper' | 'image'
+  selection?: string
+  thumbnail?: string
+  license?: string
   author?: string
   duration?: string
 }
@@ -52,7 +55,7 @@ declare module './contract' {
   interface RpcMethods {
     /** Busca en todos los cursos. `q` vacía o de menos de 2 caracteres → sin resultados. */
     'search.query': { args: { q: string; limit?: number }; result: LibrarySearchResult }
-    'search.public': { args: { query: string; source: SearchSource; index: SearchIndex; key: string }; result: SearchPage }
+    'search.public': { args: { query: string; source: SearchSource | 'images'; index: SearchIndex; key: string; course?: boolean }; result: SearchPage }
     'search.cancel': { args: { key: string }; result: void }
   }
 }

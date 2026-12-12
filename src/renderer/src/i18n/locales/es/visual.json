@@ -4,6 +4,7 @@
   "zoomIn": "Acercar",
   "zoomOut": "Alejar",
   "zoomFit": "Ver entero",
+  "activity": { "saved": "Página guardada", "open": "Página interactiva", "save": "Guardar página HTML" },
   "recall": {
     "open": "Reconstruir de memoria",
     "close": "Volver al vídeo",

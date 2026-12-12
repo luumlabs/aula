@@ -21,6 +21,7 @@ import { videoListings, videoText } from './youtube'
 import type { ImageResult, WebAccess, WebResult } from './context'
 import { decodeEntities, stripTags } from './research'
 
+const COMMONS_AGENT = 'Aula (https://github.com/luumlabs/aula)'
 const USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15'
 
 export interface FetchedBytes { data: Uint8Array; mime: string; finalURL: URL; status: number }
@@ -106,7 +107,7 @@ export async function getPublic(start: string, maxBytes: number, opts: LiveWebOp
   try {
     let url = await validate(start)
     for (let hop = 0; hop <= 6; hop++) {
-      const res = await doFetch(url.toString(), { headers: { 'user-agent': USER_AGENT, 'accept-language': opts.acceptLanguage ?? 'es,en;q=0.8' }, redirect: 'manual', signal: ctl.signal })
+      const res = await doFetch(url.toString(), { headers: { 'user-agent': url.hostname.endsWith('.wikimedia.org') ? COMMONS_AGENT : USER_AGENT, 'accept-language': opts.acceptLanguage ?? 'es,en;q=0.8' }, redirect: 'manual', signal: ctl.signal })
       if ([301, 302, 303, 307, 308].includes(res.status)) {
         void res.body?.cancel().catch(() => undefined)
         const loc = res.headers.get('location')
@@ -291,7 +292,7 @@ export function parseCommonsImages(json: string): ImageResult[] {
     if (!mime.startsWith('image/') || (mime.includes('svg') && !thumb)) continue
     const num = (v: unknown): number => (typeof v === 'number' ? v : 0)
     out.push({
-      title: (typeof page.title === 'string' ? page.title : '').replace('File:', ''), url: thumb ?? info.url, pageURL: typeof info.descriptionurl === 'string' ? info.descriptionurl : '',
+      title: (typeof page.title === 'string' ? page.title : '').replace('File:', ''), url: (thumb ?? info.url).split('?')[0], pageURL: typeof info.descriptionurl === 'string' ? info.descriptionurl : '',
       width: num(info.thumbwidth) || num(info.width), height: num(info.thumbheight) || num(info.height), mimeType: mime, license: m('LicenseShortName'),
       author: Array.from(m('Artist')).slice(0, 120).join(''), description: Array.from(m('ImageDescription')).slice(0, 300).join('')
     })

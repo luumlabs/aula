@@ -86,7 +86,7 @@ export interface DrawItemMore {
 /** Campos nuevos de `DrawingBlock` (todos opcionales). */
 export interface DrawingMore {
   /** Cada paso enfoca un objeto del dibujo completo, que queda disponible en papel y en clientes anteriores. */
-  playback?: 'film'
+  playback?: 'film' | 'page'
   /** Deslizadores (como los de una simulación; como mucho 6). */
   params?: SimParam[]
   /** Reloj de la animación. */
@@ -305,7 +305,7 @@ export function decodeDrawingMore(raw: Obj, d: number): DrawingMore {
     params: params.length ? params : undefined,
     time: nested(raw, 'time', decodeDrawTime, d),
     steps: steps.length ? steps : undefined,
-    playback: raw.playback === 'film' ? 'film' : undefined,
+    playback: raw.playback === 'film' || raw.playback === 'page' ? raw.playback : undefined,
     style: enumOf(raw, 'style', DRAW_STYLES)
   })
 }

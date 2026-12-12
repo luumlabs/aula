@@ -78,3 +78,22 @@ describe('guardado de figuras', () => {
     expect(readdirSync(dir)).toEqual([])
   })
 })
+
+it('exporta HTML autónomo con texto inerte, objetos locales y el programa fijo de Aula', async () => {
+  const path = join(dir, 'leccion.html')
+  const attack = '</script><img src="https://example.org" onerror="alert(1)">'
+  const page = { language: 'es', title: attack, scenes: [
+    { title: 'Sol', caption: attack, asset: 'sun' }, { title: 'Panel', caption: 'Conversión', asset: 'panel' }
+  ] }
+  const request = { format: 'html', suggestedName: 'leccion', page }
+  await service.save(request, owner, async name => { expect(name).toBe('leccion.html'); return path })
+  const html = readFileSync(path, 'utf8')
+  expect(html).toContain("default-src 'none'")
+  expect(html).toContain("script-src 'sha256-")
+  expect(html).toContain('data:image/svg+xml')
+  expect(html).not.toContain(attack)
+  const choose = vi.fn()
+  await expect(service.save({ ...request, html: attack }, owner, choose)).rejects.toThrow()
+  await expect(service.save({ ...request, page: { ...page, scenes: page.scenes.map(s => ({ ...s, asset: 'unknown-asset' })) } }, owner, choose)).rejects.toThrow()
+  expect(choose).not.toHaveBeenCalled()
+})

@@ -1,27 +1,28 @@
 import { extname, isAbsolute } from 'node:path'
 import { serializeFigureSvg } from '@engine/figures/svg'
-import { FigureValidationError, type FigureSaveResult } from '@shared/figures'
+import { pageHTML } from './page'
+import { FigureValidationError, type StudyPageSpec, type FigureSaveResult } from '@shared/figures'
 import { tr } from '@shared/ai/i18n'
 import { AulaError, invalidArgs } from '../errors'
 import { writeFileAtomic } from '../fs'
 import { canonicalizeFigurePng } from './png'
 
-type Format = 'svg' | 'png'
+type Format = 'svg' | 'png' | 'html'
 type ChoosePath = (name: string, format: Format) => Promise<string | null>
 const invalid = () => invalidArgs(tr('No se puede exportar esa figura.', 'This figure cannot be exported.'))
 
 function input(value: unknown): { suggestedName: string; format: Format; payload: unknown } {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw invalid()
   const v = value as Record<string, unknown>
-  if (v.format !== 'svg' && v.format !== 'png') throw invalid()
-  const field = v.format === 'svg' ? 'svg' : 'data'
+  if (v.format !== 'svg' && v.format !== 'png' && v.format !== 'html') throw invalid()
+  const field = v.format === 'svg' ? 'svg' : v.format === 'html' ? 'page' : 'data'
   if (Object.keys(v).some(k => !['suggestedName', 'format', field].includes(k))) throw invalid()
   if (typeof v.suggestedName !== 'string' || !v.suggestedName.trim() || v.suggestedName.length > 200) throw invalid()
   return { suggestedName: v.suggestedName, format: v.format, payload: v[field] }
 }
 
 function filename(name: string, format: Format): string {
-  let base = name.replace(/\.(?:svg|png)$/i, '').replace(/[<>:"/\\|?*\x00-\x1f\x7f]/g, '-').replace(/[. ]+$/g, '').trim().slice(0, 160)
+  let base = name.replace(/\.(?:svg|png|html)$/i, '').replace(/[<>:"/\\|?*\x00-\x1f\x7f]/g, '-').replace(/[. ]+$/g, '').trim().slice(0, 160)
   if (!base || /^\.+$/.test(base)) base = 'Aula'
   if (/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/i.test(base)) base = `Aula-${base}`
   return `${base}.${format}`
@@ -40,7 +41,8 @@ export class FigureExports {
       const args = input(value)
       let bytes: Buffer
       try {
-        bytes = args.format === 'svg' ? Buffer.from(serializeFigureSvg(args.payload), 'utf8') : await canonicalizeFigurePng(args.payload)
+        bytes = args.format === 'html' ? Buffer.from(pageHTML(args.payload as StudyPageSpec), 'utf8')
+          : args.format === 'svg' ? Buffer.from(serializeFigureSvg(args.payload), 'utf8') : await canonicalizeFigurePng(args.payload)
       } catch (error) {
         if (error instanceof FigureValidationError && error.reason === 'too_large') throw new AulaError('too_large', tr('La figura es demasiado grande para exportarla.', 'The figure is too large to export.'))
         throw invalid()

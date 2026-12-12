@@ -41,7 +41,7 @@ function largestMedia(root: Element, skip?: Element | null): Element | null {
   let bestArea = 120 * 80
   for (const el of Array.from(root.querySelectorAll('svg, canvas, img'))) {
     if (skip && skip.contains(el)) continue
-    if (el.parentElement?.closest('svg')) continue
+    if (el.closest('[data-study-page]') || el.parentElement?.closest('svg')) continue
     const r = el.getBoundingClientRect()
     if (r.width * r.height >= bestArea) [best, bestArea] = [el, r.width * r.height]
   }

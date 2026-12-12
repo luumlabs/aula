@@ -5,6 +5,8 @@ import { IDs } from '@engine/base/ids'
 import type { GenerationRequest } from '@engine/pipeline'
 import type { PageInfo } from '@engine/platforms/page'
 import { platformInfo } from '@engine/platforms/model'
+import { getSettings } from '@main/services/settings'
+import { selectedMaterials } from '@main/services/pipeline/publicMaterials'
 import { invalidArgs } from '@main/services/errors'
 import { tr } from '@shared/ai/i18n'
 import { userFiles } from '@main/services/userFiles'
@@ -105,6 +107,11 @@ export function register(): void {
   handle('create.addText', (args) => {
     const o = obj(args)
     return s.drafts.addText(str(o, 'draftId', 64, false), str(o, 'text', 2_000_000) as string, str(o, 'title', 300, false))
+  })
+  handle('create.addSearch', args => {
+    const sources = selectedMaterials(args?.selections)
+    if (!getSettings().data.webSearch || !sources) throw invalidArgs(tr('Vuelve a buscar las fuentes antes de añadirlas.', 'Search again before adding sources.'))
+    return s.drafts.addSearch(str(obj(args), 'draftId', 64, false), sources)
   })
   handle('create.addURL', (args) => {
     const o = obj(args)

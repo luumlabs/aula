@@ -130,6 +130,7 @@ export function imageSize(b: Uint8Array): [number, number] | undefined {
 export interface AssetLookup {
   meta(id: string): AssetMeta | undefined
   /** Proporción de la página de un material que se usa como figura. */
+  sourceCredit?(ref: SourceRef): string | undefined
   sourceAspect?(ref: SourceRef): number | undefined
 }
 
@@ -146,10 +147,18 @@ export function enrichBlock(b: Block, store: AssetLookup): Block {
         if (needsCreditFill(out.credit, out.caption)) { const c = assetCredit(m); if (c) out.credit = c }
       }
       // página de un material: su proporción, para que el corrector mida como la interfaz que la dibuja
+      if (!out.asset && !out.drawing && out.source) {
+        const credit = store.sourceCredit?.(out.source)
+        if (credit) out.credit = credit
+      }
       if (!out.asset && !out.drawing && out.aspect === undefined && out.source) { const a = store.sourceAspect?.(out.source); if (a !== undefined) out.aspect = a }
       return out
     }
     case 'image': case 'model3d': {
+      if (b.type === 'image' && !b.asset && b.source) {
+        const credit = store.sourceCredit?.(b.source)
+        if (credit) return { ...b, credit }
+      }
       const m = b.asset ? store.meta(b.asset) : undefined
       if (!m || !needsCreditFill(b.credit, b.caption)) return b
       const c = assetCredit(m)
@@ -171,6 +180,10 @@ export function enrichExercise(e: Exercise, store: AssetLookup): Exercise {
       if (m) {
         if (out.aspect === undefined) { const asp = assetAspect(m); if (asp !== undefined) out.aspect = asp }
         if (!out.credit) { const c = assetCredit(m); if (c) out.credit = c }
+      }
+      if (!out.asset && !out.drawing && out.source) {
+        const credit = store.sourceCredit?.(out.source)
+        if (credit) out.credit = credit
       }
       if (!out.asset && !out.drawing && out.aspect === undefined && out.source) { const asp = store.sourceAspect?.(out.source); if (asp !== undefined) out.aspect = asp }
       return out

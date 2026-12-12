@@ -1,6 +1,12 @@
 {
   "title": "Aula",
   "discover": {
+    "course": "Buscar imágenes y fuentes",
+    "images": "Imágenes",
+    "commons": "Wikimedia Commons recibe la consulta y sirve las miniaturas.",
+    "courseTip": "Comprueba el original pulsando el título. Al añadirlo, Aula descarga una copia en Materiales.",
+    "import_one": "Añadir al curso",
+    "import_other": "Añadir {{count}} al curso",
     "title": "Buscar en internet",
     "query": "Tema o palabras clave",
     "web": "Web + Reddit",

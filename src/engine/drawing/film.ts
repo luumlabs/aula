@@ -37,7 +37,7 @@ function direction(asset: string): ShotAction {
 /** Si un paso pierde su protagonista al editar el curso, queda disponible el dibujo con sus pasos. */
 export function filmFromDrawing(drawing: DrawingBlock): Film | undefined {
   const { steps, items } = drawing
-  if (drawing.playback !== 'film' || !steps || steps.length < 2 || steps.length > 6 || drawing.params?.length || drawing.time) return
+  if ((drawing.playback !== 'film' && drawing.playback !== 'page') || !steps || steps.length < 2 || steps.length > 6 || drawing.params?.length || drawing.time) return
   const shots: Shot[] = []
   let frames = 0
   for (const step of steps) {

@@ -115,3 +115,21 @@ describe('A2-P1-1 · puerta de la web del equipo', () => {
     expect(fetched).toEqual(['https://profe.example/tema1'])
   })
 })
+
+it('add_image por tema guarda crédito y archivo en una sola llamada sin aceptar licencias inventadas', async () => {
+  const { ctx, store } = setup()
+  const photo = { title: 'Bird', url: 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Bird.png',
+    pageURL: 'https://commons.wikimedia.org/wiki/File:Bird.png', width: 1024, height: 1024, mimeType: 'image/png',
+    author: 'Artist', license: 'CC BY-SA 4.0', description: 'A bird' }
+  const { readFileSync } = await import('node:fs')
+  const { loadAssetMeta } = await import('../study/assets')
+  const terms: string[] = []
+  ctx.web!.searchImages = async q => { terms.push(q); return [{ ...photo, license: 'Unknown' }, photo] }
+  ctx.web!.fetchData = async () => ({ data: readFileSync('build/icon.png'), mimeType: 'image/png' })
+  const tool = (query: string) => call(ctx, { kind: 'lessonAuthor', skill: 'bird' }, 'add_image', { query, alt: 'Bird', author: 'Fake', license: 'Fake' })
+  expect((await tool('student@example.org')).isError).toBe(true)
+  const r = JSON.parse((await tool('bird')).text)
+  expect(terms).toEqual(['bird'])
+  expect(r.block).toMatchObject({ type: 'image', alt: 'Bird', credit: 'Artist · CC BY-SA 4.0 · Wikimedia Commons' })
+  expect(loadAssetMeta(store, r.asset)).toMatchObject({ pageURL: photo.pageURL, author: photo.author, license: photo.license })
+})
