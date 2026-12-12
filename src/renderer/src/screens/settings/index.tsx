@@ -277,9 +277,9 @@ function ToggleRow({ title, hint, checked, onChange }: { title: string; hint?: s
 function AppearanceSection({ s, update }: { s: AppSettings; update: Upd }) {
   const { t } = useTranslation('settings')
   const themes: { id: AppSettings['general']['theme']; label: string; paper: string; ink: string; side: string }[] = [
-    { id: 'system', label: t('appearance.system'), paper: 'linear-gradient(90deg,#fcfaf5 50%,#181613 50%)', ink: '#b4502f', side: 'linear-gradient(90deg,#ece8e1 50%,#221f1c 50%)' },
-    { id: 'light', label: t('appearance.light'), paper: '#fcfaf5', ink: '#b4502f', side: '#ece8e1' },
-    { id: 'dark', label: t('appearance.dark'), paper: '#181613', ink: '#ea9a6c', side: '#221f1c' }
+    { id: 'system', label: t('appearance.system'), paper: 'linear-gradient(90deg,#f5f5f5 50%,#0b0b0b 50%)', ink: '#444444', side: 'linear-gradient(90deg,#e9e9e9 50%,#222222 50%)' },
+    { id: 'light', label: t('appearance.light'), paper: '#f5f5f5', ink: '#444444', side: '#e9e9e9' },
+    { id: 'dark', label: t('appearance.dark'), paper: '#0b0b0b', ink: '#c8c8c8', side: '#222222' }
   ]
   return (
     <Section title={t('appearance.title')} rule={false}>

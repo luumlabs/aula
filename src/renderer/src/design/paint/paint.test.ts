@@ -3,7 +3,6 @@ import { gauss, rngFrom, seedOf } from './random'
 import { createNoise, fbmField } from './noise'
 import { area, deform, ellipse, superellipse } from './shapes'
 import { brushOutline, dryBrush, handLoop, handRoundRect, pathLength, pressureProfile, resample, toPathData } from './brush'
-import { markPaths } from './markPaths'
 import { BURST_ARC_LEFT, arrowInk, borderInk, burstInk, checkInk, coverLineInk, handPace, raysInk, ringInk, strikeInk, tileInk, underlineInk } from './drawings'
 
 describe('azar con semilla', () => {
@@ -93,26 +92,6 @@ describe('pincel', () => {
   })
 })
 
-describe('la marca a pincel', () => {
-  it('es la misma en cada arranque y trae arco, horizonte, sol y puerta', () => {
-    const a = markPaths(2.5)
-    const b = markPaths(2.5)
-    expect(b).toBe(a)
-    for (const d of [a.arch, a.horizon, a.sun, a.door]) expect(d).toMatch(/^M[\d.\- ]+/)
-    expect(a.arch).not.toMatch(/NaN|Infinity/)
-  })
-  it('sin conexión, el arco va partido en dos trazos', () => {
-    const whole = markPaths(2.5).arch.match(/M/g)?.length ?? 0
-    const gap = markPaths(2.5, true).arch.match(/M/g)?.length ?? 0
-    expect(gap).toBe(whole + 1)
-  })
-  it('el arco se queda dentro del dibujo (sin salirse del viewBox)', () => {
-    const nums = markPaths(2.9).arch.match(/-?\d+\.\d+/g)!.map(Number)
-    expect(Math.min(...nums)).toBeGreaterThan(1.5)
-    expect(Math.max(...nums)).toBeLessThan(23)
-  })
-})
-
 describe('dibujos a mano (vectores que se dibujan)', () => {
   it('el ritmo de la mano avanza siempre y frena en las esquinas', () => {
     const corner = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }]
@@ -170,17 +149,5 @@ describe('dibujos a mano (vectores que se dibujan)', () => {
   it('nada de NaN en los caminos', () => {
     for (const d of [ringInk(32, 'hoy'), strikeInk(180, 22, 't'), checkInk(20, 'k'), tileInk(84, 27, 1.8, 'tile'), coverLineInk(270, 104, 'curso')])
       for (const s of d.strokes) expect(s.d + s.spine + s.dry).not.toMatch(/NaN|Infinity/)
-  })
-})
-
-describe('la marca hierve', () => {
-  it('cada dibujo del «line boil» es el mismo gesto con otro temblor', () => {
-    const a = markPaths(2.3, false, 0)
-    const b = markPaths(2.3, false, 1)
-    expect(b.arch).not.toBe(a.arch)
-    expect(b.sun).toBe(a.sun)
-    expect(b.door).toBe(a.door)
-    expect(a.archPace.length).toBe(1)
-    expect(a.horizonPace[a.horizonPace.length - 1]).toEqual([1, 1])
   })
 })

@@ -1,18 +1,18 @@
 /* Dibujo a mano sobre el papel. Las líneas son vectores que se dibujan una vez (Ink.tsx: una máscara por trazo que la mano
    recorre); los rellenos, máscaras quietas con grano de papel. En reposo nada pide fotogramas. */
 
-/* ── Tintas y pigmentos de Aula (un color cada uno; en la oscuridad, claros y cálidos, nunca un gris) ── */
+/* ── Tintas y pigmentos de Aula (el pigmento de los aciertos, marcas y diagramas sigue siendo independiente) ── */
 :root {
-  --ink: #2a2520;
+  --ink: var(--text);
   --pigment-brick: #b4502f;
   --pigment-sun: #e3a243;
-  --graphite: #77716a;
+  --graphite: #727272;
 }
 .dark {
-  --ink: #efe6dc;
+  --ink: var(--text);
   --pigment-brick: #ee9f72;
   --pigment-sun: #eeb760;
-  --graphite: #b3aca3;
+  --graphite: #acacac;
 }
 
 /* ── Rellenos ── */
@@ -157,6 +157,7 @@
 .paper-grain {
   background-image: url('./grain-light.png');
   background-size: 192px 192px;
+  background-blend-mode: soft-light;
 }
 .dark .paper-grain {
   background-image: url('./grain-dark.png');

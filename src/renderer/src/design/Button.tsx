@@ -1,4 +1,4 @@
-// Botones: una sola acción principal por vista, en ladrillo; lo demás neutro o fantasma. Pulsar = escala 0,97. Con el dedo,
+// Botones: una sola acción principal por vista, en grafito; lo demás neutro o fantasma. Pulsar = escala 0,97. Con el dedo,
 // los pequeños se pulsan como si midieran 44 px (`touch-target`, styles.css) sin cambiar cómo se ven.
 import { forwardRef, type ReactNode } from 'react'
 import { motion, type HTMLMotionProps } from 'motion/react'

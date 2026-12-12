@@ -77,7 +77,7 @@ function applyWindowTheme(dark: boolean): void {
   const win = getMainWindow()
   if (!win) return
   if (process.platform !== 'darwin') {
-    win.setBackgroundColor(dark ? '#110f0c' : '#f3f0e9')
+    win.setBackgroundColor(dark ? '#0b0b0b' : '#f5f5f5')
     try {
       win.setTitleBarOverlay({ color: '#00000000', symbolColor: dark ? '#f0eae3' : '#201e1a', height: 48 })
     } catch {

@@ -8,15 +8,13 @@
 /* bucles decorativos */
 :root:is([data-ambient='calm'], [data-ambient='off']) :is(
   .live-dot-pulse:not([data-activity]),
-  .viz-flow,
-  .aula-mark[data-state='waiting'] .am-sun
+  .viz-flow
 ),
 :root:is([data-ambient='calm'], [data-ambient='off']) .blk-pulse::before,
 /* bucles que muestran algo que pasa (el chat pensando, un curso creándose, cargas): solo con la ventana sin ver */
 :root[data-ambient='off'] :is(
   .live-dot-pulse,
   .skeleton,
-  .aula-mark:is([data-state='thinking'], [data-state='working'], [data-state='waiting']) :is(.am-sun, .am-glow, .am-orbit, .am-dusk),
   .chat-wave > span,
   .chat-bar > i,
   .chat-act > svg,

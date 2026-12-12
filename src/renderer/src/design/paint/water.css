@@ -1,0 +1,16 @@
+/* La segunda capa garantiza tinta aun si la textura no carga. Nunca se enmascaran textos ni ejes. */
+@media screen and (forced-colors: none) {
+  .aula-pigment {
+    mask-image: url('./water.svg'), linear-gradient(#0008 0 0);
+    mask-size: 112px 112px, 100% 100%;
+    mask-origin: fill-box;
+    mask-clip: no-clip;
+  }
+  /* La diapositiva se vuelve a escalar para cada proyector. Evitar un segundo muestreo del grano. */
+  .aula-pigment-data:not(.viz-slide *) {
+    mask-image: url('./water.svg'), linear-gradient(#000e 0 0);
+    mask-size: 96px 96px, 100% 100%;
+    mask-origin: fill-box;
+    mask-clip: no-clip;
+  }
+}

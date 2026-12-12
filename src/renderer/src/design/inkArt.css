@@ -2,33 +2,33 @@
    apagados para acompañar; nunca vivos ni fríos, y en la noche, más hondos. */
 :root {
   --wc-paper: #fffdf9;
-  --wc-brick: #bf5a36;
-  --wc-brick-soft: #d98f72;
-  --wc-ember: #d9762f;
-  --wc-sun: #e3a23a;
-  --wc-glow: #efbf6f;
-  --wc-sand: #dcc6a6;
-  --wc-sage: #a9b9a0;
-  --wc-slate: #9fb3bd;
-  --wc-rose: #dba892;
+  --wc-brick: #de7959;
+  --wc-brick-soft: #e99676;
+  --wc-ember: #e89936;
+  --wc-sun: #f9b548;
+  --wc-glow: #ffc45b;
+  --wc-sand: #e2c9a9;
+  --wc-sage: #a2b9a5;
+  --wc-slate: #88abc8;
+  --wc-rose: #e8a78b;
   --wc-night: #56708a;
   /* el cielo dentro del arco, a cada hora */
-  --wc-sky-dawn: #dba892;
-  --wc-sky-noon: #9fb3bd;
-  --wc-sky-dusk: #d98f72;
+  --wc-sky-dawn: #e8a78b;
+  --wc-sky-noon: #88abc8;
+  --wc-sky-dusk: #e99676;
   --wc-sky-night: #56708a;
 }
 .dark {
   --wc-paper: #1f1d1a;
-  --wc-brick: #c9714c;
-  --wc-brick-soft: #8a4d38;
+  --wc-brick: #e58d69;
+  --wc-brick-soft: #a56650;
   --wc-ember: #c4692e;
   --wc-sun: #f0b062;
   --wc-glow: #b9772e;
   --wc-sand: #4a4033;
   --wc-sage: #55655a;
-  --wc-slate: #4d6b78;
-  --wc-rose: #7a4e42;
+  --wc-slate: #557a99;
+  --wc-rose: #a86450;
   --wc-night: #34485c;
   /* en oscuro el color suma luz: un punto más claros para que el cielo se lea dentro del arco */
   --wc-sky-dawn: #b07a66;
@@ -51,7 +51,7 @@
 /* el color se funde con el papel, como el agua */
 .ink-art-color {
   mix-blend-mode: multiply;
-  animation: ink-color 900ms 380ms cubic-bezier(0.16, 0.84, 0.3, 1) both;
+  animation: ink-color 840ms 300ms steps(6, end) both;
 }
 .dark .ink-art-color { mix-blend-mode: screen; }
 .ink-art-line {
@@ -67,7 +67,7 @@
 /* la tinta se dibuja una vez, trazo a trazo, y se queda */
 .ink-art-line > * {
   stroke-dasharray: 1;
-  animation: ink-draw 700ms cubic-bezier(0.3, 0.1, 0.2, 1) both;
+  animation: ink-draw 770ms steps(7, end) both;
 }
 @keyframes ink-draw {
   from { stroke-dashoffset: 1; }

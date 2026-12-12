@@ -85,7 +85,7 @@ export function createMainWindow(): BrowserWindow {
     title: 'Aula',
     icon: process.platform === 'linux' ? join(__dirname, '../../resources/icon.png') : undefined,
     // macOS: ventana translúcida (el vidrio del sistema se ve bajo la barra lateral, como en la app original).
-    backgroundColor: isMac ? '#00000000' : nativeTheme.shouldUseDarkColors ? '#110f0c' : '#f3f0e9',
+    backgroundColor: isMac ? '#00000000' : nativeTheme.shouldUseDarkColors ? '#0b0b0b' : '#f5f5f5',
     vibrancy: isMac ? 'sidebar' : undefined,
     visualEffectState: isMac ? 'followWindow' : undefined,
     titleBarStyle: isMac ? 'hiddenInset' : 'hidden',

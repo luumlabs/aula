@@ -1,5 +1,6 @@
-// Navegación editorial de Aula: cuatro lugares en serif centrados sobre el papel (Hoy, Aula, Cursos, Calendario)
-// con subrayado de pincel en tinta y ladrillo; el resto de destinos y la barra lateral opcional quedan en «Más secciones».
+// Cuatro destinos en una sola barra de cristal. El indicador compartido se desplaza con la selección.
+import { motion } from 'motion/react'
+import { useTheme } from '@renderer/design/theme'
 import { useTranslation } from 'react-i18next'
 import { AulaMark, cx, Icon, IconButton, Menu, type IconName } from '@renderer/design'
 import { useAulaMarkState } from '@renderer/screens/chat/liveStatus'
@@ -19,8 +20,9 @@ export function EditorialPlaces() {
   const { t } = useTranslation()
   const active = useNav((s) => editorialPlace(s.route))
   const mark = useAulaMarkState()
+  const { reducedMotion } = useTheme()
   return (
-    <nav aria-label="Aula" className="no-drag flex shrink-0 items-center gap-1">
+    <nav aria-label="Aula" className="aula-places no-drag flex shrink-0 items-center gap-0.5">
       {TABS.map(({ route, label, icon }) => {
         const on = active === route.name
         return (
@@ -30,15 +32,15 @@ export function EditorialPlaces() {
             aria-current={on ? 'page' : undefined}
             onClick={() => navigate(route)}
             className={cx(
-              'aula-place relative flex h-9 items-center gap-1.5 rounded-full px-3.5 font-serif text-[calc(15rem/15)] leading-none transition-colors focus-visible:outline-offset-2',
+              'aula-place relative isolate flex h-8 items-center gap-1.5 rounded-full px-3 text-[calc(13rem/15)] leading-none transition-colors focus-visible:outline-offset-2',
               on ? 'text-text' : 'text-text2 hover:bg-fill1 hover:text-text'
             )}
           >
             <span className={cx('flex items-center', on ? 'text-text' : 'text-text2')}>
-              {route.name === 'chat' ? <AulaMark size={18} state={mark} /> : <Icon name={icon} size={17} />}
+              {route.name === 'chat' ? <AulaMark size={18} state={mark} alive /> : <Icon name={icon} size={17} />}
             </span>
             <span>{t(label)}</span>
-            <span aria-hidden className={cx('aula-place-mark', on && 'is-on')} />
+            {on && <motion.span aria-hidden className="aula-place-mark" layoutId={reducedMotion ? undefined : 'aula-place'} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} />}
           </button>
         )
       })}

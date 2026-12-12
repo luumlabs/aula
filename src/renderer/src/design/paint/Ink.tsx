@@ -3,6 +3,7 @@
 // Con «Reducir movimiento», ya está dibujada. Solo se animan fotogramas mientras se dibuja (máscaras pequeñas); en reposo
 // no cuesta nada.
 import { useId, useLayoutEffect, useRef, type CSSProperties, type RefObject } from 'react'
+import { frameCount } from './frames'
 import { cx } from '../cx'
 import { useTheme } from '../theme'
 import type { InkDrawing } from './drawings'
@@ -59,7 +60,7 @@ export function useInkReveal(ref: RefObject<Element | null>, plan: RevealPlan[] 
         const p = reveals[i]
         if (!p) return
         const kf = s.pace.map(([t, q]) => ({ offset: t, strokeDashoffset: String(1 - q) }))
-        const a = p.animate(kf, { duration: s.ms, delay: delay + s.at, easing: 'linear', fill: 'both' })
+        const a = p.animate(kf, { duration: s.ms, delay: delay + s.at, easing: 'steps(' + frameCount(s.ms) + ', end)', fill: 'both' })
         a.onfinish = () => {
           p.style.strokeDashoffset = '0'
           a.cancel()

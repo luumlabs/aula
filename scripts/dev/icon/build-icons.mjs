@@ -29,9 +29,10 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { PROPOSALS, iconSvg, traySvg } from './icon-art.mjs'
 import { PAINTINGS } from './paint-art.mjs'
+import { film, waterlight } from './waterlight.mjs'
 
-/** La identidad actual de Aula: «El umbral» (umbral-art.mjs). */
-export const CHOSEN = 'umbral'
+/** La identidad actual de Aula: «El umbral a la acuarela» (waterlight.mjs). */
+export const CHOSEN = 'waterlight'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const args = process.argv.slice(2)
@@ -221,9 +222,28 @@ async function buildRepoAssets(id) {
 // ── Claro, oscuro y tintado ──────────────────────────────────────────────────────────────────────────────────────────
 const LOOKS = ['light', 'dark', 'tinted']
 /** ¿La propuesta sabe dibujarse en oscuro y tintado? */
-const hasLooks = (id) => id === 'inkA' || id === 'umbral'
+const hasLooks = (id) => id === 'inkA' || id === 'umbral' || id === 'waterlight'
 /** El dibujo a sangre (sin esquinas ni sombra) en un aspecto: lo que piden iOS y las capas de Icon Composer. */
 const square = (id, look, { size = 1024, paper = true } = {}) => iconSvg(id, { size, platform: 'square', look, detail: 'full', paper })
+
+// Al generar la app se rasteriza cada dibujo. En el cliente basta cambiar el fotograma con CSS.
+async function contactSheet(frames, px) {
+  const w = await page()
+  const sources = frames.map((svg) => 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'))
+  const url = await w.webContents.executeJavaScript(`(async () => {
+    const c = document.createElement('canvas')
+    c.width = 8 * ${px}; c.height = 3 * ${px}
+    const g = c.getContext('2d')
+    const sources = ${JSON.stringify(sources)}
+    for (const [i, src] of sources.entries()) {
+      const image = new Image(); image.src = src; await image.decode()
+      g.drawImage(image, (i % 8) * ${px}, Math.floor(i / 8) * ${px}, ${px}, ${px})
+    }
+    return c.toDataURL('image/webp', 0.95)
+  })()`)
+  if (!url.startsWith('data:image/webp;')) throw new Error('No se pudo generar la hoja WebP')
+  return Buffer.from(url.split(',')[1], 'base64')
+}
 
 async function buildLooks(id) {
   const at = (p) => join(ROOT, p)
@@ -241,9 +261,21 @@ async function buildLooks(id) {
     info: { author: 'xcode', version: 1 }
   }, null, 2) + '\n')
   // macOS 26+ e iOS/iPadOS 26+: Icon Composer con capas separadas del fondo; el fondo claro es el papel y el oscuro, el del sistema
-  const lightFill = id === 'umbral' ? 'srgb:0.99216,0.98824,0.97647,1.00000' : 'srgb:0.97255,0.95294,0.91765,1.00000'
+  const lightFill = id !== 'inkA' ? 'srgb:0.99216,0.98824,0.97647,1.00000' : 'srgb:0.97255,0.95294,0.91765,1.00000'
+  if (id === 'waterlight') {
+    for (const look of ['light', 'dark']) {
+      for (const compact of [true, false]) {
+        const px = compact ? 96 : 336
+        const frames = film.map((frame) => {
+          const art = waterlight('full', { ...frame, compact, look, paper: false })
+          return iconSvg(id, { size: px, platform: 'square', art })
+        })
+        write(at(`src/renderer/src/design/paint/arch-${compact ? 'small-' : ''}${look}.webp`), await contactSheet(frames, px))
+      }
+    }
+  }
   const composerPngs = {
-    light: await raster(square(id, 'light', { paper: id !== 'umbral' }), 1024),
+    light: await raster(square(id, 'light', { paper: id === 'inkA' }), 1024),
     dark: await raster(square(id, 'dark'), 1024),
     tinted: await raster(square(id, 'tinted'), 1024)
   }
@@ -280,15 +312,15 @@ async function buildLooks(id) {
   console.log('✓ claro, oscuro y tintado: build/icon.icon, build/Assets.car, native/ios/Aula/AppIcon.icon y AppIcon.appiconset')
 }
 
-/** Icon Composer → Assets.car con actool (Xcode 26 o posterior). El icono se llama «Icon» (CFBundleIconName). */
+/** Icon Composer → Assets.car con actool (Xcode 26 o posterior). El icono se llama «AulaWatercolor» (CFBundleIconName). */
 function compileAssetCatalog(composer, out) {
   if (process.platform !== 'darwin') return console.warn('· build/Assets.car no se rehace fuera de macOS (hace falta actool, de Xcode)')
   const dir = mkdtempSync(join(tmpdir(), 'aula-actool-'))
   try {
-    cpSync(composer, join(dir, 'Icon.icon'), { recursive: true })
+    cpSync(composer, join(dir, 'AulaWatercolor.icon'), { recursive: true })
     mkdirSync(join(dir, 'out'))
-    execFileSync('xcrun', ['actool', join(dir, 'Icon.icon'), '--compile', join(dir, 'out'), '--output-format', 'human-readable-text', '--notices', '--warnings',
-      '--output-partial-info-plist', join(dir, 'out', 'partial.plist'), '--app-icon', 'Icon', '--include-all-app-icons', '--enable-on-demand-resources', 'NO',
+    execFileSync('xcrun', ['actool', join(dir, 'AulaWatercolor.icon'), '--compile', join(dir, 'out'), '--output-format', 'human-readable-text', '--notices', '--warnings',
+      '--output-partial-info-plist', join(dir, 'out', 'partial.plist'), '--app-icon', 'AulaWatercolor', '--include-all-app-icons', '--enable-on-demand-resources', 'NO',
       '--development-region', 'en', '--target-device', 'mac', '--minimum-deployment-target', '26.0', '--platform', 'macosx'], { stdio: ['ignore', 'pipe', 'pipe'] })
     if (!existsSync(join(dir, 'out', 'Assets.car'))) throw new Error('actool no dejó Assets.car')
     cpSync(join(dir, 'out', 'Assets.car'), out)

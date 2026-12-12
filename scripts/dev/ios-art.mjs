@@ -1,22 +1,20 @@
 // Los dibujos a tinta de la app de iPhone/iPad (native/ios) y Android (native/android):
 //  - el arco «El umbral» a cada hora (ArchDawn, ArchNoon, ArchDusk, ArchNight), de la misma mano que el icono y la
-//    marca viva de Hoy (scripts/dev/icon/umbral-art.mjs), con luz ambiental según la hora sobre el papel exacto;
+//    marca viva de Hoy (scripts/dev/icon/waterlight.mjs), con luz ambiental según la hora sobre el papel exacto;
 //  - el flexo (SpotLamp), sacado de la app REAL (design/InkArt.tsx, por la galería de diseño) sobre el papel exacto.
 //   npm run build && node scripts/dev/ios-art.mjs
 // Escribe native/ios/Aula/Assets.xcassets/<Nombre>.imageset/{light,dark}.png (1080×930 a 3x) y su Contents.json.
-// Las imágenes son opacas con el color «Paper» exacto de Paper.colorset / styles.css (#FAF8F3 en claro, #121110 en
+// Las imágenes son opacas con el color «Paper» exacto de Paper.colorset / styles.css (#F5F5F5 en claro, #0b0b0b en
 // oscuro) para que las aguadas y luces se fundan sin bordes visibles.
 import { _electron as electron } from 'playwright'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { BOX, cel } from './icon/umbral-art.mjs'
+import { waterlight } from './icon/waterlight.mjs'
 
 const ASSETS = resolve('native/ios/Aula/Assets.xcassets')
 /** El papel exacto de Paper.colorset, styles.css y native/android/res (themes.xml). */
-const PAPER = { light: '#faf8f3', dark: '#121110' }
-const INK = { light: '#191714', dark: '#f2efe9' }
-const SUN = { light: '#b8502d', dark: '#e89266' }
+const PAPER = { light: '#f5f5f5', dark: '#0b0b0b' }
 /** El dibujo se pinta al triple (la app lo usa a 3x): 300×250 pt, con 30 pt de aire (1080×930 px). */
 const S = 3
 const W = 300 * S, H = 250 * S, PAD = 30 * S
@@ -25,22 +23,22 @@ const FULL_H = H + 2 * PAD
 
 const ARCH_SCENES = {
   ArchDawn: {
-    frame: cel({ seed: 3, lift: 0, open: 2 }),
+    lift: 0,
     glow: { light: ['#e8bc72', 0.24, '#d68c60', 0.10], dark: ['#e09e5c', 0.16, '#d48056', 0.08] },
     cy: 0.62
   },
   ArchNoon: {
-    frame: cel({ seed: 11, lift: 22, open: 3, rays: 0.65 }),
+    lift: 22,
     glow: { light: ['#f2c275', 0.22, '#e8bc72', 0.08], dark: ['#f2c275', 0.15, '#e09e5c', 0.07] },
     cy: 0.54
   },
   ArchDusk: {
-    frame: cel({ seed: 19, lift: 6, open: 1 }),
+    lift: 6,
     glow: { light: ['#d68c60', 0.24, '#b8502d', 0.10], dark: ['#e89266', 0.17, '#c7694b', 0.08] },
     cy: 0.60
   },
   ArchNight: {
-    frame: cel({ seed: 27, lift: 0, open: -4 }),
+    lift: 0,
     glow: { light: ['#b8a898', 0.16, '#8f8478', 0.06], dark: ['#8c7d6e', 0.14, '#5e5348', 0.06] },
     cy: 0.58
   }
@@ -49,11 +47,7 @@ const ARCH_SCENES = {
 function umbralSceneSvg(name, theme) {
   const s = ARCH_SCENES[name]
   const [c1, o1, c2, o2] = s.glow[theme]
-  const scale = 640 / Math.max(BOX.w, BOX.h)
-  const cx = FULL_W / 2
-  const cy = FULL_H / 2 + 12
-  const ink = s.frame.ink.map((d) => `<path d="${d}" fill="${INK[theme]}"/>`).join('')
-  const sun = s.frame.sun.map((d) => `<path d="${d}" fill="${SUN[theme]}"/>`).join('')
+  const art = waterlight('full', { look: theme, paper: false, lift: s.lift })
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${FULL_W}" height="${FULL_H}" viewBox="0 0 ${FULL_W} ${FULL_H}">
   <defs>
     <radialGradient id="g" cx="50%" cy="${Math.round(s.cy * 100)}%" r="42%">
@@ -63,7 +57,7 @@ function umbralSceneSvg(name, theme) {
     </radialGradient>
   </defs>
   <rect width="${FULL_W}" height="${FULL_H}" fill="url(#g)"/>
-  <g transform="translate(${cx} ${cy}) scale(${scale.toFixed(5)}) translate(${-BOX.cx} ${-BOX.cy})">${ink}${sun}</g>
+  <g transform="translate(128 55)">${art}</g>
 </svg>`
 }
 
@@ -114,7 +108,7 @@ for (const theme of ['light', 'dark']) {
     console.log(theme, name)
   }
 
-  // 2. El flexo (SpotLamp = INK_SPOT_NAMES[5]) aislado en un lienzo limpio sobre el papel exacto (#FAF8F3 / #121110)
+  // 2. El flexo (SpotLamp = INK_SPOT_NAMES[5]) aislado en un lienzo limpio sobre el papel exacto (#F5F5F5 / #0b0b0b)
   await win.addStyleTag({
     content: `*, *::before, *::after { animation: none !important; transition: none !important; }`
   })

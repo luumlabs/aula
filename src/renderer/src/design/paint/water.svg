@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <!-- Muestra de pigmento, repetible. El alfa da pozas claras, fibras y grumos. -->
+  <filter id="wash" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".031 .045" seed="73" numOctaves="5" stitchTiles="stitch" result="cloud"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".44" seed="17" numOctaves="2" stitchTiles="stitch" />
+    <feComposite in2="cloud" operator="arithmetic" k2=".17" k3=".83" />
+    <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3.9 0 0 0 -1.4"/>
+  </filter>
+  <rect width="144" height="144" filter="url(#wash)"/>
+</svg>

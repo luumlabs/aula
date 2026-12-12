@@ -15,48 +15,47 @@
 /* En el teléfono (pestañas abajo, html.compact): avisos y hojas flotantes se colocan sobre las pestañas (`--dock`). */
 @custom-variant phone (&:where(html.compact *));
 
-/* ───────────── «Papel y luz»: los valores exactos de la app original (su REDESIGN §4.3) ─────────────
-   Papel cálido donde se lee, vidrio solo en el cromo, una sola luz (el ladrillo) y el sol únicamente cuando Aula trabaja. */
+/* Papel, grafito y cristal. El ámbar queda en la luz del dibujo. */
 :root {
   color-scheme: light;
-  --canvas: #f3f0e9;
-  --paper: #faf8f3;
-  --surface: #fffdf9;
+  --canvas: #efefef;
+  --paper: #f5f5f5;
+  --surface: #ffffff;
   --raised: #ffffff;
-  --sunken: #f1ede5;
+  --sunken: #e9e9e9;
   --field: #ffffff;
-  --bubble: #f1ede5;
-  --tile: #ebe7e0;
+  --bubble: #e9e9e9;
+  --tile: #e5e5e5;
 
-  --text: #191714;
-  --text2: #524d46;
-  --text3: #68635b; /* más claro que text2 y ≥ 4,5:1 sobre papel, pozos y burbujas */
-  --text-disabled: #8f8c87;
-  --line: rgba(25, 23, 20, 0.09);
-  --line-soft: rgba(25, 23, 20, 0.06);
-  --line-strong: #847f7a;
+  --text: #181818;
+  --text2: #454545;
+  --text3: #656565; /* más claro que text2 y ≥ 4,5:1 sobre papel, pozos y burbujas */
+  --text-disabled: #909090;
+  --line: rgba(0, 0, 0, 0.09);
+  --line-soft: rgba(0, 0, 0, 0.06);
+  --line-strong: #818181;
   /* filete: tinta al 13 % sobre el papel (separa secciones de una página, como en un cuaderno) */
-  --rule: rgba(25, 23, 20, 0.13);
-  --fill1: rgba(25, 23, 20, 0.04);
-  --fill2: rgba(25, 23, 20, 0.065);
-  --fill3: rgba(25, 23, 20, 0.1);
-  --fill4: rgba(25, 23, 20, 0.15);
-  --selected: rgba(25, 23, 20, 0.075);
+  --rule: rgba(0, 0, 0, 0.13);
+  --fill1: rgba(0, 0, 0, 0.04);
+  --fill2: rgba(0, 0, 0, 0.065);
+  --fill3: rgba(0, 0, 0, 0.1);
+  --fill4: rgba(0, 0, 0, 0.15);
+  --selected: rgba(0, 0, 0, 0.075);
 
-  --accent: #b8502d;
-  --on-accent: #fffdf9;
-  --accent-hover: #a74626;
-  --accent-pressed: #973e20;
-  --accent-text: #9b3f20;
-  --accent-wash: rgba(184, 80, 45, 0.12);
-  --accent-line: rgba(155, 63, 32, 0.32);
-  --focus: #a34a2b;
+  --accent: #444444;
+  --on-accent: #ffffff;
+  --accent-hover: #343434;
+  --accent-pressed: #181818;
+  --accent-text: #343434;
+  --accent-wash: rgba(0, 0, 0, 0.08);
+  --accent-line: rgba(0, 0, 0, 0.32);
+  --focus: #444444;
 
-  --sun: #b97a12;
+  --sun: #af660d;
   --sun-glow: rgba(232, 188, 114, 0.24);
-  --arch-glow: rgba(232, 188, 114, 0.22);
-  --arch-glow-2: rgba(214, 140, 96, 0.1);
-  --margin-line: rgba(184, 80, 45, 0.11);
+  --arch-glow: rgba(244, 182, 97, 0.17);
+  --arch-glow-2: rgba(136, 171, 200, 0.12);
+  --margin-line: rgba(197, 92, 55, 0.16);
   --hi-ochre: rgba(226, 186, 102, 0.36);
   --hi-clay: rgba(206, 128, 96, 0.28);
   --hi-graphite: rgba(154, 146, 136, 0.28);
@@ -72,77 +71,79 @@
   --info-soft: rgba(30, 101, 170, 0.08);
 
   --sidebar: var(--paper);
-  --bar: rgba(250, 248, 243, 0.92);
-  --menu: rgba(255, 253, 249, 0.97);
+  --bar: rgba(245, 245, 245, 0.82);
+  --menu: rgba(255, 255, 255, 0.93);
 
-  --shadow-color: 56, 40, 22;
-  --e1: 0 1px 0.5px rgba(var(--shadow-color), 0.04), 0 14px 30px -22px rgba(var(--shadow-color), 0.34);
-  --e2: 0 1px 2px rgba(var(--shadow-color), 0.05), 0 22px 44px -26px rgba(var(--shadow-color), 0.44);
+  --shadow-color: 0, 0, 0;
+  --e1: 0 1px 0.5px rgba(var(--shadow-color), 0.04), 0 8px 22px -14px rgba(var(--shadow-color), 0.22);
+  --e2: 0 1px 2px rgba(var(--shadow-color), 0.05), 0 18px 44px -22px rgba(var(--shadow-color), 0.34);
   --e3: 0 2px 6px rgba(var(--shadow-color), 0.08), 0 16px 28px rgba(var(--shadow-color), 0.2);
   --e4: 0 4px 12px rgba(var(--shadow-color), 0.1), 0 32px 60px rgba(var(--shadow-color), 0.3);
-  --accent-halo: 0 1px 2px rgba(156, 65, 38, 0.18), 0 4px 8px rgba(156, 65, 38, 0.3);
+  --accent-halo: inset 0 1px 1px rgb(255 255 255 / 18%), 0 2px 5px -2px rgb(0 0 0 / 25%);
+  --glass: color-mix(in srgb, var(--surface) 80%, transparent);
+  --rim: inset 0 1px 1px rgb(255 255 255 / 80%), inset 0 0 0 1px var(--line);
 
-  /* Gráficas (ChartPalette de la app original): calor en ladrillo opaco y dominio en un solo tono, de neutro a intenso */
+  /* Progreso y actividad, de menor a mayor contraste. */
   --heat-0: var(--fill2);
-  --heat-1: #f6cdbf;
-  --heat-2: #e7a18a;
-  --heat-3: #d27558;
-  --heat-4: #b44e30;
-  /* dominio: la misma luz (ladrillo) de neutro a intenso */
-  --level-0: #e6e2dd;
-  --level-1: #f2c9b8;
-  --level-2: #e19a7d;
-  --level-3: #c86a49;
-  --level-4: #9c4126;
-  --chart-grid: rgba(32, 30, 26, 0.08);
-  --chart-label: #77736e;
-  /* aguada de grafito, de clara a intensa: los datos globales (la constancia de Estadísticas). El ladrillo queda para la
+  --heat-1: #f3dacc;
+  --heat-2: #ecac8c;
+  --heat-3: #d27c58;
+  --heat-4: #aa4b2a;
+  /* dominio: azul acuarela de neutro a intenso */
+  --level-0: #dfdfdf;
+  --level-1: #c1d5e5;
+  --level-2: #88abc8;
+  --level-3: #587f9f;
+  --level-4: #335875;
+  --chart-grid: rgba(0, 0, 0, 0.08);
+  --chart-label: #656565;
+  /* aguada de grafito, de clara a intensa: los datos globales (la constancia de Estadísticas). La tinta queda para la
      acción, la selección y lo de hoy; la tinta del curso, para los datos de ese curso */
-  --wash-1: #e5e1da;
-  --wash-2: #cbc6be;
-  --wash-3: #a29d96;
-  --wash-4: #6f6a64;
+  --wash-1: #e2e2e2;
+  --wash-2: #c8c8c8;
+  --wash-3: #9d9d9d;
+  --wash-4: #6a6a6a;
 }
 
 .dark {
   color-scheme: dark;
-  --canvas: #121110;
-  --paper: #121110;
-  --surface: #1a1816;
-  --raised: #22201d;
-  --sunken: #171513;
-  --field: #171513;
-  --bubble: #22201d;
-  --tile: #252320;
+  --canvas: #0b0b0b;
+  --paper: #0b0b0b;
+  --surface: #171717;
+  --raised: #202020;
+  --sunken: #222222;
+  --field: #1d1d1d;
+  --bubble: #222222;
+  --tile: #252525;
 
-  --text: #f2efe9;
-  --text2: #b5afa7;
-  --text3: #9a948c;
-  --text-disabled: #6e6a65;
-  --line: rgba(242, 239, 233, 0.09);
-  --line-soft: rgba(242, 239, 233, 0.06);
-  --line-strong: #78746e;
-  --rule: rgba(242, 239, 233, 0.13);
-  --fill1: rgba(242, 239, 233, 0.05);
-  --fill2: rgba(242, 239, 233, 0.08);
-  --fill3: rgba(242, 239, 233, 0.12);
-  --fill4: rgba(242, 239, 233, 0.17);
-  --selected: rgba(242, 239, 233, 0.12);
+  --text: #f0f0f0;
+  --text2: #bcbcbc;
+  --text3: #999999;
+  --text-disabled: #707070;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-soft: rgba(255, 255, 255, 0.06);
+  --line-strong: #787878;
+  --rule: rgba(255, 255, 255, 0.13);
+  --fill1: rgba(255, 255, 255, 0.05);
+  --fill2: rgba(255, 255, 255, 0.08);
+  --fill3: rgba(255, 255, 255, 0.12);
+  --fill4: rgba(255, 255, 255, 0.17);
+  --selected: rgba(255, 255, 255, 0.12);
 
-  --accent: #e89266;
-  --on-accent: #1d0f07;
-  --accent-hover: #efa076;
-  --accent-pressed: #dc8458;
-  --accent-text: #f2aa84;
-  --accent-wash: rgba(232, 146, 102, 0.14);
-  --accent-line: rgba(242, 170, 132, 0.34);
-  --focus: #f2aa84;
+  --accent: #c8c8c8;
+  --on-accent: #141414;
+  --accent-hover: #dedede;
+  --accent-pressed: #bcbcbc;
+  --accent-text: #dfdfdf;
+  --accent-wash: rgba(255, 255, 255, 0.12);
+  --accent-line: rgba(255, 255, 255, 0.34);
+  --focus: #dfdfdf;
 
-  --sun: #f2c275;
-  --sun-glow: rgba(224, 158, 92, 0.14);
-  --arch-glow: rgba(224, 158, 92, 0.14);
-  --arch-glow-2: rgba(212, 128, 86, 0.07);
-  --margin-line: rgba(232, 146, 102, 0.12);
+  --sun: #ffb455;
+  --sun-glow: rgba(255, 255, 255, 0.09);
+  --arch-glow: rgba(226, 144, 73, 0.12);
+  --arch-glow-2: rgba(117, 160, 197, 0.11);
+  --margin-line: rgba(232, 146, 102, 0.16);
   --hi-ochre: rgba(228, 184, 102, 0.26);
   --hi-clay: rgba(232, 146, 102, 0.24);
   --hi-graphite: rgba(164, 158, 149, 0.2);
@@ -158,37 +159,37 @@
   --info-soft: rgba(133, 188, 245, 0.12);
 
   --sidebar: var(--paper);
-  --bar: rgba(18, 17, 16, 0.92);
-  --menu: rgba(34, 32, 29, 0.97);
+  --bar: rgba(11, 11, 11, 0.8);
+  --menu: rgba(32, 32, 32, 0.94);
 
   --shadow-color: 0, 0, 0;
   --e1: 0 1px 0.5px rgba(0, 0, 0, 0.28), 0 14px 30px -22px rgba(0, 0, 0, 0.6);
   --e2: 0 1px 2px rgba(0, 0, 0, 0.34), 0 22px 44px -26px rgba(0, 0, 0, 0.7);
   --e3: 0 2px 6px rgba(0, 0, 0, 0.42), 0 16px 28px rgba(0, 0, 0, 0.58);
   --e4: 0 4px 12px rgba(0, 0, 0, 0.48), 0 32px 60px rgba(0, 0, 0, 0.7);
-  --accent-halo: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 10px rgba(234, 154, 108, 0.18);
+  --rim: inset 0 1px 1px rgb(255 255 255 / 12%), inset 0 0 0 1px var(--line);
 
   --heat-0: var(--fill2);
-  --heat-1: #6b3c2e;
-  --heat-2: #99533d;
-  --heat-3: #cc6c4e;
-  --heat-4: #f29676;
-  --level-0: #3a3733;
-  --level-1: #5e3628;
-  --level-2: #8f4d38;
-  --level-3: #c7694b;
-  --level-4: #f29676;
-  --chart-grid: rgba(240, 234, 227, 0.08);
-  --chart-label: #9a958f;
-  --wash-1: #34312d;
-  --wash-2: #504c47;
-  --wash-3: #7a756f;
-  --wash-4: #b3aca3;
+  --heat-1: #5f4032;
+  --heat-2: #93583d;
+  --heat-3: #c77754;
+  --heat-4: #f4a077;
+  --level-0: #303030;
+  --level-1: #32485a;
+  --level-2: #486b89;
+  --level-3: #729cbc;
+  --level-4: #adcee7;
+  --chart-grid: rgba(255, 255, 255, 0.08);
+  --chart-label: #a5a5a5;
+  --wash-1: #313131;
+  --wash-2: #505050;
+  --wash-3: #797979;
+  --wash-4: #b3b3b3;
 }
 
 @theme inline {
-  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter Variable', 'Segoe UI Variable Text', 'Segoe UI', system-ui, 'Noto Sans', 'PingFang SC', 'Hiragino Sans', 'Noto Sans CJK SC', 'Noto Sans Arabic', 'Noto Sans Devanagari', sans-serif;
-  --font-serif: ui-serif, 'New York', 'Newsreader Variable', 'Iowan Old Style', 'Charter', Georgia, serif;
+  --font-sans: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', system-ui, 'Noto Sans', 'PingFang SC', 'Hiragino Sans', 'Noto Sans CJK SC', 'Noto Sans Arabic', 'Noto Sans Devanagari', sans-serif;
+  --font-serif: ui-serif, 'New York', 'Iowan Old Style', 'Palatino Linotype', 'Newsreader Variable', Georgia, serif;
   --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
 
   --color-canvas: var(--canvas);
@@ -495,14 +496,15 @@ html.kb-open [data-compact-tabs] {
 }
 @utility material-sidebar {
   background: var(--sidebar);
-  backdrop-filter: blur(30px) saturate(150%);
+  backdrop-filter: blur(30px) saturate(0%);
 }
 @utility material-bar {
   background: var(--bar);
-  backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(24px) saturate(0%);
 }
 @utility material-menu {
   background: var(--menu);
+  backdrop-filter: blur(24px) saturate(0%);
   border: 0.5px solid var(--line);
   box-shadow: var(--e3);
 }

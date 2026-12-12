@@ -14,6 +14,7 @@ import { setDataRoot, paths } from './services/paths'
 import { setPackaged } from './services/runtime'
 import { log } from './services/log'
 import { readJSON } from './services/fs'
+import { refreshMacIcon } from './services/updates/mac-icon'
 import { registerAppProtocol, registerAssetProtocol, SCHEME_PRIVILEGES } from './electron/protocol'
 import { setSecretStore } from './services/secrets'
 import { SafeStorageSecretStore } from './electron/secrets'
@@ -159,7 +160,17 @@ if (!primaryInstance) {
       await remoteInitPromise()
       return
     }
-    createMainWindow()
+    const mainWindow = createMainWindow()
+    if (process.platform === 'darwin' && app.isPackaged && !windowsAlwaysHidden()) {
+      mainWindow.webContents.once('did-finish-load', () => {
+        void refreshMacIcon({
+          execPath: process.execPath, dataRoot, version: app.getVersion(),
+          setLegacyIcon: parseInt(process.getSystemVersion(), 10) < 26 ? (icon) => {
+            try { app.dock?.setIcon(icon) } catch (error) { log.warn('[dock] icono', error) }
+          } : undefined
+        }).catch((error) => log.warn('[dock] registro de Aula', error))
+      })
+    }
     // menú, workers secundarios y tareas de fondo arrancan justo tras empezar a cargar la ventana
     setImmediate(() => {
       installMenu()

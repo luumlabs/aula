@@ -1,7 +1,7 @@
 /* Cambio de pantalla sin página vacía: la nueva entra encima (opacidad y un poco de subida) mientras la anterior se desvanece
    debajo. Solo transform y opacity (compositor). `backwards`: al terminar no queda ningún estilo (ni capa de composición). */
 .screen-enter {
-  animation: screen-enter 160ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation: screen-enter 240ms cubic-bezier(0.16, 0.84, 0.3, 1) backwards;
 }
 .screen-leave {
   animation: screen-leave 120ms cubic-bezier(0.4, 0, 1, 1) forwards;
@@ -17,7 +17,7 @@
 
 /* Otra pestaña dentro de una pantalla (curso): entra al momento, sin esperar a que se vaya la anterior. */
 .tab-enter {
-  animation: screen-enter 200ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation: screen-enter 240ms cubic-bezier(0.16, 0.84, 0.3, 1) backwards;
 }
 
 /* El indicador de carga solo aparece si de verdad tarda (casi nunca: el código de las pantallas se precarga). */
@@ -56,24 +56,41 @@
   z-index: -1;
   background: linear-gradient(to bottom, color-mix(in srgb, var(--paper) 92%, transparent), transparent);
 }
+.aula-places,
+.aula-instrument {
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(0);
+  box-shadow: var(--rim), var(--e1);
+}
+.aula-places { padding: 4px; border-radius: 999px; }
 .aula-place-mark {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 2px;
-  height: 2.5px;
-  border-radius: 3px;
-  background: linear-gradient(90deg, var(--text) 42%, var(--accent));
-  opacity: 0;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 80%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 80%, transparent);
-  transition: opacity 180ms ease;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--raised);
+  box-shadow: var(--rim), 0 2px 5px rgb(0 0 0 / 10%);
+  pointer-events: none;
+  z-index: -1;
 }
-.aula-place-mark.is-on {
-  opacity: 0.82;
+.aula-place[aria-current='page'] { font-weight: 550; }
+.aula-instrument:focus-within { box-shadow: var(--rim), var(--e2), 0 0 0 1px var(--line-strong); }
+[data-compact-tabs] { background: var(--bar); backdrop-filter: blur(18px) saturate(0); }
+[data-compact-tabs] [aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset: 5px 6px;
+  border-radius: 22px;
+  background: var(--fill2);
+  z-index: -1;
+}
+@media (forced-colors: active) {
+  :is(.aula-place, [data-compact-tabs] button)[aria-current='page'] { outline: 2px solid Highlight; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .aula-places, .aula-instrument, [data-compact-tabs] { background: var(--surface); backdrop-filter: none; }
 }
 
-/* Cabecera de Hoy: luz arquitectónica tibia entrando por el umbral (cero nubes, cero pájaros).
+/* Cabecera de Hoy: aguada de cielo y sol entrando por el umbral (cero nubes, cero pájaros).
    El lienzo del halo desborda a los lados y por debajo del filete, pero se extingue suavemente antes de tocar cualquier
    borde —y antes del borde superior del contenedor con scroll— para que nunca aparezcan recortes rectangulares. */
 .aula-threshold::before {

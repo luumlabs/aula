@@ -10,5 +10,5 @@ const VARIANTS = 3
 const MASK = { w: 232, h: 34 }
 
 export function SelectionPaint({ seed = 'fila', className }: { seed?: string | number; className?: string }) {
-  return <Paint kind="pass" seed={`eleccion:${seedOf(String(seed)) % VARIANTS}`} color="var(--pigment-brick)" alpha={0.2} size={MASK} className={cx('inset-0 h-full w-full', className)} />
+  return <Paint kind="pass" seed={`eleccion:${seedOf(String(seed)) % VARIANTS}`} color="var(--wc-brick)" alpha={0.17} size={MASK} className={cx('inset-0 h-full w-full', className)} />
 }

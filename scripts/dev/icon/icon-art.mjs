@@ -6,6 +6,7 @@
 // `detail` simplifica el dibujo para tamaños pequeños: 'full' (≥128 px), 'mid' (48–64 px), 'small' (≤32 px).
 
 import { INK_PROPOSALS } from './ink-art.mjs'
+import { waterlight } from './waterlight.mjs'
 import { umbralIcon } from './umbral-art.mjs'
 
 const rad = (deg) => (deg * Math.PI) / 180
@@ -541,7 +542,8 @@ export const PROPOSALS = {
   // a tinta y acuarela, de la misma mano que el icono de Faro (ink-art.mjs)
   ...INK_PROPOSALS,
   // El umbral: arco de un solo trazo a pincel, suelo y medio sol terracota (umbral-art.mjs)
-  umbral: { name: 'El umbral', art: umbralIcon, tray: { horizon: true } }
+  umbral: { name: 'El umbral', art: umbralIcon, tray: { horizon: true } },
+  waterlight: { name: 'El umbral a la acuarela', art: waterlight, tray: { horizon: true } }
 }
 
 export function detailFor(size) {

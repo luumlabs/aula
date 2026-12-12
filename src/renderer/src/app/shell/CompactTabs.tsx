@@ -2,6 +2,7 @@
 import { useTranslation } from 'react-i18next'
 import { AulaMark, cx, Icon, type IconName } from '@renderer/design'
 import { navigate, useNav, type Route } from '../router'
+import { useAulaMarkState } from '@renderer/screens/chat/liveStatus'
 import { scrollActiveToTop } from './screenScroll'
 import { tabOwner, tabTap, type TabRoot } from './tabs'
 
@@ -18,6 +19,7 @@ export const TABS: ReadonlyArray<{ route: Route & { name: TabRoot }; icon: IconN
 export function CompactTabs() {
   const { t } = useTranslation()
   // en una pantalla abierta desde una pestaña (un curso desde «Hoy»), esa pestaña sigue encendida
+  const mark = useAulaMarkState()
   const owner = useNav((s) => tabOwner(s.stack, s.index))
   const tap = (tab: (typeof TABS)[number]): void => {
     const action = tabTap(tab.route.name, useNav.getState())
@@ -36,10 +38,10 @@ export function CompactTabs() {
                 type="button"
                 aria-current={on ? 'page' : undefined}
                 onClick={() => tap(tab)}
-                className={cx('relative flex h-[56px] w-full flex-col items-center justify-center gap-0.5 outline-none focus-visible:bg-fill1', on ? 'text-accent-text' : 'text-text3')}
+                className={cx('relative isolate flex h-[56px] w-full flex-col items-center justify-center gap-0.5 outline-none focus-visible:bg-fill1', on ? 'text-accent-text' : 'text-text3')}
               >
                 <span className="relative flex items-center justify-center">
-                  {tab.route.name === 'chat' ? <AulaMark size={22} /> : <Icon name={tab.icon} size={22} />}
+                  {tab.route.name === 'chat' ? <AulaMark size={22} state={mark} alive /> : <Icon name={tab.icon} size={22} />}
                 </span>
                 <span className="text-[10.5px] font-medium leading-none">{t(tab.label)}</span>
               </button>

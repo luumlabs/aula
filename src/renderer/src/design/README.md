@@ -1,23 +1,17 @@
-# Sistema de diseño de Aula — «Papel y luz», más vivo
+# Sistema de diseño de Aula
 
-Aula conserva su identidad original:
-**papel de algodón cálido** (`#FAF8F3` en claro, `#121110` en oscuro) donde se lee, **una sola luz** (el ladrillo
-`#B8502D` / `#E89266` en oscuro) para la acción principal y la selección, el **sol** (`--sun`) solo para lo que está en
-vivo, **serif** (New York en macOS; Newsreader fuera) para títulos, saludos, lugares de navegación y cifras, y la
-tipografía del sistema (SF) para la interfaz. Nada de degradados de colores ni arcoíris.
+El umbral a la acuarela une el icono, Hoy y el chat. El arco es coral, el cielo azul y el sol dorado.
+El original se dibuja en `scripts/dev/icon/waterlight.mjs`. Para generar los recursos de escritorio y móvil,
+ejecuta `npx electron scripts/dev/icon/build-icons.mjs` en un Mac con Xcode y luego
+`npm run build && node scripts/dev/ios-art.mjs`. El tamaño pequeño simplifica la tinta para conservar el sol.
 
-La navegación principal vive sobre el papel en una barra superior editorial con cuatro lugares centrados en serif
-(`Hoy · Aula · Cursos · Calendario`), con la barra lateral clásica disponible de forma opcional desde «Más secciones» o
-`⌘⌃S` / `Ctrl+\`. En **Hoy**, la cabecera abierta sobre el papel lleva la luz arquitectónica cálida (`--arch-glow`) y la
-marca viva **«El umbral»** (fotogramas pintados a mano en stop-motion, `umbralFrames.ts`). En **Estudio**, un hilo de
-margen de cuaderno (`--margin-line`) acompaña la columna de lectura.
+La navegación principal conserva Hoy, Aula, Cursos y Calendario en una barra de cristal. La barra lateral se
+abre desde «Más secciones». Los títulos y las lecciones usan serif. Los controles y la voz del chat usan Inter.
+El papel claro es `#f5f5f5` y el oscuro `#0b0b0b`. Las acciones principales son de grafito y las ilustraciones,
+la selección y los datos aportan el color. Cada estado debe poder identificarse también por texto o forma.
 
-Lo nuevo de la versión 2: la pantalla se aprovecha entera con **tarjetas tipo burbuja** (rejilla tipo bento, aire de 16 px
-entre ellas), y hay **detalles animados**: los iconos de los cursos y los compañeros, **dibujados a mano** (línea a pincel,
-relleno plano y cálido), se pintan al abrir un curso o se asientan en las listas, y cada uno hace lo suyo (la pipeta vierte, el
-corazón late y se ríe…, con el «line boil» de la animación a mano), el calendario y los exámenes cercanos **flotan** despacio, las cifras cuentan hasta su valor, las
-barras y anillos se llenan, la selección se desliza, los logros sueltan una ráfaga de gotas de pintura. Movimiento suave, nunca
-estridente; con «Reducir movimiento» todo queda quieto.
+La marca se dibuja en ocho pasos. Cuatro fotogramas alternan las aguadas en reposo y ocho mueven el sol al pensar. Cada hoja WebP tiene ocho columnas y tres filas. El tamaño y el tema eligen la hoja. La selección viaja
+entre destinos en 280 ms. Con «Reducir movimiento» el cambio es inmediato.
 
 Importa todo desde `@renderer/design`. Referencia de calidad: `screens/home/*`.
 
@@ -33,7 +27,7 @@ Importa todo desde `@renderer/design`. Referencia de calidad: `screens/home/*`.
   Diez tonos: coral, ámbar, arena, oliva, salvia, turquesa, pizarra, azul noche (`navy`), vino (`wine`) y rosa.
 - Aguada de grafito: `bg-wash-1…4` (`--wash-*`, de clara a intensa), para los datos globales.
 - **Quién lleva color** (y el color nunca va solo):
-  - el **ladrillo**, la acción (un solo botón `primary` por vista), la selección y lo de hoy;
+  - el **grafito** para la acción principal y el **coral** para la selección y la fecha de hoy;
   - la **tinta del curso**, los datos de ese curso: sus barras de dominio y la cifra de su examen;
   - el **grafito** (`--wash-*`), los datos globales: la constancia en Estadísticas;
   - siempre con su forma o su palabra: un tema sin ver es una barra vacía con contorno, un fallo es una «×» a tinta, «9 de 10
@@ -65,13 +59,13 @@ texto» cambia la raíz y todo crece con él; lo nuevo, también en `rem`.
 - `Group` + `Row` — lista agrupada (el contenedor por defecto dentro de una tarjeta). `Row`: `leading`, `title`, `subtitle`,
   `trailing`, `chevron`, `onClick`, `selected`, `mark`, `index` (escalona la entrada). `Group plain`: sin borde ni fondo, solo
   las filas con su filete (dentro de una tarjeta: nunca una caja dentro de otra).
-- `PageHeader`, `SectionTitle` (títulos serif). `Button` (`primary` ladrillo, `secondary`, `ghost`, `plain`, `danger`; tamaños
+- `PageHeader`, `SectionTitle` (títulos serif). `Button` (`primary` grafito, `secondary`, `ghost`, `plain`, `danger`; tamaños
   sm 28 · md 32 · lg 40 · xl 48; la variante sale en `data-variant`, y las pruebas cuentan los `primary`), `IconButton`, `SegmentedTabs` (cápsula con píldora que se desliza), `Chip`, `Badge`, `Kbd`.
 - `Icon` — los iconos propios de Aula (`name`: today, learn, practice, cards, exam, mistakes, sources, reference, course,
   create, refine, tutor, calendar, search, settings, …; ver `icons/paths.ts`). lucide-react solo para glifos de ciencia.
 - `AulaMark` — el arco y el sol, animado solo con CSS (`aulaMark.css`); `state`: idle (medio sol; asoma con `hover`),
-  thinking (el sol respira y la puerta se ilumina), working (el atardecer: un sol cruza el arco y se pone en ladrillo), done
-  (salta y suelta un anillo de luz: «listo»), waiting, paused, offline. `useMarkPhase(busy)` da working → done → idle. Para
+  thinking (el sol se levanta despacio), working (el sol sube y baja), done
+  (muestra una marca de verificación), waiting, paused, offline. `useMarkPhase(busy)` da working → done → idle. Para
   vacíos, bienvenida y TODO lo que muestre a Aula trabajando (fuera del chat: `useAulaMarkState()` de `screens/chat/liveStatus`).
 - Código (`lib/code/CodeSurface`): la tarjeta única del código, la del bloque `code` y la de cualquier ``` de un texto
   (`RichText`): el nombre del lenguaje, «Copiar», los colores sobrios de highlight.js (que se carga aparte y colorea al
@@ -102,9 +96,8 @@ El lenguaje del icono (sumi-e «arco y horizonte»): **línea de tinta, pluma, p
 principio y final a la vista (se posa, corre con la presión de la mano, tiembla un poco, se levanta afilándose o abriéndose
 en hebras secas; donde la mano vuelve, la línea se solapa), y **rellenos planos y cálidos** de borde cortado a mano con un
 grano de papel muy suave, algo fuera de registro de su línea. Minimalista y amable; en pocos sitios y con propósito:
-- `AulaMark`: el arco de un trazo, el horizonte y el medio sol. `draw` (el pincel la dibuja al aparecer y el sol sale),
-  `alive` (en reposo el sol respira) y `boil` (la línea «hierve» casi sin verse): vacíos y bienvenida.
-- `BrushUnderline` (el saludo de Hoy), `InkRing` (hoy rodeado a mano), `CoverBand` + `DrawnBorder` (la portada de cada curso
+- `AulaMark` usa la acuarela en reposo y durante el trabajo. `draw` activa la entrada y `alive` el trazo en reposo.
+- `BrushUnderline` (énfasis a mano), `InkRing` (hoy rodeado a mano), `CoverBand` + `DrawnBorder` (la portada de cada curso
   y su tarjeta), `DrawnTile` (el icono de la cabecera del curso y del aviso de logro), `DrawnBorder` en los logros
   conseguidos, `InkBurst` (rayitas que celebran un logro), `InkCheck` + `InkStrike` (un paso del plan hecho), `PencilRays`
   (garabato a lápiz en los vacíos), `InkArrow` (la flecha de la bienvenida) e `InkRule` (filete a pluma seca: un corte de
@@ -126,14 +119,14 @@ grano de papel muy suave, algo fuera de registro de su línea. Minimalista y ama
   el arco de Aula con la luz dentro (`dawn`, `noon`, `dusk`, `night`; `archLightFor(hora)`): en el saludo de Hoy y en la
   bienvenida. `InkSpot` son objetos del estudio (`books`, `cards`, `pencil`, `flask`, `calendar`, `lamp`, `hourglass`) para las
   pantallas vacías (`EmptyState art="…"`) y el chat sin empezar. La tinta se dibuja UNA vez al aparecer y el dibujo se
-  queda quieto. La única excepción es el arco grande de Hoy (`ArchLight live`): mientras el ratón está encima se mueve
+  queda quieto. La única excepción es la escena interactiva (`ArchLight live`): mientras el ratón está encima se mueve
   a cámara lenta —sus cuatro láminas (aguada, color, luz y tinta) se apartan cada una a su profundidad siguiendo al
   puntero con retraso, y la luz sube—, con transiciones de más de dos segundos y sin bucles; al irse el ratón vuelve a su
   sitio, y con «Reducir movimiento» no se mueve. Tonos `--wc-*` (ladrillo y sol más cuatro apagados), más hondos en oscuro. Un dibujo por pantalla, nunca
-  de fondo de una tarjeta ni debajo de texto. El icono de la app sigue la misma receta (`scripts/dev/icon/ink-art.mjs`).
+  de fondo de una tarjeta ni debajo de texto. El icono de la app sigue la misma receta (`scripts/dev/icon/waterlight.mjs`).
 - **Profundidad suave**: las tarjetas llevan su borde fino y una sombra larga y baja, metida hacia dentro (`--e1`, `--e2`),
   no un halo alrededor. **Botones en píldora** (`Button`: `rounded-full` en todos los tamaños).
-- **Dos voces en el chat**: lo que dice Aula va en serif sobre el papel, sin burbuja; lo del estudiante, en su burbuja
+- **Dos voces en el chat**: lo que dice Aula va en Inter sobre el papel, sin burbuja; lo del estudiante, en su burbuja
   (20/20/6/20) con la letra de la interfaz.
 - **La fila elegida se pinta** (`SelectionPaint`, receta `pass`): en la barra lateral y en la lista de conversaciones, lo
   elegido es una sola pasada de pincel plano en ladrillo muy aguado (entra cargada y se queda seca al final), no una

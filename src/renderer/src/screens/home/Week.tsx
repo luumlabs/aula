@@ -58,7 +58,7 @@ export function WeekCard({ events, courses }: { events: HomeEvent[]; courses: Ho
                 <span className="t-caption uppercase">{fmtDate(d, { weekday: 'short' }).replace('.', '')}</span>
                 {isToday ? (
                   // hoy, rodeado a mano con un trazo de pincel ladrillo
-                  <InkRing seed="today" size={32} delay={950} className="mt-1 font-serif text-[calc(17rem/15)] tabular text-text">{d.getDate()}</InkRing>
+                  <InkRing color="var(--pigment-brick)" seed="today" size={32} delay={950} className="mt-1 font-serif text-[calc(17rem/15)] tabular text-text">{d.getDate()}</InkRing>
                 ) : (
                   <span className="mt-1 grid place-items-center w-8 h-8 rounded-full font-serif text-[calc(17rem/15)] tabular text-text">{d.getDate()}</span>
                 )}

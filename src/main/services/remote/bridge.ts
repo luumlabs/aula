@@ -146,7 +146,7 @@ export const REMOTE_BRIDGE_JS = String.raw`(function () {
 
 /** Para «Añadir a la pantalla de inicio»: Aula se abre a pantalla completa, como una app. */
 export const REMOTE_MANIFEST = JSON.stringify({
-  name: 'Aula', short_name: 'Aula', start_url: '/', scope: '/', display: 'standalone', background_color: '#fcfaf5', theme_color: '#fcfaf5',
+  name: 'Aula', short_name: 'Aula', start_url: '/', scope: '/', display: 'standalone', background_color: '#f5f5f5', theme_color: '#f5f5f5',
   icons: [{ src: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }]
 })
 
@@ -186,8 +186,8 @@ export function pairingPage(lang: 'es' | 'en', nonce: string, host: 'mac' | 'win
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="${DEVICE_VIEWPORT}"><title>Aula</title>
 <style nonce="${nonce}">
 html{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:none}
-:root{color-scheme:light dark;--paper:#fcfaf5;--ink:#2a2520;--soft:#77716a;--line:rgba(42,37,32,.16);--brick:#b4502f;--on:#fff;--field:#fff}
-@media (prefers-color-scheme:dark){:root{--paper:#181613;--ink:#efe6dc;--soft:#b3aca3;--line:rgba(239,230,220,.2);--brick:#ee9f72;--on:#2b160b;--field:#221f1b}}
+:root{color-scheme:light dark;--paper:#f5f5f5;--ink:#181818;--soft:#656565;--line:rgba(0,0,0,.12);--brick:#444444;--on:#fff;--field:#fff}
+@media (prefers-color-scheme:dark){:root{--paper:#0b0b0b;--ink:#f0f0f0;--soft:#999999;--line:rgba(255,255,255,.2);--brick:#c8c8c8;--on:#141414;--field:#222222}}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--paper);color:var(--ink);font:17px/1.45 -apple-system,system-ui,sans-serif;padding:24px}
 main{width:100%;max-width:400px}h1{font:500 30px/1.15 "New York",ui-serif,Georgia,serif;margin:0 0 10px}p{color:var(--soft);margin:0 0 22px}
 label{display:block;font-size:14px;font-weight:600;color:var(--soft);margin:14px 0 6px}

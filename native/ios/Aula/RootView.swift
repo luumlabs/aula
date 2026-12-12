@@ -523,7 +523,7 @@ private struct BrickButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
-            .foregroundStyle(scheme == .dark ? Color(red: 0.17, green: 0.09, blue: 0.04) : .white)
+            .foregroundStyle(scheme == .dark ? Color(white: 0.08) : .white)
             .padding(.horizontal, 26)
             .frame(minHeight: 50)
             .background(Color.accentColor, in: Capsule())

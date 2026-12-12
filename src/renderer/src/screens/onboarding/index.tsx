@@ -1,9 +1,9 @@
 // Bienvenida del primer arranque: tres pasos y listo. Aula detecta sola la IA y nada más hace falta. Un solo dibujo, el arco
-// a tinta y acuarela: amanece al llegar y está a pleno sol al terminar (sin pegatinas ni medallas).
+// a tinta y acuarela: amanece al llegar y confirma que todo está listo al terminar (sin pegatinas ni medallas).
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
-import { ArchLight, Button, InkArrow, TextField, cx, spring, useTabTrap } from '@renderer/design'
+import { AulaMark, Button, InkArrow, TextField, cx, spring, useTabTrap } from '@renderer/design'
 import { useSettings } from '@renderer/lib/settings'
 import { useCourses } from '@renderer/lib/courses'
 import { navigate } from '@renderer/app/router'
@@ -40,7 +40,7 @@ export function Onboarding() {
             {step === 0 && (
               <div className="flex flex-col items-center text-center max-w-[560px]">
                 {/* el arco de Aula amaneciendo, a tinta y acuarela como el icono de la app: la tinta se dibuja y entra el color */}
-                <ArchLight scene="dawn" className="h-[170px] w-[204px]" />
+                <AulaMark size={170} draw alive />
                 <h1 className="t-display mt-6 text-balance">{t('hello')}</h1>
                 <p className="t-body text-text2 mt-3">{t('helloBody')}</p>
                 <div className="w-full max-w-[340px] mt-8 text-left">
@@ -81,8 +81,8 @@ export function Onboarding() {
             )}
             {step === 3 && (
               <div className="flex flex-col items-center text-center max-w-[560px]">
-                {/* el mismo arco del principio, ya a pleno sol */}
-                <ArchLight scene="noon" className="h-[150px] w-[180px]" />
+                {/* el mismo arco del principio, con la marca de listo */}
+                <AulaMark size={150} state="done" />
                 <h1 className="t-display mt-6 text-balance">{t('doneTitle')}</h1>
                 <p className="t-body text-text2 mt-3">{t('doneBody')}</p>
                 <div className="flex flex-wrap justify-center gap-2 mt-8">
