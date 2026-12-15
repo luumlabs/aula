@@ -3,12 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Cuarenta minutos con Aula · Luum Labs</title>
-  <meta name="description" content="El examen de trigonometría es el viernes. Hoy tienes cuarenta minutos. ¿Por dónde empiezas?">
-  <meta property="og:title" content="Cuarenta minutos con Aula">
-  <meta property="og:description" content="El examen de trigonometría es el viernes. Hoy tienes cuarenta minutos. ¿Por dónde empiezas?">
-  <meta property="og:image" content="https://luumlabs.github.io/aula/share.png">
-  <link rel="icon" href="icon.png">
+  <title>Aula · Tutor de IA gratuito y de código abierto</title>
+  <meta name="description" content="Convierte tus apuntes y PDF en lecciones interactivas, tarjetas y simulacros de examen. Estudia sin conexión con un modelo local o elige tu proveedor de IA.">
+  <meta name="robots" content="max-image-preview:large">
+  <link rel="canonical" href="https://luumlabs.github.io/aula/es.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Aula">
+  <meta property="og:url" content="https://luumlabs.github.io/aula/es.html">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Aula · Tutor de IA gratuito y de código abierto">
+  <meta property="og:description" content="Convierte tus apuntes y PDF en lecciones interactivas, tarjetas y simulacros de examen. Estudia sin conexión con un modelo local o elige tu proveedor de IA.">
+  <meta property="og:image" content="https://luumlabs.github.io/aula/aula-2b8d1f64597f.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="El arco y el amanecer de Aula en acuarela entre un libro, un avión de papel y un planeta con anillos.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Aula · Tutor de IA gratuito y de código abierto">
+  <meta name="twitter:description" content="Convierte tus apuntes y PDF en lecciones interactivas, tarjetas y simulacros de examen. Estudia sin conexión con un modelo local o elige tu proveedor de IA.">
+  <meta name="twitter:image" content="https://luumlabs.github.io/aula/aula-2b8d1f64597f.png">
+  <meta name="twitter:image:alt" content="El arco y el amanecer de Aula en acuarela entre un libro, un avión de papel y un planeta con anillos.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Aula · Tutor de IA gratuito y de código abierto","description":"Convierte tus apuntes y PDF en lecciones interactivas, tarjetas y simulacros de examen. Estudia sin conexión con un modelo local o elige tu proveedor de IA.","url":"https://luumlabs.github.io/aula/es.html","inLanguage":"es","primaryImageOfPage":{"@type":"ImageObject","url":"https://luumlabs.github.io/aula/aula-2b8d1f64597f.png","width":1280,"height":640,"caption":"El arco y el amanecer de Aula en acuarela entre un libro, un avión de papel y un planeta con anillos."},"about":{"@type":"Thing","name":"Aula","url":"https://github.com/luumlabs/aula","image":"https://luumlabs.github.io/aula/aula-2b8d1f64597f.png"}}</script>
+  <link rel="icon" type="image/png" sizes="176x176" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
   <link rel="alternate" hreflang="en" href="https://luumlabs.github.io/aula/">
   <link rel="alternate" hreflang="es" href="https://luumlabs.github.io/aula/es.html">
   <link rel="stylesheet" href="site.css">
@@ -22,7 +40,7 @@
   </header>
   <main>
     <h1>Cuarenta minutos con Aula</h1>
-    <p class="lead">El examen de trigonometría es el viernes. Hoy tienes cuarenta minutos. ¿Por dónde empiezas?</p>
+    <p class="lead">¿Examen el viernes? Mira cómo Aula convierte tus apuntes en lecciones interactivas, tarjetas y un simulacro de examen.</p>
     <nav aria-label="Elegir vídeo"><a href="clips/tour.mp4" data-tab="tour">Recorrido</a>
 <a href="clips/mac-es.mp4" data-tab="mac">Mac</a>
 <a href="clips/iphone-es.mp4" data-tab="iphone">iPhone</a>
@@ -30,13 +48,18 @@
     <section>
       <div>
         <div class="stage">
-          <video controls playsinline preload="metadata" src="clips/tour.mp4" poster="clips/tour.jpg" aria-label="Cuarenta minutos con Aula">
+          <button id="play-tour" hidden type="button" aria-label="Ver el recorrido de Aula">
+            <img src="aula-2b8d1f64597f.png" width="1280" height="640" alt="El arco y el amanecer de Aula en acuarela entre un libro, un avión de papel y un planeta con anillos.">
+            <span>▶  Ver vídeo · 2:09</span>
+          </button>
+          <video controls playsinline preload="metadata" src="clips/tour.mp4" poster="aula-2b8d1f64597f.png" aria-label="Cuarenta minutos con Aula">
             <track kind="subtitles" label="Español" srclang="es" src="tour-es.vtt" default>
             <track kind="captions" label="English" srclang="en" src="tour-en.vtt">
           </video>
         </div>
         <div class="meta">
           <span id="format">2:09 · Narración en inglés y subtítulos en español</span>
+          <button hidden id="share" type="button" aria-live="polite">Copiar enlace de Aula</button>
           <a id="mp4" href="https://github.com/luumlabs/aula/releases/download/v0.3.2/Aula-Forty-Minutes-EN.mp4" download>Descargar MP4</a>
         </div>
       </div>

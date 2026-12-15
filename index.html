@@ -3,12 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Forty minutes with Aula · Luum Labs</title>
-  <meta name="description" content="A trig exam on Friday. Forty minutes tonight. Where do you start?">
-  <meta property="og:title" content="Forty minutes with Aula">
-  <meta property="og:description" content="A trig exam on Friday. Forty minutes tonight. Where do you start?">
-  <meta property="og:image" content="https://luumlabs.github.io/aula/share.png">
-  <link rel="icon" href="icon.png">
+  <title>Aula · Free, open-source AI tutor</title>
+  <meta name="description" content="Turn your notes and PDFs into interactive lessons, flashcards and practice exams. Study offline with a local AI model or connect your own provider.">
+  <meta name="robots" content="max-image-preview:large">
+  <link rel="canonical" href="https://luumlabs.github.io/aula/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Aula">
+  <meta property="og:url" content="https://luumlabs.github.io/aula/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:title" content="Aula · Free, open-source AI tutor">
+  <meta property="og:description" content="Turn your notes and PDFs into interactive lessons, flashcards and practice exams. Study offline with a local AI model or connect your own provider.">
+  <meta property="og:image" content="https://luumlabs.github.io/aula/aula-2b8d1f64597f.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Aula’s watercolor arch and sunrise between a book, a paper plane and a ringed planet.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Aula · Free, open-source AI tutor">
+  <meta name="twitter:description" content="Turn your notes and PDFs into interactive lessons, flashcards and practice exams. Study offline with a local AI model or connect your own provider.">
+  <meta name="twitter:image" content="https://luumlabs.github.io/aula/aula-2b8d1f64597f.png">
+  <meta name="twitter:image:alt" content="Aula’s watercolor arch and sunrise between a book, a paper plane and a ringed planet.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Aula · Free, open-source AI tutor","description":"Turn your notes and PDFs into interactive lessons, flashcards and practice exams. Study offline with a local AI model or connect your own provider.","url":"https://luumlabs.github.io/aula/","inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://luumlabs.github.io/aula/aula-2b8d1f64597f.png","width":1280,"height":640,"caption":"Aula’s watercolor arch and sunrise between a book, a paper plane and a ringed planet."},"about":{"@type":"Thing","name":"Aula","url":"https://github.com/luumlabs/aula","image":"https://luumlabs.github.io/aula/aula-2b8d1f64597f.png"}}</script>
+  <link rel="icon" type="image/png" sizes="176x176" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
   <link rel="alternate" hreflang="en" href="https://luumlabs.github.io/aula/">
   <link rel="alternate" hreflang="es" href="https://luumlabs.github.io/aula/es.html">
   <link rel="stylesheet" href="site.css">
@@ -22,7 +40,7 @@
   </header>
   <main>
     <h1>Forty minutes with Aula</h1>
-    <p class="lead">A trig exam on Friday. Forty minutes tonight. Where do you start?</p>
+    <p class="lead">An exam on Friday? See how Aula turns your class notes into interactive lessons, flashcards and a practice exam.</p>
     <nav aria-label="Video selection"><a href="clips/tour.mp4" data-tab="tour">Full tour</a>
 <a href="clips/mac-en.mp4" data-tab="mac">Mac</a>
 <a href="clips/iphone-en.mp4" data-tab="iphone">iPhone</a>
@@ -30,13 +48,18 @@
     <section>
       <div>
         <div class="stage">
-          <video controls playsinline preload="metadata" src="clips/tour.mp4" poster="clips/tour.jpg" aria-label="Forty minutes with Aula">
+          <button id="play-tour" hidden type="button" aria-label="Play the Aula tour">
+            <img src="aula-2b8d1f64597f.png" width="1280" height="640" alt="Aula’s watercolor arch and sunrise between a book, a paper plane and a ringed planet.">
+            <span>▶  Play tour · 2:09</span>
+          </button>
+          <video controls playsinline preload="metadata" src="clips/tour.mp4" poster="aula-2b8d1f64597f.png" aria-label="Forty minutes with Aula">
             <track kind="subtitles" label="Español" srclang="es" src="tour-es.vtt" >
             <track kind="captions" label="English" srclang="en" src="tour-en.vtt">
           </video>
         </div>
         <div class="meta">
           <span id="format">2:09 · English narration and captions</span>
+          <button hidden id="share" type="button" aria-live="polite">Copy link to Aula</button>
           <a id="mp4" href="https://github.com/luumlabs/aula/releases/download/v0.3.2/Aula-Forty-Minutes-EN.mp4" download>Download MP4</a>
         </div>
       </div>
