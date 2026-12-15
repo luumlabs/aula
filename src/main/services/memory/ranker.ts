@@ -1,6 +1,7 @@
 // Memoria · búsqueda híbrida (port de MemoryRanker.swift, adaptado de Luna): similitud + recencia + confianza + palabras con IDF,
 // suelo relativo al mejor candidato y sin gemelos. Sin modelo de vectores, por palabras con IDF + recencia + confianza.
 import { contentHash, contentTokens, cosine, entities, hardTokens, NEGATION, fold } from '@engine/assistant'
+import { localSimilarities } from './localVectors'
 import { kindTitle, type MemoryHit, type MemoryRecord } from './models'
 
 export const RANK_WEIGHTS = {
@@ -76,8 +77,11 @@ export function rankMemories(query: string, records: readonly MemoryRecord[], ve
   courseID?: string): MemoryHit[] {
   if (!records.length) return []
   const w = RANK_WEIGHTS
-  const q = queryTerms(query)
+  // Limitar las consultas pegadas desde un documento largo.
+  const input = query.slice(0, 2000)
+  const q = new Set([...queryTerms(input)].slice(0, 64))
   const docTerms = records.map(recordTerms)
+  const local = localSimilarities(input, q, records.map(r => r.text + ' ' + (r.courseTitle ?? '')), docTerms)
   // IDF sobre los propios recuerdos: una palabra que está en todos no distingue a ninguno
   const df = new Map<string, number>()
   for (const t of docTerms) for (const x of t) df.set(x, (df.get(x) ?? 0) + 1)
@@ -106,13 +110,16 @@ export function rankMemories(query: string, records: readonly MemoryRecord[], ve
     } else {
       score = w.lexicalOnly * lex + w.recencyOnly * rec + w.confidenceOnly * r.confidence
     }
+    // La señal local no participa en fusiones ni correcciones.
+    if (local[i]) score += 0.42 * local[i]
     if (courseID && r.courseID === courseID) score += w.sameCourse
     const hit: MemoryHit = { record: r, score, lexical: lex }
+    if (local[i]) hit.local = local[i]
     if (sem !== undefined) hit.semantic = sem
     scored.push(hit)
   })
   // relevancia: comparte palabras con la consulta, o se parece de verdad por significado
-  const relevant = scored.filter((h) => h.lexical > 0 || (h.semantic !== undefined && h.semantic >= SEMANTIC_ONLY_MIN && h.semantic >= bestSem - RELATIVE_MARGIN))
+  const relevant = scored.filter((h) => h.lexical > 0 || (h.local ?? 0) >= 0.18 || (h.semantic !== undefined && h.semantic >= SEMANTIC_ONLY_MIN && h.semantic >= bestSem - RELATIVE_MARGIN))
   // sin gemelos: dos recuerdos casi idénticos gastan contexto sin aportar nada
   const out: MemoryHit[] = []
   for (const h of relevant.sort((a, b) => b.score - a.score)) {

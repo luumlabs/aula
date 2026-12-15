@@ -3,7 +3,8 @@ import { compileScene } from './scene'
 import { decodeLab } from '@shared/schema/lab'
 import { labCurve } from './labCurve'
 import { labCatalog } from './labCatalog'
-import type { StudyPageSpec } from '@shared/figures'
+import { decodeStudyCheck, decodeStudyPages } from '@shared/schema/study'
+import type { StudyDocument, StudyPageSpec } from '@shared/figures'
 import { FigureValidationError } from '@shared/figures'
 import { isObjectName, objectShape } from './objects'
 import { DEFAULT_SHAPE_CONTEXT } from './shapes'
@@ -42,7 +43,20 @@ export function studyPage(input: StudyPageSpec) {
     if (!scene || typeof scene.asset !== 'string' || scene.asset.length > 60 || !isObjectName(scene.asset)) throw new FigureValidationError()
     return { title: label(scene.title, 100), caption: label(scene.caption, 1200), picture: picture(scene.asset.trim().toLowerCase()) }
   })
-  return { title, language, scenes, lab: studyLab(input, language) }
+  const check = decodeStudyCheck(input.check)
+  if (input.check !== undefined && !check) throw new FigureValidationError()
+  return { title, language, scenes, lab: studyLab(input, language), ...(check && { check }) }
+}
+
+// Reconstruimos los datos también en el proceso principal. No se aceptan enlaces del renderer.
+export function studyDocument(input: StudyDocument) {
+  if (!input || typeof input !== 'object') throw new FigureValidationError()
+  if (!('pages' in input)) return studyPage(input)
+  const title = label(input.title, 200)
+  const chapters = decodeStudyPages(input.pages)
+  if (!chapters || 'scenes' in input) throw new FigureValidationError()
+  const pages = chapters.map(page => studyPage({ ...page, language: input.language }))
+  return { title, language: pages[0].language, pages }
 }
 
 function studyLab(input: StudyPageSpec, language: string) {

@@ -4,12 +4,15 @@ import { Button, Icon, Select, TextField } from '@renderer/design'
 import { api } from '@renderer/lib/api'
 import { canFrom } from '@renderer/lib/device'
 import { RentalOffers } from './RentalOffers'
+import { RentalInstances } from './RentalInstances'
+import { TunnelModel } from './TunnelModel'
 import { tunnelBaseURL, VRAMFARM_TUNNEL_ID, type RentalCatalog } from '@shared/ai/rentedGPU'
 import type { AIProviderView } from '@shared/ai/views'
 
 export function RentedGPU({ current, onConfigured }: { current?: AIProviderView; onConfigured: () => void }) {
   const { t } = useTranslation('settings')
   const [open, setOpen] = useState(false)
+  const [manage, setManage] = useState(false)
   const [catalog, setCatalog] = useState<RentalCatalog>()
   const [catalogStatus, setCatalogStatus] = useState<'idle' | 'loading' | 'error'>('idle')
   const [port, setPort] = useState(() => current?.baseURL?.match(/:(\d+)\/v1$/)?.[1] ?? '19434')
@@ -65,7 +68,17 @@ export function RentedGPU({ current, onConfigured }: { current?: AIProviderView;
         </Button>
         {catalogStatus === 'error' && <p role="alert" className="t-footnote text-danger">{t('ai.rental.catalogError')}</p>}
         <RentalOffers catalog={catalog} />
-        <a className="t-footnote text-accent-text underline" href="https://vramfarm.com/en/docs/api/" target="_blank" rel="noreferrer">{t('ai.rental.providerGuide')}</a>
+        <h4 className="t-ui font-semibold mt-2">{t('ai.rental.preparation')}</h4>
+        <p className="t-footnote text-text2">{t('ai.rental.prepare')}</p>
+        <div className="flex flex-wrap gap-x-4 gap-y-1 t-footnote text-accent-text underline">
+          <a href="https://vramfarm.com/en/dashboard/" target="_blank" rel="noreferrer">{t('ai.rental.dashboard')}</a>
+          <a href="https://vramfarm.com/en/docs/api/" target="_blank" rel="noreferrer">{t('ai.rental.providerGuide')}</a>
+        </div>
+        <p className="t-footnote text-text2">{t('ai.rental.billing')}</p>
+        {canFrom(api.role, 'ai.rentalConnect') && <>
+          <Button size="sm" aria-expanded={manage} onClick={() => setManage(!manage)}>{t(manage ? 'ai.rental.close' : 'ai.rental.manage')}</Button>
+          {manage && <RentalInstances localPort={validPort ? Number(port) : undefined} />}
+        </>}
         <h4 className="t-ui font-semibold mt-2">{t('ai.rental.tunnel')}</h4>
         <p className="t-footnote text-text2">{t('ai.rental.instructions')}</p>
         <code dir="ltr" className="block w-full whitespace-normal break-words p-2 rounded bg-fill1 t-footnote select-all">ssh -o ExitOnForwardFailure=yes -N -L 127.0.0.1:{validPort ? Number(port) : 'PORT_LOCAL'}:127.0.0.1:11434 -p PORT USER@HOST</code>
@@ -80,6 +93,7 @@ export function RentedGPU({ current, onConfigured }: { current?: AIProviderView;
         {models?.length === 0 && <p role="status" className="t-footnote text-text2">{t('ai.rental.noModels')}</p>}
         {!!models?.length && <>
           <Select label={t('ai.custom.model')} value={model} options={models.map((id) => ({ value: id, label: id }))} onChange={setModel} />
+          <TunnelModel key={port + ':' + model} port={Number(port)} model={model} />
           <p className="t-footnote text-text2">{t('ai.rental.consent')}</p>
           <Button size="sm" variant="primary" disabled={busy || !model} loading={tunnelStatus === 'saving'} onClick={() => void connect()}>{t('ai.rental.connect')}</Button>
           {tunnelStatus === 'saveError' && <p role="alert" className="t-footnote text-danger">{t('ai.rental.saveError')}</p>}

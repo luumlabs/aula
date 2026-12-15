@@ -21,7 +21,7 @@ import { importSourceIntoPack } from '@main/services/ingest'
 import { isCheckedAttachmentFiles, withAttachmentOriginals } from '@main/services/assistant/attachments'
 import { checkedMarkedImage } from '@main/services/assistant/markedImage'
 import { log } from '@main/services/log'
-import { MEMORY_KINDS, MemoryError, isSaved, memoryService, recordView, type MemoryKind } from '@main/services/memory'
+import { conversationScope, MEMORY_KINDS, MemoryError, isSaved, memoryService, recordView, type MemoryKind } from '@main/services/memory'
 import { getSettings, onSettingsChange } from '@main/services/settings'
 import { defaultCourseLanguage } from '@main/services/settings/courseLanguage'
 import { getLibrary } from '@main/services/store'
@@ -274,7 +274,15 @@ function memoryStatus(): MemoryStatus {
   const m = memoryService()
   const all = m.records(true)
   const until = m.pausedUntil
-  return { enabled: m.isEnabled, ...(until ? { pausedUntil: until.toISOString() } : {}), active: m.records(false).length, total: all.length }
+  return { enabled: m.isEnabled, personalizeCourses: m.personalizeCourses, ...(until ? { pausedUntil: until.toISOString() } : {}), active: m.records(false).length, total: all.length }
+}
+
+function memoryCourse(o: Obj) {
+  const id = str(o, 'courseID', 160, false)
+  if (id === undefined) return undefined
+  const store = id && getLibrary().openPack(id)
+  if (!store) throw invalidArgs(tr('Ese curso no existe.', 'That course does not exist.', '课程不存在。'))
+  return { id, title: store.loadPack().title }
 }
 
 function kindArg(o: Obj): MemoryKind | undefined {
@@ -384,6 +392,12 @@ export function register(): void {
   try { memory.learnLeftovers() } catch (err) { log.debug('Memoria: no pude retomar lo pendiente', err) }
 
   handle('memory.status', () => memoryStatus())
+  handle('memory.personalizeCourses', (args) => {
+    const enabled = bool(obj(args), 'enabled')
+    if (enabled === undefined) throw invalidArgs(tr('Falta el estado de la memoria.', 'Missing memory setting.', '缺少记忆设置。'))
+    memoryService().setCoursePersonalization(enabled)
+    return memoryStatus()
+  })
   handle('memory.list', (args) => {
     const o = optObj(args)
     const m = memoryService()
@@ -391,9 +405,20 @@ export function register(): void {
     const all = q ? m.filter(q, bool(o, 'includeInactive') ?? false) : m.records(bool(o, 'includeInactive') ?? false)
     return all.map((r) => recordView(r))
   })
+  handle('memory.preview', (args) => {
+    const o = obj(args)
+    const { purpose, budget } = conversationScope(memoryCourse(o))
+    return memoryService().preview(str(o, 'query', 2000) as string, purpose, budget)
+  })
   handle('memory.add', async (args) => {
     const o = obj(args)
-    const r = await memoryService().remember({ kind: kindArg(o) ?? 'other', text: str(o, 'text', 2000) as string, source: 'student', confirmedByStudent: true })
+    const course = memoryCourse(o)
+    const window = str(o, 'window', 10, false)
+    if (window !== undefined && window !== 'day' && window !== 'week') throw invalidArgs(tr('Duración no válida.', 'Invalid duration.', '时长无效。'))
+    const r = await memoryService().remember({
+      kind: kindArg(o) ?? 'other', text: str(o, 'text', 2000) as string, source: 'student', confirmedByStudent: true,
+      window, courseID: course?.id, courseTitle: course?.title
+    })
     if (!isSaved(r) || !r.record) throw new AulaError(r.status === 'rejectedSecret' ? 'memory_secret' : 'memory_rejected', r.message)
     return recordView(r.record)
   })

@@ -5,6 +5,13 @@ All notable changes to Aula. Versions follow `MAJOR.MINOR.PATCH`; each one is a
 
 ## [Unreleased]
 
+## [0.3.9] - 2026-12-14
+
+- **Give your tutor a priority for today.** In Settings → What Aula remembers, save a note for 24 hours or a week. Choose one course or all of them. Try a question to see which notes would be used and why. Course creation has a separate switch, off by default.
+- **Turn a question into a small website.** Ask for a three-page interactive site on the water cycle, or combine 2–6 experiments in the lab. Try each simulation, check your answers and move between pages. Save one offline HTML file or a ZIP with separate pages, CSS and JavaScript on desktop.
+- **Manage a rented GPU from desktop.** Estimate the cost for your study session, check VRAMfarm instances, prepare SSH settings and confirm a stop. Load or release an installed Ollama model over the tunnel. Renting still happens on the provider’s site.
+- **Host separate libraries.** Server administrators can prepare a Compose deployment with a private library per learner and an OIDC sign-in portal. Open the portal in the system browser from iOS or Android.
+
 ## [0.3.8] - 2026-12-14
 
 - **Study a diagram from class.** Add a PDF or photo and mark it as official if it came from your teacher. Ask the course tutor to explain a figure by page. Vision models can inspect the original. Text models can use captions and OCR. Lessons can keep a local copy of the figure or a crop with its source.

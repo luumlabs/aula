@@ -2,7 +2,8 @@
 // con las mismas reglas que la lección. No hay red, ejecución de código ni escritura en el curso.
 import { isJSONObject, type JSONObject, type JSONValue } from '@engine/base/json'
 import { decodeAIBlock } from '@engine/assistant/parser'
-import { distinctShotTitles } from '@engine/drawing/film'
+import { decodeStudyCheck, MAX_STUDY_PAGES, type StudyChapter } from '@shared/schema/study'
+import { distinctShotTitles, filmFromDrawing } from '@engine/drawing/film'
 import { isObjectName, OBJECT_NAMES } from '@engine/drawing/objects'
 import { sampleCurve, worldIds, WORLDS } from '@engine/learn/intuition'
 import { LABS, decodeLab } from '@shared/schema/lab'
@@ -16,10 +17,30 @@ import type { AgentTool } from '../ai/model'
 import { simpleGuide, simpleScene, simpleSchema } from './simpleScene'
 import { defineTool, ToolOut, type ToolContext } from './context'
 
+const listOfText = { type: 'array', items: { type: 'string' } }
+const number = { type: 'number' }
+const pageRecipe = {
+  type: 'object', additionalProperties: false,
+  properties: {
+    title: { type: 'string' }, labels: listOfText, captions: listOfText, assets: listOfText,
+    experiment: { type: 'string', enum: [...LABS] }, formula: { type: 'string' }, xMin: number, xMax: number,
+    kMin: number, kMax: number, xUnit: { type: 'string' }, yUnit: { type: 'string' }, kUnit: { type: 'string' },
+    check: {
+      type: 'object', additionalProperties: false, required: ['question', 'options', 'answer', 'explanation'],
+      properties: {
+        question: { type: 'string' }, options: listOfText, answer: { type: 'integer', minimum: 1, maximum: 4 },
+        explanation: { type: 'string' }
+      }
+    }
+  }
+}
+
 const schema: JSONObject = {
   type: 'object', additionalProperties: false,
   properties: {
-    kind: { type: 'string', enum: ['sequence', 'film', 'page', 'lab', 'scene', 'comparison', 'trend', 'prediction', 'custom'] },
+    kind: { type: 'string', enum: ['sequence', 'film', 'page', 'site', 'lab', 'scene', 'comparison', 'trend', 'prediction', 'custom'] },
+    pages: { type: 'array', minItems: 2, maxItems: MAX_STUDY_PAGES, items: pageRecipe,
+      description: 'For site only. Each page takes a lab experiment or title, 2–6 labels and matching captions. Optional check replaces matching with one question, 2–4 options, 1-based answer and explanation.' },
     setting: {type:'string',enum:[...SETTINGS]},
     explanation: {type:'string',description:'Scene assumptions or what to try, up to 400 characters.'},
     controls: {type:'array',description:'For scene only. First 1–2 labels become draggable inputs x,k. One by default. Optionally supply stops for named stages.',items:{type:'object',additionalProperties:false,properties:{
@@ -111,9 +132,43 @@ function composeLab(a: JSONObject): JSONObject {
   return { ...page, lab: { ...lab } }
 }
 
+// La primera lámina sigue siendo legible en clientes anteriores. Las páginas
+// completas se guardan como datos, nunca como bloques anidados o direcciones.
+function composeSite(a: JSONObject): JSONObject {
+  if (typeof a.title !== 'string' || !a.title.trim() || a.title.length > 100 ||
+      !Array.isArray(a.pages) || a.pages.length < 2 || a.pages.length > MAX_STUDY_PAGES) {
+    throw Error('Give a site title and 2–6 pages.')
+  }
+  const pages: StudyChapter[] = []
+  let cover: JSONObject | undefined
+  for (const recipe of a.pages) {
+    if (!isJSONObject(recipe) || Object.keys(recipe).some(key => !Object.hasOwn(pageRecipe.properties, key))) {
+      throw Error('Each page must be a plain page or lab recipe. Do not include kind, code or links.')
+    }
+    const source = recipe.experiment !== undefined || recipe.formula !== undefined
+      ? composeLab({ ...recipe, language: a.language ?? tr('es', 'en', 'zh-CN') })
+      : compose({ ...recipe, kind: 'page', assets: recipe.assets ?? strings(recipe.labels).map(chooseObject) }, true)
+    const drawing = decodeAIBlock(source)
+    const film = drawing?.type === 'drawing' && filmFromDrawing(drawing)
+    if (!film || typeof source.title !== 'string') throw Error('Check the page labels and illustrations.')
+    const check = decodeStudyCheck(recipe.check)
+    if (recipe.check !== undefined && !check) throw Error('For a check give a question, 2–4 distinct options, a 1-based answer and an explanation.')
+    pages.push({
+      title: source.title,
+      scenes: film.shots.map(({ title, caption, asset }) => ({ title, caption, asset })),
+      ...(film.lab && { lab: film.lab }), ...(check && { check })
+    })
+    cover ??= source
+  }
+  if (!distinctShotTitles(pages.map(page => page.title))) throw Error('Give each page a distinct title.')
+  return { ...cover, title: a.title.trim(), pages }
+}
+
 function compose(a: JSONObject, scene=false): JSONObject {
+  if (a.kind === 'site' || (a.kind === 'page' && a.pages !== undefined)) return composeSite(a)
   if (a.kind==='scene'||(a.kind==='lab'&&a.experiment==='scene')) return composeScene(a)
   if (a.kind === 'lab' || (a.kind === 'page' && a.experiment !== undefined)) return composeLab(a)
+  if (a.kind === 'page' && a.assets === undefined) return compose({ ...a, assets: strings(a.labels).map(chooseObject) }, true)
   if (a.kind === 'custom') {
     if (!isJSONObject(a.block) || typeof a.block.type !== 'string' || !custom.has(a.block.type)) throw new Error('Use block_reference and supply a native visual block with a type.')
     if (a.block.asset || a.block.source) throw new Error('Choose an offline drawing or a built-in model.')
@@ -184,7 +239,8 @@ export function composeVisualTool(ctx: Pick<ToolContext, 'validator' | 'bind'>, 
   return defineTool(ctx, 'compose_visual',
     'To simulate ANY topic choose kind=scene. Provide a title, 2–6 short labels and matching assets. The first object is draggable. Other objects react. Example labels=["Rain","Plant"], assets=["rain","sprout"], responses=[{"rule":"more","effect":"grow","frames":["seed","sprout","tree"]}]. Use controls with stops and response states for nonnumeric subjects. Use formulas only for justified relationships. Never submit code. ' +
     'For live interactive simulations call kind=lab and experiment=solar (drag the sun to light a bulb), balance (lever), dilution, wave, area or growth. These work with just kind and experiment. For any smooth relationship use experiment=curve with formula,xMin,xMax and two short labels (input, output). For a second variable k include kMin,kMax, e.g. x*k for distance at speed k. For qualitative scenarios use experiment=choices with title, labels and hypothetical outcomes in captions. ' +
-    'For an interactive HTML page use kind=page with title, 2 to 6 short labels, one built-in asset and one explanatory caption per label. Aula builds navigation, artwork, a matching quiz and offline HTML export. On desktop the student can also save a ZIP with separate HTML, CSS and JS. Never write HTML, CSS or JavaScript. Make and check one offline visual. For a draw-first experiment use kind=prediction with title and world (solar: panel angle, cone: filling, garden: square area, lamp: distance), or title and formula,xMin,xMax. For sequence give title, labels and assets (e.g. ["Sun","Panel","Lamp"] and ["sun","panel","bulb"]). For a step-by-step animated explanation use kind=film: title, 2–6 distinct labels (up to 14 characters each), matching assets and captions in order. E.g. labels=["Seed","Plant"], assets=["seed","leaf"], captions=["The seed absorbs water.","Leaves open to the light."]. No timing or code needed. For comparison (bars) or trend (equally spaced observations), give title, labels and values in the same unit. Never invent measurements. For custom give a native block. ' + destination,
+    'For a multi-page website use kind=site, title and pages. Example pages=[{"title":"Water","labels":["Ice","Steam"],"captions":["Solid water.","Water vapor."]},{"experiment":"dilution"}]. Choose local artwork automatically by omitting assets. Every page is interactive. The student can save one HTML or linked HTML files sharing CSS and JS in a ZIP. ' +
+    'For an interactive HTML page use kind=page with title, 2 to 6 short labels, one explanatory caption per label and optionally matching built-in assets. Aula builds navigation, artwork, a matching quiz and offline HTML export. On desktop the student can also save a ZIP with separate HTML, CSS and JS. Never write HTML, CSS or JavaScript. Make and check one offline visual. For a draw-first experiment use kind=prediction with title and world (solar: panel angle, cone: filling, garden: square area, lamp: distance), or title and formula,xMin,xMax. For sequence give title, labels and assets (e.g. ["Sun","Panel","Lamp"] and ["sun","panel","bulb"]). For a step-by-step animated explanation use kind=film: title, 2–6 distinct labels (up to 14 characters each), matching assets and captions in order. E.g. labels=["Seed","Plant"], assets=["seed","leaf"], captions=["The seed absorbs water.","Leaves open to the light."]. No timing or code needed. For comparison (bars) or trend (equally spaced observations), give title, labels and values in the same unit. Never invent measurements. For custom give a native block. ' + destination,
     schema, (a) => {
       const block = compose(a.v)
       const json = JSON.stringify(block)

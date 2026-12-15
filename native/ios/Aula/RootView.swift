@@ -12,6 +12,7 @@ private extension Color {
 
 struct RootView: View {
     let model: AppModel
+    @State private var showingServer = false
 
     var body: some View {
         GeometryReader { geo in
@@ -33,7 +34,7 @@ struct RootView: View {
                 .accessibilityHidden(!isReady)
 
                 if !isReady, model.showsConnectScreen {
-                    ConnectView(model: model)
+                    ConnectView(model: model) { showingServer = true }
                         .transition(.opacity)
                 }
             }
@@ -47,6 +48,7 @@ struct RootView: View {
         #else
         .preferredColorScheme(model.chromeDark.map { $0 ? .dark : .light })
         #endif
+        .sheet(isPresented: $showingServer) { ServerSheet() }
         .sheet(isPresented: Binding(get: { model.showingLicenses }, set: { model.showingLicenses = $0 })) {
             LicensesView { model.showingLicenses = false }
         }
@@ -83,6 +85,7 @@ struct RootView: View {
 /// único botón que toca y por qué paso va la conexión.
 struct ConnectView: View {
     let model: AppModel
+    let openServer: () -> Void
     @Environment(\.openURL) private var openURL
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -102,6 +105,9 @@ struct ConnectView: View {
                     content
                         .padding(.top, 2)
                         .frame(maxWidth: 460)
+                    Button(Texts.serverAction, action: openServer)
+                        .buttonStyle(QuietButton())
+                        .padding(.top, 12)
                     if model.hasDemo {
                         // sin Mac a mano (o antes de instalar nada): Aula de verdad, con un curso de ejemplo
                         Button(Texts.demoAction) { Task { await model.startDemo() } }
@@ -238,6 +244,67 @@ struct ConnectView: View {
             Message(title: Texts.failedTitle, text: why, footnote: nil) {
                 Button(Texts.retry) { Task { await model.tryAgain() } }.buttonStyle(BrickButton())
             }
+        }
+    }
+}
+
+/// El inicio OIDC y la biblioteca se quedan en Safari, sin pasar por la WebView ni por el nodo de Tailscale.
+private struct ServerSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+    @AppStorage("aula.serverOrigin") private var saved = ""
+    @State private var address = ""
+    @State private var remember = false
+    @State private var page: URL?
+
+    var body: some View {
+        #if canImport(UIKit)
+        if let page {
+            SafariView(url: page) { dismiss() }.ignoresSafeArea()
+        } else {
+            form
+        }
+        #else
+        form
+        #endif
+    }
+
+    private var form: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Text(Texts.serverBody)
+                    TextField("https://ana.study.example:8443", text: $address)
+                        .autocorrectionDisabled()
+                        #if canImport(UIKit)
+                        .keyboardType(.URL)
+                        .textInputAutocapitalization(.never)
+                        #endif
+                    if !address.isEmpty, aulaServerOrigin(address) == nil {
+                        Text(Texts.serverInvalid).font(.footnote).foregroundStyle(.secondary)
+                    }
+                    Toggle(Texts.serverRemember, isOn: $remember)
+                    Button(Texts.serverOpen) {
+                        guard let url = aulaServerOrigin(address) else { return }
+                        saved = remember ? url.absoluteString : ""
+                        #if canImport(UIKit)
+                        page = url
+                        #else
+                        openURL(url)
+                        dismiss()
+                        #endif
+                    }
+                    .disabled(aulaServerOrigin(address) == nil)
+                }
+            }
+            .navigationTitle(Texts.serverAction)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(Texts.cancel) { dismiss() } }
+            }
+        }
+        .onAppear {
+            address = saved
+            remember = !saved.isEmpty
         }
     }
 }

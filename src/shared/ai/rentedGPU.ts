@@ -38,3 +38,50 @@ export function matchingRentalOffers(offers: RentalOffer[], minimumVRAMBytes: nu
   return offers.filter((offer) => offer.available > 0 && offer.vramPerCard * 1e9 >= minimumVRAMBytes &&
     (hourlyLimit === null || offer.hourlyEUR <= hourlyLimit)).sort((a, b) => a.hourlyEUR - b.hourlyEUR)
 }
+
+/** Estimación por el servidor completo. El proveedor factura por minuto, con un mínimo de 15. */
+export function rentalEstimate(hourlyEUR: number, minutes: number): number {
+  return hourlyEUR * Math.max(15, Math.ceil(minutes)) / 60
+}
+
+export interface RentalInstance {
+  id: number
+  status: 'provisioning' | 'running' | 'stopped' | 'unknown'
+  gpu?: string
+  cards?: number
+  template?: string
+  hourlyEUR?: number
+  chargedEUR?: number
+  trafficEUR?: number
+}
+
+export function supportsChatTunnel(row: RentalInstance): boolean {
+  return row.status === 'running' && (row.template === 'chat' || row.template === 'chat-pro' || row.template === 'chat-mimo')
+}
+
+export interface RentalOverview {
+  verified: boolean
+  sshKeySet: boolean
+  balanceEUR: number
+  active: number
+  limit: number
+  instances: RentalInstance[]
+  checked: number
+}
+
+export type RentalStopResult =
+  | { state: 'cancelled' | 'unconfirmed' }
+  | { state: 'checked'; instance: RentalInstance }
+
+export const RENTAL_LOAD_CONTEXTS = [4096, 8192, 16_384, 32_768, 65_536, 131_072] as const
+
+export interface TunnelModelState {
+  loaded: boolean
+  vramBytes?: number
+  context?: number
+  quantization?: string
+}
+
+export type TunnelModelAction =
+  | { action: 'inspect' | 'unload'; port: number; model: string }
+  | { action: 'load'; port: number; model: string; context?: number }

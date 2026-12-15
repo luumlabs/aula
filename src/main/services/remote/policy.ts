@@ -25,7 +25,7 @@ const METHODS_OPEN: ReadonlySet<string> = new Set([
   'documents.aiCancel', 'documents.aiStart', 'documents.aiStatus', 'documents.annotate', 'documents.annotations', 'documents.cardTargets', 'documents.fileData',
   'documents.find', 'documents.import', 'documents.kinds', 'documents.library', 'documents.open', 'documents.saveCards', 'documents.search', 'documents.setPage', 'documents.unannotate',
   'lmstudio.status',
-  'memory.list', 'memory.status', 'memory.add', 'memory.edit', 'memory.pause',
+  'memory.list', 'memory.status', 'memory.preview', 'memory.add', 'memory.edit', 'memory.pause',
   'platforms.list', 'platforms.courses', 'platforms.check',
   'settings.get', 'settings.systemLanguages'
 ])
@@ -44,6 +44,8 @@ export type RemoteVerdict = 'allow' | 'noop' | 'deny'
  * página normal vuelve a una dirección del propio servidor que el dispositivo no ve.
  */
 const OWNER_DENIED: ReadonlySet<string> = new Set([
+  // El token de alquiler y la confirmación nativa de parada pertenecen a la ventana local.
+  'ai.rentalConnect', 'ai.rentalRefresh', 'ai.rentalTunnel', 'ai.rentalStop', 'ai.rentalDisconnect',
   'app.showItemInFolder', 'app.openLicenses', 'app.openExternal', 'app.focus', 'app.command',
   'calendar.exportICS', 'calendar.importICS',
   'courses.export', 'courses.import',

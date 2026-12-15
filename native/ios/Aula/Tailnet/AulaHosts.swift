@@ -3,6 +3,22 @@
 // (src/main/services/remote/server-mode.ts) y en la app de Android (native/tsnet/client/main.go).
 import Foundation
 
+/// Solo un origen de servidor HTTPS. Nunca se guarda un código, una ruta o una contraseña pegados por error.
+func aulaServerOrigin(_ input: String) -> URL? {
+    var address = input.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard address.utf8.allSatisfy({ $0 < 128 }) else { return nil }
+    address = address.lowercased()
+    if address.hasPrefix("https://") { address.removeFirst(8) }
+    if address.hasSuffix("/") { address.removeLast() }
+    guard address.wholeMatch(of: /[a-z0-9.-]+(:[1-9][0-9]{0,4})?/) != nil else { return nil }
+    let parts = address.split(separator: ":")
+    if parts.count == 2, UInt16(parts[1]) == nil { return nil }
+    let labels = parts[0].split(separator: ".", omittingEmptySubsequences: false)
+    guard parts[0].count <= 253, labels.count > 1, labels.last?.wholeMatch(of: /[a-z][a-z0-9-]*/) != nil,
+          labels.allSatisfy({ $0.wholeMatch(of: /[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?/) != nil }) else { return nil }
+    return URL(string: "https://" + address)
+}
+
 /// Lo que la app lee del estado del nodo (el JSON de ipnstate.Status).
 struct IPNStatus: Decodable {
     struct PeerStatus: Decodable {

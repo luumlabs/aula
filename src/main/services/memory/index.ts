@@ -65,13 +65,13 @@ export function memoryService(): MemoryService {
   return shared.service
 }
 
-/** Lo que la memoria aporta al crear o ampliar un curso (para quien planifica, escribe o reúne materiales; nunca para quien
+/** Lo que la memoria aporta al crear o ampliar un curso (para quien planifica, escribe o amplía; nunca para quien
  * verifica respuestas, que debe ser independiente). "" si no hay memoria o nada útil. */
 export function courseBrief(role: 'planner' | 'author' | 'extender' | 'gatherer' | 'crossCutting' | 'verifier' | 'adjudicator' | 'reader' | 'tutor',
   request: { packID?: string; title?: string; subject?: string; goal?: string; topics?: string; instruction?: string }, budget = 900, memory: MemoryService | undefined = memoryService()): string {
-  if (!memory || !memory.isEnabled) return ''
-  if (!['planner', 'author', 'extender', 'gatherer', 'crossCutting'].includes(role)) return ''
-  const query = [request.title, request.subject, request.goal, request.topics, request.instruction].filter((x): x is string => !!x).join(' ')
+  if (!memory || !memory.isEnabled || !memory.personalizeCourses) return ''
+  if (!['planner', 'author', 'extender', 'crossCutting'].includes(role)) return ''
+  const query = [request.instruction, request.title, request.subject, request.goal, request.topics].filter((x): x is string => !!x).join(' ')
   const brief = memory.briefing(query, { kind: 'courseCreation', courseID: request.packID }, budget)
   return brief ? '\n\n' + brief : ''
 }

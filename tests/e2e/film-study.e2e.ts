@@ -245,3 +245,110 @@ test('escena nueva de música en el chat y HTML exportado, dos controles y dos e
     await offline.close()
   } finally { await app.close() }
 })
+
+test('el sitio del chat conserva el progreso y se puede recorrer en un HTML o en archivos separados', async () => {
+  const { app, page, home } = await launch({ env: { AULA_FAKE_AI_DELAY_MS: '30' } })
+  try {
+    await go(page, { name: 'chat' })
+    const draft = page.getByRole('textbox', { name: 'Message Aula…' })
+    await draft.fill('Make a multi-page website about light and area')
+    await draft.press('Enter')
+    const site = page.locator('.aula-page')
+    await site.getByRole('slider', { name: 'Light blocked' }).press('End')
+    await expect(page.getByText('Explore both pages.')).toBeVisible()
+    await expect(site.locator('output')).toHaveText('0 %')
+    await site.getByRole('button', { name: 'Next page' }).click()
+    await expect(site.locator('.ap-index [aria-current]')).toContainText('Area')
+    await site.getByRole('button', { name: 'Previous page' }).click()
+    await expect(site.locator('output')).toHaveText('0 %')
+    const save = async (label: string, name: string) => {
+      const path = join(home, name)
+      await app.evaluate(({ dialog }, filePath) => {
+        dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
+      }, path)
+      await page.getByRole('button', { name: label }).click()
+      await expect.poll(() => existsSync(path)).toBe(true)
+      return path
+    }
+    const single = await save('Save as one HTML', 'site.html')
+    const zip = await JSZip.loadAsync(readFileSync(await save('Save project ZIP', 'site.zip')))
+    for (const name of ['index.html', 'page-2.html', 'style.css', 'activity.js']) {
+      writeFileSync(join(home, name), await zip.file(name)!.async('nodebuffer'))
+    }
+    for (const separate of [true, false]) {
+      const next = app.waitForEvent('window')
+      await app.evaluate(async ({ BrowserWindow }, file) => {
+        const preview = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } })
+        await preview.loadFile(file)
+      }, separate ? join(home, 'index.html') : single)
+      const offline = await next
+      await offline.setViewportSize({ width: 360, height: 780 })
+      await offline.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' })
+      const root = offline.locator('.aula-page')
+      await expect(root.locator('output')).toHaveText('66.9 %')
+      await root.getByRole('button', { name: 'Practice', exact: true }).click()
+      await root.getByRole('button', { name: 'It gets brighter' }).click()
+      await expect(root).toContainText('Try another answer')
+      await root.getByRole('button', { name: 'It goes out' }).press('Enter')
+      await expect(root).toContainText('Without direct light')
+      await expect(root).toContainText('Practice completed · 1 / 2')
+      const control = separate ? 'link' : 'button'
+      await root.getByRole(control, { name: 'Next page' }).click()
+      await expect(root.locator('.ap-index [aria-current]')).toContainText('Area')
+      if (separate) await expect(offline).toHaveURL(/page-2\.html#done=1$/)
+      await expect(root.locator('canvas')).toBeVisible()
+      await expect(root).toContainText('Practice completed · 1 / 2')
+      expect(await root.evaluate(m => m.clientWidth >= m.scrollWidth)).toBe(true)
+      await root.getByRole(control, { name: 'Back to start' }).click()
+      await expect(root.locator('.ap-index [aria-current]')).toContainText('Light')
+      await expect(root).toContainText('Practice completed · 1 / 2')
+      if (!separate) await expect(root).toContainText('Without direct light')
+      await offline.close()
+    }
+  } finally { await app.close() }
+})
+
+test('el laboratorio crea, reordena y quita páginas sin tocar el mensaje pendiente', async () => {
+  const { app, page } = await launch()
+  try {
+    await go(page, { name: 'chat' })
+    const draft = page.getByRole('textbox', { name: 'Message Aula…' })
+    await draft.fill('Do not send')
+    await page.getByRole('button', { name: 'Lab', exact: true }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('button', { name: 'Add to project' }).click()
+    await expect(dialog.getByRole('button', { name: 'Preview project' })).toBeDisabled()
+    await dialog.getByLabel('Project title').fill('My experiments')
+    await dialog.getByRole('button', { name: 'Experiment' }).click()
+    await page.getByRole('option', { name: 'Balancing a lever' }).click()
+    await dialog.getByRole('button', { name: 'Add to project' }).click()
+    await dialog.getByRole('button', { name: /Move .Balancing a lever. up/ }).click()
+    await dialog.getByRole('button', { name: 'Preview project' }).click()
+    await expect(dialog.locator('.ap-banner')).toContainText('My experiments')
+    await expect(dialog.locator('.ap-index [aria-current]')).toContainText('Balancing a lever')
+    await dialog.getByRole('button', { name: 'Edit project' }).click()
+    await dialog.getByRole('button', { name: /Remove .Balancing a lever/ }).click()
+    await expect(dialog.getByRole('button', { name: 'Preview project' })).toBeDisabled()
+    await page.keyboard.press('Escape')
+    await expect(draft).toHaveValue('Do not send')
+  } finally { await app.close() }
+})
+
+test('huerto solar sin modelo, tres problemas explicados y editables', async () => {
+  const { app, page } = await launch()
+  try {
+    await go(page, { name: 'chat' })
+    await page.getByRole('button', { name: 'Lab', exact: true }).click()
+    const dialog = page.getByRole('dialog')
+    await dialog.getByRole('button', { name: 'Try a solar garden' }).click()
+    await expect(dialog.locator('.ap-banner')).toContainText('A solar garden')
+    for (const [i, answer] of ['8 m', '70%', 'Water the tree'].entries()) {
+      if (i) await dialog.getByRole('button', { name: 'Next page' }).click()
+      await dialog.getByRole('button', { name: 'Practice', exact: true }).click()
+      await dialog.getByRole('button', { name: answer, exact: true }).click()
+      await expect(dialog).toContainText('Practice completed · ' + (i + 1) + ' / 3')
+    }
+    await dialog.getByRole('button', { name: 'Edit project' }).click()
+    await expect(dialog.getByLabel('Project title')).toHaveValue('A solar garden')
+  } finally { await app.close() }
+})

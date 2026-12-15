@@ -1,6 +1,6 @@
 # Privacy policy · Política de privacidad
 
-*Aula, by Luum Labs. Last updated: 12 December 2026.*
+*Aula, by Luum Labs. Last updated: 14 December 2026.*
 
 **English** · [Español](#español)
 
@@ -15,11 +15,20 @@ The Mac App Store edition stores its files inside the macOS app container. The A
 - **Where your data lives.** Your courses, progress, calendar, chats, documents, notes and memory are files on your
   computer (`~/Library/Application Support/Aula` on macOS, `%APPDATA%\Aula` on Windows, `~/.config/Aula` on Linux). You
   can study offline, export everything or delete everything from *Settings → Privacy and data*.
+- **Study memory.** The computer running your library selects notes for chat and tutoring. A paired device sends
+  preview questions to that computer. Preview does not contact an AI model. Chat and tutoring may send selected notes
+  to your chosen model. Course creation uses relevant preferences, goals and practice history only if you turn on
+  *Personalize course creation*. It excludes temporary priorities and notes marked sensitive. Expired notes leave
+  active use. Use *Forget* to delete an individual note. Deleting a note does not edit your original chat or course.
 - **What leaves your computer, and only when it is needed:**
   - what the AI needs for each task goes to the AI provider **you** chose and configured (nothing does with a local
     model). That provider's own privacy policy applies to it;
   - when you choose *Show GPU offers*, Aula asks VRAMfarm for its public catalog. VRAMfarm receives the connection’s IP
     address. A later inference request through a rental tunnel sends its prompts and included course material to your rented server.
+  - *Manage my instances* in Aula Desktop optionally uses a VRAMfarm API token to check your balance, account readiness,
+    instance IDs, states and charges. Stopping an instance requires a separate confirmation. Aula keeps the token in memory
+    while this section is open and sends it only to VRAMfarm’s management API. No token goes to a model or paired device.
+    Checking or changing Ollama memory through your tunnel uses the model name and, for a preload, your chosen context size.
   - With web search on, the globe in chat sends the terms you submit to Exa, or to YouTube for video searches.
     You can select DuckDuckGo instead. The search box starts empty and keeps your chat draft separate.
     AI searches use DuckDuckGo unless you enable *Use Exa and YouTube with AI* in *Privacy and data*.
@@ -41,6 +50,11 @@ to sign in. That provider sees your sign-in and IP address. Aula sends the clien
 parameters. Course materials and AI provider credentials stay out of that exchange. The server stores the configured
 issuer and account ID with its library. Your browser receives an HTTPS-only session cookie and its Aula device pairing.
 Signing out of Aula ends that browser session and its live connections.
+An optional sign-in directory stores the assigned account IDs and their library addresses. It verifies your identity
+and directs your browser to your library, which signs you in separately.
+On Android, iPhone and iPad, **Open server with OIDC** keeps sign-in and study in the system browser.
+The app can remember the HTTPS address if you choose. Uncheck the option and open the server again to clear it.
+Closing the browser tab or signing out of Tailscale does not sign you out of your browser session.
 
 ## Aula for iPhone, iPad and Android
 
@@ -63,8 +77,8 @@ The app is a window to the Aula on your own computer (Mac, Windows or Linux) or 
   (made once with a 6-digit code). Your courses stay on the Mac. To decide whether *Settings → About* shows the
   optional link to donate, the app asks the App Store on the device which country's store it uses; that answer is not
   saved or sent anywhere.
-- **Third parties.** Luum Labs shares no data with anyone. Only two third parties receive data, and only for what you
-  set up: Tailscale, to connect this device to your Mac (above), and the AI provider you chose in Aula on your Mac,
+- **Third parties.** Luum Labs shares no data with anyone. In addition to the optional identity provider above, the app uses
+  Tailscale, to connect this device to your Mac (above), and the AI provider you chose in Aula on your Mac,
   which gets what the AI needs for each task **from your Mac**, never from this app (the questions and materials you
   send from the device go to your Mac first). Each one handles that data under its own privacy policy, with the same
   or equal protection as this policy. Before the first question, answer or material sent from this device, the app
@@ -109,11 +123,22 @@ La edición de la Mac App Store guarda sus archivos en el contenedor de macOS. L
 - **Dónde están tus datos.** Tus cursos, progreso, calendario, conversaciones, documentos, notas y memoria son archivos
   en tu ordenador (`~/Library/Application Support/Aula` en macOS, `%APPDATA%\Aula` en Windows, `~/.config/Aula` en
   Linux). Puedes estudiar sin conexión, exportarlo todo o borrarlo todo desde *Ajustes → Privacidad y datos*.
+- **Memoria de estudio.** El equipo que aloja tu biblioteca selecciona los recuerdos. Si pruebas una pregunta desde
+  un dispositivo enlazado, ese equipo recibe la consulta. La vista previa no contacta con ningún modelo. El chat y
+  el tutor pueden enviar los recuerdos seleccionados al modelo que elegiste. La creación de cursos solo utiliza
+  preferencias, objetivos y progreso relevantes si activas *Personalizar la creación de cursos*. Excluye prioridades
+  temporales y notas marcadas como sensibles. Una nota caducada deja de usarse. *Olvidar* elimina la nota y conserva
+  la conversación o el curso originales.
 - **Qué sale de tu ordenador, y solo cuando hace falta:**
   - lo que la IA necesita para cada tarea va al proveedor de IA que **tú** elegiste y configuraste (con un modelo
     local no sale nada). A eso se le aplica la política de privacidad de ese proveedor;
   - cuando eliges *Ver ofertas de GPU*, Aula consulta el catálogo público de VRAMfarm. VRAMfarm recibe la dirección IP de la
     conexión. Al usar después un túnel para inferencia, las consultas y el material del curso que incluyan se envían al servidor alquilado.
+  - *Gestionar mis instancias* en Aula de escritorio permite usar un token opcional de VRAMfarm para consultar el saldo,
+    la configuración de la cuenta, los identificadores de instancia, los estados y los cargos. Cada parada requiere confirmación.
+    Aula mantiene el token en memoria mientras está abierta esta sección y solo lo envía a la API de gestión de VRAMfarm.
+    Ni los modelos ni los dispositivos enlazados reciben el token. La consulta y gestión de memoria de Ollama por el túnel
+    usan el nombre del modelo y, en la precarga, el tamaño de contexto que elijas.
   - Con la búsqueda en internet activada, el globo del chat envía los términos que confirmes a Exa o,
     para vídeos, a YouTube. También puedes elegir DuckDuckGo. La caja de búsqueda se abre vacía y mantiene
     aparte tu borrador. La IA usa DuckDuckGo salvo que actives *Usar Exa y YouTube con la IA* en *Privacidad y datos*.
@@ -136,6 +161,11 @@ la dirección de retorno y los parámetros del protocolo. Los materiales del cur
 ese intercambio. El servidor guarda junto a la biblioteca el emisor y el identificador de la cuenta asignada. El
 navegador recibe una cookie de sesión para HTTPS y su vinculación como dispositivo de Aula. Al cerrar sesión en Aula,
 se cierran la sesión de ese navegador y sus conexiones en directo.
+El directorio de acceso opcional guarda los identificadores de las cuentas asignadas y las direcciones de sus bibliotecas.
+Comprueba tu identidad y te dirige a tu biblioteca, que solicita su propio inicio de sesión.
+En Android, iPhone y iPad, **Abrir servidor con OIDC** mantiene el inicio de sesión y el estudio en el navegador del sistema.
+La app puede recordar la dirección HTTPS si lo eliges. Desmarca la opción y vuelve a abrir el servidor para borrarla.
+Cerrar la pestaña o cerrar la sesión de Tailscale deja activa la sesión del navegador.
 
 ### Aula para iPhone, iPad y Android
 
@@ -159,8 +189,8 @@ demostración.
   Mac (hecho una vez con un código de 6 cifras). Tus cursos se quedan en el Mac. Para saber si *Ajustes → Acerca de*
   enseña el enlace opcional para donar, la app pregunta en el dispositivo al App Store de qué país es su tienda; esa
   respuesta no se guarda ni se envía a ninguna parte.
-- **Terceros.** Luum Labs no comparte datos con nadie. Solo dos terceros reciben datos, y solo para lo que tú
-  configuraste: Tailscale, para conectar este dispositivo con tu Mac (arriba), y el proveedor de IA que elegiste en
+- **Terceros.** Luum Labs no comparte datos con nadie. Además del proveedor de identidad opcional mencionado arriba,
+  la app usa Tailscale, para conectar este dispositivo con tu Mac (arriba), y el proveedor de IA que elegiste en
   Aula en tu Mac, que recibe lo que la IA necesita para cada tarea **desde tu Mac**, nunca desde esta app (las
   preguntas y los materiales que mandas desde el dispositivo van primero a tu Mac). Cada uno trata esos datos con su
   propia política de privacidad, con una protección igual o equivalente a la de esta política. Antes de la primera

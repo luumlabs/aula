@@ -81,7 +81,10 @@ export function useAskTrigger(enabled: boolean): AskControl | null {
 /** El envoltorio de cada bloque (en `SafeBlockView`): sin tutor, en papel o en bloques no visuales, nada. */
 export function AskLayer({ block, ctx, children }: { block: Block; ctx: BlockContext; children: ReactNode }) {
   const onAsk = ctx.onAskTutor
-  if (!onAsk || ctx.mode === 'print' || !ASKABLE.has(blockKind(block)) || (ctx.inPrompt && unavailableMoleculeFigure(block))) return <>{children}</>
+  // Al terminar el mensaje se activa el tutor. Mantener el mismo árbol evita
+  // reiniciar una actividad que el estudiante ha empezado durante la respuesta.
+  const chatPlayer = ctx.mode === 'chat' && block.type === 'drawing' && block.playback
+  if ((!onAsk && !chatPlayer) || ctx.mode === 'print' || !ASKABLE.has(blockKind(block)) || (ctx.inPrompt && unavailableMoleculeFigure(block))) return <>{children}</>
   return (
     <AskHost block={block} ctx={ctx} onAsk={onAsk}>
       {children}
@@ -118,9 +121,10 @@ interface KbFocus {
 
 const UNIT: Box = { x: 0, y: 0, width: 1, height: 1 }
 
-function AskHost({ block, ctx, onAsk, children }: { block: Block; ctx: BlockContext; onAsk: NonNullable<BlockContext['onAskTutor']>; children: ReactNode }) {
+function AskHost({ block, ctx, onAsk, children }: { block: Block; ctx: BlockContext; onAsk: BlockContext['onAskTutor']; children: ReactNode }) {
   const { t, i18n } = useTranslation('visual')
   const { reducedMotion } = useTheme()
+  const available = !!onAsk
   const host = useRef<HTMLDivElement>(null)
   const [slots, setSlots] = useState<Slots | null>(null)
   const [open, setOpen] = useState(false)
@@ -188,7 +192,7 @@ function AskHost({ block, ctx, onAsk, children }: { block: Block; ctx: BlockCont
   // el lienzo del bloque y, dentro, la capa (se vuelve a buscar si el bloque cambia: carga perezosa, medidas, otro lienzo)
   useLayoutEffect(() => {
     const h = host.current
-    if (!h) return
+    if (!h || !available) return
     let raf = 0
     let cur: (Slots & { restore?: () => void }) | null = null
     const detach = (): void => {
@@ -259,7 +263,7 @@ function AskHost({ block, ctx, onAsk, children }: { block: Block; ctx: BlockCont
       cancelAnimationFrame(raf)
       detach()
     }
-  }, [])
+  }, [available])
 
   const surfaceOf = useCallback((): Element | null => {
     if (!slots) return null
@@ -581,7 +585,7 @@ function AskHost({ block, ctx, onAsk, children }: { block: Block; ctx: BlockCont
 
   const canSend = !capturing && (marks.length > 0 || question.trim().length > 0)
   const send = (): void => {
-    if (!canSend) return
+    if (!canSend || !onAsk) return
     const summary = summarize()
     if (!summary) return
     const r = surfaceOf()?.getBoundingClientRect()
@@ -813,13 +817,13 @@ function AskHost({ block, ctx, onAsk, children }: { block: Block; ctx: BlockCont
       : null
 
   return (
-    <AskContext.Provider value={api}>
+    <AskContext.Provider value={available ? api : null}>
       <div ref={host} data-ask-host="">
         <MarkSource.Provider value={source}>{children}</MarkSource.Provider>
       </div>
-      {layerView}
-      {headTrigger}
-      {bar}
+      {available && layerView}
+      {available && headTrigger}
+      {available && bar}
     </AskContext.Provider>
   )
 }

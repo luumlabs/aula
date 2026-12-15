@@ -60,7 +60,13 @@ export function keySafeNote(role: DeviceRole, protection: 'os' | 'basic' | 'unav
  */
 export const ONLY_FROM = {
   'ai.rentalCatalog': 'owner',
+  'ai.rentalConnect': 'window',
+  'ai.rentalRefresh': 'window',
+  'ai.rentalTunnel': 'window',
+  'ai.rentalStop': 'window',
+  'ai.rentalDisconnect': 'window',
   'ai.tunnelModels': 'owner',
+  'ai.tunnelModel': 'owner',
   'courses.export': 'window',
   'courses.delete': 'owner',
   'calendar.exportICS': 'window',

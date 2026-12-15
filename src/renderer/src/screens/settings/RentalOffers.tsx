@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Select, TextField } from '@renderer/design'
-import { matchingRentalOffers, type RentalCatalog } from '@shared/ai/rentedGPU'
+import { matchingRentalOffers, rentalEstimate, type RentalCatalog } from '@shared/ai/rentedGPU'
 
 export function RentalOffers({ catalog }: { catalog?: RentalCatalog }) {
   const { t, i18n } = useTranslation('settings')
   const [modelId, setModelId] = useState('')
   const [tokens, setTokens] = useState(32_768)
   const [price, setPrice] = useState('')
+  const [minutes, setMinutes] = useState('45')
   if (!catalog) return null
 
   const models = catalog.models ?? []
@@ -40,9 +41,15 @@ export function RentalOffers({ catalog }: { catalog?: RentalCatalog }) {
         <p className="t-footnote text-text3">{t('ai.rental.fitScope')}</p>
       </>}
     </>}
+    {offers.length > 0 && catalog.models !== undefined && <>
+      <Select label={t('ai.rental.duration')} value={minutes} onChange={setMinutes}
+        options={[10, 15, 30, 45, 60, 90, 120, 180, 240].map((min) => ({ value: String(min), label: t('ai.rental.minutes', { min }) }))} />
+      <p className="t-footnote text-text3">{t('ai.rental.minimum')}</p>
+    </>}
     {offers.length > 0 ? <ul className="max-h-52 overflow-auto divide-y divide-fill1" aria-label={t('ai.rental.offers')}>
       {offers.map((offer, index) => <li key={index} className="py-1.5 t-footnote">
         <strong>{offer.cards} × {offer.gpu}</strong> · {t('ai.rental.offer', { vram: offer.vramPerCard, rate: eur.format(offer.hourlyEUR), available: offer.available })}
+        {catalog.models !== undefined && <span className="block text-text2">{t('ai.rental.estimate', { price: eur.format(rentalEstimate(offer.hourlyEUR, Number(minutes))) })}</span>}
         {plan && index === 0 && <span className="block text-accent-text">{t('ai.rental.fitCheapest')}</span>}
       </li>)}
     </ul> : (!invalidPrice || catalog.offers.length === 0) && <p role="status" className="t-footnote text-text2">

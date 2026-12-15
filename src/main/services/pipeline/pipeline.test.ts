@@ -157,8 +157,10 @@ function doneStages(s: { stages: Record<GenerationStage, string> }): GenerationS
 describe('flujo clásico', () => {
   it('crea y verifica un curso completo', async () => {
     const roles: string[] = []
+    const received: string[] = []
     const agents = scriptedAgents(async (task, call) => {
       roles.push(task.role)
+      if (task.memory?.includes('prefers concrete examples')) received.push(task.role)
       switch (task.role) {
         case 'planner': await call('set_course_plan', Fixture.plan); return 'Plan listo.'
         case 'author': return Fixture.author(task, call, false)
@@ -176,8 +178,11 @@ describe('flujo clásico', () => {
         default: return ''
       }
     })
-    const pipe = new GenerationPipeline({ library: lib, request: request(), agents })
+    const pipe = new GenerationPipeline({ library: lib, request: request(), agents,
+      services: { courseBrief: () => '\n\nStudent prefers concrete examples' } })
     const s = await pipe.run()
+    expect(received.sort()).toEqual(['author', 'author', 'crossCutting', 'planner'])
+    expect(JSON.stringify(s)).not.toContain('prefers concrete examples')
     expect(s.aula2.state, s.failure).toBe('done')
     expect(doneStages(s)).toEqual(['prepare', 'plan', 'author', 'crossCutting', 'verify', 'polish'])
     expect(s.stages.gather).toBe('skipped')

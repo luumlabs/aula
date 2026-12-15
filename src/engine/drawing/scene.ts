@@ -215,7 +215,25 @@ const concepts: Record<string, string> = {
   temperature: 'thermometer',
   rio: 'river',
   oceano: 'wave',
-  sea: 'wave'
+  sea: 'wave',
+  evaporacion: 'drop', evaporation: 'drop', 蒸发: 'drop',
+  transpiracion: 'leaf', transpiration: 'leaf', 蒸腾: 'leaf',
+  nubes: 'cloud', nube: 'cloud', condensacion: 'cloud', condensation: 'cloud', 凝结: 'cloud',
+  precipitacion: 'rain', precipitation: 'rain', 降水: 'rain',
+  infiltracion: 'ground', infiltration: 'ground', 下渗: 'ground',
+  escorrentia: 'river', runoff: 'river', 地表径流: 'river',
+  fotosintesis: 'sprout', photosynthesis: 'sprout', 光合作用: 'sprout',
+  clorofila: 'leaf', chlorophyll: 'leaf', 叶绿素: 'leaf',
+  glucosa: 'molecule', glucose: 'molecule', 葡萄糖: 'molecule',
+  oxigeno: 'molecule', oxygen: 'molecule', 氧气: 'molecule',
+  planeta: 'planet', planetas: 'planet', planets: 'planet', 行星: 'planet',
+  orbit: 'planet', orbita: 'planet', 轨道: 'planet',
+  satelite: 'moon', satellite: 'moon', 卫星: 'moon', 月球: 'moon', 地球: 'globe',
+  pila: 'battery', voltaje: 'battery', voltage: 'battery', 电池: 'battery',
+  intensidad: 'wave', frecuencia: 'wave', frequency: 'wave', 频率: 'wave',
+  amplitud: 'wave', amplitude: 'wave', 振幅: 'wave', pitch: 'note', tono: 'note', 音调: 'note',
+  escritura: 'pen', writing: 'pen', poetry: 'scroll', poesia: 'scroll', 诗歌: 'scroll',
+  demanda: 'basket', demand: 'basket', 需求: 'basket', oferta: 'factory', supply: 'factory', 供给: 'factory'
 }
 export function chooseObject(label: string, i: number) {
   for (const key of label

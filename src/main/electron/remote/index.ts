@@ -55,10 +55,11 @@ class RemoteAccess {
     grant: (path, deviceId) => userFiles.grant(path, deviceId),
     revoke: (deviceId) => userFiles.revokeScope(deviceId)
   })
+  private readonly browser = this.headless && process.env.AULA_OIDC_CONFIG ? readBrowserConfig(process.env.AULA_OIDC_CONFIG, this.dir) : undefined
   private readonly server = new RemoteServer({
     devices: this.devices, uploads: this.uploads, rendererRoot: rendererRoot(), icon: join(__dirname, '../../resources/icon.png'), language: () => aiLocale(), version: app.getVersion(), proxyKey: this.proxyKey,
     cookieName: `aula_device_${installId(this.dir)}`,
-    browser: this.headless && process.env.AULA_OIDC_CONFIG ? readBrowserConfig(process.env.AULA_OIDC_CONFIG, this.dir) : undefined,
+    browser: this.browser,
     host: this.headless ? 'server' : process.platform === 'win32' ? 'windows' : process.platform === 'linux' ? 'linux' : 'mac',
     // el aviso de la IA de terceros en los dispositivos (guía 5.1.2(i))
     aiRecipients: () => currentAIRecipients(),
@@ -96,7 +97,9 @@ class RemoteAccess {
         say(tr(`Aula ${app.getVersion()} como servidor, sin ventana · datos en ${paths.root()}`, `Aula ${app.getVersion()} running as a server, without a window · data in ${paths.root()}`))
         for (const d of this.devices.list()) this.knownDevices.add(d.id)
         await this.applyEnabled(true)
-        if (!this.tailnet.available) say(tr(`Falta el componente de Tailscale (${tailnetBinaryName()}): los dispositivos no podrán llegar.`, `The Tailscale component (${tailnetBinaryName()}) is missing: devices will not be able to reach this server.`))
+        if (this.browser) say(tr(`Acceso OIDC en ${this.browser.origin.origin}`, `OIDC sign-in at ${this.browser.origin.origin}`))
+        if (this.browser?.directory) return // el directorio no tiene biblioteca ni admite dispositivos
+        if (this.browser?.tailscale !== false && !this.tailnet.available) say(tr(`Falta el componente de Tailscale (${tailnetBinaryName()}): los dispositivos no podrán llegar.`, `The Tailscale component (${tailnetBinaryName()}) is missing: devices will not be able to reach this server.`))
         // sin propietario todavía: se abre un código de propietario (y otro cuando caduque) hasta que alguien lo use, salvo
         // tras demasiados intentos fallidos (remote/devices.ts): entonces se pide en la consola
         this.offerOwnerCode()
@@ -127,7 +130,7 @@ class RemoteAccess {
       }
       const port = await this.server.start()
       if (this.headless) this.writeAdmin(port)
-      this.tailnet.start(port)
+      if (this.browser?.tailscale !== false) this.tailnet.start(port)
     } else if (!on && this.enabled) {
       if (this.sweepTimer) { clearInterval(this.sweepTimer); this.sweepTimer = null }
       await this.tailnet.stopAndWait(2500)
@@ -201,7 +204,7 @@ class RemoteAccess {
       enabled: this.enabled,
       ...(this.headless ? { server: true } : {}),
       ...(this.enabled && this.server.running ? { localURL: `http://127.0.0.1:${this.server.port}` } : {}),
-      tailnet: { state: this.enabled ? t.state : t.state === 'unavailable' ? 'unavailable' : 'off', ...(t.authURL ? { authURL: t.authURL } : {}), ...(t.name ? { name: t.name } : {}), ...(t.user ? { user: t.user } : {}), ...(t.message ? { message: t.message } : {}) },
+      tailnet: { state: this.browser?.tailscale === false ? 'off' : this.enabled ? t.state : t.state === 'unavailable' ? 'unavailable' : 'off', ...(t.authURL ? { authURL: t.authURL } : {}), ...(t.name ? { name: t.name } : {}), ...(t.user ? { user: t.user } : {}), ...(t.message ? { message: t.message } : {}) },
       ...(this.enabled && t.state === 'running' ? { deviceURL: `http://${t.name ?? this.tailnet.hostname}` } : {}),
       // en el Mac no hay propietarios (su ventana ya lo es): uno que venga de un servidor con esta carpeta de datos es uno más
       devices: this.headless ? this.devices.list() : this.devices.list().map(withoutOwner),
@@ -221,6 +224,7 @@ class RemoteAccess {
 
   /** La consola (`aula-server link`): un código nuevo, de propietario salvo que se pida uno normal. */
   private consoleLink(owner: boolean): { code: string; expires: string; owner: boolean } | null {
+    if (this.browser?.directory) return null
     this.startPairing({ owner })
     if (owner) this.toldOwnerBlocked = false
     const p = this.pairing
@@ -249,6 +253,12 @@ class RemoteAccess {
     this.toldOwnerBlocked = false
     this.pairing = p
     this.changed()
+    if (this.browser?.tailscale === false) {
+      say(tr(
+        `Vincula tu primer navegador (propietario) con el código ${p.code} · vale hasta las ${hhmm(p.expires)}.`,
+        `Link your first browser (owner) with the code ${p.code} · valid until ${hhmm(p.expires)}.`))
+      return
+    }
     say(tr(
       `Vincula tu primer dispositivo (será el propietario) con el código ${p.code} · vale hasta las ${hhmm(p.expires)}; luego se da otro. En el dispositivo: la app de Aula, con la misma cuenta de Tailscale.`,
       `Link your first device (it will be the owner) with the code ${p.code} · valid until ${hhmm(p.expires)}; a new one follows. On the device: the Aula app, signed in to the same Tailscale account.`))

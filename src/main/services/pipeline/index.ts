@@ -2,6 +2,7 @@
 // o el equipo simulado de `AULA_FAKE_AI`), el área de preparación de materiales y el servicio que usa el IPC.
 import type { GenerationRequest } from '@engine/pipeline'
 import { FAKE_PROVIDER_ID, resolveActiveModel } from '../ai'
+import { courseBrief } from '../memory'
 import { calendarService } from '../calendar'
 import { getSettings } from '../settings'
 import { defaultCourseLanguage } from '../settings/courseLanguage'
@@ -34,7 +35,7 @@ export async function activeAgents(request: GenerationRequest): Promise<Pipeline
 
 /** Los servicios reales de las herramientas (web, materiales, calendario). El navegador y el rasterizador los pone Electron. */
 export function defaultPipelineServices(extra: Partial<PipelineServices> = {}): PipelineServices {
-  return { search: courseSearch, importer: packImporter, web: new LiveWebAccess({ index: () => {
+  return { courseBrief, search: courseSearch, importer: packImporter, web: new LiveWebAccess({ index: () => {
     const data = getSettings().data
     return !data.webSearch ? 'disabled' : data.expandedSearch ? 'expanded' : 'duck'
   } }), campus: calendarCampus(), ...extra }

@@ -45,6 +45,7 @@ import { isUnreachable, retryDecision, waitingText } from './retry'
 
 /** Servicios que usan las herramientas durante la generación (se inyectan: así se prueba sin red). */
 export interface PipelineServices {
+  courseBrief?: (role: PipelineRole, request: GenerationRequest & { instruction?: string }, budget: number) => string
   search?: (store: PackStore) => SourceSearching
   web?: WebAccess
   calc?: Calculating
@@ -1113,6 +1114,18 @@ export class GenerationPipeline {
     })
   }
 
+  /** Contexto pedagógico acotado. Nunca se guarda en el estado ni se entrega a lectores, navegadores o correctores. */
+  private memoryFor(role: PipelineRole, skill?: string): string {
+    if (!this.services.courseBrief || !['planner', 'author', 'extender', 'crossCutting'].includes(role)) return ''
+    try {
+      const r = this.state.request
+      const instruction = [skill && this.loadPack().skills.find(s => s.id === skill)?.title, isExtend(r) && r.mode.instruction].filter(Boolean).join(' ')
+      return this.services.courseBrief(role, { ...r, instruction }, this.agents.compactWindow ? 320 : 700)
+    } catch {
+      return ''
+    }
+  }
+
   private async runAgentNow(o: { role: PipelineRole; set: ToolSet; stage: GenerationStage; skill?: string; prompt: string; maxSteps: number; timeoutSec: number; system?: string; shared?: string[]; computer?: boolean }, lane: LaneRecord): Promise<AgentResult> {
     const split = splitSharedContext(o.prompt, o.shared ?? [])
     const system = o.system ?? systemPrompt(o.role, this.state.request)
@@ -1121,7 +1134,7 @@ export class GenerationPipeline {
       const tools = makeTools(o.set, this.toolContext(o.skill, !!o.computer), this.state.request.allowWeb)
       const started = new Map<string, string>()
       const task: AgentTask = {
-        role: o.role, system, prompt: split.prompt, sharedContext: split.shared || undefined, tools, maxSteps: o.maxSteps, timeoutSec: o.timeoutSec, signal: this.controller.signal,
+        role: o.role, system, prompt: split.prompt, memory: this.memoryFor(o.role, o.skill), sharedContext: split.shared || undefined, tools, maxSteps: o.maxSteps, timeoutSec: o.timeoutSec, signal: this.controller.signal,
         compactSystem: this.agents.compactWindow ? o.system ?? systemPrompt(o.role, this.state.request, true) : undefined,
         onEvent: (e) => this.onAgentEvent(e, lane, o, started)
       }

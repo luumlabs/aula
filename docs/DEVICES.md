@@ -11,6 +11,13 @@ window: they reach Aula over the student's private Tailscale network (their own 
 
 It is off by default. Nothing here runs unless the student turns it on in **Settings → Aula on your devices**.
 
+## Opening a private server with OIDC
+
+On a connection screen, choose **Open server with OIDC** and enter the administrator’s HTTPS address.
+The system browser tab handles sign-in, device pairing and studying. The native web view and its Tailscale
+cookies remain separate. A configured LAN or WireGuard route can reach the server directly. See
+[Opening an OIDC server](SERVER.md#opening-an-oidc-server-from-android-iphone-or-ipad).
+
 ## How it works
 
 ```

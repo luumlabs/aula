@@ -4,6 +4,7 @@
 // estudiante se responden con el `broker`; al contestar a mitad de turno, el trozo en curso se cierra y su respuesta aparece como
 // mensaje del estudiante (`segmentBreak`).
 import { needsGuidance, simulationRequest } from './simulationRequest'
+import { siteRequest } from './guidedSite'
 import { guidedSimulation, simulationHint } from './guidedSimulation'
 import { compactTools } from './compactTools'
 import { messageTrust, studentTextOf, clip, extractCitations, isoLocal, oneLine, textOfBlocks } from '@engine/assistant'
@@ -443,14 +444,17 @@ export async function runTurn(input: TurnInput, deps: TurnDeps, events: TurnEven
   // context. Source-dependent turns retain the regular tools and permissions.
   if (!anyFiles && !g && needsGuidance(model)) {
     const before = thread.messages.slice(0, Math.max(0, thread.messages.findIndex(m => m.id === message.id)))
-    const request = simulationRequest(message, before)
+    const request = siteRequest(message) ?? simulationRequest(message, before)
     if (request) {
-      const step: AssistantStep = { id: 'sim-' + message.id, tool: 'simulate', label: toolLabel('simulate', !!course) }
+      const site = request.shape === 'site'
+      const step: AssistantStep = site
+        ? { id: 'site-' + message.id, tool: 'compose_visual', label: tr('Preparando las páginas…', 'Creating study pages…', '正在创建学习页面…') }
+        : { id: 'sim-' + message.id, tool: 'simulate', label: toolLabel('simulate', !!course) }
       seg.upsertStep(step)
       events.step(step)
       events.status(step.label)
       const block = await guidedSimulation(request, model, deps.validator, signal, step.id, () => {
-        events.status(tr('Ajustando la simulación…', 'Adjusting the simulation…', '正在调整模拟…'))
+        events.status(site ? tr('Revisando las páginas…', 'Checking the pages…', '正在检查页面…') : tr('Ajustando la simulación…', 'Adjusting the simulation…', '正在调整模拟…'))
       })
       if (signal.aborted) throw new AIError('cancelled', 'Cancelado.', { code: 'cancelled' })
       const done = { ...step, ok: !!block }

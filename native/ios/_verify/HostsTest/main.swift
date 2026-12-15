@@ -10,6 +10,12 @@ var failures = 0
     if !ok { failures += 1 }
 }
 
+check(aulaServerOrigin(" HTTPS://Ana.Study.Example:8443/ ")?.absoluteString == "https://ana.study.example:8443", "origen HTTPS")
+check(aulaServerOrigin("ana.example")?.absoluteString == "https://ana.example", "dominio sin esquema")
+for invalid in ["http://ana.study.example", "https://name:pass@a.example", "https://a.example/auth/callback?code=1", "a.example#join", "a.example:0", "a.example:65536", "ana..example", "ana-.example", "a.local/../", "a.example?", "127.0.0.1", "javascript:alert(1)", "a.example\\@bad.example", ""] {
+    check(aulaServerOrigin(invalid) == nil, "dirección de servidor inválida: " + invalid)
+}
+
 // MARK: Los nombres
 let long = "aula-" + String(repeating: "a", count: 58) // 63 caracteres: el máximo de una etiqueta DNS
 let names: [String: Bool] = [

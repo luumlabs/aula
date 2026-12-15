@@ -127,6 +127,27 @@ describe('peticiones reales de los agentes de curso para contextos pequeños', (
     }
   })
 
+  it('omite la memoria completa si no cabe y conserva el encargo para la consulta paginada', async () => {
+    const task = agentTask('planner')
+    task.prompt = 'Plan the course.'
+    task.memory = '\nPrivate context\nUse visual examples.'
+    const full = localModel(8192, true, [step({ text: 'Done.' })])
+    await full.agents.run(task)
+    expect(full.requests[0].messages.map(messageText).join('')).toContain(task.memory)
+    task.memory = '\nPrivate context\n' + 'Use visual examples.'.repeat(4000) + 'private end'
+    const small = localModel(4096, true, [
+      step({ calls: [{ id: 'ref', name: read.name, args: JSON.stringify({ section: 'task' }) }] }), step({ text: 'Done.' })
+    ])
+    await small.agents.run(task)
+    expect(small.requests).toHaveLength(2)
+    for (const req of small.requests) {
+      checkBudget(req, 4096)
+      const received = req.messages.map(messageText).join('')
+      expect(received).toContain(task.prompt)
+      expect(received).not.toMatch(/Private context|Use visual examples|private end/)
+    }
+  })
+
   it('ejecuta la escritura autorizada una vez y conserva la protección cuando se recorta el historial', async () => {
     const task = agentTask('author')
     const calls = (id: string, skillID: string, text: string) =>

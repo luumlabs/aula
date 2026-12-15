@@ -2,8 +2,11 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { createHmac } from 'node:crypto'
 import { request } from 'node:http'
+import { request as requestTLS } from 'node:https'
+import { createServer } from 'node:net'
+import { execFileSync } from 'node:child_process'
 import { gunzipSync } from 'node:zlib'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
@@ -564,4 +567,49 @@ describe('servidor remoto en Linux: textos de Linux y meta aula-host=linux', () 
     const denied = await (await fetch(lurl + '/rpc', { method: 'POST', headers: { 'content-type': 'application/json', cookie: c }, body: JSON.stringify({ method: 'ai.setKey', args: { providerId: 'deepseek', key: 'sk-1234567890abcdef' } }) })).json() as { error?: { code: string; message: string } }
     expect(denied.error).toMatchObject({ code: 'forbidden', message: expect.stringContaining('Linux') })
   })
+})
+
+
+// El emisor simulado y las firmas se prueban en oidc.test.ts. Aquí sí se recorre el transporte TLS.
+it.skipIf(process.platform === 'win32')('solo HTTPS conserva la consola local y aísla el directorio del emparejamiento', async () => {
+  const { RemoteServer } = await import('./server')
+  const { UploadStore } = await import('@main/services/remote/uploads')
+  const dir = mkdtempSync(join(tmpdir(), 'aula-https-'))
+  const key = join(dir, 'test.key'), cert = join(dir, 'test.crt'), conf = join(dir, 'request.conf')
+  try {
+    writeFileSync(conf, '[req]\nprompt=no\ndistinguished_name=dn\nx509_extensions=ext\n[dn]\nCN=study.example\n[ext]\nsubjectAltName=DNS:study.example\n')
+    execFileSync('openssl', ['req', '-new', '-x509', '-nodes', '-days', '1', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:prime256v1',
+      '-keyout', key, '-out', cert, '-config', conf], { stdio: 'pipe' })
+    const ca = readFileSync(cert)
+    for (const directory of [false, true]) {
+      const tmp = createServer()
+      await new Promise<void>((resolve) => tmp.listen(0, '127.0.0.1', resolve))
+      const port = (tmp.address() as { port: number }).port
+      await new Promise<void>((resolve) => tmp.close(() => resolve()))
+      const origin = new URL(`https://study.example:${port}`)
+      const account = directory ? { directory: new Map([['ana-id', 'https://ana.study.example']]) } : { subject: 'ana-id' }
+      const admin = { token: 'local-admin', status: () => ({}), link: vi.fn(() => ({})) }
+      const library = new RemoteServer({ host: 'server', devices, rendererRoot: join(base, 'renderer'), language: () => 'en',
+        uploads: new UploadStore(join(dir, 'uploads'), { grant: () => false }), version: '9.9.9', proxyKey: KEY, admin,
+        browser: { origin, ...account, cert: ca, key: readFileSync(key), tailscale: false, address: '127.0.0.1', port,
+          clientId: 'test-client', clientSecret: 'test-only', issuer: 'https://login.example' } })
+      const headers = { authorization: 'Bearer ' + admin.token, 'content-type': 'application/json' }
+      const tls = (path: string) => new Promise<number>((resolve, reject) => {
+        requestTLS({ hostname: '127.0.0.1', port, servername: origin.hostname, path, ca, headers: { ...headers, host: origin.host } },
+          res => { res.resume(); resolve(res.statusCode!) }).on('error', reject).end()
+      })
+      try {
+        const local = 'http://127.0.0.1:' + await library.start()
+        expect((await fetch(local + '/health')).status).toBe(200)
+        expect((await fetch(local + '/admin/status', { headers })).status).toBe(200)
+        expect((await fetch(local + '/admin/link', { method: 'POST', headers, body: '{}' })).status).toBe(directory ? 404 : 200)
+        expect(admin.link).toHaveBeenCalledTimes(directory ? 0 : 1)
+        for (const path of ['/pair', '/rpc', '/events']) expect((await fetch(local + path)).status).toBe(404)
+        expect(await tls('/auth/session')).toBe(200)
+        expect(await tls('/admin/status')).toBe(404)
+        expect(await tls('/events')).toBe(directory ? 404 : 401)
+        expect(await tls('/pair')).toBe(directory ? 404 : 303)
+      } finally { await library.stop() }
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }) }
 })

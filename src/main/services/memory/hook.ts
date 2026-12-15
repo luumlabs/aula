@@ -27,10 +27,15 @@ export function conversationMemoryTools(memory: MemoryService | undefined, threa
 /** Bloque «What Aula remembers about the student» para el mensaje del turno ("" si no hay nada o está apagada). */
 export async function memoryContext(memory: MemoryService | undefined, message: string, course?: MemoryCourse): Promise<string> {
   if (!memory || !memory.isEnabled) return ''
-  const block = course
-    ? await memory.context(message + ' ' + course.title, { kind: 'tutor', courseID: course.id, courseTitle: course.title }, 1200)
-    : await memory.context(message, { kind: 'assistant' }, 1400)
+  const { purpose, budget } = conversationScope(course)
+  const block = await memory.context(message, purpose, budget)
   return block ? block + '\n' : ''
+}
+
+export function conversationScope(course?: MemoryCourse) {
+  return course
+    ? { purpose: { kind: 'tutor' as const, courseID: course.id, courseTitle: course.title }, budget: 1200 }
+    : { purpose: { kind: 'assistant' as const }, budget: 1400 }
 }
 
 /** Reglas para el prompt de sistema (solo si la IA tiene las herramientas). */

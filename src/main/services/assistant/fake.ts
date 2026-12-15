@@ -216,6 +216,20 @@ export function streamingFake(base: ChatModel, delayMs = 35): ChatModel {
         }, delayMs * 4)
         return say(tr('Prueba a dibujarlo antes de ver la solución.', 'Try sketching it before revealing the model.'))
       }
+      if (/multi[- ]page|website|sitio web|varias páginas|多页网站/i.test(asked) && has('compose_visual')) {
+        if (can('compose_visual')) return call('fake-site', 'compose_visual', {
+          kind: 'site', title: tr('Luz y superficie', 'Light and area', '光与面积'),
+          pages: [
+            { title: tr('Luz', 'Light', '光照'), experiment: 'solar', check: {
+              question: tr('¿Qué pasa si tapas el panel por completo?', 'What if you cover the entire panel?', '完全遮住太阳能板会怎样？'),
+              options: [tr('Aumenta el brillo', 'It gets brighter', '变亮'), tr('Se apaga', 'It goes out', '熄灭')],
+              answer: 2, explanation: tr('Sin luz directa el modelo no genera electricidad.', 'Without direct light the model produces no electricity.', '没有直射光时，此模型不发电。')
+            } },
+            { title: tr('Superficie', 'Area', '面积'), experiment: 'area' }
+          ]
+        }, delayMs * 4)
+        return say(tr('Prueba las dos páginas.', 'Explore both pages.', '试试这两页。'))
+      }
       if (/simulat(?:e|ion|or)|simula(?:ción|dor|r| )|laboratorio/i.test(asked) && has('compose_visual')) {
         const scene = /orchard|huerto|manzano/i.test(asked) ? 'orchard' : /ritmo|tempo|compás|rhythm/i.test(asked) ? 'rhythm' : /verb|tense/i.test(asked) ? 'tense' : /impren|taller|printing/i.test(asked) ? 'press' : undefined
         if (scene && can('compose_visual')) return call('fake-scene','compose_visual',sceneExample(scene,tr('es','en','zh-CN')),delayMs*4)

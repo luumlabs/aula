@@ -4,19 +4,35 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
-import { Button, ConfirmDialog, Icon, IconButton, Menu, Section, Spinner, TextField, toast, cx } from '@renderer/design'
+import { Button, ConfirmDialog, Icon, IconButton, Menu, Section, Select, Switch, Spinner, TextField, toast, cx } from '@renderer/design'
 import { api } from '@renderer/lib/api'
 import { settingsElsewhere } from '@renderer/lib/device'
 import { fmtDate } from '@renderer/lib/format'
-import type { MemoryRecordView, MemoryStatus } from '@shared/ipc/memory'
+import { foldPlain } from '@engine/assistant/fold'
+import type { PackSummary } from '@shared/schema'
+import type { MemoryKindName, MemoryLayer, MemoryRecordView, MemorySelection, MemoryStatus, MemoryWindow } from '@shared/ipc/memory'
 
 const GROUPS: MemoryRecordView['group'][] = ['about', 'learning', 'exams', 'progress', 'other']
+
+const layers = ['all', 'focus', 'course', 'profile'] as const
+const kinds: MemoryKindName[] = ['other', 'learning', 'preference', 'goal', 'difficulty', 'strength', 'exam', 'schedule']
 
 export function MemorySection() {
   const { t } = useTranslation('settings')
   const [status, setStatus] = useState<MemoryStatus | null>(null)
   const [items, setItems] = useState<MemoryRecordView[] | null>(null)
   const [query, setQuery] = useState('')
+  const [courses, setCourses] = useState<PackSummary[]>([])
+  const [layer, setLayer] = useState<MemoryLayer | 'all'>('all')
+  const [scope, setScope] = useState('')
+  const [previewScope, setPreviewScope] = useState('')
+  const [kind, setKind] = useState<MemoryKindName>('other')
+  const [duration, setDuration] = useState<MemoryWindow | 'saved'>('saved')
+  const [preview, setPreview] = useState(false)
+  const [selection, setSelection] = useState<MemorySelection[]>([])
+  const [waiting, setWaiting] = useState(false)
+  const [previewError, setPreviewError] = useState(false)
+  const [remove, setRemove] = useState<MemoryRecordView | null>(null)
   const [adding, setAdding] = useState('')
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null)
   const [confirmClear, setConfirmClear] = useState(false)
@@ -32,13 +48,47 @@ export function MemorySection() {
   }
   useEffect(() => {
     void load()
+    void api.invoke('courses.list').then(setCourses).catch(() => {})
     return api.on('memory.changed', () => void load())
   }, [])
 
+  // Si el panel sigue abierto, retirar las prioridades que caduquen y actualizar el estado de la pausa.
+  useEffect(() => {
+    const dates = [...(items ?? []).map(item => item.expiresAt), status?.pausedUntil]
+      .map(value => value ? Date.parse(value) : NaN).filter(Number.isFinite)
+    if (!dates.length) return
+    const delay = Math.min(...dates) - Date.now()
+    const timer = setTimeout(() => void load(), delay < 0 ? 60_000 : Math.min(delay + 100, 2_147_483_647))
+    return () => clearTimeout(timer)
+  }, [items, status?.pausedUntil])
+
+  const disabled = status?.enabled === false
+  useEffect(() => {
+    setSelection([])
+    setPreviewError(false)
+    if (!preview || disabled || !query.trim()) { setWaiting(false); return }
+    let cancelled = false
+    setWaiting(true)
+    const timer = setTimeout(() => {
+      void api.invoke('memory.preview', { query: query.trim(), courseID: previewScope || undefined }).then(result => {
+        if (!cancelled) setSelection(result)
+      }).catch(() => { if (!cancelled) setPreviewError(true) }).finally(() => {
+        if (!cancelled) setWaiting(false)
+      })
+    }, 220)
+    return () => { cancelled = true; clearTimeout(timer) }
+  }, [preview, disabled, query, previewScope, items])
+
   const shown = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return (items ?? []).filter((m) => m.status === 'active' && (!q || m.text.toLowerCase().includes(q) || m.courseTitle?.toLowerCase().includes(q)))
-  }, [items, query])
+    const words = foldPlain(query).split(/\s+/).filter(Boolean)
+    return (items ?? []).filter(m => {
+      if (m.status !== 'active') return false
+      if (preview) return selection.some(r => r.id === m.id)
+      if (layer !== 'all' && m.layer !== layer) return false
+      const haystack = foldPlain([m.text, m.courseTitle, t(`memory.groups.${m.group}`), t(`memory.sources.${m.source}`)].join(' '))
+      return words.every(w => haystack.includes(w))
+    })
+  }, [items, query, preview, selection, layer, t])
 
   const run = async (fn: () => Promise<unknown>, ok?: string) => {
     try {
@@ -51,7 +101,21 @@ export function MemorySection() {
   }
 
   const paused = !!status?.pausedUntil
-  const disabled = status && !status.enabled
+  const [saving, setSaving] = useState(false)
+  const options = [{ value: '', label: t('memory.global') }, ...courses.map(c => ({ value: c.id, label: c.title }))]
+  const add = async () => {
+    if (disabled || !adding.trim() || saving) return
+    setSaving(true)
+    await run(async () => {
+      const saved = await api.invoke('memory.add', {
+        text: adding.trim(), kind, courseID: scope || undefined, window: duration === 'saved' ? undefined : duration
+      })
+      setAdding('')
+      setLayer(current => current === 'all' ? current : saved.layer)
+      setQuery('')
+    })
+    setSaving(false)
+  }
   const remote = api.remote
   // apagada: se enciende en Privacidad y datos, aquí (la ventana o el propietario de un servidor), en el Mac o desde un
   // dispositivo propietario (la consola del servidor no cambia ajustes)
@@ -92,19 +156,45 @@ export function MemorySection() {
       }
     >
       <p className="t-ui text-text3 mb-3">{t(bodyKey)}</p>
-      {/* buscar, solo cuando hay algo que buscar */}
-      {(query || shown.length > 0) && (
-        <div className="flex gap-2 mb-3">
-          <TextField value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('memory.search')} icon={<Icon name="search" size={15} />} className="flex-1" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="search" />
+      {(!remote || api.owner) && status && <div className="flex items-center gap-3 mb-4">
+        <div className="min-w-0 flex-1">
+          <div className="t-callout text-text">{t('memory.personalize')}</div>
+          <p className="t-caption text-text3">{t('memory.personalizeHint')}</p>
         </div>
-      )}
+        <Switch checked={status.personalizeCourses} disabled={disabled} label={t('memory.personalize')}
+          onChange={enabled => void run(() => api.invoke('memory.personalizeCourses', { enabled }))} />
+      </div>}
+      <div data-memory-panel className="mb-3 flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-x-1 gap-y-2">
+          {layers.map(item => {
+            const count = items?.filter(m => item === 'all' || m.layer === item).length ?? 0
+            return <button type="button" key={item} aria-pressed={!preview && layer === item}
+              onClick={() => { if (preview) setQuery(''); setPreview(false); setLayer(item); setEditing(null) }}
+              className={cx('t-footnote rounded-full px-2.5 py-1.5 transition-colors', !preview && layer === item ? 'bg-selected font-semibold text-text' : 'text-text2 hover:bg-fill1')}>
+              {t(`memory.layers.${item}`)} <span className="tabular-nums text-text3">{count}</span>
+            </button>
+          })}
+          {!disabled && <button type="button" aria-pressed={preview} onClick={() => { setPreview(!preview); setQuery(''); setEditing(null) }}
+            className={cx('ml-auto rounded-full px-2.5 py-1.5 t-footnote font-medium', preview ? 'bg-accent-wash text-accent-text' : 'text-text2 hover:bg-fill1')}>
+            {t('memory.preview')}
+          </button>}
+        </div>
+        {preview && <div className="flex flex-wrap items-center gap-2">
+          <p className="t-footnote text-text2 flex-1 min-w-40">{t('memory.previewHint')}</p>
+          <Select aria-label={t('memory.previewCourse')} value={previewScope} onChange={setPreviewScope} options={[{ value: '', label: t('memory.generalChat') }, ...options.slice(1)]} className="max-w-full sm:max-w-60" />
+        </div>}
+        {!preview && layer !== 'all' && <p className="t-footnote text-text3">{t(`memory.aboutLayer.${layer}`)}</p>}
+        {(preview || !!items?.length || query) && <TextField value={query} onChange={e => setQuery(e.target.value)} maxLength={2000}
+          placeholder={preview ? t('memory.question') : t('memory.search')} aria-label={preview ? t('memory.question') : t('memory.search')}
+          icon={<Icon name="search" size={15} />} autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="search" />}
+      </div>
       <div className="max-h-[420px] overflow-y-auto -mx-2 px-2">
-        {items == null ? (
+        {items == null || waiting ? (
           <div className="grid place-items-center py-8">
             <Spinner size={16} />
           </div>
         ) : shown.length === 0 ? (
-          <p className="t-body text-text2 py-4">{query ? t('memory.noMatch') : t('memory.empty')}</p>
+          <p className="t-body text-text2 py-4">{preview ? (previewError ? t('memory.previewError') : query.trim() ? t('memory.noMatch') : t('memory.tryQuestion')) : query || layer !== 'all' ? t('memory.noMatch') : t('memory.empty')}</p>
         ) : (
           GROUPS.map((g) => {
             const list = shown.filter((m) => m.group === g)
@@ -128,7 +218,10 @@ export function MemorySection() {
                             <div className="min-w-0 flex-1">
                               <div className="t-callout text-text [overflow-wrap:anywhere]">{m.text}</div>
                               <div className="t-caption text-text3 mt-0.5">
-                                {[t(`memory.sources.${m.source}`), m.courseTitle, fmtDate(m.updatedAt, { day: 'numeric', month: 'short' })].filter(Boolean).join(' · ')}
+                                {[m.courseTitle || t(`memory.layers.${m.layer}`), t(`memory.sources.${m.source}`),
+                                  m.expiresAt ? t('memory.until', { date: fmtDate(m.expiresAt, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) }) : fmtDate(m.updatedAt, { day: 'numeric', month: 'short' }),
+                                  m.lastUsedAt && t('memory.used', { date: fmtDate(m.lastUsedAt, { day: 'numeric', month: 'short' }) })].filter(Boolean).join(' · ')}
+                                {preview && <span className="block text-accent-text mt-1">{t(`memory.reasons.${selection.find(r => r.id === m.id)?.reason}`)}</span>}
                               </div>
                             </div>
                             {/* en una pantalla táctil no hay «pasar por encima»: los botones se ven siempre */}
@@ -136,7 +229,7 @@ export function MemorySection() {
                               <IconButton size="sm" label={t('memory.edit')} onClick={() => setEditing({ id: m.id, text: m.text })}>
                                 <Icon name="edit" size={14} />
                               </IconButton>
-                              <IconButton size="sm" label={t('memory.forget')} onClick={() => void run(() => api.invoke('memory.forget', { ids: [m.id] }), t('memory.forgotten'))}>
+                              <IconButton size="sm" label={t('memory.forget')} onClick={() => setRemove(m)}>
                                 <Icon name="trash" size={14} />
                               </IconButton>
                             </div>
@@ -151,12 +244,25 @@ export function MemorySection() {
           })
         )}
       </div>
-      <div className="flex gap-2 mt-3 pt-3 border-t-[0.5px] border-line-soft">
-        <TextField value={adding} onChange={(e) => setAdding(e.target.value)} placeholder={t('memory.addPlaceholder')} className="flex-1" onKeyDown={(e) => e.key === 'Enter' && adding.trim() && void run(() => api.invoke('memory.add', { text: adding.trim() }).then(() => setAdding('')))} />
-        <Button disabled={!adding.trim() || !!disabled} onClick={() => void run(() => api.invoke('memory.add', { text: adding.trim() }).then(() => setAdding('')))}>
-          {t('memory.add')}
-        </Button>
-      </div>
+      {!preview && <div className="mt-3 border-t-[0.5px] border-line-soft pt-3">
+        <div className="flex gap-2">
+          <TextField value={adding} onChange={e => setAdding(e.target.value)} maxLength={400} disabled={disabled || saving}
+            aria-label={t('memory.addPlaceholder')} placeholder={t('memory.addPlaceholder')} className="flex-1 min-w-0"
+            onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) void add() }} />
+          <Button disabled={!adding.trim() || disabled || saving} loading={saving} onClick={() => void add()}>{t('memory.add')}</Button>
+        </div>
+        <div data-memory-controls className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <Select label={t('memory.scope')} value={scope} onChange={setScope} options={options} className="min-w-0" />
+          <Select label={t('memory.duration')} value={duration} onChange={setDuration}
+            options={(['saved', 'day', 'week'] as const).map(value => ({ value, label: t(`memory.windows.${value}`) }))} />
+          <Select label={t('memory.type')} value={kind} onChange={setKind}
+            options={kinds.map(value => ({ value, label: t(`memory.kinds.${value}`) }))} />
+        </div>
+        <p className="mt-2 t-caption text-text3">{duration === 'saved' ? t('memory.privacy') : t('memory.focusHint')}</p>
+      </div>}
+      <ConfirmDialog open={!!remove} onClose={() => setRemove(null)} danger title={t('memory.forgetTitle')}
+        description={remove?.text ?? ''} confirmLabel={t('memory.forget')} cancelLabel={t('common:actions.cancel')}
+        onConfirm={() => { if (remove) void run(() => api.invoke('memory.forget', { ids: [remove.id] }), t('memory.forgotten')); setRemove(null) }} />
       <ConfirmDialog
         open={confirmClear}
         onClose={() => setConfirmClear(false)}

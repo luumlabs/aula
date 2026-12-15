@@ -524,6 +524,8 @@ describe('creación de cursos y utilidades', () => {
     await m.remember(draft('Prefiere ejemplos de la vida real antes que la teoría', 'learning'))
     await m.remember({ kind: 'difficulty', text: 'Le cuestan las identidades trigonométricas', source: 'practice', courseID: 'trig', courseTitle: 'Trigonometría' })
     const req = { packID: 'trig2', title: 'Trigonometría II', subject: 'Matemáticas', topics: 'Identidades, ecuaciones trigonométricas' }
+    expect(courseBrief('planner', req, 900, m)).toBe('')
+    m.setCoursePersonalization(true)
     const planner = courseBrief('planner', req, 900, m)
     expect(planner).toContain('About the student')
     expect(planner).toContain('identidades trigonométricas')

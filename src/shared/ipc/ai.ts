@@ -2,7 +2,7 @@
 // Las claves solo viajan de la interfaz al proceso principal (`ai.setKey`); de vuelta, solo `hasKey` y una pista enmascarada.
 import type { RpcErrorInfo } from './contract'
 import type { AIChatDone, AICostsView, AIProviderView, AIStatus, AITestResult, ModelCatalogView } from '../ai/views'
-import type { RentalCatalog } from '../ai/rentedGPU'
+import type { RentalCatalog, RentalOverview, RentalStopResult, TunnelModelAction, TunnelModelState } from '../ai/rentedGPU'
 import type { ChatMessage } from '../ai/types'
 import type { AIRecipient } from '../ai/recipient'
 
@@ -74,6 +74,14 @@ declare module './contract' {
   interface RpcMethods {
     /** Ofertas públicas por tipo de GPU, solo cuando las pide el usuario. */
     'ai.rentalCatalog': { args: void; result: RentalCatalog }
+    /** Sesión efímera para consultar y detener alquileres. Solo en la ventana local. */
+    'ai.rentalConnect': { args: { session: string; token: string }; result: RentalOverview }
+    'ai.rentalRefresh': { args: { session: string }; result: RentalOverview }
+    'ai.rentalTunnel': { args: { session: string; id: number }; result: { sshPort: number } }
+    'ai.rentalStop': { args: { session: string; id: number }; result: RentalStopResult }
+    'ai.rentalDisconnect': { args: { session: string }; result: void }
+    /** Estado y memoria de un modelo ya instalado de Ollama. */
+    'ai.tunnelModel': { args: TunnelModelAction; result: TunnelModelState }
     /** Solo consulta /v1/models en un túnel ya abierto en el host. */
     'ai.tunnelModels': { args: { port: number }; result: string[] }
     /** Proveedor y modelo que se usan ahora, y si hay alguna IA lista. */

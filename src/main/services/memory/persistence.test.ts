@@ -100,6 +100,23 @@ describe('lo que llega a la IA', () => {
     expect(m.records(true).map((r) => r.text)).not.toContain(CANARY)
   })
 
+  it('la actualización por clave no revela el valor antiguo y los títulos privados no salen en la extracción', async () => {
+    const dir = folder()
+    legacyFile(dir, [{ text: CANARY, key: 'style', editedByStudent: false, source: 'assistant' }])
+    const prompts: string[] = []
+    const model = new MockChatModel((req: ChatRequest) => { prompts.push(req.messages.map(messageText).join('\n')); return { events: reply({ text: '{"memories":[],"outdated":[]}' }) } })
+    const m = new MemoryService({ folder: dir, model: async () => model })
+    const remember = memoryTools(m, { source: 'assistant' }).find(t => t.name === 'memory_remember')!
+    const out = outputText(await remember.run({ kind: 'other', key: 'style', text: 'Prefiere diagramas de ejemplo' }, {} as never))
+    expect(out).toContain('updated')
+    expect(out).not.toContain('sk-proj')
+    m.observe({ id: 'chat:h', courseTitle: CANARY, source: 'assistant', turns: [{ speaker: 'student', text: 'Me gusta practicar la geometría con muchos ejemplos y gráficos.' }] }, false)
+    expect(m.disk.loadPending()[0].courseTitle).toBeUndefined()
+    await m.learn('chat:h')
+    expect(prompts).toHaveLength(1)
+    expect(prompts[0]).not.toContain('sk-proj')
+  })
+
   it('lo delicado (confirmado) ayuda al tutor, pero nunca entra en la creación de un curso', async () => {
     const m = new MemoryService({ folder: folder() })
     await m.remember(draft('Tiene TDAH y prefiere sesiones de 20 minutos', 'learning', { confirmedByStudent: true }))
@@ -107,6 +124,7 @@ describe('lo que llega a la IA', () => {
     expect(m.records().find((r) => r.text.includes('TDAH'))?.sensitive).toBe(true)
     const tutor = await m.context('¿cómo organizo la sesión de hoy?', { kind: 'tutor', courseID: 'c' }, 2000)
     expect(tutor).toContain('TDAH')
+    m.setCoursePersonalization(true)
     const brief = courseBrief('author', { title: 'Curso de física', topics: 'sesiones cortas' }, 900, m)
     expect(brief).toContain('fútbol')
     expect(brief).not.toContain('TDAH')

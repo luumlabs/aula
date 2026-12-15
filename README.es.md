@@ -104,9 +104,14 @@ escribir una función de `x` y `k`, comparar curvas o explorar qué cambia al co
   </picture>
 </p>
 
-**Haz una página interactiva.** Prueba «Crea una página interactiva sobre cómo la luz del sol enciende una
-bombilla». Explora los pasos y empareja cada explicación con su dibujo. En el ordenador, pulsa **Guardar página HTML**
-para practicar sin conexión. También puedes elegir **Guardar proyecto ZIP**, descomprimirlo y abrir `index.html`. El modelo aporta los conceptos y Aula se encarga de las ilustraciones y los controles.
+**[Crea una web sin conexión](docs/LABS.md#build-an-offline-website).** Pide «Crea un sitio web de tres páginas sobre el
+ciclo del agua». Pasa de un capítulo a otro y comprueba tus respuestas. También puedes combinar de 2 a 6 experimentos
+en el laboratorio. En el ordenador, guarda un HTML o un ZIP con las páginas, los estilos y el JavaScript por separado.
+Descomprime el ZIP y abre `index.html`.
+
+**[Elige qué recuerda el tutor](docs/MEMORY.md#español).** Guarda tus preferencias, añade notas para un curso o fija una
+prioridad de 24 horas o una semana. En **Ajustes → Lo que Aula recuerda**, prueba una pregunta para ver qué recuerdos
+usaría el tutor y por qué. La personalización de cursos nuevos se activa aparte y viene apagada.
 
 **Aula siempre activa.** En Novedades puedes ver qué está haciendo, detener una revisión y elegir cuántos
 avisos y seguimientos quieres. En Hoy puedes ver qué parte del plan cabe entre clases y editar el horario antes
@@ -286,6 +291,11 @@ OpenCode también funciona, si está instalado y con la sesión iniciada. Más d
   - lo que la IA necesita para cada tarea va al proveedor de IA que elegiste (nada, si usas un modelo local);
   - cuando eliges *Ver ofertas de GPU*, Aula consulta el catálogo público de VRAMfarm. VRAMfarm recibe la dirección IP de la
     conexión. Al usar después un túnel para inferencia, las consultas y el material del curso que incluyan se envían al servidor alquilado.
+  - *Gestionar mis instancias* en Aula de escritorio permite usar un token opcional de VRAMfarm para consultar el saldo,
+    la configuración de la cuenta, los identificadores de instancia, los estados y los cargos. Cada parada requiere confirmación.
+    Aula mantiene el token en memoria mientras está abierta esta sección y solo lo envía a la API de gestión de VRAMfarm.
+    Ni los modelos ni los dispositivos enlazados reciben el token. La consulta y gestión de memoria de Ollama por el túnel
+    usan el nombre del modelo y, en la precarga, el tamaño de contexto que elijas.
   - Con la búsqueda en internet activada, el globo del chat envía los términos que confirmes a Exa o,
     para vídeos, a YouTube. También puedes elegir DuckDuckGo. La caja de búsqueda se abre vacía y mantiene
     aparte tu borrador. La IA usa DuckDuckGo salvo que actives *Usar Exa y YouTube con la IA* en *Privacidad y datos*.

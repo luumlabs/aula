@@ -102,9 +102,13 @@ Try a lever, a solution, sound waves, a garden or compound growth. You can also 
   </picture>
 </p>
 
-**Make an interactive page.** Try “Make an interactive page showing how sunlight powers a lamp.” Explore
-the steps and match each explanation to its illustration. On desktop choose **Save HTML page** to take a
-self-contained activity offline. Or choose **Save project ZIP**, extract the files and open `index.html`. Aula supplies the layout, controls and artwork. Models only supply structured data.
+**[Build an offline website](docs/LABS.md#build-an-offline-website).** Ask “Make a three-page interactive website about
+the water cycle.” Move between chapters and check your answers. Or combine 2–6 experiments in the lab.
+On desktop, save one HTML file or export separate HTML, CSS and JavaScript files in a ZIP. Open `index.html` after unzipping.
+
+**[Choose what the tutor remembers](docs/MEMORY.md).** Keep your usual preferences, add notes for one course or set a
+focus for 24 hours or a week. In **Settings → What Aula remembers**, try a question to see which notes the tutor
+would use and why. Personalizing new courses is optional and starts off.
 
 **Aula always on.** In the inbox, see what’s running, stop a check, or choose how many notifications and
 follow-ups to allow. Today can suggest a lesson that fits between your classes. Review the time before saving it.
@@ -279,6 +283,10 @@ OpenCode works too, if it's installed and signed in. More detail: [docs/FEATURES
   - what the AI needs for each task goes to the AI provider you picked (nothing does if you use a local model);
   - when you choose *Show GPU offers*, Aula asks VRAMfarm for its public catalog. VRAMfarm receives the connection’s IP
     address. A later inference request through a rental tunnel sends its prompts and included course material to your rented server.
+  - *Manage my instances* in Aula Desktop optionally uses a VRAMfarm API token to check your balance, account readiness,
+    instance IDs, states and charges. Stopping an instance requires a separate confirmation. Aula keeps the token in memory
+    while this section is open and sends it only to VRAMfarm’s management API. No token goes to a model or paired device.
+    Checking or changing Ollama memory through your tunnel uses the model name and, for a preload, your chosen context size.
   - With web search on, the globe in chat sends the terms you submit to Exa, or to YouTube for video searches.
     You can select DuckDuckGo instead. The search box starts empty and keeps your chat draft separate.
     AI searches use DuckDuckGo unless you enable *Use Exa and YouTube with AI* in *Privacy and data*.

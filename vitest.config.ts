@@ -12,6 +12,8 @@ export default defineConfig({
   },
   test: {
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+    // El servidor incluye la hoja de estilos en HTML y ZIP mediante ?raw.
+    css: { include: [/activity\.css/] },
     setupFiles: ['src/renderer/src/i18n/testSetup.ts'],
     environment: 'node',
     // los ejecutores de Windows de GitHub escriben en disco mucho más despacio (fsync, antivirus)

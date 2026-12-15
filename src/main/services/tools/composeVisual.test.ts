@@ -166,3 +166,37 @@ describe('compose_visual · el mismo contrato para agentes y API', () => {
     expect(seg.currentText).toBe('')
   })
 })
+
+describe('proyectos con varias páginas', () => {
+  const check = { question: '¿Qué alimenta la lámpara?', options: ['El sonido', 'La corriente'], answer: 2, explanation: 'El panel produce electricidad.' }
+  const first = { experiment: 'solar', check }
+  const second = { title: 'Calor', labels: ['Agua líquida', 'Vapor de agua'], captions: ['Adopta la forma del recipiente.', 'Ocupa todo el volumen.'] }
+  const last = { experiment: 'curve', formula: 'x^2', xMin: 0, xMax: 4 }
+  const input = { kind: 'site', title: 'La energía', pages: [first, second, last] }
+  it('conserva ejercicios, simuladores y orden al pasar por el chat y guardar el curso', async () => {
+    const result = await run(input)
+    expect(result, JSON.stringify(result)).toMatchObject({ ok: true, block: { playback: 'page', pages: [
+      { lab: { experiment: 'solar' }, check }, { title: 'Calor' }, { lab: last }
+    ] } })
+    const seg = new Segment()
+    await run(input, seg)
+    const parts = chatParts(seg.cut().text)
+    expect(parts).toHaveLength(1)
+    expect(parts[0]).toMatchObject({ kind: 'block', block: { pages: result.block.pages } })
+    const saved = decodeBlock(encodeBlock(decodeBlock(result.block)!))!
+    if (saved.type !== 'drawing') throw Error('missing drawing')
+    expect(filmFromDrawing(saved)?.pages).toEqual(result.block.pages)
+    expect(filmFromDrawing({ ...saved, pages: undefined })?.shots.length).toBeGreaterThanOrEqual(2)
+  })
+  const invalid: JSONObject[][] = [
+    [first], [first, first], [first, { ...second, js: 'x' }], [first, { pages: [last] }],
+    [first, { ...last, formula: '1/(x-2)' }], [first, { ...second, assets: ['../bad', 'sun'] }],
+    [second, { ...first, check: { ...check, answer: 3 } }], [second, { ...first, check: { ...check, options: ['a', 'A'] } }],
+    [first, second, last, first, first, first, first]
+  ]
+  it.each(invalid.map(pages => ({ pages })))('rechaza un proyecto incompleto o con campos inesperados', async ({ pages }) => {
+    const seg = new Segment()
+    expect((await run({ ...input, pages }, seg)).ok).toBe(false)
+    expect(seg.currentText).toBe('')
+  })
+})

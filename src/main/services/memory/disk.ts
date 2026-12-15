@@ -20,8 +20,11 @@ import type { PendingConversation } from './extractor'
 
 export interface MemoryState {
   enabled: boolean
+  personalizeCourses?: boolean
   pausedUntil?: string
   lastPracticeScan?: string
+  /** No reconstruir al reanudar lo que se dijo con la memoria apagada o antes de vaciarla. */
+  learnAfter?: string
   /** Turnos ya aprendidos de cada conversación (para no volver a leerlos). */
   learnedTurns: Record<string, number>
 }
@@ -151,8 +154,10 @@ export class MemoryDisk {
     if (text === null) return state
     try {
       const raw = JSON.parse(text) as Record<string, unknown>
+      if (raw.personalizeCourses === true) state.personalizeCourses = true
       if (typeof raw.enabled === 'boolean') state.enabled = raw.enabled
       if (typeof raw.pausedUntil === 'string' && Number.isFinite(Date.parse(raw.pausedUntil))) state.pausedUntil = raw.pausedUntil
+      if (typeof raw.learnAfter === 'string' && Number.isFinite(Date.parse(raw.learnAfter))) state.learnAfter = raw.learnAfter
       if (typeof raw.lastPracticeScan === 'string' && Number.isFinite(Date.parse(raw.lastPracticeScan))) state.lastPracticeScan = raw.lastPracticeScan
       if (raw.learnedTurns && typeof raw.learnedTurns === 'object') {
         for (const [k, v] of Object.entries(raw.learnedTurns as Record<string, unknown>)) if (typeof v === 'number' && Number.isFinite(v)) state.learnedTurns[k] = v

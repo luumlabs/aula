@@ -5,6 +5,66 @@ to make a simulation and name the relationship to explore. On desktop, choose **
 The file includes the experiment, explanations, illustrations and quiz. Saving starts a fresh
 experiment when the file opens. Pinned readings last until reset or close.
 
+## Build an offline website
+
+For a ready-made example, open **Lab → Try a solar garden**. Find two ways to make a 24 m²
+plot, turn a solar panel towards the sun and see how water and light affect an apple tree.
+Each page has a question with an explanation. Choose **Edit project** to change the title,
+reorder the activities or add another experiment.
+
+Ask the tutor to “Make a three-page interactive website about the water cycle, with a question
+on each page”. To assemble one by hand, open **Lab**, choose an experiment and select **Add to
+project**. Pick another experiment and add it too. Name the project, reorder its pages with
+the arrows and select **Preview project**. The lab draft lasts until you close the dialog.
+In chat, the project stays in the conversation.
+
+On desktop, save all 2–6 pages in one HTML file or choose **Save project ZIP**. Unzip the
+entire folder and open `index.html` in your browser. The other pages (`page-2.html`, etc.)
+share `style.css` and `activity.js`. No server or internet connection is required.
+
+Practice marks follow the page links. In the ZIP, each page starts a fresh experiment and only
+the completed practice marks travel in the link fragment. In the preview and single HTML, the
+current measurements and answers also survive page changes. Opening a fresh copy starts over.
+
+### Author a project in chat or in a lesson
+
+Send one `compose_visual` request. Each page takes either an experiment or a title, distinct short
+labels and one caption per label. Artwork is optional. Omit `check` for the matching exercise, or
+give a question with 2–4 options, the position of the right answer counting from 1 and a short
+explanation. The player and links come from Aula. The model supplies only data.
+
+```json
+{
+  "kind": "site",
+  "title": "How light becomes electricity",
+  "pages": [
+    {
+      "title": "Energy conversion",
+      "labels": ["Sun", "Panel", "Lamp"],
+      "assets": ["sun", "panel", "bulb"],
+      "captions": ["Emits sunlight.", "Turns light into electrical energy.", "Turns electrical energy into light and heat."]
+    },
+    {
+      "title": "Test the panel",
+      "experiment": "solar",
+      "check": {
+        "question": "What happens if you block all direct light in this model?",
+        "options": ["The lamp gets brighter.", "The lamp goes out."],
+        "answer": 2,
+        "explanation": "The model has neither stored energy nor diffuse light."
+      }
+    }
+  ]
+}
+```
+
+For a small model, a standalone request for an interactive page or website can use a shorter
+form with chapter headings and pairs of concepts and clues. Aula chooses illustrations, checks the
+number of pages and rejects a chapter that repeats all its concepts or clues. If the model names two
+different chapters identically, Aula uses the second chapter’s own terms in the index. A small built-in
+vocabulary suggests terms for some topics in English, Spanish and Chinese. Other topics work without it. Requests involving course materials, attachments or other actions keep the ordinary
+assistant tools. Check the generated explanations before teaching with them.
+
 ## Simulations in chat
 
 Ask for one simulation in your own words. Say what to move and what to watch. You can give two
@@ -41,7 +101,7 @@ AULA_LAB_MODELS=qwen3.5-2b,lfm2.5-2.6b,granite-4.2-3b \
 npm run test:labs:local
 ```
 
-The [suite](../tests/local/simulations.test.ts) checks one playable page per answer, one or two
+The [suite](../tests/local/simulations.test.ts) checks chapter counts and titles for websites, one or two
 model calls, every point on the numeric grids, key phrases in ordered stages, and the labels and
 behavior of a qualitative pair. These checks cover the listed examples. They cannot establish
 the factual accuracy of every model-generated explanation.

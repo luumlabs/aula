@@ -31,6 +31,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.MediaStore;
+import android.text.InputType;
 import android.text.TextUtils;
 import android.util.Base64;
 import android.util.TypedValue;
@@ -57,6 +58,8 @@ import android.webkit.WebStorage;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -94,6 +97,7 @@ public final class MainActivity extends Activity {
     private enum Stage { STARTING, SIGN_IN, APPROVAL, LOOKING, CHOOSING, UNREACHABLE, READY, FAILED }
 
     private static final String PREFS = "aula";
+    private static final String SERVER_ADDRESS = "aula.serverOrigin";
     private static final String CHOSEN = "aula.host";
     /** Ya se llegó alguna vez a una Aula: el arranque no repite los pasos de la primera vez. */
     private static final String REACHED = "aula.reached";
@@ -1610,6 +1614,7 @@ public final class MainActivity extends Activity {
             default:
                 break;
         }
+        if (stage != Stage.READY) actions.addView(quiet(R.string.server_action, v -> openServer()));
         // sin Mac a mano (o antes de instalar nada): Aula de verdad, con un curso de ejemplo
         if (demoHere && demoBundled) actions.addView(quiet(R.string.demo_action, v -> startDemo()));
 
@@ -1765,6 +1770,35 @@ public final class MainActivity extends Activity {
         return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
     }
 
+    /** La sesión OIDC y la biblioteca se quedan en la pestaña del sistema, nunca en la WebView del túnel. */
+    private void openServer() {
+        LinearLayout fields = new LinearLayout(this);
+        fields.setOrientation(LinearLayout.VERTICAL);
+        fields.setPadding(dp(20), dp(10), dp(20), 0);
+        EditText address = new EditText(this);
+        address.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        address.setSingleLine(true);
+        address.setSaveEnabled(false);
+        address.setHint("https://ana.study.example:8443");
+        address.setText(prefs.getString(SERVER_ADDRESS, ""));
+        CheckBox remember = new CheckBox(this);
+        remember.setText(R.string.server_remember);
+        remember.setChecked(prefs.contains(SERVER_ADDRESS));
+        fields.addView(address);
+        fields.addView(remember);
+        AlertDialog dialog = new AlertDialog.Builder(this)
+            .setTitle(R.string.server_action).setMessage(R.string.server_body).setView(fields)
+            .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.server_open, null).create();
+        dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String origin = Tunnel.serverOrigin(address.getText().toString());
+            if (origin == null) { address.setError(getString(R.string.server_invalid)); return; }
+            prefs.edit().putString(SERVER_ADDRESS, remember.isChecked() ? origin : null).apply();
+            dialog.dismiss();
+            openSignIn(Uri.parse(origin));
+        });
+    }
+
     private void openOutside(Uri u) {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE));
@@ -1774,8 +1808,8 @@ public final class MainActivity extends Activity {
     }
 
     /**
-     * Iniciar sesión en Tailscale sin salir de la app: una pestaña del navegador encima de Aula (Custom Tabs, con solo los
-     * extras del protocolo; un navegador que no los conoce la abre como siempre). Al terminar se cierra y Aula sigue sola.
+     * Tailscale u OIDC en una pestaña del navegador encima de Aula (Custom Tabs, con solo los extras del protocolo).
+     * Un navegador que no los conoce la abre como siempre.
      */
     private void openSignIn(Uri u) {
         Intent tab = new Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE);

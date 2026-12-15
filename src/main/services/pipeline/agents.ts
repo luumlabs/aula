@@ -14,6 +14,8 @@ export interface AgentTask {
   system: string
   compactSystem?: string
   prompt: string
+  /** Se mantiene fuera de la tarea y de course_reference para que nunca se recorte el aviso de privacidad. */
+  memory?: string
   /** Contexto que comparten muchas tareas (va delante, para la caché de prompts). */
   sharedContext?: string
   tools: AgentTool[]
@@ -46,7 +48,7 @@ export function modelAgents(model: ChatModel): PipelineAgents {
     // un modelo en este equipo no aguanta muchos agentes a la vez
     maxConcurrency: model.capabilities.maxConcurrentRequests ?? (LOCAL_KINDS.has(model.kind) ? 2 : undefined),
     async run(task) {
-      const input = compactWindow ? compactCourseInput(task, compactWindow, model.capabilities.tools) : task
+      const input = compactWindow ? compactCourseInput(task, compactWindow, model.capabilities.tools) : { ...task, prompt: task.prompt + (task.memory ?? '') }
       const result = await runToolLoop({
         model, system: input.system, prompt: input.prompt, sharedContext: input.sharedContext, tools: input.tools, maxSteps: task.maxSteps,
         ...(compactWindow ? {

@@ -4,7 +4,7 @@
 // repetirlos y para decir cuáles dejaron de ser verdad.
 import type { JSONObject, JSONValue } from '@engine/base/json'
 import { JSONRepair } from '@engine/base/jsonRepair'
-import { cleanText, normalizedKey, secretReason } from '@engine/assistant'
+import { cleanText, normalizedKey, secretReason, sensitiveReason } from '@engine/assistant'
 import type { ChatModel } from '../ai/model'
 import { completeText } from '../ai/helpers'
 import { parseKind, type MemoryKind, type MemoryRecord } from './models'
@@ -63,7 +63,7 @@ const localDay = (d: Date): string => `${d.getFullYear()}-${pad(d.getMonth() + 1
 
 export function extractorPrompt(conversation: PendingConversation, alreadyLearned: number, saved: readonly MemoryRecord[], now: Date): string {
   let s = `Today: ${WEEKDAYS[now.getDay()]} ${localDay(now)} ${pad(now.getHours())}:${pad(now.getMinutes())} (student's local time).\n`
-  if (conversation.courseTitle) s += `Conversation inside the course «${conversation.courseTitle}».\n`
+  if (conversation.courseTitle && !secretReason(conversation.courseTitle) && !sensitiveReason(conversation.courseTitle)) s += `Conversation inside the course «${cleanText(conversation.courseTitle, 120)}».\n`
   s += '\n## Memories already saved\n'
   if (!saved.length) s += '(none)\n'
   for (const r of saved) {

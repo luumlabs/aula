@@ -1,7 +1,7 @@
 import { extname, isAbsolute } from 'node:path'
 import { serializeFigureSvg } from '@engine/figures/svg'
 import { pageHTML, pageZIP } from './page'
-import { FigureValidationError, type StudyPageSpec, type FigureSaveArgs, type FigureSaveResult } from '@shared/figures'
+import { FigureValidationError, type StudyDocument, type FigureSaveArgs, type FigureSaveResult } from '@shared/figures'
 import { tr } from '@shared/ai/i18n'
 import { AulaError, invalidArgs } from '../errors'
 import { writeFileAtomic } from '../fs'
@@ -42,8 +42,8 @@ export class FigureExports {
       let bytes: Buffer
       try {
         switch (args.format) {
-          case 'zip': bytes = await pageZIP(args.payload as StudyPageSpec); break
-          case 'html': bytes = Buffer.from(pageHTML(args.payload as StudyPageSpec), 'utf8'); break
+          case 'zip': bytes = await pageZIP(args.payload as StudyDocument); break
+          case 'html': bytes = Buffer.from(pageHTML(args.payload as StudyDocument), 'utf8'); break
           case 'svg': bytes = Buffer.from(serializeFigureSvg(args.payload), 'utf8'); break
           case 'png': bytes = await canonicalizeFigurePng(args.payload); break
         }

@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import JSZip from 'jszip'
 import { setAILocale } from '@shared/ai/i18n'
+import { practiceClue } from '@engine/drawing/activity.mjs'
 import { FigureExports } from './service'
 import { pngFixture } from './testing'
 
@@ -144,4 +145,54 @@ it('rechaza código, rutas, escenas incompletas y extensiones incorrectas al gua
   await expect(service.save(request, owner, choose)).rejects.toMatchObject({ code: 'invalid_args' })
   expect(await service.save(request, owner, async () => null)).toBeNull()
   expect(readdirSync(dir)).toEqual([])
+})
+
+describe('sitios HTML y ZIP', () => {
+  const title = '</script><img src="https://example.org"> & 学习测试'
+  const scenes = ['sun', 'panel'].map(asset => ({ asset, title: asset, caption: title }))
+  const page = { language: 'es', title, pages: [
+    { title: '../A', scenes, lab: { experiment: 'solar' } },
+    { title: 'B', scenes, check: { question: title, options: ['Uno', 'Dos'], answer: 1, explanation: title } }
+  ] }
+  const request = { format: 'zip', suggestedName: 'Prueba', page }
+  it('separa la página activa e índice del programa fijo, tanto en HTML como en ZIP', async () => {
+    const zipPath = join(dir, 'site.zip'), htmlPath = join(dir, 'site.html')
+    await service.save(request, owner, async () => zipPath)
+    await service.save({ ...request, format: 'html' }, owner, async () => htmlPath)
+    const zip = await JSZip.loadAsync(readFileSync(zipPath), { checkCRC32: true })
+    expect(Object.keys(zip.files).sort()).toEqual(['activity.js', 'index.html', 'page-2.html', 'style.css'])
+    const html = readFileSync(htmlPath, 'utf8')
+    const first = await zip.file('index.html')!.async('string')
+    const second = await zip.file('page-2.html')!.async('string')
+    const read = (s: string) => JSON.parse(s.match(/<script id="data" type="application\/json">(.+?)<\/script>/)![1])
+    expect(html).toContain('.aula-page .ap-index')
+    expect(await zip.file('style.css')!.async('string')).toContain('.aula-page .ap-index')
+    expect(read(html)).toMatchObject({ title, pages: [{ title: '../A' }, { title: 'B' }] })
+    expect(read(first)).toMatchObject({ navigation: { index: 0, titles: ['../A', 'B'] }, lab: { id: 'solar' } })
+    expect(read(first).check).toBeUndefined()
+    expect(read(second)).toMatchObject({ navigation: { index: 1 }, check: { question: title } })
+    expect(read(second).lab).toBeUndefined()
+    expect(first + second + html).not.toContain(title)
+    expect(await zip.file('activity.js')!.async('string')).not.toMatch(/学习测试|innerHTML|\beval\(|\bfetch\(/)
+    expect(first.match(/script-src 'nonce-([^']+)/)?.[1]).not.toBe(second.match(/script-src 'nonce-([^']+)/)?.[1])
+  })
+  it('valida todos los capítulos antes de abrir el diálogo y no admite proyectos anidados', async () => {
+    const choose = vi.fn()
+    for (const invalid of [
+      { scenes: [] }, { pages: [] }, { check: { answer: 5 } }, { lab: { experiment: 'not-found' } },
+      { scenes: [{ ...scenes[0], asset: 'https://example.org' }, scenes[1]] }
+    ]) {
+      const pages = [page.pages[0], { ...page.pages[1], ...invalid }]
+      await expect(service.save({ ...request, page: { ...page, pages } }, owner, choose)).rejects.toMatchObject({ code: 'invalid_args' })
+    }
+    expect(choose).not.toHaveBeenCalled()
+  })
+})
+
+it('en la práctica la respuesta queda oculta sin romper palabras, fórmulas ni términos chinos', () => {
+  expect(practiceClue('Sol', 'El sol aporta energía solar.')).toBe('El ____ aporta energía solar.')
+  expect(practiceClue('Asteroid', 'Asteroids orbit the Sun.')).toBe('____ orbit the Sun.')
+  expect(practiceClue('凝结', '水蒸气凝结成水滴。')).toBe('水蒸气____成水滴。')
+  expect(practiceClue('C++', 'C++ supports templates.')).toBe('____ supports templates.')
+  expect(practiceClue('x', 'x + 1')).toBe('x + 1')
 })

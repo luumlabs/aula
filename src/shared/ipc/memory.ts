@@ -8,11 +8,17 @@ export type MemoryKindName =
 /** De dónde salió: lo escribió el estudiante, el tutor, el chat con Aula, la práctica o al crear un curso. */
 export type MemorySourceName = 'student' | 'tutor' | 'assistant' | 'practice' | 'course'
 
+export type MemoryLayer = 'focus' | 'course' | 'profile'
+export type MemoryWindow = 'day' | 'week'
+export type MemoryReason = 'focus' | 'match' | 'course' | 'profile' | 'exam' | 'plan'
+export interface MemorySelection { id: string; reason: MemoryReason }
+
 /** Un recuerdo tal como lo enseña el panel. */
 export interface MemoryRecordView {
   id: string
   kind: MemoryKindName
   /** Sección del panel: about · learning · exams · progress · other. */
+  layer: MemoryLayer
   group: 'about' | 'learning' | 'exams' | 'progress' | 'other'
   text: string
   source: MemorySourceName
@@ -26,11 +32,13 @@ export interface MemoryRecordView {
   status: 'active' | 'expired' | 'superseded'
   sensitive: boolean
   editedByStudent: boolean
+  lastUsedAt?: string
   uses: number
 }
 
 export interface MemoryStatus {
   enabled: boolean
+  personalizeCourses: boolean
   /** Hasta cuándo está en pausa el aprendizaje (ISO); sin valor = no está en pausa. */
   pausedUntil?: string
   active: number
@@ -41,11 +49,14 @@ export interface MemoryStatus {
 
 declare module './contract' {
   interface RpcMethods {
+    'memory.personalizeCourses': { args: { enabled: boolean }; result: MemoryStatus }
     'memory.status': { args: void; result: MemoryStatus }
     /** Recuerdos del más reciente al más antiguo (con `includeInactive`, también los caducados y sustituidos). */
     'memory.list': { args: { includeInactive?: boolean; query?: string } | void; result: MemoryRecordView[] }
     /** El estudiante escribe algo para que Aula lo recuerde (cuenta como confirmado). */
-    'memory.add': { args: { text: string; kind?: MemoryKindName }; result: MemoryRecordView }
+    'memory.add': { args: { text: string; kind?: MemoryKindName; courseID?: string; window?: MemoryWindow }; result: MemoryRecordView }
+    /** Simulación local: sin enviar la pregunta al modelo ni incrementar los contadores. */
+    'memory.preview': { args: { query: string; courseID?: string }; result: MemorySelection[] }
     /** Corrige un recuerdo (queda como suyo: lo automático no lo pisa). */
     'memory.edit': { args: { id: string; text: string; kind?: MemoryKindName }; result: MemoryRecordView }
     /** Devuelve a la memoria activa uno caducado o sustituido. */

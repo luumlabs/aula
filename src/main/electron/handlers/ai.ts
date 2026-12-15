@@ -11,6 +11,8 @@ import {
   aiChoices, aiCosts, aiProviderViews, aiStatus, ChatStreams, chooseAI, configureAI, createFakeModel, invalidateAvailability, providerModels, registerProviderFactory,
   removeProviderKey, setModelOverride, setProviderKey, testProvider
 } from '@main/services/ai'
+import { registerRentalSessions } from './rentalSession'
+import { tunnelModel } from '@main/services/ai/tunnelModel'
 import { rentalCatalog, tunnelModels } from '@main/services/ai/rentedGPU'
 import { costMeter } from '@main/services/costs'
 import { registerCLIProviders } from '@main/services/agents/provider'
@@ -34,7 +36,9 @@ export function register(): void {
   const streams = new ChatStreams()
   const changed = (reason: 'configure' | 'key' | 'settings') => emit('ai.changed', { reason })
 
+  registerRentalSessions()
   handle('ai.rentalCatalog', () => rentalCatalog())
+  handle('ai.tunnelModel', (args) => tunnelModel(args))
   handle('ai.tunnelModels', (args) => tunnelModels(args?.port))
   handle('ai.status', (args) => aiStatus({ refresh: refreshArg(args) }))
   handle('ai.providers', (args) => aiProviderViews({ refresh: refreshArg(args) }))

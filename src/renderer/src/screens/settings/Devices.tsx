@@ -50,7 +50,8 @@ export function DevicesSection() {
   const fallbackName = server ? 'aula-server' : hostKind === 'win' ? 'aula-windows' : hostKind === 'linux' ? 'aula-linux' : 'aula-mac'
   const on = status.enabled
   const net = status.tailnet
-  const ready = on && net.state === 'running'
+  const oidc = server && !!document.querySelector('meta[name="aula-oidc"]')
+  const ready = on && (oidc || net.state === 'running')
   const address = status.deviceURL ?? `http://${fallbackName}`
   const name = status.tailnet.name ?? fallbackName
   const headline = !on
@@ -71,11 +72,13 @@ export function DevicesSection() {
       // un servidor no se apaga desde un dispositivo: dejaría fuera a todos
       action={!server ? <Switch checked={on} disabled={busy} onChange={(v) => void run(() => api.invoke('remote.setEnabled', { enabled: v }))} label={t('devices.title')} /> : undefined}
     >
-      <p className="t-callout text-text2">{server ? t('devices.server.hint') : t(dk('hint'))}</p>
+      <p className="t-callout text-text2">{oidc ? t('devices.server.oidcHint') : server ? t('devices.server.hint') : t(dk('hint'))}</p>
 
       {on && (
         <div className="mt-4 flex flex-col">
-          <Network status={status} hostKind={hostKind} fallbackName={fallbackName} name={name} busy={busy} run={run} />
+          {oidc
+            ? <div className="t-ui text-text2 break-all select-text pb-3">{window.location.origin}</div>
+            : <Network status={status} hostKind={hostKind} fallbackName={fallbackName} name={name} busy={busy} run={run} />}
 
           {ready && (
             <div className="border-t-[0.5px] border-line-soft py-3">
@@ -88,9 +91,9 @@ export function DevicesSection() {
                     </div>
                     <div className="t-ui text-text3 tabular pb-1">{t('devices.codeExpires', { left })}</div>
                   </div>
-                  <ol className="mt-3 flex list-decimal flex-col gap-1 pl-5 t-callout text-text2">
-                    <li>{server ? t('devices.server.step1') : t(dk('step1'))}</li>
-                    <li>{server ? t('devices.server.step2', { name }) : t(dk('step2'), { address, name })}</li>
+                  <ol className="mt-3 flex list-decimal flex-col gap-1 pl-5 t-callout text-text2 break-words">
+                    <li>{oidc ? t('devices.server.oidcStep1', { address: window.location.origin }) : server ? t('devices.server.step1') : t(dk('step1'))}</li>
+                    <li>{oidc ? t('devices.server.oidcStep2') : server ? t('devices.server.step2', { name }) : t(dk('step2'), { address, name })}</li>
                     <li>{t('devices.step3')}</li>
                   </ol>
                   <Button size="sm" variant="ghost" className="mt-2 -ml-2" onClick={() => void run(() => api.invoke('remote.cancelPairing'))}>{t('devices.cancelCode')}</Button>

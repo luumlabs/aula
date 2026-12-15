@@ -14,6 +14,7 @@ export interface Shot {
 }
 export interface Film {
   lab?: DrawingBlock['lab']
+  pages?: DrawingBlock['pages']
   shots: Shot[]
   frames: number
 }
@@ -50,7 +51,7 @@ export function filmFromDrawing(drawing: DrawingBlock): Film | undefined {
     shots.push({ asset, title: step.title, caption: step.md, action: step.action ?? direction(asset), start: frames, frames: length })
     frames += length
   }
-  return { shots, frames, lab: drawing.lab }
+  return { shots, frames, lab: drawing.lab, pages: drawing.pages }
 }
 
 export function filmFrame(film: Film, at: number, reduced = false) {

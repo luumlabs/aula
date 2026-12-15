@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 import JSZip from 'jszip'
-import type { StudyPageSpec } from '@shared/figures'
-import { studyPage } from '@engine/drawing/studyPage'
+import type { StudyDocument } from '@shared/figures'
+import { studyDocument } from '@engine/drawing/studyPage'
 import scene from '@engine/drawing/sceneRuntime.mjs?raw'
 import art from '@engine/drawing/labArt.mjs?raw'
 import lab from '@engine/drawing/labRuntime.mjs?raw'
@@ -21,8 +21,11 @@ footer{font:italic 22px Georgia,serif;color:#97492f;padding:16px 2px}
 ${style}
 `
 
-function pageDocument(spec: StudyPageSpec, nonce?: string): string {
-  const page = studyPage(spec)
+type Compiled = ReturnType<typeof studyDocument>
+type Chapter = Exclude<Compiled, { pages: unknown }>
+type Navigation = { title: string; index: number; titles: string[] }
+
+function pageDocument(page: Compiled | (Chapter & { navigation: Navigation }), nonce?: string): string {
   const data = JSON.stringify(page).replaceAll('<', '\\u003c').replaceAll('>', '\\u003e').replaceAll('&', '\\u0026')
   const title = page.title.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   const policy = nonce
@@ -39,15 +42,23 @@ ${nonce ? `<link rel="stylesheet" nonce="${nonce}" href="style.css">` : `<style>
 ${nonce ? `<script nonce="${nonce}" src="activity.js"></script>` : `<script type="module">${script}</script>`}</body></html>`
 }
 
-export function pageHTML(spec: StudyPageSpec): string {
-  return pageDocument(spec)
+export function pageHTML(spec: StudyDocument): string {
+  return pageDocument(studyDocument(spec))
 }
 
 // Chromium exige CORS para módulos externos e integridad SRI, incluso desde file://.
 // Se autoriza sólo este par de etiquetas y se empaqueta el mismo programa como script clásico.
-export function pageZIP(spec: StudyPageSpec): Promise<Buffer> {
+export function pageZIP(spec: StudyDocument): Promise<Buffer> {
   const zip = new JSZip()
-  zip.file('index.html', pageDocument(spec, randomBytes(18).toString('base64')))
+  const data = studyDocument(spec)
+  const nonce = () => randomBytes(18).toString('base64')
+  if ('pages' in data) {
+    const titles = data.pages.map(page => page.title)
+    data.pages.forEach((page, index) => {
+      const navigation = { title: data.title, index, titles }
+      zip.file(index ? `page-${index + 1}.html` : 'index.html', pageDocument({ ...page, navigation }, nonce()))
+    })
+  } else zip.file('index.html', pageDocument(data, nonce()))
   zip.file('style.css', stylesheet)
   zip.file('activity.js', `(() => {
 'use strict'

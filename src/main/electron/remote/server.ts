@@ -52,7 +52,7 @@ export interface RemoteServerOptions {
   version: string
   /** Clave compartida con el proceso auxiliar de Tailscale: demuestra que una conexión llega por él. */
   proxyKey: string
-  /** Dedicated TLS listener for the one OIDC subject that owns this headless library. */
+  /** HTTPS con OIDC para una biblioteca personal o un directorio sin datos de alumnos. */
   browser?: ReturnType<typeof readBrowserConfig>
   /** Puerto fijo (pruebas); por defecto, uno libre. */
   port?: number
@@ -233,6 +233,8 @@ export class RemoteServer {
       const proof = /^[A-Za-z0-9_-]{16,128}$/.test(challenge) ? { proxy: createHmac('sha256', this.o.proxyKey).update('aula-health:v1:' + challenge).digest('base64url') } : undefined
       return this.json(res, 200, { ok: true, app: 'aula', version: this.o.version, ...(proof ? { proof } : {}) })
     }
+    // En modo solo HTTPS, el puerto local conserva únicamente la consola y el control de salud del contenedor.
+    if (!browser && this.o.browser?.tailscale === false && !path.startsWith('/admin/')) return this.fail(res, 404, 'not_found')
     if (path === '/manifest.webmanifest') return this.send(res, 200, 'application/manifest+json; charset=utf-8', REMOTE_MANIFEST, { 'cache-control': 'no-cache' })
     if (path === '/apple-touch-icon.png' || path === '/apple-touch-icon-precomposed.png' || path === '/favicon.ico') {
       try { const data = readFileSync(this.o.icon ?? ''); res.writeHead(200, { 'content-type': 'image/png', 'content-length': String(data.length), 'cache-control': 'public, max-age=86400' }); res.end(data) } catch { this.fail(res, 404, 'not_found') }
@@ -268,7 +270,7 @@ export class RemoteServer {
     const ok = !!admin && !this.viaTailnet(req) && auth.startsWith('Bearer ') && this.safeEqual(auth.slice(7), admin.token)
     if (!ok) return this.fail(res, 404, 'not_found')
     if (path === '/admin/status' && method === 'GET') return this.json(res, 200, { ok: true, value: admin.status() })
-    if (path === '/admin/link' && method === 'POST') {
+    if (path === '/admin/link' && method === 'POST' && !this.o.browser?.directory) {
       const body = await this.body(req, res)
       if (body === undefined) return
       const owner = (body as { owner?: unknown } | null)?.owner !== false

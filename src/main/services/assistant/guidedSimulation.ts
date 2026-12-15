@@ -9,6 +9,7 @@ import { AIError } from '../ai/errors'
 import { tryParseLenientJSON } from '../ai/core/repair'
 import { composeVisualTool } from '../tools/composeVisual'
 import { simpleScene } from '../tools/simpleScene'
+import { siteArguments, siteContract, type SiteRequest } from './guidedSite'
 import type { SimulationRequest } from './simulationRequest'
 
 // Generate data only. The local engine can constrain the decoder to this one
@@ -168,7 +169,9 @@ function check(signal: AbortSignal) {
   if (signal.aborted) throw new AIError('cancelled', 'Cancelled.', { code: 'cancelled' })
 }
 
-export async function guidedSimulation(q: SimulationRequest, model: ChatModel, validator: ContentValidator, signal: AbortSignal, callId: string, retry: () => void) {
+export async function guidedSimulation(q: SimulationRequest | SiteRequest, model: ChatModel, validator: ContentValidator, signal: AbortSignal, callId: string, retry: () => void) {
+  const site = q.shape === 'site'
+  const budget = site ? Math.max(600, 320 * q.count) : 600
   const local = model.kind === 'aula-local'
   // Some local templates begin reasoning even with enable_thinking off.
   // Limit that budget only on this engine and only for data generation.
@@ -177,26 +180,26 @@ export async function guidedSimulation(q: SimulationRequest, model: ChatModel, v
   for (let attempt = 0; attempt < 2; attempt++) {
     check(signal)
     if (attempt) retry()
-    const { system, schema, questions } = contract(q, !!attempt)
+    const { system, schema, questions } = site ? siteContract(q, !!attempt) : contract(q, !!attempt)
     let args: JSONObject | undefined
-    if (q.example) args = sceneExample(q.example, tr('es', 'en', 'zh-CN')) as JSONObject
-    else if (q.preset) args = { kind: 'lab', experiment: q.preset }
+    if (!site && q.example) args = sceneExample(q.example, tr('es', 'en', 'zh-CN')) as JSONObject
+    else if (!site && q.preset) args = { kind: 'lab', experiment: q.preset }
     else {
       try {
         const response = await model.complete({
           model: model.model, messages: [msg.system(questions ? system : system + feedback), msg.user(questions ? q.text + '\n' + questions : q.text)],
-          temperature: 0, maxTokens: Math.min(model.capabilities.maxOutputTokens || 600, 600), timeoutSec: 120,
+          temperature: 0, maxTokens: Math.min(model.capabilities.maxOutputTokens || budget, budget), timeoutSec: 120,
           jsonMode: !constrained && model.capabilities.jsonMode,
           ...(local ? { extraBody: {
             chat_template_kwargs: { enable_thinking: false }, reasoning_budget_tokens: 0,
-            ...(constrained && schema ? { response_format: { type: 'json_schema', json_schema: { name: 'simulation', schema, strict: true } } } : {})
+            ...(constrained && schema ? { response_format: { type: 'json_schema', json_schema: { name: site ? 'site' : 'simulation', schema, strict: true } } } : {})
           } } : {})
         }, { signal })
         check(signal)
         if (response.finish === 'contentFilter') throw new AIError('badResponse', tr('El proveedor bloqueó la respuesta.', 'The provider blocked the answer.', '服务商已拦截回复。'))
         const data = tryParseLenientJSON(messageText(response.message))
         if (response.finish === 'length' || !isJSONObject(data)) throw Error('Return one complete short JSON object.')
-        args = prepare(q, data)
+        args = site ? siteArguments(q, data) : prepare(q, data)
       } catch (err) {
         check(signal)
         if (err instanceof AIError) {
@@ -213,12 +216,15 @@ export async function guidedSimulation(q: SimulationRequest, model: ChatModel, v
     const result = await tool.run(args, { signal, callId })
     check(signal)
     if (block) return block
-    feedback = ' Fix the simulation: ' + (typeof result === 'string' ? result : result.text).slice(0, 200)
+    feedback = ' Fix these fields: ' + (typeof result === 'string' ? result : result.text).slice(0, 200)
   }
   return undefined
 }
 
-export function simulationHint(q: SimulationRequest, success: boolean) {
+export function simulationHint(q: SimulationRequest | SiteRequest, success: boolean) {
+  if (q.shape === 'site') return success
+    ? tr('Compara las pistas con tus apuntes y luego intenta emparejarlas de memoria.', 'Check the clues against your notes, then try matching them from memory.', '先对照笔记核实提示，再凭记忆完成配对。')
+    : tr('¿Qué conceptos quieres estudiar en cada página?', 'Which concepts would you like to study on each page?', '每页想学习哪些概念？')
   if (success) {
     if (q.shape === 'stages') return tr('Antes de pasar a la siguiente etapa, intenta anticipar qué cambiará.', 'Before moving to the next stage, predict what will change.', '进入下一阶段前，先预测会发生什么变化。')
     if (q.two || q.example) return tr('Deja fijo un control y mueve el otro. Después intercámbialos y compara.', 'Hold one control steady and move the other. Then switch and compare.', '保持一个控件不动，调整另一个。再交换并比较结果。')

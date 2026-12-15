@@ -7,6 +7,20 @@ import java.util.Locale;
 final class Tunnel {
     private Tunnel() { }
 
+    /** Solo un origen de servidor HTTPS. Nunca se guarda un código, una ruta o una contraseña pegados por error. */
+    static String serverOrigin(String input) {
+        String address = input.trim().replaceFirst("(?i)^https://", "").replaceFirst("/$", "");
+        if (!address.matches("[a-zA-Z0-9.-]+(:[1-9][0-9]{0,4})?")) return null;
+        String[] parts = address.split(":");
+        if (parts.length == 2 && Integer.parseInt(parts[1]) > 65535) return null;
+        String[] labels = parts[0].split("\\.", -1);
+        if (parts[0].length() > 253 || labels.length < 2 || !labels[labels.length - 1].matches("[a-zA-Z][a-zA-Z0-9-]*")) return null;
+        for (String label : labels) {
+            if (!label.matches("[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?")) return null;
+        }
+        return "https://" + address.toLowerCase(Locale.ROOT);
+    }
+
     /** Dónde se abre una dirección que la vista web quiere visitar. */
     enum Open { INSIDE, OUTSIDE, NOWHERE }
 

@@ -1,4 +1,4 @@
-// One headless instance, one HTTPS browser origin, one issuer/subject and one library volume.
+// Una biblioteca por origen HTTPS y volumen. El directorio opcional solo resuelve el destino tras verificar la identidad.
 import { randomBytes } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -8,22 +8,46 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import * as oidc from 'openid-client'
 import { tr } from '@shared/ai/i18n'
 
-interface BrowserConfig {
+interface Listener {
   origin: URL
   issuer: string
   clientId: string
   clientSecret: string
-  subject: string
   address: string
   port: number
   cert: Buffer
   key: Buffer
+  tailscale: boolean
 }
 
+type BrowserConfig = Listener & (
+  | { subject: string; directory?: never }
+  | { directory: ReadonlyMap<string, string>; subject?: never }
+)
+
 function httpsUrl(raw: string): URL {
-  const u = new URL(raw)
+  let u: URL
+  try { u = new URL(raw) } catch { throw new Error('Invalid OIDC HTTPS URL') }
   if (u.protocol !== 'https:' || u.username || u.password || u.hash || u.search) throw new Error('Invalid OIDC HTTPS URL')
   return u
+}
+
+/** Los destinos salen solo de la configuración local. Ningún dato enviado por el navegador decide a dónde volver. */
+function readDirectory(value: unknown, origin: URL): ReadonlyMap<string, string> {
+  if (!Array.isArray(value) || !value.length) throw new Error('Invalid OIDC directory')
+  const routes = new Map<string, string>()
+  const hosts = new Set([origin.hostname])
+  for (const item of value as unknown[]) {
+    const { subject, origin: raw } = (item ?? {}) as { subject?: unknown; origin?: unknown }
+    if (typeof subject !== 'string' || !subject || subject.trim() !== subject || typeof raw !== 'string') throw new Error('Invalid OIDC route')
+    const target = httpsUrl(raw)
+    if ((raw !== target.origin && raw !== target.origin + '/') || target.hostname.endsWith('.') || routes.has(subject) || hosts.has(target.hostname)) {
+      throw new Error('Use one OIDC directory entry and a distinct HTTPS hostname per account')
+    }
+    hosts.add(target.hostname)
+    routes.set(subject, target.origin)
+  }
+  return routes
 }
 
 export function readBrowserConfig(file: string, directory: string): BrowserConfig {
@@ -40,16 +64,19 @@ export function readBrowserConfig(file: string, directory: string): BrowserConfi
   const issuer = required('issuer')
   if (httpsUrl(issuer).pathname.includes('/.well-known/')) throw new Error('Use the OIDC issuer identifier, not a discovery document URL')
   if (origin.pathname !== '/') throw new Error('OIDC origin must have no path')
-  const subject = required('subject')
+  if (raw.tailscale !== undefined && typeof raw.tailscale !== 'boolean') throw new Error('Invalid OIDC tailscale switch')
+  if (raw.directory !== undefined && (raw.subject !== undefined || raw.tailscale === true)) throw new Error('An OIDC directory cannot host a personal library')
+  const account = raw.directory === undefined ? { subject: required('subject') } : { directory: readDirectory(raw.directory, origin) }
+  const tailscale = !account.directory && raw.tailscale !== false
   const address = raw.address === undefined ? '127.0.0.1' : required('address')
   const port = raw.port ?? 8443
   if (!isIP(address) || typeof port !== 'number' || !Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid OIDC listen address or port')
-  const config = { origin, issuer, subject, address, port, clientId: required('clientId'), clientSecret: required('clientSecret'),
+  const config = { origin, issuer, ...account, tailscale, address, port, clientId: required('clientId'), clientSecret: required('clientSecret'),
     cert: readFileSync(required('certFile')), key: readFileSync(required('keyFile')) }
   // A typo while reusing a populated volume must not give another account its library.
   mkdirSync(directory, { recursive: true })
   const fileName = join(directory, 'oidc-owner.json')
-  const identity = JSON.stringify({ issuer, subject })
+  const identity = JSON.stringify(account.directory ? { issuer, directory: true } : { issuer, subject: account.subject })
   try { writeFileSync(fileName, identity, { flag: 'wx', mode: 0o600 }) }
   catch (err) {
     if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err
@@ -131,17 +158,20 @@ export class OidcBrowser {
   }
 
   private account(res: ServerResponse, view: 'signin' | 'session' | 'continue'): void {
-    const lang = tr('es', 'en')
-    const back = '<a href="/">' + tr('Abrir Aula', 'Open Aula') + '</a>'
+    const lang = tr('es', 'en', 'zh-CN')
+    const back = '<a href="/">' + tr('Abrir Aula', 'Open Aula', '打开 Aula') + '</a>'
     let title: string, body: string
     if (view === 'signin') {
-      title = tr('Accede a tu biblioteca', 'Sign in to your library')
-      body = '<a href="/auth/login">' + tr('Continuar con mi proveedor de identidad', 'Continue with my identity provider') + '</a>'
+      title = tr('Accede a tu biblioteca', 'Sign in to your library', '登录你的资料库')
+      const hint = this.config.directory
+        ? tr('Te llevaremos a tu biblioteca. Allí tendrás que confirmar tu cuenta.', 'We’ll find your library. You’ll confirm your account there.', '我们将为你找到资料库。请在那里确认你的账户。')
+        : tr('Si es tu primera visita desde este navegador, ten a mano tu código de vinculación.', 'If this is your first visit in this browser, have your pairing code ready.', '如果你首次使用此浏览器访问，请准备好配对码。')
+      body = '<p>' + hint + '</p><a class="action" href="/auth/login">' + tr('Continuar con mi proveedor de identidad', 'Continue with my identity provider', '使用身份提供商继续') + '</a>'
     } else if (view === 'session') {
-      title = tr('Tu sesión de Aula', 'Your Aula session')
-      body = '<form action="/auth/logout" method="post"><button>' + tr('Cerrar sesión', 'Sign out') + '</button></form><p>' + back + '</p>'
+      title = tr('Tu sesión de Aula', 'Your Aula session', '你的 Aula 会话')
+      body = '<form action="/auth/logout" method="post"><button>' + tr('Cerrar sesión', 'Sign out', '退出登录') + '</button></form><p>' + back + '</p>'
     } else {
-      title = tr('Sesión iniciada', 'Signed in')
+      title = tr('Sesión iniciada', 'Signed in', '已登录')
       body = back
     }
     // Chromium sends Origin: null on a form POST if the page suppresses even same-origin referrers.
@@ -149,8 +179,16 @@ export class OidcBrowser {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'referrer-policy': 'same-origin',
       'content-security-policy': `default-src 'none'; style-src 'nonce-${nonce}'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'` })
       .end(`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · Aula</title>
-<style nonce="${nonce}">:root{color-scheme:light dark}body{margin:0;min-height:100dvh;display:grid;place-items:center;font:1.1rem/1.5 system-ui,sans-serif}main{max-width:26rem;padding:2rem}h1{font:500 2rem/1.2 Georgia,serif}button{padding:.5rem 1rem;font:inherit}</style>
-</head><body><main><h1>${title}</h1>${body}</main></body></html>`)
+<style nonce="${nonce}">
+:root{color-scheme:light dark;--paper:#faf8f3;--ink:#302b27;--brick:#913b29;--contrast:white}
+@media(prefers-color-scheme:dark){:root{--paper:#231f1c;--ink:#f4ece4;--brick:#ffa98f;--contrast:#29170f}}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:var(--paper);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:26rem;padding:2rem}strong{color:var(--brick);font:600 1.35rem Georgia,serif}
+h1{margin:.7em 0 .35em;font:500 clamp(2rem,7vw,2.6rem)/1.15 Georgia,serif;text-wrap:balance}
+p{margin:1rem 0 1.5rem}a{color:var(--brick)}a.action,button{display:inline-block;padding:.75rem 1rem;border:none;border-radius:.8rem;font:inherit;font-weight:600;background:var(--brick);color:var(--contrast);text-decoration:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--brick);outline-offset:4px}
+</style>
+</head><body><main><strong>Aula</strong><h1>${title}</h1>${body}</main></body></html>`)
   }
 
   async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -164,6 +202,10 @@ export class OidcBrowser {
     if (url.origin !== origin.origin) return this.fail(res, 400, 'Invalid request target')
     const path = url.pathname
     const method = req.method
+    const directory = this.config.directory
+    if (directory && (method !== 'GET' || !['/', '/auth/session', '/auth/login', '/auth/callback'].includes(path))) {
+      return this.fail(res, 404, 'Not found')
+    }
     if (path.startsWith('/admin/') || path === '/health') return this.fail(res, 404, 'Not found')
     if (method !== 'GET' && method !== 'HEAD' && req.headers.origin !== origin.origin) return this.fail(res, 403, 'Origin required')
     const key = readCookie(req, SESSION)
@@ -178,7 +220,7 @@ export class OidcBrowser {
       const flow = { state: oidc.randomState(), nonce: oidc.randomNonce(), verifier: oidc.randomPKCECodeVerifier(), until: Date.now() + FLOW_MS }
       const challenge = await oidc.calculatePKCECodeChallenge(flow.verifier)
       const target = oidc.buildAuthorizationUrl(client, { scope: 'openid', redirect_uri: origin.origin + '/auth/callback', response_type: 'code',
-        state: flow.state, nonce: flow.nonce, code_challenge: challenge, code_challenge_method: 'S256', prompt: 'login' })
+        state: flow.state, nonce: flow.nonce, code_challenge: challenge, code_challenge_method: 'S256', ...(directory ? {} : { prompt: 'login' }) })
       this.flows.delete(readCookie(req, FLOW))
       if (this.flows.size >= 256) return this.fail(res, 429, 'Try again later')
       const flowKey = id()
@@ -199,12 +241,19 @@ export class OidcBrowser {
         const result = await oidc.authorizationCodeGrant(client, url, { pkceCodeVerifier: flow.verifier, expectedState: flow.state, expectedNonce: flow.nonce })
         claims = result.claims()
       } catch { return this.fail(res, 403, 'Sign-in was not accepted. Open /auth/session to try again.') }
-      if (!claims || claims.iss !== this.config.issuer || claims.sub !== this.config.subject) return this.fail(res, 403, 'This account does not own this library.')
+      if (!claims || claims.iss !== this.config.issuer) return this.fail(res, 403, 'Sign-in was not accepted.')
+      const ttl = Math.min(SESSION_MS, claims.exp * 1000 - Date.now())
+      if (!Number.isFinite(ttl) || ttl < 1000 || flow.until <= Date.now()) return this.fail(res, 403, 'Sign-in expired')
+      // Sin sesión compartida, ni fichas en la URL. Cada biblioteca exige su propio inicio de sesión y dispositivo.
+      if (directory) {
+        const target = directory.get(claims.sub)
+        if (!target) return this.fail(res, 403, tr('Esta cuenta no tiene una biblioteca asignada.', 'This account has no assigned library.', '此账户尚未分配资料库。'))
+        return this.redirect(res, target + '/auth/login')
+      }
+      if (claims.sub !== this.config.subject) return this.fail(res, 403, 'This account does not own this library.')
       this.endSession(key)
       if (this.sessions.size >= 256) return this.fail(res, 429, 'Too many browser sessions')
       const sid = id()
-      const ttl = Math.min(SESSION_MS, claims.exp * 1000 - Date.now())
-      if (ttl < 1000) return this.fail(res, 403, 'Sign-in expired')
       const timer = setTimeout(() => this.endSession(sid), ttl)
       timer.unref()
       this.sessions.set(sid, { expires: Date.now() + ttl, timer, responses: new Set() })

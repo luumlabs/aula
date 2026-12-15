@@ -47,4 +47,9 @@
     <string name="licenses_source">Aula’s source code</string>
     <string name="licenses_missing">This copy of the app doesn’t carry the license notices. They are at github.com/luumlabs/aula.</string>
     <string name="done">Done</string>
+    <string name="server_action">Open server with OIDC</string>
+    <string name="server_body">Enter the HTTPS address your administrator gave you. Sign in and study in the system browser.</string>
+    <string name="server_invalid">Enter just the HTTPS domain and optional port, without paths or codes.</string>
+    <string name="server_remember">Remember the address on this device</string>
+    <string name="server_open">Open in browser</string>
 </resources>

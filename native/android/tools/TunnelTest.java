@@ -12,6 +12,12 @@ public final class TunnelTest {
     }
 
     public static void main(String[] args) {
+        check("https://ana.study.example:8443".equals(Tunnel.serverOrigin(" HTTPS://Ana.Study.Example:8443/ ")), "origen HTTPS");
+        check("https://ana.example".equals(Tunnel.serverOrigin("ana.example")), "dominio sin esquema");
+        for (String invalid : new String[]{"http://ana.study.example", "https://name:pass@a.example", "https://a.example/auth/callback?code=1", "a.example#join", "a.example:0", "a.example:65536", "ana..example", "ana-.example", "a.local/../", "a.example?", "127.0.0.1", "javascript:alert(1)", "a.example\\@bad.example", ""}) {
+            check(Tunnel.serverOrigin(invalid) == null, "dirección de servidor inválida: " + invalid);
+        }
+
         // dentro, solo el túnel que se enseña
         check(Tunnel.open("http", "127.0.0.1", 41234, true, 41234) == Tunnel.Open.INSIDE, "el túnel se abre dentro");
         check(Tunnel.open("HTTP", "127.0.0.1", 41234, true, 41234) == Tunnel.Open.INSIDE, "el esquema no distingue mayúsculas");

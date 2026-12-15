@@ -72,12 +72,13 @@ async function textOf(res: IncomingMessage): Promise<string> {
   for await (const chunk of res) chunks.push(chunk as Buffer)
   return Buffer.concat(chunks).toString()
 }
-async function begin(subject: string, extras?: TokenOptions) {
-  const start = await get('/auth/login')
+async function begin(subject: string, extras?: TokenOptions, dest = { origin, port }) {
+  const start = await get('/auth/login', { host: new URL(dest.origin).host }, 'GET', dest.port)
   const url = new URL(start.headers.location!)
   await textOf(start)
   expect(url.origin).toBe(realm)
-  expect(url.searchParams.get('redirect_uri')).toBe(origin + '/auth/callback')
+  expect(url.searchParams.get('redirect_uri')).toBe(dest.origin + '/auth/callback')
+  expect(url.searchParams.get('prompt')).toBe(dest.origin === origin ? 'login' : null)
   expect(url.searchParams.get('code_challenge_method')).toBe('S256')
   const state = url.searchParams.get('state')!
   callbacks.set(state, { ...extras, subject, nonce: url.searchParams.get('nonce')!, challenge: url.searchParams.get('code_challenge')! })
@@ -162,4 +163,72 @@ it('retains the library identity on restart and refuses swapping its issuer or s
     expect(() => readBrowserConfig(other, configDir)).toThrow('another OIDC identity')
   }
   expect(readFileSync(join(configDir, 'oidc-owner.json'), 'utf8')).not.toContain(config.clientSecret)
+})
+
+const portalOrigin = 'https://study.example:9443'
+const routes = [{ subject: 'alice-id', origin }, { subject: 'bob-id', origin: 'https://sam.example:8443' }]
+const portalConfig = { ...config, subject: undefined, origin: portalOrigin, directory: routes }
+
+it('el directorio admite solo destinos HTTPS únicos y nunca comparte volumen ni Tailscale con una biblioteca', () => {
+  const file = join(dir, 'portal.json')
+  const volume = join(dir, 'portal')
+  const parse = (extra: object) => {
+    writeFileSync(file, JSON.stringify({ ...portalConfig, ...extra }))
+    return readBrowserConfig(file, volume)
+  }
+  for (const extra of [{ subject: 'alice-id' }, { tailscale: true }, { directory: [] }, { directory: [routes[0], routes[0]] },
+    ...['https://study.example:8444', 'http://other.example', origin + ':9443', 'https://user@other.example', 'https://other.example/?next=x', 'https://other.example/other'].map((target) => ({
+      directory: [routes[0], { subject: 'bob-id', origin: target }]
+    }))]) expect(() => parse(extra)).toThrow()
+  expect(parse({}).tailscale).toBe(false)
+  expect(() => readBrowserConfig(configPath, volume)).toThrow('another OIDC identity')
+  expect(() => readBrowserConfig(file, configDir)).toThrow('another OIDC identity')
+  expect(realConfig.tailscale).toBe(true)
+  writeFileSync(file, JSON.stringify({ ...config, tailscale: false }))
+  expect(readBrowserConfig(file, configDir).tailscale).toBe(false)
+})
+
+it('el portal elige por sub firmado, sin dar sesión ni reenviar el código y sin aceptar destinos del cliente', async () => {
+  const file = join(dir, 'directory.json')
+  writeFileSync(file, JSON.stringify(portalConfig))
+  const serve = vi.fn(async () => { throw new Error('Unexpected library request') })
+  const directory = new OidcBrowser(readBrowserConfig(file, join(dir, 'entry')), serve)
+  const transport = createServer((req, res) => { void directory.handle(req, res).catch(() => res.writeHead(503).end()) })
+  await new Promise<void>((resolve) => transport.listen(0, '127.0.0.1', resolve))
+  try {
+    const dest = { origin: portalOrigin, port: (transport.address() as { port: number }).port }
+    const send = (path: string, cookie = '') => get(path, { host: new URL(dest.origin).host, 'x-forwarded-user': 'alice-id', cookie }, 'GET', dest.port)
+    const page = await send('/auth/session')
+    expect(page.headers['content-security-policy']).toContain("default-src 'none'")
+    const entry = await textOf(page)
+    expect(entry).toContain('href="/auth/login"')
+    expect(entry).not.toMatch(/ana\.example|sam\.example|alice-id|bob-id|test-secret/)
+    for (const path of ['/rpc', '/events', '/health', '/pair', '/admin/status', '/asset/x', '/upload/x']) {
+      expect((await send(path)).statusCode).toBe(404)
+    }
+    for (const { subject, origin: target } of routes) {
+      const { path, flow } = await begin(subject, {}, dest)
+      expect((await send(path)).statusCode).toBe(403)
+      const result = await send(path + '&redirect_uri=https://elsewhere.example&next=https://elsewhere.example', flow)
+      expect(result.statusCode).toBe(303)
+      expect(result.headers.location).toBe(target + '/auth/login')
+      expect(result.headers['referrer-policy']).toBe('no-referrer')
+      expect(result.headers['set-cookie']).toEqual([expect.stringContaining('__Host-aula_oidc_flow=;')])
+      expect(await textOf(result)).toBe('')
+      expect((await send(path, flow)).statusCode).toBe(403)
+    }
+    const wrong = await begin('alice-id', {}, dest)
+    expect((await send(wrong.path.replace(/state=[^&]+/, 'state=invalid'), wrong.flow)).statusCode).toBe(403)
+    for (const claims of [{ invalid: true }, { issuer: 'https://other.example' }, { audience: 'other-client' }, { wrongNonce: true }, { ttl: -300 }, {}]) {
+      const { path, flow } = await begin(Object.keys(claims).length ? 'alice-id' : 'unknown-id', claims, dest)
+      const result = await send(path, flow)
+      expect(result.statusCode).toBe(403)
+      expect(result.headers.location).toBeUndefined()
+      expect(await textOf(result)).not.toContain('alice-id')
+    }
+    expect(serve).not.toHaveBeenCalled()
+  } finally {
+    await directory.stop()
+    await new Promise<void>((resolve) => transport.close(() => resolve()))
+  }
 })

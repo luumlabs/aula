@@ -98,7 +98,7 @@ function standalone(s: string) {
 
 // Negative instructions, work in another surface and references to past
 // messages should keep the complete conversation and tool permissions.
-function requiresContext(s: string) {
+export function requiresContext(s: string) {
   return /https?:|@|\x60|不要|考试|课程|网页|搜索|资料|文件/.test(s) ||
     /\b(?:no|not|don't|don’t|without|never|avoid|conversacion|entrevista|dialogue|conversation|exam(?:en)?|interview|roleplay|simulacro|quiz|test|flashcards?|tarjetas)\b/.test(s) ||
     /\b(?:anota|manda|guarda|save|export\w*|curso|course|lesson|leccion|busca|search|fuentes|sources|segun|according|apuntes|notas|notes|materiales|materials|pdf|archivo|file|web|youtube|calendar\w*|memoria|recuerda|remember)\b/.test(s) ||
@@ -123,7 +123,7 @@ function exampleFor(s: string): Example | undefined {
   if (/manzano|apple tree|apple orchard|huerto de manzanas/.test(s) && /luz|light|sun/.test(s) && /agua|water/.test(s)) return 'orchard'
 }
 
-function plain(m: AssistantMessage) {
+export function plain(m: AssistantMessage) {
   return m.role === 'user' && !m.context && !m.origin && !m.turnRootID && !m.attachments.length && !m.mentions.length
 }
 

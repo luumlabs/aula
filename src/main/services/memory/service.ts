@@ -20,10 +20,11 @@ import { log } from '../log'
 import { MemoryDisk, type MemoryState } from './disk'
 import { runExtraction, parseDay, type PendingConversation } from './extractor'
 import {
-  isActive, isCoreKind, isMultiValued, isSaved, matchesSearch, modelSafe, newRecordID, purposeCourse, type MemoryConversation, type MemoryDraft, type MemoryHit, type MemoryKind,
+  isActive, isCoreKind, isMultiValued, isSaved, matchesSearch, modelSafe, newRecordID, type MemoryConversation, type MemoryDraft, type MemoryHit, type MemoryKind,
   type MemoryPurpose, type MemoryRecord, type MemoryWriteResult
 } from './models'
-import { assembleMemory } from './prompts'
+import { isTrivialQuery, selectMemory } from './selection'
+import type { MemorySelection } from '@shared/ipc/memory'
 import { diversify, rankMemories, recency } from './ranker'
 import { deriveInsights, PRACTICE_KEY_PREFIX } from './practice'
 
@@ -64,15 +65,10 @@ const PENDING_TURN_CHARS = 4000
 /** Conversaciones de las que se recuerda cuánto se aprendió. */
 const LEARNED_MAX = 2000
 
-/** Mensajes que no piden nada que buscar («ok», «gracias», «vale»): no se buscan recuerdos «relevantes» para ellos. */
-export function isTrivialQuery(q: string): boolean {
-  const t = q.trim().toLowerCase().replace(/[.!?¡¿,;:…\s]+/g, ' ').trim()
-  if (/\p{Script=Han}/u.test(t)) {
-    const compact = t.replace(/[\s\p{P}]/gu, '')
-    return Array.from(compact).length < 2 || /^(?:好|好的|行|可以|收到|明白了?|知道了|了解了?|没问题)?(?:谢谢你?|多谢|感谢)?$/.test(compact)
-  }
-  if (Array.from(t).length < 4) return true
-  return /^(ok|okay|okey|vale|va|gracias|muchas gracias|thanks|thank you|thx|si|sí|no|yes|yep|nope|perfecto|genial|bien|de acuerdo|entendido|listo|hecho|claro|cool|nice|great|got it|sounds good)( (gracias|thanks))?$/.test(t)
+export { isTrivialQuery } from './selection'
+
+function sameScope(r: MemoryRecord, draft: MemoryDraft): boolean {
+  return r.courseID === draft.courseID && !!r.focus === !!draft.window
 }
 
 export class MemoryService implements HistoryFileHost {
@@ -154,6 +150,15 @@ export class MemoryService implements HistoryFileHost {
 
   get isEnabled(): boolean { return this.state.enabled }
 
+  get personalizeCourses(): boolean { return !!this.state.personalizeCourses }
+
+  setCoursePersonalization(on: boolean): void {
+    const next = { ...this.state, personalizeCourses: on }
+    this.disk.saveState(next)
+    this.state = next
+    this.notify()
+  }
+
   get pausedUntil(): Date | undefined {
     const p = this.state.pausedUntil ? Date.parse(this.state.pausedUntil) : NaN
     return Number.isFinite(p) && p > this.clock().getTime() ? new Date(p) : undefined
@@ -165,12 +170,14 @@ export class MemoryService implements HistoryFileHost {
     if (this.state.enabled === on) return
     this.state.enabled = on
     if (!on) this.dropPending()
+    else this.state.learnAfter = this.clock().toISOString()
     this.disk.saveState(this.state)
     this.notify()
   }
 
   /** `until` undefined reanuda; una fecha muy lejana = hasta que el estudiante la reanude. */
   pause(until: Date | undefined): void {
+    if (!until && this.pausedUntil) this.state.learnAfter = this.clock().toISOString()
     if (until) this.state.pausedUntil = until.toISOString()
     else delete this.state.pausedUntil
     // lo que estaba por aprender tampoco se aprende: quien pausa no quiere que se apunte lo de ahora
@@ -233,7 +240,7 @@ export class MemoryService implements HistoryFileHost {
     const out = this.mutate(() => {
       const r = this.all.find((x) => x.id === id)
       if (!r) throw new MemoryError('not_found', tr('Ese recuerdo ya no existe.', 'That memory no longer exists.'))
-      if (r.text !== clean) this.vectors.delete(id)
+      if (r.text !== clean && this.vectors.delete(id)) this.saveVectors()
       r.text = clean
       if (kind) r.kind = kind
       r.editedByStudent = true
@@ -259,9 +266,6 @@ export class MemoryService implements HistoryFileHost {
   }
 
   private erase(ids: Set<string>, everything: boolean): string[] {
-    this.generation++
-    for (const t of this.timers.values()) clearTimeout(t)
-    this.timers.clear()
     const out = this.mutate(() => this.eraseLocked(ids, everything))
     this.notify()
     return out
@@ -276,11 +280,12 @@ export class MemoryService implements HistoryFileHost {
     // lo que sustituían ya no está: vuelven a contar los sustituidos por ellos
     for (const r of this.all) if (r.supersededBy && selected.has(r.supersededBy)) { delete r.supersededBy; delete r.supersededAt }
     for (const id of selected) this.vectors.delete(id)
-    if (everything) {
-      this.vectors.clear()
-      this.pending.clear()
-      this.disk.savePending([])
-    }
+    if (!everything && !selected.size) return []
+    // Una conversación en cola podría volver a enseñar un dato que acabamos de olvidar, incluso tras reiniciar.
+    this.dropPending()
+    this.state.learnAfter = this.clock().toISOString()
+    this.disk.saveState(this.state)
+    if (everything) this.vectors.clear()
     ChangeContext.suppress(() => {
       if (everything) this.disk.writeData(null, this.disk.recordsPath)
       else this.disk.saveRecords(this.all)
@@ -308,7 +313,10 @@ export class MemoryService implements HistoryFileHost {
       const now = this.clock()
       delete r.supersededBy
       delete r.supersededAt
-      if (r.expiresAt && Date.parse(r.expiresAt) <= now.getTime()) delete r.expiresAt
+      if (r.expiresAt && Date.parse(r.expiresAt) <= now.getTime()) {
+        if (r.focus) r.expiresAt = new Date(now.getTime() + 86_400_000).toISOString()
+        else delete r.expiresAt
+      }
       r.updatedAt = now.toISOString()
       this.persistRecords()
       return true
@@ -344,7 +352,8 @@ export class MemoryService implements HistoryFileHost {
       }
       sensitive = true
     }
-    const expires = draft.expiresAt ?? defaultExpiry(draft.kind, text, now)
+    const expires = draft.window ? new Date(now.getTime() + (draft.window === 'day' ? 1 : 7) * 86_400_000).toISOString()
+      : draft.expiresAt ?? defaultExpiry(draft.kind, text, now)
     const vec = await this.embedOne(text, 'document')
     if (generation !== this.generation) return result('cancelled', tr('La memoria cambió mientras tanto: no se guardó.', 'Memory changed meanwhile: nothing was saved.'))
     let r: MemoryWriteResult
@@ -383,14 +392,14 @@ export class MemoryService implements HistoryFileHost {
       if (protectedRec) return { status: 'cancelled', record: { ...protectedRec }, replaced: [], message: '' }
     }
     // 1) exactamente lo mismo: refuerza (y si estaba caducado o sustituido, vuelve: lo último que se dice manda)
-    const same = this.all.find((r) => contentHash(r.text) === hash)
+    const same = this.all.find((r) => sameScope(r, draft) && contentHash(r.text) === hash)
     if (same) {
       const wasInactive = !isActive(same, now)
       if (draft.source === 'student') same.editedByStudent = true
       same.confirmations += 1
       same.confidence = Math.max(same.confidence, confidence)
       same.updatedAt = nowISO
-      if (expires) same.expiresAt = !same.expiresAt || Date.parse(expires) > Date.parse(same.expiresAt) ? expires : same.expiresAt
+      if (expires) same.expiresAt = draft.window || !same.expiresAt || Date.parse(expires) > Date.parse(same.expiresAt) ? expires : same.expiresAt
       else if (wasInactive) delete same.expiresAt
       let replaced: MemoryRecord[] = []
       if (same.supersededBy !== undefined) {
@@ -402,7 +411,7 @@ export class MemoryService implements HistoryFileHost {
       return { status: 'reinforced', record: { ...same }, replaced, message: tr('Ya lo sabía: lo he reforzado.', 'I already knew it: I reinforced it.') }
     }
     // 2) misma clave: es la versión nueva del mismo hecho
-    const byKey = draft.key ? this.all.find((r) => r.key === draft.key && isActive(r, now)) : undefined
+    const byKey = draft.key ? this.all.find((r) => sameScope(r, draft) && r.key === draft.key && isActive(r, now)) : undefined
     if (byKey) {
       const old = { ...byKey }
       byKey.text = text
@@ -421,7 +430,7 @@ export class MemoryService implements HistoryFileHost {
       return { status: 'updated', record: { ...byKey }, replaced: old.text === text ? [] : [old], message: tr('Actualizado.', 'Updated.') }
     }
     // 3) casi idéntico: se fusiona; una corrección sustituye al viejo
-    const candidates = this.all.filter((r) => isActive(r, now)).map((r) => {
+    const candidates = this.all.filter((r) => sameScope(r, draft) && isActive(r, now)).map((r) => {
       const ov = this.vectors.get(r.id)
       const sem = vector && ov ? cosine(vector, ov) : undefined
       return { r, sem, lex: lexicalSimilarity(text, r.text) }
@@ -435,6 +444,7 @@ export class MemoryService implements HistoryFileHost {
       if (keep !== r.text) {
         r.text = keep
         if (keep === text && vector) this.vectors.set(r.id, vector)
+        else this.vectors.delete(r.id)
       }
       r.confirmations += 1
       r.confidence = Math.max(r.confidence, confidence)
@@ -448,6 +458,7 @@ export class MemoryService implements HistoryFileHost {
       id: newRecordID(), kind: draft.kind, text, source: draft.source, confidence: Math.min(1, Math.max(0.1, draft.confidence ?? 0.8)), createdAt: nowISO, updatedAt: nowISO,
       uses: 0, confirmations: 0, sensitive, editedByStudent: draft.source === 'student'
     }
+    if (draft.window) rec.focus = true
     if (draft.key) rec.key = draft.key
     if (draft.courseID) rec.courseID = draft.courseID
     if (draft.courseTitle) rec.courseTitle = draft.courseTitle
@@ -465,7 +476,7 @@ export class MemoryService implements HistoryFileHost {
   /** Una propuesta automática no cambia una ficha del estudiante (se recorren todas las protegidas). */
   private protectedRecord(draft: MemoryDraft, text: string, hash: string, vector: number[] | undefined, now: Date): MemoryRecord | undefined {
     for (const rec of this.all) {
-      if (!rec.editedByStudent) continue
+      if (!rec.editedByStudent || !sameScope(rec, draft)) continue
       if (contentHash(rec.text) === hash) return rec
       if (!isActive(rec, now)) continue
       if (draft.key && rec.key === draft.key) return rec
@@ -482,7 +493,7 @@ export class MemoryService implements HistoryFileHost {
   private supersedeCorrected(rec: MemoryRecord, intent: WriteIntent, vector: number[] | undefined, now: Date): MemoryRecord[] {
     const out: MemoryRecord[] = []
     for (const r of this.all) {
-      if (r.id === rec.id || r.kind !== rec.kind || !isActive(r, now)) continue
+      if (r.id === rec.id || r.kind !== rec.kind || r.courseID !== rec.courseID || !!r.focus !== !!rec.focus || !isActive(r, now)) continue
       if (protectsStudentEdits(intent) && r.editedByStudent) continue
       const ov = this.vectors.get(r.id)
       const sem = vector && ov ? cosine(vector, ov) : undefined
@@ -524,7 +535,7 @@ export class MemoryService implements HistoryFileHost {
 
   private async embedOne(text: string, role: 'document' | 'query'): Promise<number[] | undefined> {
     const e = this.embedder
-    if (!e) return undefined
+    if (!e || !this.isEnabled || secretReason(text)) return undefined
     // otro modelo: los vectores viejos no sirven (se recalculan en segundo plano)
     if (this.vectorTag !== e.modelID) {
       this.vectors.clear()
@@ -547,14 +558,16 @@ export class MemoryService implements HistoryFileHost {
   /** Calcula los vectores que falten (recuerdos nuevos sin modelo, otro modelo…). */
   async backfill(limit = 128): Promise<void> {
     const e = this.embedder
-    if (!e) return
+    if (!e || !this.isEnabled) return
+    const generation = this.generation
     if (this.vectorTag !== e.modelID) { this.vectors.clear(); this.vectorTag = e.modelID }
-    const missing = this.all.filter((r) => !this.vectors.has(r.id)).slice(0, limit).map((r) => [r.id, r.text] as const)
+    const missing = this.all.filter((r) => modelSafe(r) && !this.vectors.has(r.id)).slice(0, limit).map((r) => [r.id, r.text] as const)
     let done = 0
     for (let i = 0; i < missing.length; i += 32) {
       const chunk = missing.slice(i, i + 32)
       let vs: Float32Array[]
       try { vs = await e.embed(chunk.map((c) => c[1]), 'document') } catch { break }
+      if (generation !== this.generation || e.modelID !== this.vectorTag || !this.isEnabled) return
       if (vs.length !== chunk.length) break
       chunk.forEach(([id, text], k) => {
         if (this.all.some((r) => r.id === id && r.text === text)) { this.vectors.set(id, Array.from(vs[k])); done++ }
@@ -565,7 +578,7 @@ export class MemoryService implements HistoryFileHost {
 
   private async ensureVectors(queryVector: number[] | undefined): Promise<void> {
     if (!queryVector) return
-    const missing = this.all.filter((r) => !this.vectors.has(r.id)).length
+    const missing = this.all.filter((r) => modelSafe(r) && !this.vectors.has(r.id)).length
     if (!missing) return
     if (missing <= 32) await this.backfill(32)
     else this.scheduleBackfill()
@@ -575,22 +588,25 @@ export class MemoryService implements HistoryFileHost {
 
   /** Búsqueda híbrida: significado (si hay vectores) + palabras + recencia + confianza. */
   /** Para la IA (herramienta `memory_search`): solo lo que puede llegar al modelo, variado (sin cinco frases iguales). */
-  async search(query: string, limit = 8, kinds?: ReadonlySet<MemoryKind>): Promise<MemoryHit[]> {
+  async search(query: string, limit = 8, kinds?: ReadonlySet<MemoryKind>, courseID?: string): Promise<MemoryHit[]> {
     const q = query.trim()
     if (!this.isEnabled || !q) return []
+    const generation = this.generation
     const qv = await this.embedOne(Array.from(q).slice(0, 2000).join(''), 'query')
     await this.ensureVectors(qv)
     this.syncFromDisk()
     const now = this.clock()
-    const recs = this.all.filter((r) => isActive(r, now) && modelSafe(r) && (!kinds || kinds.has(r.kind)))
-    const hits = diversify(rankMemories(q, recs, this.vectors, qv, now), this.vectors, Math.max(1, limit))
+    if (generation !== this.generation || !this.isEnabled) return []
+    const recs = this.modelRecords(courseID).filter(r => !kinds || kinds.has(r.kind))
+    const hits = diversify(rankMemories(q, recs, this.vectors, qv, now, courseID), this.vectors, Math.max(1, limit))
     this.markUsed(hits.map((h) => h.record.id))
     return hits.map((h) => ({ ...h, record: { ...h.record } }))
   }
 
   /** Lo activo que puede llegar a la IA (para listarlo en `memory_search` sin consulta). */
-  modelRecords(): MemoryRecord[] {
-    return this.records(false).filter(modelSafe)
+  modelRecords(courseID?: string): MemoryRecord[] {
+    if (!this.isEnabled) return []
+    return this.records(false).filter(r => modelSafe(r) && (!r.courseID || r.courseID === courseID || (!courseID && !r.focus)))
   }
 
   /** Bloque compacto para el prompt de la IA (lo esencial + lo relevante para `query` + exámenes próximos). "" si no hay nada. */
@@ -598,8 +614,10 @@ export class MemoryService implements HistoryFileHost {
     if (!this.isEnabled) return ''
     this.refreshPracticeIfStale()
     const q = query.trim()
+    const generation = this.generation
     const qv = q && !isTrivialQuery(q) ? await this.embedOne(Array.from(q).slice(0, 2000).join(''), 'query') : undefined
     await this.ensureVectors(qv)
+    if (generation !== this.generation || !this.isEnabled) return ''
     return this.assemble(q, purpose, budget, qv)
   }
 
@@ -609,50 +627,18 @@ export class MemoryService implements HistoryFileHost {
     return this.assemble(query, purpose, budget, undefined)
   }
 
+  /** Previsualización sin modelo, escrituras, contadores ni extracción. */
+  preview(query: string, purpose: MemoryPurpose, budget: number): MemorySelection[] {
+    if (!this.isEnabled) return []
+    this.syncFromDisk()
+    return selectMemory(this.all, this.vectors, undefined, query.trim(), purpose, budget, this.clock()).selection
+  }
+
   private assemble(query: string, purpose: MemoryPurpose, budget: number, queryVector: number[] | undefined): string {
     this.syncFromDisk()
-    const now = this.clock()
-    // nunca hacia el modelo: lo que tenga forma de clave (aunque sea de antes de la puerta) ni, al crear un curso, lo delicado
-    // (el contenido de un curso se puede exportar y compartir: un dato de salud no debe acabar escrito en una lección)
-    const active = this.all.filter((r) => isActive(r, now) && modelSafe(r) && !(purpose.kind === 'courseCreation' && r.sensitive))
-    if (!active.length || budget <= 80) return ''
-    const course = purposeCourse(purpose)
-    const chosen: MemoryRecord[] = []
-    const seen = new Set<string>()
-    const take = (r: MemoryRecord): void => {
-      if (seen.has(r.id)) return
-      seen.add(r.id)
-      chosen.push(r)
-    }
-    const strength = (r: MemoryRecord): number => r.confidence * 0.6 + recency(r.updatedAt, now) * 0.4 + (r.editedByStudent ? 0.2 : 0)
-    const byStrength = (a: MemoryRecord, b: MemoryRecord): number => strength(b) - strength(a)
-    // Intercalar tres fuentes dentro del mismo presupuesto. Un perfil largo no
-    // debe consumir todo el espacio antes de llegar a la pregunta o al curso.
-    const relevant = query && !isTrivialQuery(query)
-      ? diversify(rankMemories(query, active, this.vectors, queryVector, now, course), this.vectors, 6).map(h => h.record)
-      : []
-    const study = course
-      ? active.filter(r => r.courseID === course && ['difficulty', 'mistake', 'goal', 'exam'].includes(r.kind)).sort(byStrength).slice(0, 3)
-      : []
-    const profile = active.filter(r => isCoreKind(r.kind)).sort(byStrength).slice(0, 5)
-    const layers = [relevant, study, profile]
-    for (let i = 0; i < Math.max(...layers.map(layer => layer.length)); i++) {
-      for (const layer of layers) {
-        const record = layer[i]
-        if (record) take(record)
-      }
-    }
-    // Exámenes próximos (los del curso primero).
-    const exams = active.filter((r) => r.kind === 'exam').sort((a, b) => {
-      if ((a.courseID === course) !== (b.courseID === course)) return a.courseID === course ? -1 : 1
-      return (a.expiresAt ? Date.parse(a.expiresAt) : Infinity) - (b.expiresAt ? Date.parse(b.expiresAt) : Infinity)
-    })
-    exams.slice(0, purpose.kind === 'assistant' ? 4 : 2).forEach(take)
-    // Si aún hay sitio: objetivos, horarios y plataforma
-    active.filter((r) => r.kind === 'goal' || r.kind === 'schedule' || r.kind === 'platform').sort(byStrength).slice(0, 3).forEach(take)
-    const { text, used } = assembleMemory(chosen, purpose, budget)
-    this.markUsed(used)
-    return text
+    const result = selectMemory(this.all, this.vectors, queryVector, query, purpose, budget, this.clock())
+    this.markUsed(result.selection.map(r => r.id))
+    return result.text
   }
 
   private markUsed(ids: string[]): void {
@@ -678,13 +664,20 @@ export class MemoryService implements HistoryFileHost {
     const learned = this.state.learnedTurns[id] ?? 0
     if (conversation.turns.length <= learned) return
     const prev = this.pending.get(id)
+    const cutoff = Math.max(Date.parse(this.state.learnAfter ?? '') || 0, Date.parse(this.state.pausedUntil ?? '') || 0)
     const p: PendingConversation = {
       id, source: conversation.source,
-      turns: conversation.turns.map((t) => ({ student: t.speaker === 'student', text: Array.from(redactForExtraction(t.text)).slice(0, PENDING_TURN_CHARS).join(''), date: t.date ?? this.clock().toISOString() })),
+      turns: conversation.turns.map((t, i) => {
+        // Mantener los índices sin volver a copiar texto anterior a una pausa o ya procesado.
+        const date = t.date ?? this.clock().toISOString()
+        const skip = i < learned || (cutoff > 0 && !(Date.parse(date) > cutoff))
+        return { student: t.speaker === 'student', text: skip ? '' : Array.from(redactForExtraction(t.text)).slice(0, PENDING_TURN_CHARS).join(''), date }
+      }),
       updatedAt: this.clock().toISOString(), attempts: prev?.attempts ?? 0
     }
     if (conversation.courseID) p.courseID = conversation.courseID
-    if (conversation.courseTitle) p.courseTitle = conversation.courseTitle
+    if (conversation.courseTitle && !secretReason(conversation.courseTitle) && !sensitiveReason(conversation.courseTitle)) p.courseTitle = conversation.courseTitle
+    if (!p.turns.some(t => t.student && t.text.trim())) return
     this.pending.delete(id)
     this.pending.set(id, p)
     if (this.trimPending()) this.disk.saveState(this.state)
@@ -789,7 +782,8 @@ export class MemoryService implements HistoryFileHost {
       const qv = await this.embedOne(fresh.slice(0, 2000), 'query')
       await this.ensureVectors(qv)
       if (generation !== this.generation) return []
-      const active = this.all.filter((r) => isActive(r, now) && modelSafe(r))
+      this.syncFromDisk()
+      const active = this.all.filter(r => !r.focus && r.courseID === conv.courseID && isActive(r, now) && modelSafe(r) && !r.sensitive)
       const saved = rankMemories(fresh + ' ' + (conv.courseTitle ?? ''), active, this.vectors, qv, now, conv.courseID).slice(0, 18).map((h) => h.record)
       for (const r of active.filter((x) => isCoreKind(x.kind) || x.kind === 'exam').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 8)) {
         if (!saved.some((s) => s.id === r.id)) saved.push(r)
@@ -810,19 +804,19 @@ export class MemoryService implements HistoryFileHost {
       for (const item of res.memories) {
         if (item.sensitive) continue // lo delicado nunca entra sin preguntar
         const draft: MemoryDraft = { kind: item.kind, text: item.text, source: conv.source, conversationID: conv.id, confidence: item.confidence }
-        if (item.key) draft.key = item.key
+        if (item.key && !item.key.startsWith('practice:')) draft.key = item.key
         if (conv.courseID) draft.courseID = conv.courseID
         if (conv.courseTitle) draft.courseTitle = conv.courseTitle
         if (item.expires) draft.expiresAt = item.expires
         out.push(await this.write(draft, 'automatic', generation))
       }
       if (res.outdated.length && generation === this.generation) {
-        const ids = new Set(res.outdated)
+        const ids = new Set(saved.filter(r => res.outdated.includes(r.id)).map(r => r.id))
         const stamp = this.clock().toISOString()
         const changed = this.mutate(() => {
           let any = false
           for (const r of this.all) {
-            if (ids.has(r.id) && !r.editedByStudent && r.supersededBy === undefined) { r.supersededBy = 'conversation:' + conv.id; r.supersededAt = stamp; any = true }
+            if (ids.has(r.id) && r.courseID === conv.courseID && !r.focus && !r.editedByStudent && r.supersededBy === undefined) { r.supersededBy = 'conversation:' + conv.id; r.supersededAt = stamp; any = true }
           }
           if (any) this.persistRecords()
           return any
@@ -880,7 +874,7 @@ export class MemoryService implements HistoryFileHost {
     const nowISO = now.toISOString()
     for (const ins of insights) {
       const d = ins.draft
-      const r = this.all.find((x) => x.key === ins.key)
+      const r = this.all.find((x) => x.source === 'practice' && sameScope(x, d) && x.key === ins.key)
       if (r) {
         if (r.editedByStudent) continue
         if (r.text !== d.text) { r.text = d.text; this.vectors.delete(r.id); r.updatedAt = nowISO }

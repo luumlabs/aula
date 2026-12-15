@@ -40,6 +40,33 @@ for (const id of ids) describe('Local chat / ' + id, () => {
     if (root) rmSync(root, { recursive: true, force: true })
   })
 
+  it.each([
+    ['Crea un sitio web de tres páginas sobre el ciclo del agua', 3],
+    ['Make a two-page interactive website about the solar system', 2],
+    ['Make a three-page interactive website about the history of printing', 3]
+  ] as const)('website / %s', async (text, count) => {
+    const t = chat.newThread()
+    const timeout = setTimeout(() => chat.stop(t.id), 110_000)
+    calls = 0
+    try {
+      chat.send({ threadId: t.id, text })
+      await chat.idle(t.id)
+      const answer = chat.thread(t.id)!.messages.at(-1)!
+      expect(answer.failed || answer.interrupted).toBe(false)
+      const blocks = messageParts(answer.text).filter(p => p.kind === 'block')
+      expect(blocks, answer.text.slice(0, 140)).toHaveLength(1)
+      expect(answer.steps.map(s => [s.tool, s.ok])).toEqual([['compose_visual', true]])
+      expect(calls).toBeGreaterThan(0)
+      expect(calls).toBeLessThanOrEqual(2)
+      const b = blocks[0].block
+      if (b.type !== 'drawing' || !b.pages || b.playback !== 'page') throw Error('Expected a study website')
+      expect(b.pages).toHaveLength(count)
+      expect(new Set(b.pages.map(p => p.title.toLowerCase())).size).toBe(count)
+      for (const page of b.pages) expect(page.scenes.length).toBeGreaterThanOrEqual(2)
+      console.log(id, calls, b.title, b.pages.map(p => p.title))
+    } finally { clearTimeout(timeout) }
+  }, 120_000)
+
   async function scene(text: string) {
     const t = chat.newThread()
     const timeout = setTimeout(() => chat.stop(t.id), 110_000)

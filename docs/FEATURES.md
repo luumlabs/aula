@@ -175,8 +175,12 @@ answer away.
 - **Aula as a server** (optional): run Aula without a window on a computer that is always on (a home server, a NAS, a
   Linux container: `ghcr.io/luumlabs/aula-server`) and use it only from your devices. The first device you link is its
   owner and manages the AI, platforms and devices from there. See [docs/SERVER.md](SERVER.md).
-- **Memory**: Aula remembers what helps it teach you, like how you prefer explanations or what you find hard. You can
-  see, edit, pause or export all of it in *Settings → What Aula remembers*.
+- **[Study memory](MEMORY.md)** lets you inspect which profile notes, course notes and short-term priorities
+  a question would bring up. You can edit, pause, forget or export notes in *Settings → What Aula remembers*.
+- **[Interactive websites](LABS.md#build-an-offline-website)** combine up to six activities. Mix experiments, illustrated
+  explanations and self-checks. Save one self-contained HTML file or a project ZIP to practise offline.
+- **[School or family sign-in](SERVER.md#provisioning-libraries-with-a-shared-sign-in-address)** gives each configured
+  learner an independent library behind a common OIDC portal. Mobile devices open it in the system browser.
 - **Search**: <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>K</kbd> finds screens, courses and tools, and anything inside your
   courses.
 
@@ -277,12 +281,17 @@ Check the answers against the page. [See the local AI settings in the video](htt
 **LM Studio on a small GPU.** Open *Settings → Your AI → LM Studio → Manage models & port*. Turn on *Smaller requests* to give Aula a working window of at most 8,192 tokens, or *One request at a time* to share the GPU between courses and chats. You can enable either independently. For a model that already fits, Aula reads the context of its loaded instance. The *Low memory* load preset also reduces the model’s memory allocation when you load it again.
 When creating a course with a small working window, Aula keeps the full assignment, source list and tool instructions available to the AI in short pages. Planning and writing can work at 4,096 tokens. Extending a course or enabling several research tools together can require 8,192 or more. If the tools for a task cannot fit alongside a reply, Aula asks you to increase the loaded context before sending the request.
 
-**Using a rented GPU.** Open *Settings → Your AI → Rented GPU · VRAMfarm → Show GPU offers* to check available servers, VRAM per card and hourly prices. Renting and stopping a server are handled in the provider dashboard. To connect Aula to an existing VRAMfarm Chat instance:
+**Using a rented GPU.** Open *Settings → Your AI → Rented GPU · VRAMfarm → Show GPU offers* to check available servers, VRAM per card and hourly prices. Choose your planned study time to estimate the starting cost of the whole server. VRAMfarm bills by the minute from startup with a 15-minute minimum. Extra disk and traffic can cost more. To connect a Chat instance, follow these steps.
 
-1. In the provider dashboard, review the rental price, start your chosen Chat instance and wait for the model to finish downloading.
-2. On the computer running Aula, use the SSH user, host and port shown for that instance. With OpenSSH the command is `ssh -o ExitOnForwardFailure=yes -N -L 127.0.0.1:19434:127.0.0.1:11434 -p PORT USER@HOST`. Replace the three placeholders and keep the terminal open.
+1. In the [VRAMfarm dashboard](https://vramfarm.com/en/dashboard/), verify your email and add your public SSH key. Review the final rental price, check that your balance covers an hour for all your servers, start a Chat instance and wait for the model to finish downloading. You can use the tunnel without an API token.
+2. On the computer running Aula, use the SSH user, host and port shown for that instance. With OpenSSH the command is `ssh -o ExitOnForwardFailure=yes -N -L 127.0.0.1:19434:127.0.0.1:11434 -p PORT USER@HOST`. Replace the three placeholders and keep the terminal open. For the standard Chat gateway, *Manage my instances → Prepare tunnel* fills in the command for you. Verify the port in your dashboard before running it.
 3. In *Rented GPU*, enter local port `19434`, find the models through the tunnel, and select the model to use. For vLLM, forward the port serving the OpenAI-compatible API on the instance. Its private VRAMfarm access link contains a credential. For other hosts with a standard HTTPS inference endpoint and a separate API key, use *Another OpenAI-compatible service*.
-4. When finished, close the tunnel and stop the instance in the provider dashboard. The host receives the course material included in requests and bills for instance uptime, including idle time. Aula’s daily API budget cannot stop rental charges. [VRAMfarm’s connection and billing documentation](https://vramfarm.com/en/docs/api/)
+4. For Ollama, select *Check Ollama memory* to see the installed model’s quantization and, when reported, its loaded context and VRAM. You can preload a model for five minutes with a chosen context or free its memory, after confirmation. Follow-up requests may resize or reload the model. Neither operation ends the rental. [Ollama memory controls](https://docs.ollama.com/faq#how-do-i-keep-a-model-loaded-in-memory-or-make-it-unload-immediately)
+5. When finished, stop the instance in the provider dashboard or use *Manage my instances* on Aula Desktop, then close the tunnel. The host receives the course material included in requests and bills for instance uptime, including idle time. Aula’s daily API budget cannot stop rental charges. [VRAMfarm’s connection and billing documentation](https://vramfarm.com/en/docs/api/)
+
+**Check a rental or stop it from the desktop.** In the dashboard, open *Settings → API tokens* to create a token. It authorizes paid launches and stops, so keep it private. In *Rented GPU → Manage my instances*, paste the token to see account readiness, balance, IDs, states and charges, even after a lost connection. The token stays in memory until you leave this section. Revoke it in the dashboard when done. Aula leaves paid launches in the dashboard because the API may substitute another machine. No account access is available from paired devices.
+
+Save your files before selecting *Stop* for a specific ID. Confirm in the desktop dialog. Aula checks that ID again, even if the stop response was lost. Only the provider’s `stopped` state confirms the end of uptime charges. If the status is uncertain, check the dashboard immediately. Refresh the list for the latest balance and traffic charges. Closing Aula or forgetting the token leaves the rental running.
 
 **Find a GPU for a model.** In the offers list, choose a GGUF quantization from Aula’s catalog and a context size. Aula includes all weight files, the vision projector when present, an estimated FP16 KV cache for one request, and memory for the engine and driver. It compares this estimate with each card’s advertised VRAM, using 1 GB = 1 billion bytes. The lowest advertised whole-server rate among available matches is marked first. You can set an hourly price limit. Check that the host’s inference engine supports your quantization and context before renting. [llama.cpp context and cache settings](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md)
 

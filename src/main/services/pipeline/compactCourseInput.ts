@@ -16,7 +16,7 @@ function briefTool(tool: AgentTool, small: boolean): AgentTool {
   const compactVisual = small && tool.name === 'compose_visual'
   const schema = JSON.stringify(tool.inputSchema, (key, value: unknown) => {
     if (key === 'description' && typeof value === 'string') return undefined
-    if (compactVisual && (key === 'responses' || key === 'controls')) {
+    if (compactVisual && (key === 'responses' || key === 'controls' || key === 'pages')) {
       return { type: 'array', items: { type: 'object', additionalProperties: true } }
     }
     if (compactVisual && key === 'assets') return { type: 'array', items: { type: 'string' } }
@@ -102,7 +102,11 @@ export function compactCourseInput(task: AgentTask, window: number, native = fal
   const promptTokens = remaining - Math.min(Math.floor(window / 8), Math.floor(remaining / 2))
   const pageTokens = Math.max(16, Math.min(340, remaining - promptTokens - 40))
   const tools = [...briefTools, referenceTool(task, fullPrompt, pageTokens)]
-  if (estimateText(fullPrompt, true) <= promptTokens) return { system, prompt: task.prompt, sharedContext: task.sharedContext, tools }
+  // Priorizar el encargo y sus fuentes. Si la memoria no cabe completa, omitirla también de la herramienta paginada.
+  if (estimateText(fullPrompt, true) <= promptTokens) {
+    const extra = task.memory && estimateText(fullPrompt + task.memory, true) <= promptTokens ? task.memory : ''
+    return { system, prompt: task.prompt + extra, sharedContext: task.sharedContext, tools }
+  }
 
   const marker = '\n[… Read the complete assignment with course_reference(section="task"), including its source list and requirements.]\n'
   if (estimateText(task.prompt, true) + estimateText(marker, true) <= promptTokens) return { system, prompt: task.prompt + marker, tools }

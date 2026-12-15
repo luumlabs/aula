@@ -47,4 +47,9 @@
     <string name="licenses_source">El código de Aula</string>
     <string name="licenses_missing">Esta copia de la app no trae los avisos de licencia. Están en github.com/luumlabs/aula.</string>
     <string name="done">Hecho</string>
+    <string name="server_action">Abrir servidor con OIDC</string>
+    <string name="server_body">Usa la dirección HTTPS que te dio tu administrador. Podrás iniciar sesión y estudiar en el navegador del sistema.</string>
+    <string name="server_invalid">Escribe solo el dominio HTTPS y el puerto opcional, sin rutas ni códigos.</string>
+    <string name="server_remember">Recordar la dirección en este dispositivo</string>
+    <string name="server_open">Abrir en el navegador</string>
 </resources>

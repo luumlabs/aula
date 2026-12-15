@@ -5,6 +5,15 @@ enum Texts {
     static let spanish = Locale.preferredLanguages.first?.hasPrefix("es") ?? false
     static func t(_ es: String, _ en: String) -> String { spanish ? es : en }
 
+    private static func serverText(_ es: String, _ en: String, _ zh: String) -> String {
+        Locale.preferredLanguages.first?.hasPrefix("zh-Hans") == true ? zh : t(es, en)
+    }
+    static var serverAction: String { serverText("Abrir servidor con OIDC", "Open server with OIDC", "用 OIDC 打开服务器") }
+    static var serverBody: String { serverText("Usa la dirección HTTPS que te dio tu administrador. Podrás iniciar sesión y estudiar en el navegador del sistema.", "Enter the HTTPS address your administrator gave you. Sign in and study in the system browser.", "请输入管理员提供的 HTTPS 地址，然后在系统浏览器中登录和学习。") }
+    static var serverInvalid: String { serverText("Escribe solo el dominio HTTPS y el puerto opcional, sin rutas ni códigos.", "Enter just the HTTPS domain and optional port, without paths or codes.", "请仅输入 HTTPS 域名和可选端口，不要包含路径或代码。") }
+    static var serverRemember: String { serverText("Recordar la dirección en este dispositivo", "Remember the address on this device", "在此设备上记住地址") }
+    static var serverOpen: String { serverText("Abrir en el navegador", "Open in browser", "在浏览器中打开") }
+
     static var starting: String { t("Preparando tu red privada…", "Setting up your private network…") }
     static var signInTitle: String { t("Conecta con tu Aula", "Connect to your Aula") }
     static var signInBody: String { t("Aula vive en tu Mac o en tu servidor. Para llegar a ella desde aquí, inicia sesión en Tailscale con la misma cuenta que usaste allí. Solo se hace una vez.", "Aula lives on your Mac or your server. To reach it from here, sign in to Tailscale with the same account you used there. You only do this once.") }

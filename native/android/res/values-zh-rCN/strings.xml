@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_action">用 OIDC 打开服务器</string>
+    <string name="server_body">请输入管理员提供的 HTTPS 地址，然后在系统浏览器中登录和学习。</string>
+    <string name="server_invalid">请仅输入 HTTPS 域名和可选端口，不要包含路径或代码。</string>
+    <string name="server_remember">在此设备上记住地址</string>
+    <string name="server_open">在浏览器中打开</string>
+</resources>

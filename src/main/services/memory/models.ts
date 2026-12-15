@@ -6,7 +6,7 @@ import { foldPlain } from '@engine/assistant/fold'
 import { fold } from '@engine/assistant/fold'
 import { secretReason } from '@engine/assistant/privacy'
 import { tr } from '@shared/ai/i18n'
-import type { MemoryKindName, MemoryRecordView, MemorySourceName } from '@shared/ipc/memory'
+import type { MemoryLayer, MemoryWindow, MemoryKindName, MemoryRecordView, MemorySourceName } from '@shared/ipc/memory'
 
 export type MemoryKind = MemoryKindName
 export type MemorySource = MemorySourceName
@@ -120,6 +120,8 @@ export interface MemoryRecord {
   updatedAt: string
   /** Deja de valer (fecha de un examen pasado, «esta semana»…). */
   expiresAt?: string
+  /** Objetivo temporal con caducidad explícita. */
+  focus?: boolean
   /** Última vez que llegó a la IA. */
   lastUsedAt?: string
   uses: number
@@ -149,7 +151,7 @@ export const isActive = (r: MemoryRecord, now: Date = new Date()): boolean => re
 
 /** ¿Puede llegar a la IA? Ni con forma de clave ni de documento, aunque se guardara antes de que existiera la puerta (como
  *  `_model_safe_row` de Luna): esos se ven y se corrigen en el panel, pero nunca salen hacia el modelo. */
-export const modelSafe = (r: MemoryRecord): boolean => secretReason(r.text) === undefined
+export const modelSafe = (r: MemoryRecord): boolean => secretReason(r.text) === undefined && (!r.courseTitle || !secretReason(r.courseTitle)) && (!r.key || !secretReason(r.key))
 
 export function newRecordID(): string {
   return 'm-' + IDs.short(8)
@@ -189,6 +191,7 @@ export function decodeRecord(raw: unknown): MemoryRecord | undefined {
     const v = optDate(o[k])
     if (v !== undefined) r[k] = v
   }
+  if (o.focus === true && r.expiresAt) r.focus = true
   return r
 }
 
@@ -196,7 +199,7 @@ export function decodeRecord(raw: unknown): MemoryRecord | undefined {
 export function encodeRecord(r: MemoryRecord): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   const keys: (keyof MemoryRecord)[] = ['id', 'kind', 'text', 'key', 'source', 'courseID', 'courseTitle', 'conversationID', 'confidence', 'createdAt', 'updatedAt',
-    'expiresAt', 'lastUsedAt', 'uses', 'confirmations', 'sensitive', 'editedByStudent', 'supersededBy', 'supersededAt']
+    'expiresAt', 'focus', 'lastUsedAt', 'uses', 'confirmations', 'sensitive', 'editedByStudent', 'supersededBy', 'supersededAt']
   for (const k of keys) if (r[k] !== undefined) out[k] = r[k]
   return out
 }
@@ -209,19 +212,25 @@ export function matchesSearch(r: MemoryRecord, query: string): boolean {
   return words.every((w) => hay.includes(w))
 }
 
+export function memoryLayer(r: MemoryRecord): MemoryLayer {
+  return r.focus ? 'focus' : r.courseID ? 'course' : 'profile'
+}
+
 export function recordView(r: MemoryRecord, now: Date = new Date()): MemoryRecordView {
   const v: MemoryRecordView = {
-    id: r.id, kind: r.kind, group: kindGroup(r.kind), text: r.text, source: r.source, confidence: r.confidence, createdAt: r.createdAt, updatedAt: r.updatedAt,
+    id: r.id, kind: r.kind, layer: memoryLayer(r), group: kindGroup(r.kind), text: r.text, source: r.source, confidence: r.confidence, createdAt: r.createdAt, updatedAt: r.updatedAt,
     status: recordStatus(r, now), sensitive: r.sensitive, editedByStudent: r.editedByStudent, uses: r.uses
   }
   if (r.courseID) v.courseID = r.courseID
   if (r.courseTitle) v.courseTitle = r.courseTitle
+  if (r.lastUsedAt) v.lastUsedAt = r.lastUsedAt
   if (r.expiresAt) v.expiresAt = r.expiresAt
   return v
 }
 
 /** Lo que se quiere recordar (antes de deduplicar y guardar). */
 export interface MemoryDraft {
+  window?: MemoryWindow
   kind: MemoryKind
   text: string
   key?: string
@@ -254,6 +263,7 @@ export interface MemoryHit {
   score: number
   /** Coseno con la consulta (undefined sin vectores). */
   semantic?: number
+  local?: number
   lexical: number
 }
 
