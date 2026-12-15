@@ -7,7 +7,14 @@
   "zoomIn": "放大",
   "zoomOut": "缩小",
   "zoomFit": "适应视图",
-  "activity": { "saved": "页面已保存", "open": "互动页面", "save": "保存 HTML 页面" },
+  "activity": {
+    "saved": "页面已保存",
+    "open": "互动页面",
+    "save": "保存 HTML 页面",
+    "zip": "保存 ZIP 项目包",
+    "zipHint": "包含独立的 HTML、CSS 和 JavaScript 文件。",
+    "unpack": "解压 ZIP 文件，然后在浏览器中打开 index.html。"
+  },
   "recall": {
     "open": "凭记忆还原",
     "close": "返回视频",

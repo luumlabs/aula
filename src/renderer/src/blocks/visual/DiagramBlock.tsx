@@ -149,6 +149,7 @@ export default function DiagramBlock({ block, ctx, kindLabel, arrange = layoutDi
       <div ref={box} className="w-full">
         <div
           ref={view}
+          data-ask-canvas=""
           className={cx(canvasWell, 'viz-dots outline-none', pz.pannable && 'viz-grab')}
           style={{ height: viewport.height + 2, touchAction: pz.pannable ? 'none' : undefined }}
           tabIndex={b.steps.length && !printing ? -1 : undefined}
@@ -159,6 +160,7 @@ export default function DiagramBlock({ block, ctx, kindLabel, arrange = layoutDi
             <div
               ref={exportCanvas}
               data-diagram-canvas
+              data-ask-surface=""
               className="absolute left-0 top-0 origin-top-left"
               style={{ width: cw, height: ch, transform: `translate(${pz.t.x}px, ${pz.t.y}px) scale(${s})`, transition: pz.smooth && !pz.dragging ? 'transform 260ms cubic-bezier(.2,.7,.2,1)' : undefined }}
             >

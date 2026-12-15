@@ -1,22 +1,35 @@
-import { createContext, type RefObject } from 'react'
+import { createContext, useContext, useLayoutEffect, type RefObject } from 'react'
 import { MARKED_IMAGE, type FigureFrame } from '@shared/figures'
 import { MARK_STYLE, strokePath, type Mark, type Pt } from '@renderer/blocks/ask/marks'
+import { api } from '@renderer/lib/api'
 import { abortIfNeeded, bounded } from './snapshot'
 
 export type FrameReceiver = (frame: FigureFrame) => void
-export type CaptureMarked = (signal: AbortSignal, receive: FrameReceiver) => Promise<Uint8Array>
+export type CaptureMarked = (signal: AbortSignal, receive: FrameReceiver) => Promise<Uint8Array | ImageBitmap>
 export const MarkSource = createContext<RefObject<CaptureMarked | null> | null>(null)
+
+/** Sólo la figura que se está mostrando puede aportar una imagen, y sólo en escritorio. */
+export function useMarkSource(capture?: CaptureMarked): void {
+  const source = useContext(MarkSource)
+  useLayoutEffect(() => {
+    if (!source || api.remote || !capture) return
+    source.current = capture
+    return () => { if (source.current === capture) source.current = null }
+  }, [source, capture])
+}
 
 export function mapMark(p: Pt, frame: FigureFrame, width: number, height: number): Pt {
   return { x: (frame.x + p.x * frame.width) * width, y: (frame.y + p.y * frame.height) * height }
 }
 
-// Se parte de la misma figura aislada que al guardar. No se lee la pantalla ni el resto de la lección.
+// Sólo la figura aislada, nunca la pantalla ni el resto de la lección.
 export async function markedImage(capture: CaptureMarked, marks: Mark[], surfaceWidth: number, color: string, signal: AbortSignal): Promise<Uint8Array> {
   let frame: FigureFrame = { x: 0, y: 0, width: 1, height: 1 }
-  const bytes = await capture(signal, f => { frame = f })
   abortIfNeeded(signal)
-  const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: 'image/png' }))
+  const image = await capture(signal, f => { frame = f })
+  const bitmap = ArrayBuffer.isView(image)
+    ? await createImageBitmap(new Blob([new Uint8Array(image)], { type: 'image/png' }))
+    : image
   const canvas = document.createElement('canvas')
   try {
     abortIfNeeded(signal)

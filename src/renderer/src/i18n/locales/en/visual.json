@@ -4,7 +4,14 @@
   "zoomIn": "Zoom in",
   "zoomOut": "Zoom out",
   "zoomFit": "Fit to view",
-  "activity": { "saved": "Page saved", "open": "Interactive page", "save": "Save HTML page" },
+  "activity": {
+    "saved": "Page saved",
+    "open": "Interactive page",
+    "save": "Save HTML page",
+    "zip": "Save project ZIP",
+    "zipHint": "Includes separate HTML, CSS and JavaScript files.",
+    "unpack": "Unzip the project and open index.html in your browser."
+  },
   "recall": {
     "open": "Rebuild from memory",
     "close": "Back to the video",

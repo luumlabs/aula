@@ -28,6 +28,7 @@ export const stateColor = (s: MarkState, idle: string): string => (s === 'correc
 export function MapChip({ text, strong, ring }: { text: string; strong?: boolean; ring?: string }) {
   return (
     <span
+      data-mark-label=""
       className={cx('viz-label inline-block whitespace-nowrap rounded-[7px] px-[7px] py-[1px] text-[12.5px] leading-[17px] text-text bg-raised/95 transition-shadow', strong ? 'font-semibold' : 'font-medium')}
       style={{ boxShadow: `inset 0 0 0 ${ring ? 1.4 : 0.75}px ${ring ?? 'var(--line-strong)'}` }}
     >
@@ -61,7 +62,7 @@ export function MapPin({ x, y, color, title, label, active, state, delay, animat
     >
       {/* sombra en el suelo y la chincheta (punta en el lugar exacto) */}
       <span className="absolute -translate-x-1/2 -translate-y-1/2 w-[10px] h-[4px] rounded-full bg-[rgba(32,30,26,.22)]" />
-      <motion.svg width="22" height="28" viewBox="0 0 22 28" className="absolute -translate-x-1/2 -translate-y-full overflow-visible" style={{ originX: 0.5, originY: 1 }} animate={{ scale: active ? 1.18 : 1 }} transition={spring.bouncy}>
+      <motion.svg data-mark-svg="" width="22" height="28" viewBox="0 0 22 28" className="absolute -translate-x-1/2 -translate-y-full overflow-visible" style={{ originX: 0.5, originY: 1 }} animate={{ scale: active ? 1.18 : 1 }} transition={spring.bouncy}>
         <path d="M11 27 C11 27 2.5 17.2 2.5 10.6 A8.5 8.5 0 0 1 19.5 10.6 C19.5 17.2 11 27 11 27Z" fill={fill} stroke="rgba(255,255,255,.95)" strokeWidth="1.8" style={{ transition: 'fill 200ms' }} />
         <path d="M11 27 C11 27 2.5 17.2 2.5 10.6 A8.5 8.5 0 0 1 19.5 10.6 C19.5 17.2 11 27 11 27Z" fill="none" stroke="rgba(32,30,26,.3)" strokeWidth="0.5" />
         {badge !== undefined ? (

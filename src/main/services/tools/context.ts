@@ -289,7 +289,7 @@ export function defineTool(
   name: string,
   description: string,
   inputSchema: JSONObject,
-  handler: (a: ToolArgs, signal: AbortSignal, raw: JSONObject) => Promise<ToolOutput> | ToolOutput
+  handler: (a: ToolArgs, signal: AbortSignal, raw: JSONObject, supportsVision?: boolean) => Promise<ToolOutput> | ToolOutput
 ): AgentTool {
   return {
     name,
@@ -299,7 +299,7 @@ export function defineTool(
       const exec = async (): Promise<ToolOutput> => {
         try {
           const a = new ToolArgs(args)
-          return await handler(a, tctx.signal, a.v)
+          return await handler(a, tctx.signal, a.v, tctx.supportsVision)
         } catch (err) {
           if (tctx.signal.aborted) return ToolOut.error('Cancelled.')
           return ToolOut.error(err instanceof Error ? err.message : String(err))

@@ -1,6 +1,7 @@
 import { test, expect } from 'playwright/test'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import JSZip from 'jszip'
 import { go, launch } from './helpers'
 
 test('fotograma, lámina y pregunta con imagen marcada desde la película del chat', async () => {
@@ -136,6 +137,39 @@ test('una página pedida al tutor funciona en el chat y en un HTML local sin red
       await root.getByRole('button', { name: 'Next →' }).click()
     }
     await expect(root).toContainText('Correct on the first try · 2 / 3')
+    await offline.close()
+  } finally { await app.close() }
+})
+
+test('el ZIP del laboratorio abre index.html desde el disco con sus estilos, simulación y práctica', async () => {
+  const { app, page, home } = await launch()
+  try {
+    await go(page, { name: 'chat' })
+    await page.getByRole('button', { name: 'Lab', exact: true }).click()
+    const path = join(home, 'solar.zip')
+    await app.evaluate(({ dialog }, filePath) => {
+      dialog.showSaveDialog = (async () => ({ canceled: false, filePath })) as typeof dialog.showSaveDialog
+    }, path)
+    await page.getByRole('button', { name: 'Save project ZIP' }).click()
+    await expect.poll(() => existsSync(path)).toBe(true)
+    const zip = await JSZip.loadAsync(readFileSync(path))
+    for (const name of ['index.html', 'style.css', 'activity.js']) {
+      writeFileSync(join(home, name), await zip.file(name)!.async('nodebuffer'))
+    }
+    const next = app.waitForEvent('window')
+    await app.evaluate(async ({ BrowserWindow }, file) => {
+      const preview = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } })
+      await preview.loadFile(file)
+    }, join(home, 'index.html'))
+    const offline = await next
+    const root = offline.locator('.aula-page')
+    await expect(root).toHaveCSS('container-type', 'inline-size')
+    await expect(root.locator('output')).toHaveText('66.9 %')
+    await root.getByRole('slider', { name: 'Light blocked' }).press('End')
+    await expect(root.locator('output')).toHaveText('0 %')
+    await root.getByRole('button', { name: 'Practice' }).click()
+    await root.getByRole('button', { name: 'Hint' }).click()
+    await expect(root.locator('.ap-art img')).toBeVisible()
     await offline.close()
   } finally { await app.close() }
 })

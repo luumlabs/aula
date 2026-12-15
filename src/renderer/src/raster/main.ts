@@ -67,16 +67,20 @@ const api = {
     docs.delete(key)
   },
   /** Imagen (AVIF, WebP, BMP…) → PNG con la orientación EXIF aplicada; null si el navegador no la sabe leer. */
-  async imageToPng(b64: string, maxDimension: number): Promise<string | null> {
+  async imageToPng(b64: string, maxDimension: number, crop?: readonly [number, number, number, number] | null): Promise<string | null> {
     try {
       const bitmap = await createImageBitmap(new Blob([fromBase64(b64) as BlobPart]), { imageOrientation: 'from-image' })
-      const scale = Math.min(1, Math.min(4096, maxDimension) / Math.max(bitmap.width, bitmap.height))
-      const canvas = new OffscreenCanvas(Math.max(1, Math.round(bitmap.width * scale)), Math.max(1, Math.round(bitmap.height * scale)))
-      const ctx = canvas.getContext('2d')
-      if (!ctx) return null
-      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
-      bitmap.close()
-      return canvasPng(canvas)
+      try {
+        // El recorte se aplica después de orientar la foto y antes de reducir su resolución.
+        const [x, y, w, h] = crop ?? [0, 0, 1, 1]
+        const width = bitmap.width * w, height = bitmap.height * h
+        const scale = Math.min(1, Math.min(4096, maxDimension) / Math.max(width, height))
+        const canvas = new OffscreenCanvas(Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale)))
+        const ctx = canvas.getContext('2d')
+        if (!ctx) return null
+        ctx.drawImage(bitmap, x * bitmap.width, y * bitmap.height, width, height, 0, 0, canvas.width, canvas.height)
+        return await canvasPng(canvas)
+      } finally { bitmap.close() }
     } catch {
       return null
     }

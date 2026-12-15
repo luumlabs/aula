@@ -15,7 +15,7 @@
 // lee esa, y al reescribirlos se conservan las claves de primer nivel que esta versión no conoce.
 import { createHash, randomBytes } from 'node:crypto'
 import { copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs'
-import { basename, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { IDs } from '@engine/base/ids'
 import {
   decodeChatThread, decodePack, decodeProgress, decodeSkill, decodeSourceChunk, emptyProgress, encodeChatThread, encodePack, encodeProgress,
@@ -29,6 +29,7 @@ import { ChangeContext } from './history/context'
 import { currentJSON, jsonBytes, keepUnknownKeys, readBytesOrNull, readDecodedWithBackup, readJSONFile, writeJSONFile } from './jsonFile'
 import { withFileLock } from './lock'
 import { SafePath } from './safePath'
+import { checkedPath, readStoredAttachmentFile } from './storedFile'
 
 /** Lo que cambió `namespaceDuplicateIDs` en una habilidad: id viejo → id nuevo. */
 export interface IDRenames {
@@ -412,13 +413,23 @@ export class PackStore {
 
   // MARK: Archivos de apoyo (imágenes de las lecciones)
 
-  /** Guarda un archivo y devuelve su id (huella de TODO el archivo + extensión). Idempotente. */
-  addAsset(data: Uint8Array, ext: string): string {
+  /** Identificador estable para validar una figura antes de escribir el curso. */
+  assetID(data: Uint8Array, ext: string): string {
     const e = ext.toLowerCase().replace(/^[. ]+|[. ]+$/g, '')
     const safeExt = /^[\p{L}\p{N}]*$/u.test(e) ? e : ''
-    const id = createHash('sha256').update(data).digest('hex').slice(0, 16) + (safeExt ? `.${safeExt}` : '')
+    return createHash('sha256').update(data).digest('hex').slice(0, 16) + (safeExt ? `.${safeExt}` : '')
+  }
+
+  /** Guarda un archivo y devuelve su id (huella de TODO el archivo + extensión). Idempotente. */
+  addAsset(data: Uint8Array, ext: string): string {
+    const id = this.assetID(data, ext)
     const file = join(this.assetsDirectory, id)
-    if (!existsSync(file)) writeFileAtomic(file, data)
+    const root = dirname(this.directory)
+    checkedPath(this.directory, root)
+    mkdirSync(this.assetsDirectory, { recursive: true })
+    checkedPath(this.assetsDirectory, root)
+    if (!lstatSync(file, { throwIfNoEntry: false })) writeFileAtomic(file, data)
+    else if (!readStoredAttachmentFile(file, root, data.byteLength).equals(data)) throw new Error('The saved asset does not match its content.')
     return id
   }
 

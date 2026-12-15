@@ -303,10 +303,12 @@ AULA_HOME="$HOME/.local/share/aula-server" ~/aula-server status   # the console,
 
 ## Other ways to reach it
 
-The devices reach the server only over Tailscale. A plain WireGuard tunnel or a reverse proxy in front of Aula is not
-supported: the device linking, the owner check and the apps' discovery all rely on Tailscale knowing which account a
-device belongs to. Tailscale is free for personal use and works through NAT without opening ports; a self-hosted
-control server compatible with Tailscale is not supported yet.
+For a **browser** on a private network such as WireGuard, use the dedicated HTTPS listener with OIDC sign-in
+described above. Give each learner their own hostname and library volume.
+
+The **native apps** use Tailscale for device discovery, pairing and owner checks. A plain WireGuard tunnel or a
+reverse proxy alone cannot supply that identity. Tailscale works through NAT without opening ports. Aula currently
+requires Tailscale's control service for this connection.
 
 ## What is verified
 

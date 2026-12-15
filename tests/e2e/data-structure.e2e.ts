@@ -115,6 +115,8 @@ test('The tutor receives the index and identity of a marked duplicate value', as
     for (let i = 0; i < 3; i++) await overlay.press('ArrowRight')
     await overlay.press('Enter')
     await expect(array.locator('[data-ask-bar]')).toContainText('[2] · 7')
+    await array.getByRole('button', { name: 'Attach marked image' }).click()
+    await expect(array.getByRole('img', { name: /tutor will receive/ })).toBeVisible()
     await array.getByPlaceholder('What would you like to know about what you marked?').fill('Which index did I mark?')
     await array.getByRole('button', { name: 'Ask the tutor', exact: true }).click()
     const message = page.locator('[data-role="user"]').filter({ hasText: 'Which index did I mark?' }).last()

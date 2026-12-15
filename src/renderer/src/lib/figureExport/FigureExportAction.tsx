@@ -1,5 +1,5 @@
-import { MarkSource, type FrameReceiver } from './marked'
-import { useContext, useLayoutEffect, useEffect, useRef, useState } from 'react'
+import { useMarkSource, type FrameReceiver } from './marked'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FigureSvg } from '@shared/figures'
 import { Icon, IconButton, Menu, Spinner, toast } from '@renderer/design'
@@ -9,14 +9,8 @@ import { figurePng } from './png'
 /** Acción común: la figura aporta una instantánea, no rutas ni datos ocultos del bloque. */
 export function FigureExportAction({ captureSvg, capturePng, captureSheet, kind }: { captureSheet?: (signal: AbortSignal) => Promise<FigureSvg>; captureSvg?: (signal: AbortSignal, receive?: FrameReceiver) => Promise<FigureSvg>; capturePng?: (signal: AbortSignal, receive?: FrameReceiver) => Promise<Uint8Array>; kind: string }) {
   const { t } = useTranslation('visual')
-  const source = useContext(MarkSource)
-  useLayoutEffect(() => {
-    if (!source || api.remote || (!captureSvg && !capturePng)) return
-    const capture = capturePng ?? (async (signal: AbortSignal, receive?: FrameReceiver) =>
-      figurePng(await captureSvg!(signal, receive), signal))
-    source.current = capture
-    return () => { if (source.current === capture) source.current = null }
-  }, [source, capturePng, captureSvg])
+  useMarkSource(capturePng ?? (captureSvg ? async (signal, receive) =>
+    figurePng(await captureSvg(signal, receive), signal) : undefined))
   const [busy, setBusy] = useState(false)
   const pending = useRef<AbortController | null>(null)
   useEffect(() => () => pending.current?.abort(), [])

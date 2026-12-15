@@ -247,6 +247,11 @@ test('lo que se lee de cada bloque: el pozo de una estructura, la línea de una 
   await stroke(page, Array.from({ length: 12 }, (_, i) => [greece.x + greece.width * (0.25 + (0.4 * i) / 11), gy] as [number, number]))
   await expect(mp.locator('[data-ask-bar]').getByText('Greece', { exact: true })).toBeVisible()
   expect(await recognized(mp)).not.toContain('Lisbon to Moscow')
+  const preview = mp.getByRole('img', { name: /tutor will receive/ })
+  await mp.getByRole('button', { name: 'Attach marked image' }).click()
+  await expect(preview).toBeVisible()
+  await mp.getByRole('button', { name: 'Remove image' }).click()
+  await expect(preview).toHaveCount(0)
   await page.keyboard.press('Escape')
 
   // diagrama que se construye: en el primer paso, con el teclado solo se llega a lo que ya ha salido

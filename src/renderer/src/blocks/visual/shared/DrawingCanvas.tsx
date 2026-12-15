@@ -173,7 +173,7 @@ export const DrawingCanvas = memo(function DrawingCanvas({
   return (
     <div ref={box} className={className} style={{ position: 'absolute', inset: 0 }} {...(label ? { 'data-ask-canvas': '' } : {})}>
       <div role={label ? 'img' : undefined} aria-label={label} style={{ position: 'absolute', inset: 0 }}>
-        <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, overflow: 'visible' }} aria-hidden>
+        <svg data-mark-svg="" viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, overflow: 'visible' }} aria-hidden>
           {hatches.size > 0 && (
             <defs>
               {[...hatches].map(([c, id]) => (
@@ -210,6 +210,7 @@ export const DrawingCanvas = memo(function DrawingCanvas({
               return (
                 <motion.div
                   key={`${i}-${j}`}
+                  data-mark-label=""
                   className="viz-label absolute whitespace-nowrap font-medium pointer-events-none"
                   style={{
                     left: `${(lx / W) * 100}%`,

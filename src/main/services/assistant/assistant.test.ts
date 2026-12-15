@@ -33,6 +33,9 @@ import { makePack } from '@shared/schema'
 import { outputText } from './toolkit'
 import { toolLabel } from './labels'
 import { createFakeModel } from '../ai/fake'
+import { importSourceIntoPack } from '../ingest'
+import { setDefaultRasterizer } from '../ingest/options'
+import { png } from '../ingest/testing/files'
 
 const dirs: string[] = []
 afterEach(() => { for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true }) })
@@ -231,6 +234,29 @@ describe('conversaciones en disco', () => {
 // MARK: Herramientas
 
 describe('herramientas', () => {
+  it('el tutor separa los píxeles del curso y los del chat aunque tengan el mismo id', async () => {
+    const { lib, store, root } = setup()
+    const pack = lib.openPack('demo-cuadraticas')!
+    const chat = store.files('t1')
+    const t = env(lib, store, autoApproveIO, { defaultCourseID: pack.id })
+    const image = png(64, 64, 152), other = png(64, 64, 12)
+    for (const [files, bytes] of [[pack, image], [chat, other]] as const) {
+      const path = join(root, 'plot.png')
+      writeFileSync(path, bytes)
+      await importSourceIntoPack(files.directory, { type: 'file', path }, { ocr: false, store: files, sourceID: 'figure' })
+    }
+    setDefaultRasterizer({ renderPdfPage: async () => null, imageToPng: async data => data })
+    try {
+      for (const [name, bytes] of [['view_source_page', image], ['view_attachment_page', other]] as const) {
+        const tool = assistantTools(t).find(x => x.name === name)!
+        const result = await tool.run({ source_id: 'figure', page: 1 }, { signal: new AbortController().signal, callId: 'p' })
+        if (typeof result === 'string') throw new Error(result)
+        expect(result.images?.[0].base64).toBe(Buffer.from(bytes).toString('base64'))
+      }
+      expect(t.trust.sawUntrusted).toBe(true)
+    } finally { setDefaultRasterizer(undefined) }
+  })
+
   it('leen cursos, lecciones, progreso y ejercicios', async () => {
     const { lib, store } = setup()
     const e = env(lib, store)

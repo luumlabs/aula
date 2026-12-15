@@ -42,6 +42,7 @@ test('browses public GPU offers on demand and connects a model through an existi
     await expect(row).toContainText(/24 GB/)
     await expect(row).toContainText(/(?:available|disponibles): 3/i)
     await page.getByRole('spinbutton', { name: /Puerto local del túnel|Local tunnel port/i }).fill(String(port))
+    await expect(page.locator('code').filter({ hasText: 'ExitOnForwardFailure' })).toContainText(`127.0.0.1:${port}:127.0.0.1:11434`)
     await page.getByRole('button', { name: /Buscar modelos por el túnel|Find models through the tunnel/i }).click()
     await expect(page.getByText('fixture-model', { exact: true })).toBeVisible()
     expect(requests).toEqual(['GET /v1/models'])

@@ -11,6 +11,10 @@ import { plainSnippet, searchCourse } from '../../search/course'
 import type { VectorSearcher } from '../../search/hybrid'
 import type { PackStore } from '../../store/packStore'
 import { isCheckedAttachmentFiles } from '../attachments'
+import { inspectPage, visualHints } from '../../tools/sourceVisuals'
+import { defaultOptions } from '../../ingest/options'
+import type { ToolEnv } from '../host'
+import { findCourse, unknownCourse } from './common'
 import { outError, outJSON, Schema, tool, type ToolArgs } from '../toolkit'
 
 function safePack(store: PackStore) {
@@ -19,11 +23,28 @@ function safePack(store: PackStore) {
 
 export function listSourcesTool(store: () => PackStore, name = 'list_sources', description = 'List the study materials the user gave for this course (PDFs, notes, photos of review exams, books…). Start here to learn what you can read.'): AgentTool {
   return tool(name, description, Schema.object([]), () => {
-    const pack = safePack(store())
+    const files = store()
+    const pack = safePack(files)
     if (!pack) return outJSON({ ok: true, count: 0, sources: [], tip: 'There are no materials here yet.' })
-    const items = pack.sources.map((s) => ({ id: s.id, title: s.title, kind: s.kind, pages: s.pages, characters: s.characters, trust: s.trust, note: s.note ?? null, warnings: s.warnings }))
-    return outJSON({ ok: true, count: items.length, sources: items, tip: 'trust=official means material from the instructor/exam (highest priority). Use search_sources then read_source.' })
+    const items = pack.sources.map((s) => ({ id: s.id, title: s.title, kind: s.kind, pages: s.pages, characters: s.characters, trust: s.trust, ...visualHints(files, s), note: s.note ?? null, warnings: s.warnings }))
+    return outJSON({ ok: true, count: items.length, sources: items, tip: `trust=official means material from the instructor/exam (highest priority). Check relevant visual_pages using ${name === 'list_attachments' ? 'view_attachment_page' : 'view_source_page'}.` })
   })
+}
+
+export function inspectMaterialTool(env: ToolEnv, store: () => PackStore, attachment = false): AgentTool {
+  return tool(attachment ? 'view_attachment_page' : 'view_source_page',
+    attachment ? 'Inspect one PDF page or photo from list_attachments in this conversation.' :
+      'Inspect an original PDF page or photo, including graphs and diagrams. For a specific course give course_id and source_id from get_course. Otherwise use list_sources.',
+    Schema.object([
+      ...(!attachment ? [['course_id', Schema.string('Optional course id')] as [string, JSONSchema]] : []),
+      ['source_id', Schema.string()], ['page', Schema.integer('Page starting at 1', 1)]
+    ], ['source_id']),
+    async (a, ctx) => {
+      const id = attachment ? undefined : a.string('course_id')
+      const files = id ? findCourse(env, id)?.store : store()
+      if (!files) return unknownCourse(env, id)
+      return inspectPage(files, defaultOptions().rasterizer, a.string('source_id') ?? '', a.v.page, ctx.signal, false, ctx.supportsVision)
+    })
 }
 
 /** Respaldo cuando no hay índice: puntuación por términos presentes. */
@@ -90,7 +111,7 @@ export function readMaterial(store: PackStore, a: ToolArgs): JSONObject | string
   if (!sid) return "Missing required argument 'source_id'."
   let chunks: SourceChunk[]
   try { chunks = store.loadChunks(sid) } catch { chunks = [] }
-  if (!chunks.length) return `Source '${sid}' not found or has no text. Use list_sources.`
+  if (!chunks.length) return `Source '${sid}' not found or has no text. Check visual_pages in the material list.`
   let sel = chunks
   const cid = a.string('chunk_id')
   const p0 = a.int('page_from')

@@ -168,7 +168,7 @@ export interface PageRasterizer {
   /** PNG de la página `page` (desde 1) con el lado largo de `maxDimension` px (como mucho 4096); `null` si no se puede. */
   renderPdfPage(pdf: Uint8Array, page: number, maxDimension: number): Promise<Uint8Array | null>
   /** Opcional: convierte una imagen que el OCR no sabe leer (HEIC, AVIF…) a PNG, con la orientación EXIF aplicada. */
-  imageToPng?(image: Uint8Array, maxDimension: number): Promise<Uint8Array | null>
+  imageToPng?(image: Uint8Array, maxDimension: number, crop?: readonly [number, number, number, number]): Promise<Uint8Array | null>
 }
 
 /**

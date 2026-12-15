@@ -68,7 +68,7 @@ export function RentedGPU({ current, onConfigured }: { current?: AIProviderView;
         <a className="t-footnote text-accent-text underline" href="https://vramfarm.com/en/docs/api/" target="_blank" rel="noreferrer">{t('ai.rental.providerGuide')}</a>
         <h4 className="t-ui font-semibold mt-2">{t('ai.rental.tunnel')}</h4>
         <p className="t-footnote text-text2">{t('ai.rental.instructions')}</p>
-        <code dir="ltr" className="block w-full whitespace-normal break-words p-2 rounded bg-fill1 t-footnote select-all">ssh -o ExitOnForwardFailure=yes -N -L 127.0.0.1:19434:127.0.0.1:11434 -p PORT USER@HOST</code>
+        <code dir="ltr" className="block w-full whitespace-normal break-words p-2 rounded bg-fill1 t-footnote select-all">ssh -o ExitOnForwardFailure=yes -N -L 127.0.0.1:{validPort ? Number(port) : 'PORT_LOCAL'}:127.0.0.1:11434 -p PORT USER@HOST</code>
         <p className="t-footnote text-text2">{t('ai.rental.vllm')}</p>
         <TextField type="number" min={1} max={65535} value={port} label={t('ai.rental.port')} disabled={busy} onChange={(e) => {
           setPort(e.target.value)

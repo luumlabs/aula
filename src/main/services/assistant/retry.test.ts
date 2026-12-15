@@ -18,8 +18,10 @@ import { checkedAttachmentFiles, readStoredAttachmentFile } from './attachments'
 
 // Un dibujo sin texto reconocido: prueba la vía visual sin descargar OCR ni llamar a proveedores.
 vi.mock('../ingest', async importOriginal => {
-  const original = await importOriginal<Record<string, unknown>>()
-  return { ...original, importSourceIntoPack: vi.fn(async () => ({ meta: { id: 'no-text', pages: 1, characters: 0 } })) }
+  const original = await importOriginal<typeof import('../ingest')>()
+  const importSourceIntoPack: typeof original.importSourceIntoPack = (dir, input, options) =>
+    original.importSourceIntoPack(dir, input, { ...options, ocr: false })
+  return { ...original, importSourceIntoPack }
 })
 
 const dirs: string[] = [], services: AssistantService[] = []

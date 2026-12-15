@@ -591,7 +591,7 @@ export class GenerationPipeline {
     const r = this.state.request
     const allowed = new Set([...r.sourceIDs, ...r.exampleSourceIDs])
     const have = new Set(loadDigests(this.store, pack).map((d) => d.sourceID))
-    const todo = pack.sources.filter((s) => (allowed.size === 0 || allowed.has(s.id)) && s.status === 'ready' && s.characters > 0 && !have.has(s.id))
+    const todo = pack.sources.filter((s) => (allowed.size === 0 || allowed.has(s.id)) && s.status === 'ready' && (s.characters > 0 || !!s.filename && (s.kind === 'pdf' || s.kind === 'image')) && !have.has(s.id))
     const groups = readingGroups(todo.map((s) => ({ id: s.id, characters: s.characters })), r.maxParallel)
     // solo merece la pena si hay bastante que leer (al menos dos lectores) o si quedaron fichas a medias
     if (!(groups.length >= 2 || (groups.length > 0 && have.size > 0))) return

@@ -58,6 +58,8 @@ export interface ToolOutput {
 }
 
 export interface ToolContext {
+  /** Permite evitar trabajo visual cuando el modelo solo recibirá texto. */
+  supportsVision?: boolean
   /** Se aborta si se cancela o se agota el tiempo de la tarea: una herramienta larga debe mirarlo. */
   signal: AbortSignal
   /** Id de la llamada (para relacionar avisos). */

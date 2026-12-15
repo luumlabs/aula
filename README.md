@@ -75,6 +75,11 @@ them to your draft. You can do this without an AI model. For videos, Aula distin
 Commons, check the credit, then add a paper or a video alongside it. A video description is identified as such
 when no captions are available. With web research enabled, the lesson author can also find a picture by topic.
 
+**Ask about a diagram from your teacher.** Add the PDF or photo when you create the course. Mark teacher
+materials as official and try “Explain the arrows in the figure on page 4.” A vision model can inspect that
+page. A text model can use its captions and recognized text. Aula can keep a cited copy or crop in the lesson
+for offline review. On desktop, mark a map, labeled figure or data structure to attach a preview to a question.
+
 **Ask for a simulation directly in chat.** Try “Simulate a train journey. Let me vary time from 0 to 4 hours
 and speed from 60 to 100 km/h to see the distance.” Move one control at a time. Small local models get a
 short task and Aula checks the scene before showing it. [Examples and local model tests](docs/LABS.md#simulations-in-chat).
@@ -99,7 +104,7 @@ Try a lever, a solution, sound waves, a garden or compound growth. You can also 
 
 **Make an interactive page.** Try “Make an interactive page showing how sunlight powers a lamp.” Explore
 the steps and match each explanation to its illustration. On desktop choose **Save HTML page** to take a
-self-contained activity offline. Aula supplies the layout, controls and artwork. Models only supply structured data.
+self-contained activity offline. Or choose **Save project ZIP**, extract the files and open `index.html`. Aula supplies the layout, controls and artwork. Models only supply structured data.
 
 **Aula always on.** In the inbox, see what’s running, stop a check, or choose how many notifications and
 follow-ups to allow. Today can suggest a lesson that fits between your classes. Review the time before saving it.

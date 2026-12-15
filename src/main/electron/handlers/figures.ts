@@ -30,7 +30,10 @@ export function register(): void {
     return exports.save(args, ctx.sender, async (name, format) => {
       if (ctx.sender.isDestroyed() || parent.isDestroyed()) return null
       const result = await dialog.showSaveDialog(parent, {
-        title: tr('Guardar figura', 'Save figure'), buttonLabel: tr('Guardar', 'Save'),
+        title: format === 'zip' ? tr('Guardar proyecto ZIP', 'Save project ZIP', '保存 ZIP 项目包')
+          : format === 'html' ? tr('Guardar página HTML', 'Save HTML page', '保存 HTML 页面')
+          : tr('Guardar figura', 'Save figure', '保存图形'),
+        buttonLabel: tr('Guardar', 'Save', '保存'),
         defaultPath: join(app.getPath('downloads'), name),
         filters: [{ name: format.toUpperCase(), extensions: [format] }],
         properties: ['createDirectory', 'showOverwriteConfirmation']

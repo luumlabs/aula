@@ -76,6 +76,12 @@ públicos de la descripción.
 Commons, comprueba su crédito y añade un artículo o vídeo. Si faltan subtítulos, Aula identifica la descripción
 como tal. Con acceso a internet, Aula también puede buscar una imagen por tema al escribir una lección.
 
+**Pregunta por una figura de tus apuntes.** Añade un PDF o una foto al crear el curso. Marca los materiales
+del profesor como oficiales y prueba «Explícame las flechas de la figura de la página 4». Un modelo con visión
+puede examinar la página. Uno de texto puede usar el pie de figura y el texto reconocido. Aula puede guardar
+una copia o un recorte con su fuente para repasar sin conexión. En el ordenador también puedes señalar una duda
+sobre un mapa, una imagen etiquetada o una estructura de datos y adjuntarla al tutor.
+
 **Pide una simulación directamente en el chat.** Prueba «Simula un viaje en tren. Quiero mover el tiempo de 0 a 4 horas
 y la velocidad de 60 a 100 km/h para ver la distancia». Mueve un control cada vez. Aula da una tarea breve a los
 modelos locales pequeños y comprueba la escena antes de mostrarla. [Ejemplos y pruebas locales](docs/LABS.md#simulations-in-chat).
@@ -100,7 +106,7 @@ escribir una función de `x` y `k`, comparar curvas o explorar qué cambia al co
 
 **Haz una página interactiva.** Prueba «Crea una página interactiva sobre cómo la luz del sol enciende una
 bombilla». Explora los pasos y empareja cada explicación con su dibujo. En el ordenador, pulsa **Guardar página HTML**
-para practicar sin conexión. El modelo aporta los conceptos y Aula se encarga de las ilustraciones y los controles.
+para practicar sin conexión. También puedes elegir **Guardar proyecto ZIP**, descomprimirlo y abrir `index.html`. El modelo aporta los conceptos y Aula se encarga de las ilustraciones y los controles.
 
 **Aula siempre activa.** En Novedades puedes ver qué está haciendo, detener una revisión y elegir cuántos
 avisos y seguimientos quieres. En Hoy puedes ver qué parte del plan cabe entre clases y editar el horario antes

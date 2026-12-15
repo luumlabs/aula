@@ -21,6 +21,7 @@ import { log } from '../log'
 import type { PackStore } from '../store'
 import { readJSONFile } from '../store/jsonFile'
 import { composeScene } from './composeVisual'
+import { prepareSourceFigures } from './sourceVisuals'
 import { assetLookup } from '../study/assets'
 import { defineTool, ToolOut, type ToolArgs, type ToolContext } from './context'
 
@@ -412,9 +413,9 @@ export function getSkill(ctx: ToolContext): AgentTool {
 }
 
 export function writeLesson(ctx: ToolContext): AgentTool {
-  return defineTool(ctx, 'write_lesson', 'Write the lesson of a skill as an ordered list of blocks (the student reads it step by step). For simulations include a block with type="scene", title, input and output. Add stages and results (one phrase per stage) or min, max and formula in x. For more control use the compose_visual scene arguments instead. All blocks are validated first: if any block has an ERROR nothing is saved and you get every issue so you can resend the corrected lesson. Warnings are saved. mode=replace (default) overwrites the lesson; mode=append adds blocks at the end (use it to send long lessons in parts).',
+  const writer = defineTool(ctx, 'write_lesson', 'Write the lesson of a skill as an ordered list of blocks (the student reads it step by step). For a diagram or photo from a material, copy the block from view_source_page or use {type:"image",source_id,page,alt}. Optional crop [left,top,width,height] uses fractions 0..1. For simulations include a block with type="scene", title, input and output. Add stages and results (one phrase per stage) or min, max and formula in x. For more control use the compose_visual scene arguments instead. All blocks are validated first: if any block has an ERROR nothing is saved and you get every issue so you can resend the corrected lesson. Warnings are saved. mode=replace (default) overwrites the lesson; mode=append adds blocks at the end (use it to send long lessons in parts).',
     Schema.object([['skill_id', Schema.string()], ['blocks', Schema.array(BLOCK_SCHEMA, 'Ordered blocks. 12–20 for a full lesson.')], ['mode', Schema.string('replace | append', ['replace', 'append'])]], { required: ['blocks'] }),
-    (a) => {
+    async (a, signal) => {
       const sid = skillIDOf(a, ctx)
       if (!sid) return ToolOut.error("Missing required argument 'skill_id'.")
       const denied = guardSkill(ctx, sid); if (denied) return denied
@@ -429,7 +430,8 @@ export function writeLesson(ctx: ToolContext): AgentTool {
       }))
       const lookup = assetLookup(ctx.store)
       const seen = new Set<string>()
-      const fixed: Block[] = normalized.map((v, i) => {
+      const figures = await prepareSourceFigures(ctx.store, ctx.rasterizer, normalized, signal)
+      const fixed: Block[] = figures.blocks.map((v, i) => {
         let b: Block = decodeBlock(v) ?? { id: '', type: 'unknown', rawType: isJSONObject(v) && typeof v.type === 'string' ? v.type : '?', raw: isJSONObject(v) ? v : {} }
         if (!rawHasID(v)) b = { ...b, id: `b${i + 1}` }
         // ids únicos y legibles
@@ -439,7 +441,7 @@ export function writeLesson(ctx: ToolContext): AgentTool {
         if (b.type === 'tryit') b = { ...b, inline: b.inline.map((e) => ({ ...e, skill: sid })) }
         return enrichBlock(b, lookup)
       })
-      const validator = ctx.validator()
+      const validator = figures.validator(ctx.validator())
       const append = a.string('mode') === 'append'
       const existing = loadSkillOrUndefined(ctx.store, sid) ?? makeSkill({ id: sid, title: sid })
       const probe: Skill = { ...existing, lesson: append ? [...existing.lesson, ...fixed] : fixed }
@@ -452,6 +454,7 @@ export function writeLesson(ctx: ToolContext): AgentTool {
       }
       try {
         // leer, unir y guardar dentro del cerrojo: dos partes en paralelo («append») no se pisan ni vuelve la lección vieja
+        figures.commit()
         const r = ctx.store.updateSkill(sid, (s) => {
           let add = fixed.map((b) => ({ ...b })) as Block[]
           if (append) {
@@ -477,6 +480,13 @@ export function writeLesson(ctx: ToolContext): AgentTool {
         return ToolOut.error(`Could not save: ${err instanceof Error ? err.message : String(err)}`)
       }
     })
+  // Un append de texto no debe adelantar al replace que aún dibuja una página de PDF.
+  let pending = Promise.resolve()
+  return { ...writer, run(args, context) {
+    const result = pending.then(() => writer.run(args, context))
+    pending = result.then(() => undefined, () => undefined)
+    return result
+  } }
 }
 
 export function addExercises(ctx: ToolContext): AgentTool {

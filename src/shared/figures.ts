@@ -46,7 +46,7 @@ export interface StudyPageSpec {
 export type FigureSaveArgs = { suggestedName: string } & (
   | { format: 'svg'; svg: FigureSvg }
   | { format: 'png'; data: Uint8Array }
-  | { format: 'html'; page: StudyPageSpec }
+  | { format: 'html' | 'zip'; page: StudyPageSpec }
 )
 export interface FigureSaveResult { path: string }
 

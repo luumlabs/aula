@@ -32,13 +32,13 @@ const CELL = {
 const DIAGRAM = { id: 'ask-diagram', type: 'diagram', kind: 'flow', title: 'Quadrants', nodes: [{ id: 'a', label: 'Angle' }, { id: 'b', label: 'Reference angle' }], edges: [{ from: 'a', to: 'b' }] }
 
 /** El curso de ejemplo con la figura al principio de la primera lección y un diagrama en el enunciado de cada ejercicio. */
-function homeWithFigures(): string {
+function homeWithFigures(first: object = CELL): string {
   const home = homeWithDemoCourse()
   const skills = join(home, 'Packs', PACK, 'skills')
   for (const f of readdirSync(skills)) {
     const p = join(skills, f)
     const s = JSON.parse(readFileSync(p, 'utf8'))
-    if (s.id === 'reference-angles') s.lesson = [CELL, ...s.lesson]
+    if (s.id === 'reference-angles') s.lesson = [first, ...s.lesson]
     for (const e of s.exercises ?? []) e.prompt = [DIAGRAM, ...(e.prompt ?? [])]
     writeFileSync(p, JSON.stringify(s))
   }
@@ -87,7 +87,7 @@ test('recorrido guiado: cada paso rodea sus partes a pluma; → avanza y Esc vue
 
 test('marcar una parte de la figura y preguntar: el tutor recibe su nombre y la pregunta', async () => {
   test.setTimeout(120_000)
-  const { app, page } = await launch({ home: homeWithFigures() })
+  const { app, page, home } = await launch({ home: homeWithFigures() })
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await go(page, { name: 'study', id: PACK, mode: 'learn', skill: 'reference-angles' })
@@ -123,6 +123,22 @@ test('marcar una parte de la figura y preguntar: el tutor recibe su nombre y la 
   const after = await where()
   expect(Math.abs(after[0] - before[0])).toBeLessThan(0.02)
   expect(Math.abs(after[1] - before[1])).toBeLessThan(0.02)
+  await cell.getByRole('button', { name: 'Attach marked image' }).click()
+  await expect(cell.getByRole('img', { name: /tutor will receive/ })).toBeVisible()
+  // El borde izquierdo del lazo (x ≈ 0,123) queda fuera de la vista ampliada, pero debe llegar al PNG.
+  const ink = await page.evaluate(`(async () => {
+    const image = document.querySelector('[data-ask-bar] img')
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    const w = canvas.width = image.naturalWidth, h = canvas.height = image.naturalHeight
+    const pen = canvas.getContext('2d')
+    pen.drawImage(image, 0, 0)
+    const pixels = pen.getImageData(w * 0.105, h * 0.37, w * 0.04, h * 0.06).data
+    let red = 0
+    for (let i = 0; i < pixels.length; i += 4) if (pixels[i] > pixels[i + 1] + 50) red++
+    return red
+  })()`)
+  expect(ink).toBeGreaterThan(10)
   await cell.getByPlaceholder('What would you like to know about what you marked?').fill('What does this part do?')
   await cell.getByRole('button', { name: 'Ask the tutor', exact: true }).click()
   await expect(page.getByText('Your tutor')).toBeVisible()
@@ -130,6 +146,8 @@ test('marcar una parte de la figura y preguntar: el tutor recibe su nombre y la 
   await expect(sent).toBeVisible()
   await expect(sent).toContainText('“Mitochondrion”')
   await expect(sent).toContainText('“Animal cell”')
+  const chats = join(home, 'Packs', PACK, 'chats')
+  await expect.poll(() => readdirSync(chats).filter(f => f.endsWith('.json')).map(f => readFileSync(join(chats, f), 'utf8')).join('')).toContain('Aula-marked.png')
   // la barra se cierra y las marcas se desvanecen
   await expect(cell.locator('[data-ask-bar]')).toHaveCount(0)
   await expect(cell.locator('[data-ask-layer] path[d^="M"]')).toHaveCount(0, { timeout: 5_000 })
@@ -200,4 +218,46 @@ test('marcar y preguntar en una figura dentro del chat envía la pregunta en la 
   await expect.poll(async () => page.locator('[data-role="assistant"]').count(), { timeout: 60_000 }).toBeGreaterThan(1)
   expect(errors).toEqual([])
   await app.close()
+})
+
+test('la imagen marcada de una foto sólo incluye las capas visibles y los números de las notas', async () => {
+  const home = homeWithFigures({
+    ...CELL, asset: 'cell.svg', drawing: undefined,
+    layers: [{ id: 'extra', name: 'Secret layer', visible: false, items: [{ kind: 'text', text: 'Private explanation', x: 100, y: 100 }] }]
+  })
+  const assets = join(home, 'Packs', PACK, 'assets')
+  mkdirSync(assets, { recursive: true })
+  writeFileSync(join(assets, 'cell.svg'), '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="#006699"/></svg>')
+  const { app, page } = await launch({ home })
+  try {
+    await go(page, { name: 'study', id: PACK, mode: 'learn', skill: 'reference-angles' })
+    const cell = page.locator('[data-block="labeled"]').first()
+    await cell.getByRole('button', { name: 'Mark and ask the tutor' }).click()
+    await cell.getByRole('tab', { name: 'Note' }).click()
+    await cell.locator('[data-ask-overlay]').click({ position: { x: 80, y: 100 } })
+    const note = cell.getByRole('textbox', { name: 'Note' })
+    await note.fill('Private note')
+    await note.press('Enter')
+    await page.evaluate(`(() => {
+      const original = CanvasRenderingContext2D.prototype.fillText
+      CanvasRenderingContext2D.prototype.fillText = function (text, ...args) {
+        if (text.includes('Private') || text.includes('Secret')) throw new Error('Unexpected content')
+        original.call(this, text, ...args)
+      }
+    })()`)
+    await cell.getByRole('button', { name: 'Attach marked image' }).click()
+    const preview = cell.getByRole('img', { name: /tutor will receive/ })
+    await expect(preview).toBeVisible()
+    await expect(cell.getByRole('button', { name: 'Secret layer' })).toBeDisabled()
+    await expect(cell.getByRole('button', { name: 'Hide names' })).toBeDisabled()
+    const photo = await page.evaluate(`(async () => {
+      const image = document.querySelector('[data-ask-bar] img')
+      await image.decode()
+      const canvas = document.createElement('canvas')
+      const pen = canvas.getContext('2d')
+      pen.drawImage(image, 0, 0, 100, 100)
+      return Array.from(pen.getImageData(50, 85, 1, 1).data)
+    })()`)
+    expect(photo).toEqual([0, 102, 153, 255])
+  } finally { await app.close() }
 })

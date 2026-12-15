@@ -100,7 +100,8 @@ export function sourcePageIssue(s: SourceRef, path: string): ContentIssue {
 
 export function checkLabeled(v: ContentValidator, l: LabeledBlock, path: string): ContentIssue[] {
   const out: ContentIssue[] = []
-  const bases = [l.asset !== undefined, l.drawing !== undefined, l.source !== undefined].filter(Boolean).length
+  // Una figura extraída conserva su fuente como cita junto al archivo local.
+  const bases = [l.asset !== undefined, l.drawing !== undefined, l.source !== undefined && !l.asset].filter(Boolean).length
   if (bases === 0) out.push(issue('error', path, 'El diagrama etiquetado necesita la figura: `asset` (de add_image), `drawing` (dibujo vectorial) o `source` (página de un material).'))
   if (bases > 1) out.push(issue('warning', path, 'Usa solo una figura (asset, drawing o source); se mostrará la primera.'))
   let pixel: [number, number] | undefined

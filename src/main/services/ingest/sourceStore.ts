@@ -78,7 +78,10 @@ export interface SavedSource {
 export function saveIngestedSource(packDir: string, result: IngestResult, options: SaveSourceOptions = {}): SavedSource {
   checkCancelled(options.signal)
   const characters = result.pages.reduce((n, p) => n + charCount(p.text), 0)
-  if (characters === 0 && result.pagesNeedingOCR.length === 0) throw new EmptySourceError(result.title)
+  // Un dibujo sin palabras sigue siendo material de estudio si conservamos los píxeles.
+  const visual = options.originalPath && (result.kind === 'image' ||
+    (result.kind === 'pdf' && result.pages.some(p => p.hasFigures)))
+  if (!visual && characters === 0 && result.pagesNeedingOCR.length === 0) throw new EmptySourceError(result.title)
   const id = result.sourceID
   const dir = sourceDirectory(packDir, id)
   mkdirSync(dir, { recursive: true })

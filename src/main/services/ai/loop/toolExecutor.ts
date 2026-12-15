@@ -133,7 +133,7 @@ export class ToolExecutor {
         name = tool.name
         try {
           if (signal.aborted) throw signal.reason ?? new Error('cancelled')
-          const out = await tool.run((isJSONObject(args) ? args : {}) as JSONObject, { signal, callId: call.id })
+          const out = await tool.run((isJSONObject(args) ? args : {}) as JSONObject, { signal, callId: call.id, supportsVision: this.supportsVision })
           const o: ToolOutput = typeof out === 'string' ? { text: out } : (out ?? { text: '' })
           text = typeof o.text === 'string' ? o.text : String(o.text ?? '')
           images = o.images ?? []

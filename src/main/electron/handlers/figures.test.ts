@@ -49,6 +49,22 @@ describe('IPC de figuras y diálogo nativo', () => {
     expect(reveal).not.toHaveBeenCalled()
   })
 
+  it('guarda el proyecto ZIP sólo en escritorio, con el filtro del formato y el idioma elegidos', async () => {
+    const request = {
+      format: 'zip', suggestedName: '太阳',
+      page: { language: 'zh-CN', title: '太阳', scenes: ['sun', 'panel'].map(asset => ({ asset, title: asset, caption: asset })) }
+    }
+    setAILocale('zh-CN')
+    await expect(call('figures.save', request, context(sender, true))).rejects.toMatchObject({ code: 'forbidden' })
+    expect(dialog).not.toHaveBeenCalled()
+    dialog.mockResolvedValue({ canceled: true, filePath: '' })
+    expect(await call('figures.save', request, context(sender))).toBeNull()
+    expect(dialog).toHaveBeenCalledWith(parent, expect.objectContaining({
+      title: '保存 ZIP 项目包', buttonLabel: '保存', defaultPath: join(dir, '太阳.zip'), filters: [{ name: 'ZIP', extensions: ['zip'] }]
+    }))
+    expect(readdirSync(dir)).toEqual([])
+  })
+
   it('guarda en la ruta elegida y sólo el mismo emisor puede revelarla', async () => {
     const path = join(dir, 'elegida.svg')
     setAILocale('en')

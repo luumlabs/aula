@@ -19,29 +19,34 @@ export function StudyPage({ film, title, onInteract }: { film: Film; title: stri
 
 export function PageSurface({ spec, onInteract }: { spec: StudyPageSpec; onInteract?: () => void }) {
   const { t } = useTranslation('visual')
-  const [saving, setSaving] = useState(false)
+  const [saving, setSaving] = useState<'html' | 'zip' | null>(null)
   const root = useRef<HTMLDivElement>(null)
+  // Con una fórmula obsoleta se conservan la lectura y la práctica también al exportar.
+  const { page, source } = useMemo(() => {
+    try { return { page: studyPage(spec), source: spec } }
+    catch {
+      const source = { ...spec, lab: undefined }
+      return { page: studyPage(source), source }
+    }
+  }, [spec])
   useEffect(() => {
     const target = root.current!
-    // A malformed or obsolete formula in a saved lesson must not hide its reading and quiz.
-    let page
-    try { page = studyPage(spec) }
-    catch { page = studyPage({ ...spec, lab: undefined }) }
     mountActivity(target, page)
     return () => target.replaceChildren()
-  }, [spec])
-  const save = async () => {
-    setSaving(true)
+  }, [page])
+  const save = async (format: 'html' | 'zip') => {
+    setSaving(format)
     try {
-      const result = await api.invoke('figures.save', { format: 'html', page: spec, suggestedName: spec.title })
-      if (result) toast.success(t('activity.saved'))
+      const result = await api.invoke('figures.save', { format, page: source, suggestedName: source.title })
+      if (result) toast.success(t('activity.saved'), format === 'zip' ? t('activity.unpack') : undefined)
     } catch { toast.error(t('figureExport.failed')) }
-    finally { setSaving(false) }
+    finally { setSaving(null) }
   }
   return <div data-study-page>
     <div ref={root} className="aula-page" onClick={onInteract} />
-    {!api.remote && <div className="mt-2 flex justify-end">
-      <Button size="sm" variant="secondary" loading={saving} onClick={() => void save()}>{t('activity.save')}</Button>
+    {!api.remote && <div className="mt-2 flex flex-wrap justify-end gap-2">
+      <Button size="sm" variant="secondary" disabled={!!saving} loading={saving === 'html'} onClick={() => void save('html')}>{t('activity.save')}</Button>
+      <Button size="sm" variant="secondary" disabled={!!saving} loading={saving === 'zip'} title={t('activity.zipHint')} onClick={() => void save('zip')}>{t('activity.zip')}</Button>
     </div>}
   </div>
 }

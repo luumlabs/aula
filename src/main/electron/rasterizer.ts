@@ -115,12 +115,12 @@ export const electronRasterizer: PageRasterizer = {
         return null
       }
     }),
-  imageToPng: (image, maxDimension) =>
+  imageToPng: (image, maxDimension, crop) =>
     serial(async () => {
       try {
         const w = await open()
         touch()
-        const png = await run<string | null>(w, `window.__raster.imageToPng(${JSON.stringify(b64(image))}, ${Math.floor(maxDimension)})`)
+        const png = await run<string | null>(w, `window.__raster.imageToPng(${JSON.stringify(b64(image))}, ${Math.floor(maxDimension)}, ${JSON.stringify(crop ?? null)})`)
         return png ? new Uint8Array(Buffer.from(png, 'base64')) : null
       } catch (err) {
         log.warn('[raster] imagen', err)

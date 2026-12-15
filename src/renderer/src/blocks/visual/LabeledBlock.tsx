@@ -17,6 +17,8 @@ import type { BlockOf } from '@shared/schema/blocks'
 import { effectiveAspect, FigureGeometry, type FigurePart } from '@shared/schema/visual'
 import { RichText } from '@renderer/lib/RichText'
 import type { BlockProps } from '../types'
+import { useMarkSource } from '@renderer/lib/figureExport/marked'
+import { markedViewport } from '@renderer/lib/figureExport/markedViewport'
 import { useAskTrigger } from '../ask/AskLayer'
 import { PenGlyph } from '../ask/glyphs'
 import {
@@ -88,6 +90,7 @@ function LabeledBlockContent({ block, ctx }: BlockProps<BlockOf<'labeled'>>) {
   // «Marcar y preguntar al tutor»: el botón va en la barra de la figura, solo al explorar
   const ask = useAskTrigger(mode === 'explore' && base !== 'missing' && !printing)
   const asking = ask?.open ?? false
+  useMarkSource(ask && !ctx.inPrompt ? (signal, receive) => markedViewport(box.current, signal, receive, ctx.packId, visible) : undefined)
 
   // «Señala»
   const [quiz, setQuiz] = useState<string[]>([])
@@ -144,6 +147,7 @@ function LabeledBlockContent({ block, ctx }: BlockProps<BlockOf<'labeled'>>) {
   // reproducir: un paso cada 2,8 s hasta el último
   useEffect(() => {
     if (!playing) return
+    if (asking) { setPlaying(false); return }
     const id = setInterval(() => {
       setStep((k) => {
         const next = (k ?? -1) + 1
@@ -152,7 +156,7 @@ function LabeledBlockContent({ block, ctx }: BlockProps<BlockOf<'labeled'>>) {
       })
     }, STEP_MS)
     return () => clearInterval(id)
-  }, [playing, steps.length])
+  }, [playing, steps.length, asking])
 
   // las partes de un paso que están en capas apagadas: se enciende su capa
   useEffect(() => {
@@ -164,7 +168,7 @@ function LabeledBlockContent({ block, ctx }: BlockProps<BlockOf<'labeled'>>) {
 
   // ← → de paso en paso y Esc para ver toda la figura, solo dentro de este bloque
   const onTourKey = (e: RKeyboardEvent<HTMLElement>): void => {
-    if (!touring || e.defaultPrevented || !(e.target instanceof HTMLElement)) return
+    if (asking || !touring || e.defaultPrevented || !(e.target instanceof HTMLElement)) return
     if (e.target.closest('input, textarea, [contenteditable="true"], [role="slider"]')) return
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault()
@@ -339,6 +343,7 @@ function LabeledBlockContent({ block, ctx }: BlockProps<BlockOf<'labeled'>>) {
                 key={ly.id}
                 type="button"
                 aria-pressed={on}
+                disabled={asking}
                 onClick={() => {
                   setVisible((v) => {
                     const n = new Set(v)
@@ -348,7 +353,7 @@ function LabeledBlockContent({ block, ctx }: BlockProps<BlockOf<'labeled'>>) {
                   })
                   if (mode !== 'explore') setMode('explore')
                 }}
-                className={cx('inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full t-ui transition-colors', on ? 'font-semibold text-text' : 'text-text2 bg-fill2 hover:bg-fill3')}
+                className={cx('inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full t-ui transition-colors disabled:opacity-50', on ? 'font-semibold text-text' : 'text-text2 bg-fill2 hover:bg-fill3')}
                 style={on ? { background: wash(c, 16) } : undefined}
               >
                 <span className="w-2 h-2 rounded-full transition-colors" style={{ background: on ? c : 'transparent', boxShadow: `inset 0 0 0 1.5px ${c}` }} />
@@ -363,6 +368,7 @@ function LabeledBlockContent({ block, ctx }: BlockProps<BlockOf<'labeled'>>) {
         <div
           ref={viewRef}
           data-ask-canvas=""
+          data-mark-background=""
           className={cx('absolute top-0 overflow-hidden rounded-[16px] border-[0.5px] border-line bg-sunken select-none', pz.pannable && mode === 'explore' && 'viz-grab', mode === 'locate' && 'cursor-crosshair')}
           style={{ left: g, width: vpW, height: viewport.height, touchAction: pz.pannable ? 'none' : undefined }}
           onPointerDown={pz.bind.onPointerDown}
@@ -379,7 +385,7 @@ function LabeledBlockContent({ block, ctx }: BlockProps<BlockOf<'labeled'>>) {
               <FigureBase block={b} base={base} tf={tf} smooth={pz.smooth && !pz.dragging} visible={visible} assetUrl={ctx.assetUrl} animate={!printing && !reducedMotion} play={seen} onImage={(a) => setImgAspect(a)} onImageError={() => setImgFailed(true)}>
                 <AnimatePresence>{touring && focus.length > 0 && <TourLayer key="tour" focus={focus} fitted={fitted} step={step ?? 0} seed={block.id} reduced={reducedMotion} />}</AnimatePresence>
               </FigureBase>
-              <svg className="absolute inset-0 pointer-events-none" width={vpW} height={viewport.height} aria-hidden>
+              <svg data-mark-svg="" className="absolute inset-0 pointer-events-none" width={vpW} height={viewport.height} aria-hidden>
                 {/* las zonas de las partes, para «Marcar y preguntar» (qué parte hay bajo cada marca) */}
                 {asking && parts.filter((p) => FigureGeometry.hasRegion(p)).map((p) => <path key={`ask-${p.id}`} data-ask-part={p.id} data-ask-label={p.name} className="aula-pigment" d={regionPath(p, tf)} fill="none" stroke="none" />)}
                 <AnimatePresence>
@@ -439,7 +445,7 @@ function LabeledBlockContent({ block, ctx }: BlockProps<BlockOf<'labeled'>>) {
                   )}
                   {mode === 'explore' && !numbers && (
                     <GlassBar>
-                      <GlassButton label={showNames ? t('labeled.hideNames') : t('labeled.showNames')} onClick={() => setShowNames((v) => !v)} active={!showNames}>
+                      <GlassButton disabled={asking} label={showNames ? t('labeled.hideNames') : t('labeled.showNames')} onClick={() => setShowNames((v) => !v)} active={!showNames}>
                         <Icon name={showNames ? 'eye' : 'eye-off'} size={13} />
                       </GlassButton>
                     </GlassBar>
@@ -459,7 +465,7 @@ function LabeledBlockContent({ block, ctx }: BlockProps<BlockOf<'labeled'>>) {
         printing ? (
           <PrintedTour steps={steps} parts={b.parts} />
         ) : (
-          <TourPanel steps={steps} step={touring ? step : null} playing={playing} parts={b.parts} reduced={reducedMotion} onGo={(k) => { setPlaying(false); go(k) }} onToggle={togglePlay} onAll={showAll} />
+          <div inert={asking}><TourPanel steps={steps} step={touring ? step : null} playing={playing} parts={b.parts} reduced={reducedMotion} onGo={(k) => { setPlaying(false); go(k) }} onToggle={togglePlay} onAll={showAll} /></div>
         )
       )}
       {mode === 'explore' && base !== 'missing' && (!touring || hovered !== null || selected !== null) && (
@@ -560,6 +566,7 @@ function FigureBase({ block, base, tf, smooth, visible, assetUrl, animate, play,
       {base === 'image' && block.asset && (
         // una imagen con transparencia (tinta negra sobre nada) va sobre papel claro también en oscuro
         <img
+          data-mark-photo="" crossOrigin="anonymous"
           src={assetUrl(block.asset)}
           alt={block.alt}
           draggable={false}
@@ -572,7 +579,7 @@ function FigureBase({ block, base, tf, smooth, visible, assetUrl, animate, play,
         />
       )}
       {base === 'drawing' && block.drawing && d && (
-        <div className="absolute inset-0 bg-surface">
+        <div data-mark-background="" className="absolute inset-0 bg-surface">
           <DrawingCanvas items={block.drawing.items} W={d.W} H={d.H} pixelWidth={tf.fitted.width} textScale={Math.min(1.6, Math.max(1, Math.sqrt(tf.scale)))} animate={animate} play={play} />
         </div>
       )}
@@ -580,8 +587,8 @@ function FigureBase({ block, base, tf, smooth, visible, assetUrl, animate, play,
         {block.layers
           .filter((l) => visible.has(l.id))
           .map((l) => (
-            <motion.div key={l.id} className="absolute inset-0 pointer-events-none" initial={{ opacity: 0 }} animate={{ opacity: l.opacity !== undefined ? Math.min(1, Math.max(0, l.opacity)) : 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
-              {l.asset && <img src={assetUrl(l.asset)} alt="" draggable={false} className="absolute inset-0 w-full h-full object-fill" />}
+            <motion.div key={l.id} data-mark-layer={l.id} className="absolute inset-0 pointer-events-none" initial={{ opacity: 0 }} animate={{ opacity: l.opacity !== undefined ? Math.min(1, Math.max(0, l.opacity)) : 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+              {l.asset && <img data-mark-photo="" crossOrigin="anonymous" src={assetUrl(l.asset)} alt="" draggable={false} className="absolute inset-0 w-full h-full object-fill" />}
               {l.items.length > 0 && <DrawingCanvas items={l.items} W={layerW} H={layerH} pixelWidth={tf.fitted.width} textScale={Math.min(1.6, Math.max(1, Math.sqrt(tf.scale)))} animate={false} />}
             </motion.div>
           ))}
@@ -598,6 +605,7 @@ function Dot({ tint, number, active, mark = 'idle' }: { tint: string; number?: n
   const d = number === undefined ? 12 : 20
   return (
     <motion.span
+      data-mark-label=""
       className="grid place-items-center rounded-full text-[11px] font-bold tabular text-white"
       style={{ width: d, height: d, background: fill, boxShadow: `0 0 0 ${number === undefined ? 2 : 1.6}px rgba(255,255,255,.95), 0 0 0 ${number === undefined ? 2.5 : 2.1}px rgba(32,30,26,.3)` }}
       animate={{ scale: active ? 1.25 : 1 }}
@@ -612,6 +620,7 @@ function Pill({ text, active, tint, mark = 'idle' }: { text: string; active?: bo
   const stroke = mark === 'correct' ? 'var(--success)' : mark === 'wrong' ? 'var(--danger)' : active ? (tint ?? 'var(--text2)') : 'var(--line-strong)'
   return (
     <span
+      data-mark-label=""
       className={cx('viz-label inline-block max-w-[200px] rounded-[7px] px-[7px] py-[2px] text-[12.5px] leading-[16px] text-text bg-raised/95 whitespace-normal', active || mark !== 'idle' ? 'font-semibold' : 'font-medium')}
       style={{ boxShadow: `inset 0 0 0 ${active || mark !== 'idle' ? 1.4 : 0.75}px ${stroke}` }}
     >
@@ -667,7 +676,7 @@ export function GutterLabels({ parts, tf, gutter, width, hovered, selected, focu
   const vw = tf.viewport.width
   return (
     <div className="absolute inset-0 pointer-events-none">
-      <svg className="absolute inset-0" width={width} height={tf.viewport.height} aria-hidden>
+      <svg data-mark-svg="" className="absolute inset-0" width={width} height={tf.viewport.height} aria-hidden>
         {placed.map((p, i) => {
           const on = hovered === p.part.id || selected === p.part.id || (focus?.has(p.part.id) ?? false)
           const off = focus !== null && !focus.has(p.part.id)

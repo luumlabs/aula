@@ -4,7 +4,14 @@
   "zoomIn": "Acercar",
   "zoomOut": "Alejar",
   "zoomFit": "Ver entero",
-  "activity": { "saved": "Página guardada", "open": "Página interactiva", "save": "Guardar página HTML" },
+  "activity": {
+    "saved": "Página guardada",
+    "open": "Página interactiva",
+    "save": "Guardar página HTML",
+    "zip": "Guardar proyecto ZIP",
+    "zipHint": "Incluye archivos separados de HTML, CSS y JavaScript.",
+    "unpack": "Descomprime el ZIP y abre index.html en tu navegador."
+  },
   "recall": {
     "open": "Reconstruir de memoria",
     "close": "Volver al vídeo",

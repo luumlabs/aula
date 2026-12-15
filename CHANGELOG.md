@@ -5,6 +5,13 @@ All notable changes to Aula. Versions follow `MAJOR.MINOR.PATCH`; each one is a
 
 ## [Unreleased]
 
+## [0.3.8] - 2026-12-14
+
+- **Study a diagram from class.** Add a PDF or photo and mark it as official if it came from your teacher. Ask the course tutor to explain a figure by page. Vision models can inspect the original. Text models can use captions and OCR. Lessons can keep a local copy of the figure or a crop with its source.
+- **Show the tutor exactly where you got stuck.** Mark a map, labeled picture or data structure on desktop. Check the preview before attaching it. The image now keeps your mark in frame when you zoom.
+- **Take an interactive page with you.** Choose a single offline HTML file or save a ZIP with separate HTML, CSS and JavaScript files. Unzip it and open `index.html` to practise in your browser.
+- **Connect a rented GPU.** The example SSH command now follows the local port you choose in Settings.
+
 ## [0.3.7] - 2026-12-12
 
 - **Ask for a simulation in chat.** Try “Simulate a train journey. Let me vary time from 0 to 4 hours and speed from 60 to 100 km/h to see the distance.” The two controls work independently.

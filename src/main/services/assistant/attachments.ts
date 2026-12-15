@@ -3,9 +3,9 @@
 //   - documentos (PDF, Word, PowerPoint, Excel, EPUB, texto…): su texto con el lector de materiales (y OCR si es escaneado);
 //   - imágenes: una copia (reducida si se puede) para la IA que ve imágenes + el texto que reconozca el OCR;
 //   - vídeo y audio: la transcripción y los fotogramas solo si quien monta el servicio sabe hacerlo (`AttachmentMedia`).
-import { chmodSync, closeSync, constants, fstatSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { basename, extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { basename, extname, join } from 'node:path'
 import { IDs } from '@engine/base/ids'
 import { tr } from '@shared/ai/i18n'
 import type { AssistantAttachment } from '@shared/assistant/types'
@@ -17,6 +17,8 @@ import { PackStore } from '../store/packStore'
 import { SafePath } from '../store/safePath'
 import { AulaError } from '../errors'
 import { attachmentKind } from './models'
+import { checkedPath, readStoredAttachmentFile, unavailableAttachment } from '../store/storedFile'
+export { readStoredAttachmentFile } from '../store/storedFile'
 
 /** Lado mayor de las imágenes que se mandan a la IA (los proveedores reducen por encima de ~1,15 megapíxeles). */
 export const MAX_IMAGE_SIDE = 1568
@@ -25,45 +27,7 @@ export const MAX_ATTACHMENT_BYTES = 200 * 1024 * 1024
 const MAX_RAW_IMAGE_BYTES = 4 * 1024 * 1024
 export const MAX_ATTACHMENTS = 10
 
-const unavailableAttachment = (): AulaError => new AulaError('attachment_unavailable', tr('No se puede recuperar uno de los adjuntos guardados. Vuelve a adjuntarlo para enviar la pregunta.', 'One of the saved attachments is unavailable. Attach it again to send your question.'))
 const snapshotLimit = (): AulaError => new AulaError('attachment_limit', tr('Este reintento puede pasar al curso hasta 10 adjuntos y 200 MB en total. Añade menos archivos desde Crear curso.', 'This retry can pass up to 10 attachments and 200 MB in total to a course. Add fewer files from Create course.'))
-
-/** Sin enlaces bajo el almacén propio, también cuando se sustituyó una carpeta completa (assets, sources o el hilo). */
-function checkedPath(path: string, root: string): void {
-  const rel = relative(resolve(root), resolve(path))
-  if (!rel || isAbsolute(rel) || rel.split(sep).some(p => p === '..')) throw unavailableAttachment()
-  let current = resolve(root)
-  for (const part of rel.split(sep)) {
-    current = join(current, part)
-    if (lstatSync(current).isSymbolicLink()) throw unavailableAttachment()
-  }
-  if (!SafePath.isInside(realpathSync(path), realpathSync(root))) throw unavailableAttachment()
-}
-
-/** Lee el descriptor comprobado, no vuelve a abrir una ruta tras esperar al proveedor. No acepta rutas del renderer. */
-export function readStoredAttachmentFile(path: string, root: string, maxBytes = MAX_ATTACHMENT_BYTES): Buffer {
-  let fd: number | undefined
-  try {
-    checkedPath(path, root)
-    fd = openSync(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0))
-    const opened = fstatSync(fd)
-    if (!opened.isFile() || opened.size > maxBytes) throw unavailableAttachment()
-    // Detecta un cambio de destino entre comprobar y abrir; el descriptor mantiene el archivo comprobado al leer.
-    checkedPath(path, root)
-    const named = statSync(path)
-    if (opened.dev !== named.dev || opened.ino !== named.ino) throw unavailableAttachment()
-    const bytes = Buffer.alloc(opened.size)
-    let offset = 0
-    while (offset < bytes.length) {
-      const n = readSync(fd, bytes, offset, bytes.length - offset, offset)
-      if (!n) throw unavailableAttachment()
-      offset += n
-    }
-    if (fstatSync(fd).size !== opened.size) throw unavailableAttachment()
-    return bytes
-  } catch { throw unavailableAttachment() }
-  finally { if (fd !== undefined) closeSync(fd) }
-}
 
 export function storedAttachmentAssetPath(files: PackStore, asset: string): string {
   if (!SafePath.isComponent(asset)) throw unavailableAttachment()
@@ -286,7 +250,7 @@ export async function processAttachment(path: string, base: AssistantAttachment,
       // el texto de la imagen (OCR): sirve aunque la IA no vea imágenes
       try {
         const t = await importText(files, path, undefined, opts.signal)
-        if (t && t.characters > 0) { a.sourceID = t.id; a.characters = t.characters }
+        if (t) { a.sourceID = t.id; a.characters = t.characters }
       } catch { /* sin texto */ }
       if (!a.imageAssets.length && !a.sourceID) return fail(tr('No pude abrir la imagen.', "I couldn't open the image."))
       a.status = 'ready'

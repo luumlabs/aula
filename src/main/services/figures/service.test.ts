@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
+import JSZip from 'jszip'
 import { setAILocale } from '@shared/ai/i18n'
 import { FigureExports } from './service'
 import { pngFixture } from './testing'
@@ -96,4 +97,51 @@ it('exporta HTML autónomo con texto inerte, objetos locales y el programa fijo 
   await expect(service.save({ ...request, html: attack }, owner, choose)).rejects.toThrow()
   await expect(service.save({ ...request, page: { ...page, scenes: page.scenes.map(s => ({ ...s, asset: 'unknown-asset' })) } }, owner, choose)).rejects.toThrow()
   expect(choose).not.toHaveBeenCalled()
+})
+
+it('empaqueta la misma página en tres archivos fijos y separa el contenido del programa', async () => {
+  const title = '</script><img src="https://example.org"> & 学习测试'
+  const page = { language: 'zh-CN', title, scenes: [
+    { title: '太阳', caption: title, asset: 'sun' }, { title: '面板', caption: '能量', asset: 'panel' }
+  ] }
+  const request = { format: 'zip', suggestedName: 'CON.html', page }
+  const path = join(dir, 'página.zip')
+  const choose = vi.fn(async () => path)
+  await service.save(request, owner, choose)
+  expect(choose.mock.calls[0]).toEqual(['Aula-CON.zip', 'zip'])
+  expect(readdirSync(dir)).toEqual(['página.zip'])
+  expect(service.revealPath(owner, { path })).toBe(path)
+  expect(() => service.revealPath(other, { path })).toThrow()
+  const zip = await JSZip.loadAsync(readFileSync(path), { checkCRC32: true })
+  expect(Object.keys(zip.files).sort()).toEqual(['activity.js', 'index.html', 'style.css'])
+  const index = await zip.file('index.html')!.async('string')
+  const js = await zip.file('activity.js')!.async('string')
+  const css = await zip.file('style.css')!.async('string')
+  const nonce = index.match(/script-src 'nonce-([a-zA-Z0-9+/]+)'/)?.[1]
+  expect(nonce).toBeTruthy()
+  expect(index).toContain("default-src 'none'")
+  expect(index).toContain(`style-src 'nonce-${nonce}'`)
+  expect(index).toContain(`<script nonce="${nonce}" src="activity.js"></script>`)
+  expect(index).toContain(`<link rel="stylesheet" nonce="${nonce}" href="style.css">`)
+  expect(index).not.toMatch(/<style>|<img |unsafe-inline|unsafe-eval/)
+  expect(js).not.toMatch(/^(?:import|export) /m)
+  expect(js).toContain('mountActivity(')
+  expect(css).toContain('main,footer')
+  expect(js + css).not.toContain('学习测试')
+  const data = index.match(/<script id="data" type="application\/json">(.+?)<\/script>/)![1]
+  expect(JSON.parse(data)).toMatchObject({ title, language: 'zh-CN', scenes: [{ caption: title }, { caption: '能量' }] })
+})
+
+it('rechaza código, rutas, escenas incompletas y extensiones incorrectas al guardar el ZIP', async () => {
+  const page = { language: 'en', title: 'Aula', scenes: ['sun', 'panel'].map(asset => ({ asset, title: asset, caption: asset })) }
+  const request = { format: 'zip', suggestedName: 'Aula', page }
+  const choose = vi.fn(async () => join(dir, 'wrong.html'))
+  for (const invalid of [
+    { ...request, js: 'alert(1)' }, { ...request, files: ['../a.js'] }, { ...request, path: 'other.zip' },
+    { ...request, page: { ...page, scenes: [] } }, { ...request, page: { ...page, lab: { experiment: 'unknown' } } }
+  ]) await expect(service.save(invalid, owner, choose)).rejects.toMatchObject({ code: 'invalid_args' })
+  expect(choose).not.toHaveBeenCalled()
+  await expect(service.save(request, owner, choose)).rejects.toMatchObject({ code: 'invalid_args' })
+  expect(await service.save(request, owner, async () => null)).toBeNull()
+  expect(readdirSync(dir)).toEqual([])
 })

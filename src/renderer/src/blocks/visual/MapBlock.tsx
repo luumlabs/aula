@@ -29,6 +29,8 @@ import { canvasMeasure, useFontsReady } from './shared/measure'
 import { usePanZoom } from './shared/usePanZoom'
 import { loadWorld, type World } from './shared/worldData'
 import { BlockHeader, Caption, ZoomControls, useInView, useInk, useSize } from './shared/ui'
+import { useMarkSource } from '@renderer/lib/figureExport/marked'
+import { markedViewport } from '@renderer/lib/figureExport/markedViewport'
 import { useAskTrigger } from '../ask/AskLayer'
 import { PenGlyph } from '../ask/glyphs'
 import { ChoroplethLegend, GroupLegend, MapChip, MapPin, PrintedLegend, QuizPanel, stateColor, type Feedback, type MarkState, type PrintedItem } from './map/MapParts'
@@ -102,6 +104,7 @@ export default function MapBlock({ block, ctx }: BlockProps<BlockOf<'map'>>) {
   // práctica «¿Dónde está…?»
   const [practicing, setPracticing] = useState(false)
   const ask = useAskTrigger(!practicing && !printing)
+  useMarkSource(ask && !ctx.inPrompt ? (signal, receive) => markedViewport(world ? viewRef.current : null, signal, receive) : undefined)
   const [quiz, setQuiz] = useState<QuizItem[]>([])
   const [qi, setQi] = useState(0)
   const [right, setRight] = useState(0)
@@ -440,6 +443,7 @@ export default function MapBlock({ block, ctx }: BlockProps<BlockOf<'map'>>) {
       <div ref={box} className="w-full">
         <div
           ref={viewRef}
+          data-ask-canvas=""
           className={cx('relative isolate overflow-hidden rounded-[18px] border-[0.5px] border-line select-none', pz.pannable && 'viz-grab')}
           style={{ height: H, background: 'var(--viz-sea)', touchAction: pz.pannable ? 'none' : undefined }}
           onPointerDown={pz.bind.onPointerDown}
@@ -448,7 +452,7 @@ export default function MapBlock({ block, ctx }: BlockProps<BlockOf<'map'>>) {
           onPointerCancel={pz.bind.onPointerCancel}
         >
           {size.width > 0 && (
-            <svg width={W} height={H} className="absolute inset-0" aria-hidden>
+            <svg data-mark-svg="" width={W} height={H} className="absolute inset-0" aria-hidden>
               <g transform={`translate(${tf.x} ${tf.y}) scale(${tf.scale})`} style={{ transition: pz.smooth && !pz.dragging ? 'transform 260ms cubic-bezier(.2,.7,.2,1)' : undefined }}>
                 <path d={gratPath} fill="none" stroke="var(--text3)" strokeOpacity={0.14} strokeWidth={0.6} vectorEffect="non-scaling-stroke" />
                 <motion.g initial={animate ? { opacity: 0 } : false} animate={{ opacity: world ? 1 : 0 }} transition={{ duration: 0.5 }}>
@@ -584,7 +588,7 @@ export default function MapBlock({ block, ctx }: BlockProps<BlockOf<'map'>>) {
               )
             })}
           <AnimatePresence>
-            {pop && !practicing && (
+            {pop && !practicing && !ask?.open && (
               <motion.div
                 key={`${sel?.kind}-${sel?.index}`}
                 className={cx('absolute z-10 w-max max-w-[280px] -translate-x-1/2', pop.y > 130 && '-translate-y-full')}
@@ -620,7 +624,7 @@ export default function MapBlock({ block, ctx }: BlockProps<BlockOf<'map'>>) {
               <ZoomControls scale={tf.scale} onZoom={pz.zoomBy} onReset={pz.reset} max={8} />
             </div>
           )}
-          <div className="pointer-events-none absolute left-2.5 bottom-2 t-caption text-text3 bg-raised/70 rounded-full px-2 py-0.5">{t('map.attribution')}</div>
+          <div data-mark-label="" className="pointer-events-none absolute left-2.5 bottom-2 t-caption text-text3 bg-raised/70 rounded-full px-2 py-0.5">{t('map.attribution')}</div>
         </div>
       </div>
       {stops && <ChoroplethLegend colors={scale} ranges={ranges} stops={stops} unit={b.unit} maxWidth={W} />}

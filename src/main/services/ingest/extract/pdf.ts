@@ -376,7 +376,7 @@ async function readNative(doc: PdfDocument, pageNumber: number, OPS: Record<stri
         const list = await page.getOperatorList()
         const w = Math.abs((page.view[2] ?? 612) - (page.view[0] ?? 0)), h = Math.abs((page.view[3] ?? 792) - (page.view[1] ?? 0))
         const probe = probeImages(list, OPS, w, h)
-        native.hasFigures = probe.largeImages > 0
+        native.hasFigures = probe.largeImages > 0 || probe.paths >= 5
         native.scanLikeImage = probe.fullPageImage && probe.largeImages === 1
         native.hasDrawing = probe.largeImages > 0 || probe.paths >= 20
         native.probed = true
@@ -586,6 +586,8 @@ async function recognizePages(indexes: number[], data: Uint8Array, natives: Nati
     ctx.warnings.add(lowConfidence === 1 ? L('Una página escaneada se leyó con poca confianza: revisa su texto.')
       : L('%lld páginas escaneadas se leyeron con poca confianza: revisa su texto.', lowConfidence))
   }
+  // Si el escaneo no contiene palabras, su imagen es la única fuente disponible.
+  for (const i of indexes) if (natives[i].scanLikeImage && !pages[i].text.trim()) pages[i].needsOCR = true
   // Las que no se pudieron leer necesitan su imagen
   for (const i of failed) if (!pages[i].usedOCR && nonSpaceCount(pages[i].text) < ctx.options.ocrWhenTextShorterThan) pages[i].needsOCR = true
 }

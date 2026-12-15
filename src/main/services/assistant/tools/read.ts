@@ -15,6 +15,7 @@ import type { ToolEnv } from '../host'
 import { outError, outJSON, Schema, tool } from '../toolkit'
 import { courseArg, findCourse, findSkill, pct, unknownCourse } from './common'
 import { readMaterial, searchMaterials } from './research'
+import { visualHints } from '../../tools/sourceVisuals'
 
 const hasAttempts = (pack: Pack, p: StudyProgress): boolean => pack.skills.some((s) => (p.skills[s.id]?.attempts ?? 0) > 0)
 const skillMap = (store: PackStore, pack: Pack): Record<string, Skill> => Object.fromEntries(store.loadSkills(pack.skills.map((s) => s.id)).map((s) => [s.id, s]))
@@ -125,7 +126,7 @@ export function getCourseTool(env: ToolEnv): AgentTool {
       const loose = pack.skills.filter((s) => !pack.units.some((u) => u.skillIDs.includes(s.id))).map((s) => lessonSummary(s, prog, now))
       const o: JSONObject = {
         ok: true, course_id: pack.id, title: pack.title, subject: pack.subject, language: pack.language, units, lessons_without_unit: loose,
-        materials: pack.sources.slice(0, 40).map((m) => ({ source_id: m.id, title: m.title, kind: m.kind, pages: m.pages })), glossary_terms: pack.glossary.length, formula_groups: pack.formulaSheet.length
+        materials: pack.sources.slice(0, 40).map((m) => ({ source_id: m.id, title: m.title, kind: m.kind, pages: m.pages, trust: m.trust, ...visualHints(c.store, m) })), glossary_terms: pack.glossary.length, formula_groups: pack.formulaSheet.length
       }
       const exam = examJSON(pack, now, true)
       if (exam) o.exam = exam
