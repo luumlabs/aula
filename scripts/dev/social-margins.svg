@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <!-- Wash and dry pen on the same paper. The middle is reserved for the app's own mark. -->
+    <filter id="pigment" x="-15%" y="-25%" width="130%" height="150%" color-interpolation-filters="sRGB">
+      <feTurbulence baseFrequency=".021 .032" numOctaves="5" seed="7" result="pool"/>
+      <feDisplacementMap in="SourceGraphic" in2="pool" xChannelSelector="R" yChannelSelector="G" scale="21" result="bleed"/>
+      <feGaussianBlur in="bleed" stdDeviation="1.2" result="wash"/>
+      <feColorMatrix in="pool" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -1.55 1.6" result="paper"/>
+      <feComposite in="wash" in2="paper" operator="in"/>
+    </filter>
+    <filter id="pen" x="-12%" y="-24%" width="124%" height="148%">
+      <feTurbulence type="fractalNoise" baseFrequency=".038" numOctaves="4" seed="29"/>
+      <feDisplacementMap in="SourceGraphic" xChannelSelector="R" yChannelSelector="G" scale="4"/>
+    </filter>
+    <path id="spark" d="M0-21 Q2-2 15 0 Q2 2 0 21 Q-2 2-15 0 Q-2-2 0-21Z"/>
+    <path id="pages" d="M-128-65 Q-41-86 0-42 Q49-87 129-65 L148 38 Q65 21 0 57 Q-66 21-148 38Z"/>
+    <path id="cover" d="M-133-46 L-158 56 Q-70 41-16 69 Q-2 89 16 69 Q78 41 158 55 L133-46"/>
+    <path id="plane" d="M-89-21 L90-61 L-15 54 L-31 13Z"/>
+    <path id="trail" d="M232 329 C157 292 64 299 72 230 C75 194 131 200 125 235 C118 280 61 225 164 147"/>
+    <path id="orbit" d="M-63-13 C-207-9-193 24 3 24 C202 24 189-10 61-13"/>
+    <path id="flight" d="M986 341 C1007 357 1009 423 1109 444 C1243 472 1218 353 1164 403 Q1126 448 1194 530"/>
+  </defs>
+  <!-- A page takes flight. -->
+  <g transform="translate(-7 24) scale(.84 .92)">
+    <g filter="url(#pigment)">
+      <path fill="#96b8c4" opacity=".36" d="M28 488 Q235 416 395 487 Q308 533 210 535 Q50 532 28 488"/>
+      <path fill="#477a8e" opacity=".42" d="M56 488 Q270 451 357 476 Q335 507 207 516 Q81 507 56 488"/>
+      <g transform="translate(221 430) rotate(-8)">
+        <use href="#cover" fill="#317185"/>
+        <use href="#pages" fill="#d7b280" transform="translate(0 11)"/>
+        <use href="#pages" fill="#fffdf6"/>
+        <path fill="#639ab6" opacity=".34" d="M-75-62 Q-34-55 0-41 Q16-60 53-66 L24 40 L-1 59 Q-20 48-39 44 Q-26 2-75-62"/>
+        <path fill="#eeb458" opacity=".45" d="M-98-41 Q-45-46-26-21 L-24-4 Q-68-23-103-19Z"/>
+        <path fill="#df6948" d="M55 34 L61 94 L80 76 L95 86 L84 32Z"/>
+      </g>
+      <g transform="translate(252 175) rotate(6)">
+        <use href="#plane" fill="#eb904f"/>
+        <path fill="#f7ce72" d="M-90-20 L91-62 L-30 13Z"/>
+        <path fill="#c25139" d="M-29 13 L90-61 L-13 54Z"/>
+      </g>
+      <circle cx="99" cy="126" r="9" fill="#408799"/>
+      <use href="#spark" transform="translate(153 578) rotate(4) scale(.8)" fill="#de7948"/>
+      <circle cx="352" cy="271" r="12" fill="#eca435"/>
+    </g>
+    <g fill="none" stroke="#34302a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#pen)">
+      <use href="#trail" stroke="#8b6f52" stroke-width="3" stroke-dasharray="9 13"/>
+      <g transform="translate(252 175) rotate(6)">
+        <use href="#plane"/>
+        <path d="M-32 13 L90-61 L-4 6 L-15 54 M-4 6 L44 21 L90-61" fill="#f9c66c"/>
+        <path d="M-7 18 L7 29" stroke-width="3"/>
+      </g>
+      <g transform="translate(221 430) rotate(-8)">
+        <use href="#cover"/>
+        <path d="M-143 40 L-145 49 Q-67 34 0 65 Q37 44 57 42 M91 40 Q128 37 145 46 L143 36" stroke-width="2.5"/>
+        <use href="#pages"/>
+        <path d="M0-42 Q-5-4 0 55 M55 34 L61 94 L80 76 L95 86 L84 32" stroke-width="3.5"/>
+        <path d="M-100-35 Q-61-42-32-20 M-106-10 Q-61-18-29 1 M-113 14 Q-74 8-50 19 M31-19 Q65-45 100-34 M32 3 Q52-11 80-11 M33 24 Q75 1 110 12" stroke="#52696b" stroke-width="3"/>
+      </g>
+    </g>
+  </g>
+  <!-- The rings cross the near face of the planet. -->
+  <g transform="translate(1099 222) rotate(-22) scale(.92)">
+    <g filter="url(#pigment)">
+      <path d="M-165 2 Q0-55 168 3 Q39 54-165 2" fill="#edac47" opacity=".8"/>
+      <circle r="89" fill="#508ba8"/>
+      <path fill="#aac5d4" d="M-79-35 Q-62-95 6-89 Q75-82 84-28 Q-10-44-79-35"/>
+      <path fill="#22556c" opacity=".78" d="M-77 41 Q23 58 73 32 Q54 83-5 90 Q-62 79-77 41"/>
+      <path fill="#f8edce" opacity=".58" d="M-83-32 Q0-22 82-30 L83-12 Q-8-3-83-16Z"/>
+      <path fill="#f3b34d" d="M-161 2 Q-6 17 163 3 Q112 29-4 28 Q-149 19-161 2Z"/>
+    </g>
+    <g fill="none" stroke="#303438" stroke-width="4.5" stroke-linecap="round" filter="url(#pen)">
+      <path d="M-85 7 A86 86 0 1 1 85 7 M82 24 A86 86 0 0 1-82 22"/>
+      <use href="#orbit"/>
+      <path d="M-116 5 Q2 15 113 5 M-57-55 Q-28-62 6-57 M-48 54 Q-11 64 37 53" stroke-width="2.75"/>
+    </g>
+  </g>
+  <g filter="url(#pen)">
+    <use href="#flight" stroke="#527785" stroke-dasharray="8 13" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <use href="#spark" transform="translate(985 140) rotate(7) scale(1.2)" fill="#e5a034"/>
+    <use href="#spark" transform="translate(1220 276) scale(.91)" fill="#d6603d"/>
+    <use href="#spark" transform="translate(1032 509) rotate(-10)" fill="#447c8e"/>
+    <circle cx="1072" cy="84" r="5" fill="#e2a14f"/>
+    <circle cx="1195" cy="531" r="13" fill="#d8633d"/>
+    <circle cx="999" cy="436" r="7" fill="#e7a03a"/>
+  </g>
+</svg>

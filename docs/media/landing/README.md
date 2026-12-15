@@ -12,7 +12,20 @@ ejemplo y la IA simulada de las pruebas. El contenido del curso está en inglés
 | `recall-*.gif` | Un intento con dos pasos intercambiados y el regreso a la escena del panel. |
 | `intuition-*.gif` | Un trazo casi recto, la curva del modelo y la comparación en la mayor diferencia. |
 | `../demo/aula-*.mp4` | Vídeos H.264 de 1280 × 720, sin audio, con las actividades y el curso. |
-| `../social-preview.png` | Portada de 1280 × 640 para compartir el enlace del repositorio. |
+| `../social-preview.png` | Portada de 1280 × 640 para GitHub y la web, con el arco y el nombre en el cuadrado central. |
+
+## Compartir Aula
+
+Usa [la web en español](https://luumlabs.github.io/aula/es.html), [la web en inglés](https://luumlabs.github.io/aula/)
+o [el repositorio](https://github.com/luumlabs/aula). En el reproductor, **Copiar enlace de Aula** conserva
+el idioma y el capítulo o dispositivo elegido. Para compartir todas las descargas con la portada de Aula, usa
+[Releases](https://github.com/luumlabs/aula/releases). La ruta `/releases/latest` redirige a una versión concreta,
+donde GitHub genera su propia tarjeta con el avatar del autor.
+
+Al cambiar el dibujo, comprueba también el recorte cuadrado. El generador de Pages publica una URL nueva según
+el contenido del PNG y mantiene `share.png` para enlaces antiguos. Publica la web y sube la misma imagen por
+separado en **Settings → General → Social preview**. Comprueba el archivo que anuncia GitHub con
+`gh repo view luumlabs/aula --json openGraphImageUrl`.
 
 ## Recorrido con capítulos
 

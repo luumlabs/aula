@@ -18,15 +18,14 @@ const font = (name, style) => {
 }
 
 // El lienzo sólo añade la rotulación. El vídeo, la práctica y la curva vienen del propio reproductor y de Intuición.
-async function setup(icon, sprite, fonts) {
+async function setup(sprite, fonts) {
   const image = async (url) => {
     const el = new Image()
     el.src = url
     await el.decode()
     return el
   }
-  const badge = await image(icon),
-    strip = await image(sprite)
+  const strip = await image(sprite)
   for (const [name, style, url] of fonts) {
     document.fonts.add(await new FontFace(name, 'url(' + url + ')', { style, weight: '100 900' }).load())
   }
@@ -65,27 +64,32 @@ async function setup(icon, sprite, fonts) {
       ctx.fillStyle = '#fdfbf7'
       ctx.fill()
       arch(pose, 22, 22, 132)
+    } else if (social) {
+      // Both parts of the identity fit in the central square, even as a small thumbnail.
+      ctx.fillStyle = '#fcf9f2'
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      ctx.drawImage(src, 0, 0)
+      arch(8, 466, 52, 348)
+      ctx.textAlign = 'center'
+      ctx.letterSpacing = '-4px'
+      line('Aula', 638, 552, '540 192px Newsreader', 490)
     } else if (memory) {
       ctx.fillRect(0, 0, 660, 479)
       ctx.drawImage(src, 0, Math.round(mid - src.height / 2))
     } else {
       ctx.fillRect(0, 0, 1280, mid * 2)
-      if (social) ctx.drawImage(badge, 52, 46, 116, 116)
-      else arch(pose, 68, 62, 77)
-      line('Aula', social ? 176 : 162, 130, '530 68px Newsreader', 300)
+      arch(pose, 68, 62, 77)
+      line('Aula', 162, 130, '530 68px Newsreader', 300)
       const [a, b, c, d, e, f] = text
       line(a, 70, mid - 65, '490 56px Newsreader', 458)
       line(b, 70, mid - 3, 'italic 500 56px Newsreader', 458, rust)
       for (const [i, t] of [c, d, e].entries()) if (t) line(t, 72, mid + 64 + i * 34, '420 23px Inter', 448, '#514941')
-      if (social) line(f, 72, 569, '500 18px Inter', 500, '#695f54')
-      else {
-        for (let i = 0; i < 5; i++) {
-          ctx.fillStyle = i <= section ? rust : '#ded6c8'
-          rounded(72 + i * 31, 628, 24, 5, 2.5)
-          ctx.fill()
-        }
-        line(f, 245, 637, '550 18px Inter', 300, '#6c5748')
+      for (let i = 0; i < 5; i++) {
+        ctx.fillStyle = i <= section ? rust : '#ded6c8'
+        rounded(72 + i * 31, 628, 24, 5, 2.5)
+        ctx.fill()
       }
+      line(f, 245, 637, '550 18px Inter', 300, '#6c5748')
       const k = Math.min(695 / src.width, (mid * 2 - 88) / src.height)
       const w = Math.round(k * src.width),
         h = Math.round(k * src.height)
@@ -212,7 +216,6 @@ app
     const run = (fn, ...values) => page.webContents.executeJavaScript('(' + fn + ')(...' + JSON.stringify(values) + ')')
     await run(
       setup,
-      uri(join(media, 'aula-icon.png')),
       uri('src/renderer/src/design/paint/arch-light.webp'),
       [
         ['Inter', 'normal'],
@@ -296,15 +299,7 @@ app
     const file = args.find((s) => s.endsWith('.png')) || join(media, 'social-preview.png')
     await render(file, {
       variant: 'social',
-      url: uri(join(landing, 'solar-en.jpg')),
-      text: [
-        'An AI tutor that',
-        'draws with you.',
-        'Turn your notes into lessons,',
-        'watercolor animations and',
-        'interactive experiments.',
-        'Free & open source   ·   Windows, macOS, Linux'
-      ]
+      url: uri('scripts/dev/social-margins.svg')
     })
     console.log('✓', file)
   })
