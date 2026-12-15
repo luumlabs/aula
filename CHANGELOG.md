@@ -5,6 +5,13 @@ All notable changes to Aula. Versions follow `MAJOR.MINOR.PATCH`; each one is a
 
 ## [Unreleased]
 
+## [0.3.10] - 2026-12-14
+
+- **Ask on the side.** Need to check a step while Aula is still answering? Open a side question in chat or the course tutor. Close it to discard the exchange or save a separate chat linked to the original message.
+- **Find an explanation again.** Search past messages in general chat. Read the lines around a match, jump to the message and return to your draft. Tutor conversations appear by title.
+- **Find time to study.** Ask “When could I fit in 45 minutes tomorrow?” Aula checks calendar gaps and quiet hours. You can see a shorter option when time is tight. Looking for a slot leaves the calendar unchanged.
+- **Catch up in Inbox.** See the most urgent item and the latest results of your routines. Dismiss the recap without marking messages as read. When a reminder replaces an earlier one for the same deadline, it respects your snooze.
+
 ## [0.3.9] - 2026-12-14
 
 - **Give your tutor a priority for today.** In Settings → What Aula remembers, save a note for 24 hours or a week. Choose one course or all of them. Try a question to see which notes would be used and why. Course creation has a separate switch, off by default.

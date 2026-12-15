@@ -6,6 +6,20 @@
     "what": "你离开时 Aula 为你做的事",
     "attention_other": "{{count}} 项待处理"
   },
+  "review": {
+    "title": "动态回顾",
+    "since": "自{{when}}以来",
+    "priority": "优先处理",
+    "date": "日历 · {{when}}",
+    "received": "{{when}}收到",
+    "pending_other": "{{count}} 条未读动态",
+    "quiet_other": "{{count}} 项检查无变化",
+    "blocked_other": "{{count}} 项检查未完成",
+    "checks_other": "{{count}} 项自动化任务的最新结果",
+    "close": "关闭回顾",
+    "closeHint": "隐藏此回顾，保留消息的未读状态",
+    "open": "打开「{{title}}」"
+  },
   "tabs": {
     "inbox": "收件箱",
     "automations": "自动化任务"
@@ -78,6 +92,8 @@
     "nextWeek": "下周"
   },
   "badges": {
+    "superseded": "已被新提醒替代",
+    "past": "日期已过",
     "dueSoon": "即将到期",
     "resurfaced": "已推迟",
     "back": "{{when}} 再次提醒"

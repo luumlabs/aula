@@ -4,6 +4,9 @@
 // de la pregunta arriba (no la corta por la mitad) y «Ir al final» lleva al resto.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 
+// Un salto explícito desde el historial o desde una rama suelta también el seguimiento automático.
+export const REVEAL_MESSAGE = 'aula-reveal-message'
+
 /** ¿Está la vista pegada al final? (con un margen para el redondeo y los últimos píxeles). */
 export function isNearBottom(scrollTop: number, clientHeight: number, scrollHeight: number, margin = 48): boolean {
   return scrollHeight - (scrollTop + clientHeight) <= margin
@@ -110,6 +113,12 @@ export function useStickToBottom(scroller: RefObject<HTMLElement | null>, conten
       setHeld(cap < bottom - 1)
       el.scrollTop = Math.min(bottom, cap)
     }
+    const onReveal = () => {
+      ours.current = 0
+      release()
+      set(false)
+    }
+    el.addEventListener(REVEAL_MESSAGE, onReveal)
     const ro = new ResizeObserver(follow)
     ro.observe(inner)
     el.addEventListener('wheel', onWheel, { passive: true })
@@ -119,6 +128,7 @@ export function useStickToBottom(scroller: RefObject<HTMLElement | null>, conten
     el.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       ro.disconnect()
+      el.removeEventListener(REVEAL_MESSAGE, onReveal)
       el.removeEventListener('wheel', onWheel)
       el.removeEventListener('touchstart', onTouchStart)
       el.removeEventListener('touchmove', onTouchMove)

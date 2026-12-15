@@ -26,7 +26,7 @@ describe('prioridades, cursos y perfil de estudio', () => {
   it('la misma clave y el mismo texto pertenecen a ámbitos distintos; cambiar o borrar en uno no afecta al otro', async () => {
     const { m } = setup()
     const draft = { kind: 'goal', key: 'target', text: 'Reach 80 percent by January', source: 'student' } as const
-    await m.remember(draft)
+    const general = await m.remember(draft)
     const a = await m.remember({ ...draft, courseID: 'physics' })
     const b = await m.remember({ ...draft, courseID: 'algebra' })
     expect(m.records()).toHaveLength(3)
@@ -34,11 +34,22 @@ describe('prioridades, cursos y perfil de estudio', () => {
     expect(m.records().find(r => r.id === b.record!.id)?.text).toContain('95')
     const block = await memoryContext(m, 'target percentage in January', tutor)
     expect(block.split('Reach 80')).toHaveLength(2)
-    expect(block).not.toContain('95')
+    expect(block).not.toContain('Reach 95 percent')
     const tools = memoryTools(m, { source: 'tutor', courseID: 'physics' })
     const run = async (name: string, args: Record<string, string>) => outputText(await tools.find(t => t.name === name)!.run(args, { signal: new AbortController().signal, callId: 't' }))
-    for (const query of ['', 'January']) expect(await run('memory_search', { query })).not.toContain('95')
-    expect(await run('memory_forget', { id: b.record!.id })).not.toContain('95')
+    // Un ID aleatorio puede contener «95». Verificamos tanto el origen como el contenido de cada resultado.
+    for (const query of ['', 'January']) {
+      const found = JSON.parse(await run('memory_search', { query })) as { ok: boolean; memories: Array<{ id: string; text: string }> }
+      expect(found.ok).toBe(true)
+      expect(found.memories.length).toBeGreaterThan(0)
+      for (const row of found.memories) {
+        expect([general.record!.id, a.record!.id]).toContain(row.id)
+        expect(row.text).toBe(draft.text)
+      }
+    }
+    const refused = await run('memory_forget', { id: b.record!.id })
+    expect(JSON.parse(refused)).toMatchObject({ ok: false })
+    expect(refused).not.toContain('Reach 95 percent')
     expect(m.records()).toHaveLength(3)
     expect(JSON.parse(await run('memory_forget', { id: a.record!.id })).forgotten).toBe(1)
     expect(m.records().filter(r => !r.courseID)).toHaveLength(1)

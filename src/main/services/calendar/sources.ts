@@ -21,6 +21,11 @@ export interface PlatformEventSource {
   lastStatus?(): CalendarFeedStatus[]
 }
 
+/** Cuenta también una cita ya empezada que sigue en curso al abrir la ventana. El fin es exclusivo. */
+export function inFeedRange(e: { start: Date; end?: Date | null }, from: Date, to: Date): boolean {
+  return e.start <= to && (e.start >= from || (e.end != null && e.end > from))
+}
+
 /** Un calendario que leer: la cuenta de la que viene y su enlace (secreto). */
 export interface CalendarFeedSource {
   accountId: string
@@ -95,7 +100,7 @@ export class IcsPlatformSource implements PlatformEventSource {
       }
       try {
         const evs = (await fetchICSFeed(normalizeFeedURL(source.url)!, { fetch: this.opts.fetch, now, timeZone: this.opts.timeZone }))
-          .filter((e) => e.start.getTime() >= from.getTime() && e.start.getTime() <= to.getTime())
+          .filter((e) => inFeedRange(e, from, to))
         status.push({ accountId: source.accountId, label: source.label, ok: true, events: evs.length })
         return evs.map((e) => campusEventFrom(e, source))
       } catch (err) {

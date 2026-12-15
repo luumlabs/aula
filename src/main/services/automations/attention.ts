@@ -63,8 +63,13 @@ const HOUR = 3_600_000
 const ms = (v: string) => Date.parse(v)
 
 /** Apunta un aviso enviado (cuenta para el tope por hora si es normal: lo pasivo y lo urgente no). */
-export function recordNotice(ledger: NoticeLedger, n: AutomationNotice, at: number): void {
-  ledger.sent.push({ date: new Date(at).toISOString(), key: n.dedupeKey, counted: n.level === 'active' && n.priority < 2 })
+export function recordNotice(ledger: NoticeLedger, n: AutomationNotice, at: number, included: readonly string[] = []): void {
+  const date = new Date(at).toISOString()
+  ledger.sent.push({ date, key: n.dedupeKey, counted: n.level === 'active' && n.priority < 2 })
+  // El resumen cuenta como un único aviso, pero cada asunto entregado respeta la ventana de repetición.
+  if (n.kind === 'digest') for (const key of new Set(included)) {
+    if (key && key !== n.dedupeKey) ledger.sent.push({ date, key, counted: false })
+  }
 }
 
 /** Solo lo de las últimas 48 h (y topes). */

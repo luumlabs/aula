@@ -2,6 +2,7 @@
 // `@main/services/assistant` y `@main/services/memory`; aquí se validan los argumentos, se emiten los eventos a la interfaz y se pone
 // lo que solo tiene Electron: el navegador de la plataforma (solo lectura), las imágenes (`nativeImage`), el equipo que crea cursos
 // y la navegación. Las automatizaciones dejan sus mensajes en «Novedades de Aula» por `setInboxChatSink`.
+import { ASIDE_CHARS } from '@engine/assistant/aside'
 import { timecode } from '@shared/ingest'
 import { readHead } from '@main/services/ingest/kind'
 import { transcriptPages } from '@main/services/ingest/extract/media'
@@ -19,6 +20,8 @@ import { setInboxChatSink } from '@main/services/automations'
 import { AulaError, invalidArgs } from '@main/services/errors'
 import { importSourceIntoPack } from '@main/services/ingest'
 import { isCheckedAttachmentFiles, withAttachmentOriginals } from '@main/services/assistant/attachments'
+import { searchHistory } from '@main/services/assistant/historySearch'
+import { CHAT_HISTORY_QUERY } from '@shared/assistant/historySearch'
 import { checkedMarkedImage } from '@main/services/assistant/markedImage'
 import { log } from '@main/services/log'
 import { conversationScope, MEMORY_KINDS, MemoryError, isSaved, memoryService, recordView, type MemoryKind } from '@main/services/memory'
@@ -28,7 +31,7 @@ import { getLibrary } from '@main/services/store'
 import type { PackStore } from '@main/services/store'
 import { userFiles } from '@main/services/userFiles'
 import { platformBrowser } from '../browser'
-import { emit, handle } from '../rpc'
+import { emit, handle, type RpcContext } from '../rpc'
 import { generationService } from './generation'
 import { liveBrowser } from './live'
 import { remoteAccess } from '../remote'
@@ -319,6 +322,36 @@ export function register(): void {
   // al salir: se detiene lo que esté en marcha (lo que llegó se guarda) y la memoria aprende de las conversaciones de hoy
   app.on('before-quit', () => { try { assistantService().shutdown() } catch { /* saliendo */ } })
 
+  const owner = (ctx: RpcContext) => ctx.remote ? 'device-' + ctx.remote.deviceId : 'window-' + ctx.sender.id
+  const searches = new Map<string, AbortController>()
+  handle('chat.search', async (args, ctx) => {
+    const raw = obj(args)
+    const query = str(raw, 'query', CHAT_HISTORY_QUERY, false)
+    const offset = raw.offset === undefined ? 0 : raw.offset
+    if (query === undefined || typeof offset !== 'number' || !Number.isSafeInteger(offset) || offset < 0 ||
+        Object.keys(raw).some((key) => key !== 'query' && key !== 'offset')) throw invalidArgs(tr('Búsqueda no válida', 'Invalid search', '搜索无效'))
+    const caller = owner(ctx)
+    searches.get(caller)?.abort()
+    const controller = new AbortController()
+    searches.set(caller, controller)
+    try {
+      return await searchHistory(assistantService().global, query, offset, controller.signal)
+    } catch {
+      throw new AulaError('chat_search', tr('No se pudo consultar el historial.', 'Could not read conversation history.', '无法读取聊天记录。'))
+    } finally {
+      if (searches.get(caller) === controller) searches.delete(caller)
+    }
+  })
+  handle('chat.askAside', (args, ctx) => {
+    const o = obj(args)
+    if (typeof o.turn !== 'number') throw invalidArgs('turn')
+    return assistantService().asides.ask(owner(ctx), {
+      id: str(o, 'id', 64)!, threadId: str(o, 'threadId', 100)!, messageId: str(o, 'messageId', 100)!,
+      passage: str(o, 'passage', 1801)!, text: str(o, 'text', ASIDE_CHARS)!, turn: o.turn
+    })
+  })
+  handle('chat.closeAside', (args, ctx) => assistantService().asides.close(owner(ctx), str(obj(args), 'id', 64)!))
+  handle('chat.saveAside', (args, ctx) => assistantService().asides.save(owner(ctx), str(obj(args), 'id', 64)!))
   handle('chat.threads', () => assistantService().threads())
   handle('chat.thread', (args) => {
     const thread = assistantService().thread(str(obj(args), 'id', 100) as string)

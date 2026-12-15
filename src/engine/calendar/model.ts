@@ -133,6 +133,8 @@ export function isPatchEmpty(p: CalendarEventPatch): boolean {
 /** Lo que devuelve una consulta del calendario. */
 export interface CalendarSnapshot {
   events: CalendarEvent[]
+  /** Falta al menos una fuente. El chat puede listar las fechas leídas, pero no descartar conflictos. */
+  incomplete?: boolean
   /** Alguna plataforma no se pudo leer (frase para el estudiante); los demás eventos sí están. */
   platformError?: string
   /** `calendar.json` no se pudo leer ni recuperar de su copia (frase para el estudiante). */

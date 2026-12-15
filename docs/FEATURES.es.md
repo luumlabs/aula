@@ -128,6 +128,15 @@ Una estructura esquelética puede formar parte de un dibujo, una figura etiqueta
 
 ## Hablar con Aula
 
+- **Pregunta al margen.** Si te pierdes en un paso mientras Aula responde, abre un inciso en el chat o el tutor del curso. Ciérralo para descartarlo o guárdalo en una conversación aparte con un enlace al mensaje original.
+- **Recupera una explicación.** Busca en los mensajes del chat general, lee lo que se dijo antes y después, salta al mensaje y vuelve a tu borrador. Las conversaciones del tutor se buscan por título.
+- **Encuentra tiempo para estudiar.** Prueba «¿Cuándo tengo 45 minutos libres mañana?». Aula consulta la agenda y respeta las horas de silencio. Si hay poco tiempo puede proponerte un hueco más corto. La consulta deja el calendario intacto.
+- **Ponte al día en Novedades.** Mira qué requiere tu atención y cómo terminó cada rutina. Cierra el repaso sin marcar los mensajes como leídos. Si pospones un recordatorio, el siguiente aviso de esa misma fecha respeta la pausa.
+
+Puedes hacer hasta seis preguntas por inciso. Si la respuesta es larga, elige un fragmento antes de preguntar. El inciso sirve para aclarar una fórmula o pedir una pista. No usa herramientas. Cada pregunta usa el modelo que elegiste. Si solo admite una petición a la vez, el inciso puede esperar a que termine la respuesta principal. Los incisos que guardes desde el tutor se quedan en ese curso. En el historial del chat puedes ir del original al inciso y volver.
+
+Consulta hasta siete días de agenda. Aula puede mostrarte hasta tres ejemplos y la hora más tarde a la que podrías empezar en cada hueco. Si detecta que falló una fuente del calendario, suspende la sugerencia. Comprueba las horas en las agendas que no hayas conectado.
+
 Prueba «Explícame con un vídeo animado cómo funciona un panel solar». El reproductor de Aula dibuja cada escena en acuarela y muestra su explicación. Pulsa una miniatura para repasar esa parte o usa la barra para recorrer el vídeo en ambos sentidos. **Ver todo** abre el dibujo completo y sus pasos. Las lecciones también admiten estas [animaciones en 2D](VISUALS.md).
 
 El sol del arco se mueve mientras Aula piensa. El reproductor local dibuja ocho fotogramas por segundo. El texto marca el tiempo de lectura de cada escena. Con movimiento reducido, puedes avanzar paso a paso. [Ver la demo completa en español](../README.es.md#aula-en-acción).

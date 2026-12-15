@@ -8,12 +8,14 @@ import { Button, Card, EmptyState, Icon, IconButton, Menu, cx, spring, type Menu
 import { RichText } from '@renderer/lib/RichText'
 import type { AssistantCard } from '@shared/assistant/types'
 import type { AutomationItemView, InboxEntry } from '@shared/automations'
-import { SNOOZE_PRESETS, groupByDay, groupByKind, isSnoozed, needsYou, snoozeDate, visibleEntries } from '@shared/automations/inbox'
+import { SNOOZE_PRESETS, byAttention, groupByDay, groupByKind, isSnoozed, needsYou, snoozeDate, staleEvent, visibleEntries } from '@shared/automations/inbox'
+import { inboxReview } from '@shared/automations/review'
+import { ReviewCard } from './InboxReview'
 import { inboxOps, openAutomation, replyTo, runCardAction } from './actions'
 import { KIND_ICONS, iconOr, rowTime, whenText } from './format'
 import { useInboxUI } from './state'
 
-export function InboxList({ entries, items, chatLinked }: { entries: InboxEntry[]; items: AutomationItemView[]; chatLinked: boolean }) {
+export function InboxList({ entries, items, chatLinked, reviewedAt, ready }: { entries: InboxEntry[]; items: AutomationItemView[]; chatLinked: boolean; reviewedAt?: string; ready: boolean }) {
   const { t } = useTranslation('inbox')
   const view = useInboxUI((s) => s.view)
   const filter = useInboxUI((s) => s.filter)
@@ -29,24 +31,32 @@ export function InboxList({ entries, items, chatLinked }: { entries: InboxEntry[
     return () => clearInterval(id)
   }, [])
   const visible = useMemo(() => visibleEntries(entries, { view, filter, query, now }), [entries, view, filter, query, now])
+  const unfiltered = view === 'open' && filter === 'all' && !query && !byKind
+  const review = useMemo(() => ready && unfiltered ? inboxReview(entries, items, reviewedAt, now) : null, [ready, unfiltered, entries, items, reviewedAt, now])
   const groups = useMemo(() => {
     if (byKind) return groupByKind(visible).map((g) => ({ key: g.kind as string, title: t(`kinds.${g.kind}`), entries: g.entries, needs: false }))
     // en lo abierto, sin filtros ni búsqueda: arriba lo que pide algo de ti; debajo, lo demás por días
-    const split = view === 'open' && filter === 'all' && !query
-    const needs = split ? visible.filter(needsYou) : []
-    const rest = split ? visible.filter((e) => !needsYou(e)) : visible
+    const needs = unfiltered ? visible.filter((e) => needsYou(e, now)).sort(byAttention) : []
+    const rest = unfiltered ? visible.filter((e) => !needsYou(e, now)) : visible
     const byDay = groupByDay(rest, now).map((g) => ({ key: g.section as string, title: t(`sections.${g.section}`), entries: g.entries, needs: false }))
     return needs.length ? [{ key: 'needsYou', title: t('sections.needsYou'), entries: needs, needs: true }, ...byDay] : byDay
-  }, [visible, byKind, view, filter, query, now, t])
+  }, [visible, byKind, unfiltered, now, t])
   const order = useMemo(() => groups.flatMap((g) => g.entries.map((e) => e.id)), [groups])
   const listRef = useRef<HTMLDivElement>(null)
+  const fromReview = useRef<string | null>(null)
+  const selectedSection = selected && groups.find((g) => g.entries.some((e) => e.id === selected))?.key
+  const selectedRead = selected && visible.find((e) => e.id === selected)?.read
 
   // la novedad que pidió abrir una notificación: a la vista
   useEffect(() => {
     if (!selected) return
     const el = document.getElementById(`entry-${selected}`)
+    if (el && fromReview.current === selected) {
+      el.querySelector('button')?.focus({ preventScroll: true })
+      if (selectedRead) fromReview.current = null
+    }
     el?.scrollIntoView({ block: 'nearest', behavior: document.documentElement.classList.contains('reduce-motion') ? 'auto' : 'smooth' })
-  }, [selected])
+  }, [selected, selectedSection, selectedRead])
 
   const toggle = (e: InboxEntry) => {
     const open = expanded === e.id
@@ -77,32 +87,40 @@ export function InboxList({ entries, items, chatLinked }: { entries: InboxEntry[
         if (cur) inboxOps.markRead([cur.id], !cur.read)
         return
       case 'h': case 'H':
-        if (cur) { inboxOps.snooze([cur.id], Date.now() + 3_600_000); setUI({ selected: after }) }
+        if (cur && !staleEvent(cur, Date.now() + 3_600_000)) { inboxOps.snooze([cur.id], Date.now() + 3_600_000); setUI({ selected: after }) }
         return
     }
   }
 
-  if (!visible.length) return <InboxEmpty filtered={filter !== 'all' || !!query} />
+  const recap = review && <ReviewCard review={review} reviewedAt={reviewedAt} onOpen={(e) => {
+    fromReview.current = e.id
+    setUI({ selected: e.id, expanded: e.id })
+    if (!e.read) inboxOps.markRead([e.id])
+  }} />
+  if (!visible.length) return recap ?? <InboxEmpty filtered={filter !== 'all' || !!query} />
 
   return (
-    <div ref={listRef} tabIndex={0} onKeyDown={onKey} className="flex flex-col gap-5 outline-none" aria-label={t('title')}>
-      {groups.map((g, gi) => {
-        const unread = g.entries.filter((e) => !e.read).length
-        return (
-          <motion.section key={g.key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, delay: gi * 0.05 }}>
-            <h3 className="flex items-baseline gap-1.5 px-1 mb-2">
-              <span className={cx('t-ui font-semibold', g.needs ? 'text-accent-text' : 'text-text2')}>{g.title}</span>
-              {unread > 0 && <span className="t-ui text-text3">· {t('sections.unread', { count: unread })}</span>}
-            </h3>
-            <Card padded={false} className="overflow-hidden">
-              {g.entries.map((e, i) => (
-                <EntryRow key={e.id} entry={e} index={i} items={items} chatLinked={chatLinked} selected={selected === e.id} expanded={expanded === e.id} onToggle={() => toggle(e)} />
-              ))}
-            </Card>
-          </motion.section>
-        )
-      })}
-    </div>
+    <>
+      {recap}
+      <div ref={listRef} tabIndex={0} onKeyDown={onKey} className="flex flex-col gap-5 outline-none" aria-label={t('title')}>
+        {groups.map((g, gi) => {
+          const unread = g.entries.filter((e) => !e.read && !e.archived).length
+          return (
+            <motion.section key={g.key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, delay: gi * 0.05 }}>
+              <h3 className="flex items-baseline gap-1.5 px-1 mb-2">
+                <span className={cx('t-ui font-semibold', g.needs ? 'text-accent-text' : 'text-text2')}>{g.title}</span>
+                {unread > 0 && <span className="t-ui text-text3">· {t('sections.unread', { count: unread })}</span>}
+              </h3>
+              <Card padded={false} className="overflow-hidden">
+                {g.entries.map((e, i) => (
+                  <EntryRow key={e.id} entry={e} index={i} items={items} chatLinked={chatLinked} selected={selected === e.id} expanded={expanded === e.id} onToggle={() => toggle(e)} />
+                ))}
+              </Card>
+            </motion.section>
+          )
+        })}
+      </div>
+    </>
   )
 }
 
@@ -118,7 +136,8 @@ function meta(t: (k: string) => string, e: InboxEntry): string[] {
 function EntryRow({ entry: e, index, items, chatLinked, selected, expanded, onToggle }: { entry: InboxEntry; index: number; items: AutomationItemView[]; chatLinked: boolean; selected: boolean; expanded: boolean; onToggle: () => void }) {
   const { t } = useTranslation('inbox')
   const unread = !e.read && !e.archived
-  const urgent = e.priority === 2 && unread && e.kind === 'reminder'
+  const expired = staleEvent(e, Date.now())
+  const urgent = !expired && e.priority === 2 && unread && e.kind === 'reminder'
   return (
     <motion.div
       id={`entry-${e.id}`}
@@ -148,6 +167,7 @@ function EntryRow({ entry: e, index, items, chatLinked, selected, expanded, onTo
             <span className="t-footnote text-text3 truncate">{meta(t, e).join(' · ')}</span>
             {e.kind === 'problem' && <Badge tone="warning" icon="alert">{t('kinds.problem')}</Badge>}
             {urgent && <Badge tone="warning">{t('badges.dueSoon')}</Badge>}
+            {expired && <Badge tone="neutral">{e.superseded ? t('badges.superseded') : t('badges.past')}</Badge>}
             {e.resurfaced && unread && <Badge tone="neutral" icon="clock">{t('badges.resurfaced')}</Badge>}
             {e.snoozedUntil && isSnoozed(e, Date.now()) && <Badge tone="neutral" icon="clock">{t('badges.back', { when: whenText(t, e.snoozedUntil) })}</Badge>}
           </span>
@@ -203,9 +223,10 @@ export function SnoozeMenu({ entry: e, compact }: { entry: InboxEntry; compact?:
   const now = Date.now()
   const items: MenuItem[] = SNOOZE_PRESETS.flatMap((p) => {
     const d = snoozeDate(p, now)
-    return d === null ? [] : [{ label: <span className="flex w-full justify-between gap-6"><span>{t(`snooze.${p}`)}</span><span className="text-text3 tabular">{whenText(t, new Date(d).toISOString())}</span></span>, onSelect: () => inboxOps.snooze([e.id], d) }]
+    return d === null || staleEvent(e, d) ? [] : [{ label: <span className="flex w-full justify-between gap-6"><span>{t(`snooze.${p}`)}</span><span className="text-text3 tabular">{whenText(t, new Date(d).toISOString())}</span></span>, onSelect: () => inboxOps.snooze([e.id], d) }]
   })
   if (e.snoozedUntil) items.push({ label: t('actions.unsnooze'), separatorBefore: true, onSelect: () => inboxOps.snooze([e.id], null) })
+  if (!items.length) return null
   return (
     <Menu
       align="end"

@@ -164,8 +164,9 @@ export function register(): void {
   handle('automations.inbox', () => {
     const focus = center.pendingFocus
     center.pendingFocus = undefined
-    return { entries: center.inboxEntries(), unread: center.unread(), ...(focus ? { focus } : {}) }
+    return { entries: center.inboxEntries(), unread: center.unread(), reviewedAt: center.inboxReviewedAt(), ...(focus ? { focus } : {}) }
   })
+  handle('automations.reviewInbox', (args) => center.reviewInbox(Date.parse(isoDate(obj(args).through, 'último resultado'))))
   handle('automations.inboxCount', () => ({ unread: center.unread() }))
   handle('automations.markRead', (args) => {
     const a = obj(args)

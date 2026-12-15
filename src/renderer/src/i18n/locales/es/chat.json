@@ -1,4 +1,20 @@
 {
+  "aside": {
+    "draft": "Envía o borra la pregunta pendiente para guardar el inciso.",
+    "title": "Pregunta al margen",
+    "scope": "El modelo recibe este fragmento y tus preguntas y respuestas al margen. Al cerrar se descartan, salvo que las guardes como conversación.",
+    "placeholder": "¿Me das un ejemplo con números?",
+    "follow": "Pregunta algo más sobre este fragmento…",
+    "ask": "Preguntar",
+    "cancel": "Cancelar y cerrar",
+    "save": "Guardar como conversación",
+    "saved": "Conversación guardada en el historial",
+    "back": "Volver a «{{title}}»",
+    "part": "Fragmento {{n}} de {{total}}",
+    "prev": "Fragmento anterior",
+    "next": "Fragmento siguiente",
+    "full": "Guarda el inciso como conversación para seguir preguntando."
+  },
   "lab": {"title": "Laboratorio", "experiment": "Experimento", "curve": "Función personalizada", "choices": "Narrativa", "apply": "Aplicar", "invalid": "Elige una función continua de x que cambie en el intervalo. El máximo debe superar al mínimo.", "min": "Mínimo", "max": "Máximo"},
   "title": "Aula",
   "discover": {
@@ -301,5 +317,23 @@
     "ideaCards_other": "Pregúntame las {{count}} tarjetas de hoy",
     "ideaExam": "¿Qué entra en {{exam}}?",
     "ready": "Pregúntame lo que quieras de tus cursos."
+  },
+  "history": {
+    "search": "Buscar en el historial",
+    "clear": "Borrar búsqueda",
+    "searching": "Buscando en el historial…",
+    "scope": "Mensajes del chat general y títulos de conversaciones",
+    "error": "No se pudo buscar en el historial.",
+    "empty": "No hay coincidencias. Prueba con otras palabras.",
+    "user": "Tú",
+    "assistant": "Aula",
+    "peek": "Ver contexto",
+    "hide": "Ocultar contexto",
+    "jump": "Ir al mensaje",
+    "open": "Abrir conversación",
+    "previous": "Anteriores",
+    "next": "Más resultados",
+    "changed": "Este mensaje ya no está disponible.",
+    "return": "Volver al chat anterior"
   }
 }

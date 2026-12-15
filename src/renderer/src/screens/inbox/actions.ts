@@ -13,6 +13,7 @@ function fail(e: unknown): void {
 }
 
 export const inboxOps = {
+  review: (through: string) => void api.invoke('automations.reviewInbox', { through }).catch(fail),
   markRead: (ids: string[], read = true) => void api.invoke('automations.markRead', { ids, read }).catch(fail),
   markAllRead: () => void api.invoke('automations.markAllRead').catch(fail),
   archive: (ids: string[], archived = true) => void api.invoke('automations.archive', { ids, archived }).catch(fail),

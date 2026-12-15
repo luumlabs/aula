@@ -17,7 +17,7 @@ import { backupPath, readWithBackup, writeFileAtomic, writeJSONAtomic } from '..
 import { log } from '../log'
 import { secrets as defaultSecrets, type SecretStore } from '../secrets'
 import { CalendarFeedError, fetchICSBytes, type FetchLike } from './feeds'
-import { campusEventFrom } from './sources'
+import { campusEventFrom, inFeedRange } from './sources'
 
 export const SUBSCRIPTIONS_FILE = 'calendar-subscriptions.json'
 export const SUBSCRIPTION_CACHE_DIR = 'Calendars'
@@ -50,7 +50,7 @@ interface SubscriptionsFile {
 /** De dónde saca el calendario los eventos de las suscripciones (sin red: lo último leído). */
 export interface SubscriptionEventSource {
   /** Los eventos entre dos instantes (de la copia guardada). */
-  events(from: Date, to: Date): CampusEvent[]
+  events(from: Date, to: Date, onIncomplete?: () => void): CampusEvent[]
   /** Vuelve a leerlas todas ahora. */
   refreshAll?(): Promise<unknown>
 }
@@ -131,7 +131,7 @@ export class CalendarSubscriptions implements SubscriptionEventSource {
   private readonly now: () => Date
   private readonly tz?: string
   private readonly newID: () => string
-  private parsed = new Map<string, { at: number; events: CampusEvent[] }>()
+  private parsed = new Map<string, { at: number; events: CampusEvent[]; failed?: boolean }>()
   private inflight = new Map<string, Promise<CalendarSubscriptionView>>()
   private adding = new Map<string, Promise<CalendarSubscriptionView>>()
 
@@ -149,7 +149,7 @@ export class CalendarSubscriptions implements SubscriptionEventSource {
 
   // MARK: Archivo
 
-  private read(): SubscriptionRecord[] {
+  private read(onIncomplete?: () => void): SubscriptionRecord[] {
     if (!existsSync(this.fileURL) && !existsSync(backupPath(this.fileURL))) return []
     const res = readWithBackup(this.fileURL, (text) => {
       const raw = JSON.parse(text) as Partial<SubscriptionsFile>
@@ -157,6 +157,7 @@ export class CalendarSubscriptions implements SubscriptionEventSource {
       return raw
     })
     if (!res) {
+      onIncomplete?.()
       log.warn('[calendario] calendar-subscriptions.json no se pudo leer y no hay copia anterior (.bak)')
       return []
     }
@@ -205,27 +206,37 @@ export class CalendarSubscriptions implements SubscriptionEventSource {
   }
 
   /** Los eventos de una suscripción (de la copia guardada; se interpreta una vez al día). */
-  private cached(r: SubscriptionRecord): CampusEvent[] {
+  private cached(r: SubscriptionRecord, onIncomplete?: () => void): CampusEvent[] {
     const hit = this.parsed.get(r.id)
     const now = this.now().getTime()
-    if (hit && now - hit.at < REPARSE_MS) return hit.events
+    if (hit && now - hit.at < REPARSE_MS) {
+      if (hit.failed) onIncomplete?.()
+      return hit.events
+    }
     const file = this.cacheFile(r.id)
-    if (!existsSync(file)) return []
-    let events: CampusEvent[] = []
+    if (!existsSync(file)) {
+      onIncomplete?.()
+      return []
+    }
     try {
-      events = this.parse(readFileSync(file), r)
+      const events = this.parse(readFileSync(file), r)
+      this.parsed.set(r.id, { at: now, events })
+      return events
     } catch (err) {
       log.warn(`Calendario: no se pudo leer la copia de la suscripción ${r.id}`, err)
+      this.parsed.set(r.id, { at: now, events: [], failed: true })
+      onIncomplete?.()
+      return []
     }
-    this.parsed.set(r.id, { at: now, events })
-    return events
   }
 
   /** Todos los eventos de las suscripciones entre dos instantes (sin red). */
-  events(from: Date, to: Date): CampusEvent[] {
+  events(from: Date, to: Date, onIncomplete?: () => void): CampusEvent[] {
     const out: CampusEvent[] = []
-    for (const r of this.read()) {
-      for (const e of this.cached(r)) if (e.start.getTime() >= from.getTime() && e.start.getTime() <= to.getTime()) out.push({ ...e, platformLabel: r.name })
+    for (const r of this.read(onIncomplete)) {
+      const refreshed = Date.parse(r.refreshedAt ?? '')
+      if (r.error || r.errorCode || !Number.isFinite(refreshed) || this.now().getTime() - refreshed > REPARSE_MS) onIncomplete?.()
+      for (const e of this.cached(r, onIncomplete)) if (inFeedRange(e, from, to)) out.push({ ...e, platformLabel: r.name })
     }
     return out.sort((a, b) => a.start.getTime() - b.start.getTime())
   }

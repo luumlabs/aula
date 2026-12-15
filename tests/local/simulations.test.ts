@@ -8,6 +8,7 @@ import { compileScene } from '@engine/drawing/scene'
 import { LocalAIService } from '@main/services/local-ai/service'
 import { createAulaLocalChatModel } from '@main/services/local-ai/provider'
 import { Library } from '@main/services/store/library'
+import { newMessage, newThread } from '@main/services/assistant/models'
 import { AssistantService } from '@main/services/assistant/service'
 
 const home = process.env.AULA_LAB_ROOT
@@ -39,6 +40,24 @@ for (const id of ids) describe('Local chat / ' + id, () => {
     app?.shutdown()
     if (root) rmSync(root, { recursive: true, force: true })
   })
+
+  it('side chat / keeps enough room for the visible answer and a follow-up', async () => {
+    const passage = 'El área de un cuadrado es la longitud de un lado multiplicada por sí misma. Para recuperar el lado se usa la raíz cuadrada del área.'
+    const m = newMessage('assistant', passage)
+    const t = newThread({ messages: [m] })
+    chat.global.save(t)
+    const source = { id: 'study', threadId: t.id, messageId: m.id, passage }
+    calls = 0
+    try {
+      const first = await chat.asides.ask('learner', { ...source, turn: 0, text: 'Si el área es de 49 cm², ¿cuántos centímetros mide el lado? Explícamelo en una frase con cifras.' })
+      expect(first.answer).toMatch(/\b7\b/)
+      const next = await chat.asides.ask('learner', { ...source, turn: 1, text: 'Si duplico el lado que acabas de calcular, ¿cuál es la nueva área? Da el número y sus unidades.' })
+      expect(next.answer).toMatch(/\b196\b/)
+      expect(calls).toBe(2)
+      expect(chat.thread(t.id)!.messages).toHaveLength(1)
+      expect(chat.thread(chat.asides.save('learner', source.id))!.messages).toHaveLength(4)
+    } finally { chat.asides.close('learner', source.id) }
+  }, 220_000)
 
   it.each([
     ['Crea un sitio web de tres páginas sobre el ciclo del agua', 3],

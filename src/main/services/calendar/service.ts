@@ -28,7 +28,7 @@ import { Library } from '../store/library'
 import type { ChangeHistory } from '../store/history/changeHistory'
 import { log } from '../log'
 import { clearCourseExamDate, courseExamEvents, updateCourseExam } from './courses'
-import type { PlatformEventSource } from './sources'
+import { inFeedRange, type PlatformEventSource } from './sources'
 import { CalendarStore } from './store'
 import { mergeFeedEvents, type SubscriptionEventSource } from './subscriptions'
 
@@ -105,14 +105,14 @@ export class StudyCalendarService implements CalendarBackend {
     platformCaches.delete(this.cacheKey)
   }
 
-  private async platformEvents(from: Date, to: Date, refresh: boolean): Promise<{ events: CampusEvent[]; error?: string; fetched?: Date }> {
+  private async platformEvents(from: Date, to: Date, refresh: boolean): Promise<{ events: CampusEvent[]; error?: string; fetched?: Date; incomplete?: boolean }> {
     if (!this.platforms || !this.platforms.isConfigured()) return { events: [] }
     const key = this.cacheKey
-    const inRange = (list: CampusEvent[]) => list.filter((e) => e.start.getTime() >= from.getTime() && e.start.getTime() <= to.getTime())
+    const inRange = (list: CampusEvent[]) => list.filter((e) => inFeedRange(e, from, to))
     const now = this.now()
     const cached = platformCaches.get(key)
     if (!refresh && cached && cached.from <= from.getTime() && cached.to >= to.getTime() && now.getTime() - cached.fetched.getTime() < StudyCalendarService.platformCacheLifetimeMs) {
-      return { events: inRange(cached.events), error: cached.error, fetched: cached.fetched }
+      return { events: inRange(cached.events), error: cached.error, fetched: cached.fetched, incomplete: cached.status.some(s => !s.ok) }
     }
     // una ventana amplia de una vez (cambiar de mes no vuelve a descargar)
     const wideFrom = Math.min(from.getTime(), now.getTime() - 62 * DAY)
@@ -135,11 +135,14 @@ export class StudyCalendarService implements CalendarBackend {
     const got = await pending
     if (!('failure' in got)) {
       platformCaches.set(key, got)
-      return { events: inRange(got.events), fetched: got.fetched }
+      return { events: inRange(got.events), fetched: got.fetched, incomplete: got.status.some(s => !s.ok) }
     }
     const old = platformCaches.get(key)
     // sin conexión: lo último que se leyó, con el aviso
-    if (old) return { events: inRange(old.events), error: got.failure, fetched: old.fetched }
+    if (old) {
+      old.error = got.failure
+      return { events: inRange(old.events), error: got.failure, fetched: old.fetched }
+    }
     return { events: [], error: got.failure, fetched: this.now() }
   }
 
@@ -162,12 +165,13 @@ export class StudyCalendarService implements CalendarBackend {
   }
 
   /** Los eventos de las suscripciones (de la copia guardada, sin red). */
-  private subscribedEvents(from?: Date, to?: Date): CampusEvent[] {
+  private subscribedEvents(from?: Date, to?: Date, onIncomplete?: () => void): CampusEvent[] {
     if (!this.subscriptions) return []
     const now = this.now()
     try {
-      return this.subscriptions.events(from ?? new Date(now.getTime() - 200 * DAY), to ?? new Date(now.getTime() + 400 * DAY))
+      return this.subscriptions.events(from ?? new Date(now.getTime() - 200 * DAY), to ?? new Date(now.getTime() + 400 * DAY), onIncomplete)
     } catch (err) {
+      onIncomplete?.()
       log.warn('Calendario: no se pudieron leer las suscripciones', err)
       return []
     }
@@ -175,11 +179,12 @@ export class StudyCalendarService implements CalendarBackend {
 
   // MARK: Cursos
 
-  private courseExams(): CalendarEvent[] {
+  private courseExams(onIncomplete?: () => void): CalendarEvent[] {
     if (!this.library) return []
     try {
       return courseExamEvents(this.library)
     } catch (err) {
+      onIncomplete?.()
       log.warn('Calendario: no se pudieron leer las fechas de los cursos', err)
       return []
     }
@@ -194,12 +199,16 @@ export class StudyCalendarService implements CalendarBackend {
 
   /** Todos los eventos entre `from` y `to` (plataformas + exámenes de tus cursos + propios), ordenados por fecha. */
   async events(from: Date, to: Date, refresh = false): Promise<CalendarSnapshot> {
+    const platform = await this.platformEvents(from, to, refresh)
+    // Si se añadió una cita mientras respondía la plataforma, cuenta para el cálculo de huecos.
     const file = this.store.read()
     const problem = this.store.problem
-    const platform = await this.platformEvents(from, to, refresh)
-    const feeds = mergeFeedEvents(platform.events, this.subscribedEvents(from, to))
-    const events = mergeCalendar({ file, platform: feeds, courses: this.courseExams(), from, to, timeZone: this.tz })
+    let incomplete = platform.incomplete
+    const onIncomplete = (): void => { incomplete = true }
+    const feeds = mergeFeedEvents(platform.events, this.subscribedEvents(from, to, onIncomplete))
+    const events = mergeCalendar({ file, platform: feeds, courses: this.courseExams(onIncomplete), from, to, timeZone: this.tz })
     const snap: CalendarSnapshot = { events }
+    if (incomplete) snap.incomplete = true
     if (platform.error) snap.platformError = platform.error
     if (problem) snap.fileProblem = problem
     if (platform.fetched) snap.fetchedAt = platform.fetched
@@ -212,7 +221,7 @@ export class StudyCalendarService implements CalendarBackend {
     const problem = this.store.problem
     const now = this.now()
     const cached = platformCaches.get(this.cacheKey)
-    const inRange = (list: CampusEvent[]) => list.filter((e) => e.start.getTime() >= from.getTime() && e.start.getTime() <= to.getTime())
+    const inRange = (list: CampusEvent[]) => list.filter((e) => inFeedRange(e, from, to))
     const platformEvents = cached ? inRange(cached.events) : []
     const fresh = cached && cached.from <= from.getTime() && cached.to >= to.getTime() && now.getTime() - cached.fetched.getTime() < StudyCalendarService.platformCacheLifetimeMs
     if (!fresh && this.platforms?.isConfigured()) {

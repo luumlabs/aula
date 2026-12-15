@@ -108,8 +108,9 @@ export function systemPrompt(o: SystemOptions): string {
   const available = o.available ?? new Set<string>()
   const has = (name: string): boolean => available.size === 0 || available.has(name)
   const course = o.course
+  const studyTimes = has('calendar_events') ? ' For study slots use calendar_events with focus in minutes (e.g. 45). Suggest only returned times as gaps in Aula. Never assume availability or book unless asked.' : ''
   const tools: string[] = [
-    "- Find and read: `list_courses`, `find_items` (anything described in words), `get_course`, `get_lesson`, `get_exercise`, `study_overview` (progress, weakest lessons, recent mistakes, today's plan), `search_course_materials` / `read_course_material` (each passage comes with a ready `cite`), `calendar_events`."
+    "- Find and read: `list_courses`, `find_items` (anything described in words), `get_course`, `get_lesson`, `get_exercise`, `study_overview` (progress, weakest lessons, recent mistakes, today's plan), `search_course_materials` / `read_course_material` (each passage comes with a ready `cite`), `calendar_events`." + studyTimes
   ]
   if (course) tools.push('- This course\'s materials: `list_sources`, `search_sources`, `read_source`. Files the student attached to THIS conversation: `list_attachments`, `search_attachments`, `read_attachment`.')
   else tools.push('- Files attached to THIS chat: `list_sources`, `search_sources`, `read_source`.')
@@ -159,7 +160,7 @@ Answer the question first. Explain simply with one example. Give hints for exerc
 ${CITATION_RULE}
 ${constraints}
 Use Markdown without emoji. Typeset math as $\\sqrt{x}$. For a graph call graph_function with show=true. Use simulate for interactive simulations. Copy one example format. For two sliders include second and both ranges. For a multi-page website use compose_visual kind=site with title and pages, each with title, labels and captions. For other illustrations use compose_visual (sequence, comparison, trend or film for an animated process). For a draw-first challenge use kind=prediction with title and world or formula,xMin,xMax. Hide the answer. Repair any errors the tool reports. Never paste tool JSON.
-For other tasks call load_tool once with the desired name, then call that tool. Find app items by name with find_items. Ask one question if essential. Keep quizzes, flashcards and teaching in chat. Only change courses, files, events or saved sets if explicitly requested. Respect approval cards and declines. Never submit work for the student.`
+For other tasks call load_tool once with the desired name, then call that tool.${studyTimes} Find app items by name with find_items. Ask one question if essential. Keep quizzes, flashcards and teaching in chat. Only change courses, files, events or saved sets if explicitly requested. Respect approval cards and declines. Never submit work for the student.`
   return `${who}
 ${language}
 

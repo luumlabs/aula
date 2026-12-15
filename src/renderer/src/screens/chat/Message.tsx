@@ -49,6 +49,7 @@ function UserMessage({ m }: { m: AssistantMessage }) {
   return (
     <motion.div
       data-role="user"
+      data-message-id={m.id}
       className="flex justify-end"
       initial={{ opacity: 0, y: 14, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -115,6 +116,7 @@ function AssistantReply({ m, threadId, streaming, label, language, onRetry }: Om
     // una respuesta que empieza vacía no hace su entrada: la línea de «pensando» ya estaba (sin parpadeo)
     <motion.div
       data-role="assistant"
+      data-message-id={m.id}
       data-streaming={streaming ? 'true' : 'false'}
       data-phase={phase}
       className="flex flex-col"

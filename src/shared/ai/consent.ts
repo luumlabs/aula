@@ -14,7 +14,7 @@ export const AI_CONSENT_DECLINED = 'ai_consent_declined'
  *  `documents.import` transcribe las grabaciones con el servicio de transcripción; los argumentos solo traen referencias
  *  `aula-upload://`, y una grabación se reconoce por su contenido, así que cuenta siempre. */
 const ALWAYS: ReadonlySet<string> = new Set([
-  'chat.send', 'chat.retry', 'chat.continue', 'chat.answerCard',
+  'chat.send', 'chat.askAside', 'chat.retry', 'chat.continue', 'chat.answerCard',
   'create.addFiles', 'create.addText', 'create.addURL', 'create.start',
   'generation.extend', 'generation.resume', 'generation.answer',
   'study.gradeOpen', 'documents.aiStart', 'documents.import', 'live.give',

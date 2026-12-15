@@ -8,6 +8,24 @@
     "attention_one": "{{count}} te necesita",
     "attention_other": "{{count}} te necesitan"
   },
+  "review": {
+    "title": "Tu repaso",
+    "since": "Desde {{when}}",
+    "priority": "Prioridad alta",
+    "date": "Calendario · {{when}}",
+    "received": "Recibido {{when}}",
+    "pending_one": "{{count}} novedad sin leer",
+    "pending_other": "{{count}} novedades sin leer",
+    "quiet_one": "{{count}} revisión sin cambios",
+    "quiet_other": "{{count}} revisiones sin cambios",
+    "blocked_one": "{{count}} revisión pendiente",
+    "blocked_other": "{{count}} revisiones pendientes",
+    "checks_one": "Último resultado de {{count}} automatización",
+    "checks_other": "Últimos resultados de {{count}} automatizaciones",
+    "close": "Cerrar repaso",
+    "closeHint": "Ocultar este repaso sin marcar mensajes como leídos",
+    "open": "Abrir «{{title}}»"
+  },
   "tabs": {
     "inbox": "Novedades",
     "automations": "Automatizaciones"
@@ -81,6 +99,8 @@
     "nextWeek": "La semana que viene"
   },
   "badges": {
+    "superseded": "Aviso sustituido",
+    "past": "Fecha pasada",
     "dueSoon": "Vence pronto",
     "resurfaced": "Pospuesta",
     "back": "Vuelve {{when}}"

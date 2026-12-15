@@ -259,6 +259,11 @@ export interface InboxEntry {
   title: string
   /** La primera línea del mensaje, sin marcas. */
   preview: string
+  /** Electron: solo avisos deterministas del calendario. Nunca se infieren fechas ni identidades del texto de la IA. */
+  eventID?: string
+  eventAt?: ISODate
+  /** Otro aviso más reciente o un cambio de fecha sustituyó este aviso. Se conserva en el historial. */
+  superseded?: boolean
   course?: string
   /** De dónde viene («Rutina de la mañana», «Automatización: Revisar Canvas»). */
   source: string

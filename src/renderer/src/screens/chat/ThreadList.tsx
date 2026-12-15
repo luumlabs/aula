@@ -1,17 +1,30 @@
 // Lista de conversaciones agrupadas (Fijadas, Hoy, Ayer, Antes), con búsqueda.
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'motion/react'
-import { AulaMark, Button, Dialog, Icon, Menu, TextField, cx, spring, toast, SelectionPaint } from '@renderer/design'
+import { AulaMark, Button, Dialog, Icon, IconButton, Menu, TextField, cx, spring, toast, SelectionPaint } from '@renderer/design'
 import type { AssistantThreadSummary } from '@shared/assistant/types'
+import { previewMath } from '@engine/assistant/previewMath'
+import { CHAT_HISTORY_QUERY } from '@shared/assistant/historySearch'
+import { HistoryResults } from './HistoryResults'
 import { daysUntil, fmtDate, fmtTime } from '@renderer/lib/format'
 import { api } from '@renderer/lib/api'
 import { useBusyThreads } from './liveStatus'
 import { scheduleDelete, undoDelete } from './deletion'
 
-export function ThreadList({ threads, active, onOpen, onNew }: { threads: AssistantThreadSummary[]; active: string | null; onOpen: (id: string) => void; onNew: () => void }) {
+export function ThreadList({ threads, active, onOpen, onOpenAt, onNew }: {
+  threads: AssistantThreadSummary[]
+  active: string | null
+  onOpen: (id: string) => void
+  onOpenAt: (threadId: string, messageId?: string) => void
+  onNew: () => void
+}) {
   const { t } = useTranslation('chat')
   const [q, setQ] = useState('')
+  const query = q.trim().replace(/\s+/g, ' ')
+  const search = useRef<HTMLInputElement>(null)
+  const results = useRef<HTMLDivElement>(null)
+  const clear = () => { setQ(''); search.current?.focus() }
   const [renaming, setRenaming] = useState<{ id: string; title: string } | null>(null)
   const live = useBusyThreads()
   // borrar se puede deshacer: la conversación (y sus adjuntos) solo se borra cuando pasa el aviso (J2-4)
@@ -26,7 +39,8 @@ export function ThreadList({ threads, active, onOpen, onNew }: { threads: Assist
     setRenaming(null)
   }
   const groups = useMemo(() => {
-    const list = threads.filter((x) => !q || `${x.title} ${x.preview}`.toLowerCase().includes(q.toLowerCase())).sort((a, b) => b.updated.localeCompare(a.updated))
+    if (query) return []
+    const list = [...threads].sort((a, b) => b.updated.localeCompare(a.updated))
     const g: { key: string; label: string; items: AssistantThreadSummary[] }[] = [
       { key: 'p', label: t('pinned'), items: list.filter((x) => x.pinned) },
       { key: 't', label: t('today'), items: list.filter((x) => !x.pinned && daysUntil(x.updated) === 0) },
@@ -34,18 +48,37 @@ export function ThreadList({ threads, active, onOpen, onNew }: { threads: Assist
       { key: 'e', label: t('earlier'), items: list.filter((x) => !x.pinned && daysUntil(x.updated) < -1) }
     ]
     return g.filter((x) => x.items.length)
-  }, [threads, q, t])
+  }, [threads, query, t])
   return (
-    <div data-thread-list className="flex h-full flex-col">
+    <div data-thread-list className="flex h-full flex-col" data-own-escape={q ? 'true' : undefined}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !q || event.nativeEvent.isComposing) return
+        event.preventDefault()
+        event.stopPropagation()
+        clear()
+      }}>
       <div className="flex items-center justify-between px-1">
         <h2 className="t-title2 text-[19px]">{t('threads')}</h2>
         <Button size="sm" variant="ghost" icon={<Icon name="new-chat" size={15} />} onClick={onNew} aria-label={t('newThread')} />
       </div>
       <div className="mt-3">
-        <TextField value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('search')} icon={<Icon name="search" size={14} />} />
+        <TextField ref={search} value={q} maxLength={CHAT_HISTORY_QUERY} aria-label={t('history.search')}
+          onChange={(e) => { setQ(e.target.value); results.current?.scrollTo({ top: 0 }) }}
+          onKeyDown={(event) => {
+            if (!query || event.nativeEvent.isComposing || (event.key !== 'ArrowDown' && event.key !== 'Enter')) return
+            const first = results.current?.querySelector<HTMLButtonElement>('[data-chat-result]')
+            if (!first) return
+            event.preventDefault()
+            first.focus()
+            if (event.key === 'Enter') first.click()
+          }}
+          placeholder={t('history.search')} icon={<Icon name="search" size={14} />}
+          trailing={q && <IconButton size="sm" label={t('history.clear')} onClick={clear}><Icon name="close" size={12} /></IconButton>}
+        />
       </div>
-      <div className="mt-3 flex-1 min-h-0 overflow-y-auto -mx-1 px-1">
-        {!threads.length && <p className="t-callout text-text3 px-2 py-4">{t('noThreads')}</p>}
+      <div ref={results} className="mt-3 flex-1 min-h-0 overflow-y-auto -mx-1 px-1">
+        {query && <HistoryResults key={query} query={query} threads={threads} onOpenAt={onOpenAt} />}
+        {!query && !threads.length && <p className="t-callout text-text3 px-2 py-4">{t('noThreads')}</p>}
         {groups.map((g) => (
           <div key={g.key} className="mb-3">
             <div className="t-ui font-semibold text-text3 px-2 mb-1">{g.label}</div>
@@ -109,9 +142,8 @@ export function ThreadList({ threads, active, onOpen, onNew }: { threads: Assist
 
 /** Vista previa sin marcas: quita bloques, fórmulas en LaTeX y Markdown para que se lea como frase. */
 export function plainPreview(s: string): string {
-  return s
+  return previewMath(s)
     .replace(/```[\s\S]*?(```|$)/g, ' ')
-    .replace(/\$\$?([^$]*)\$\$?/g, (_, m: string) => m.replace(/\\[a-zA-Z]+/g, '').replace(/[{}]/g, ''))
     // solo las marcas de Markdown: «Exam #2» conserva su «#» (J2-18)
     .replace(/^\s*#{1,6}\s+/gm, '')
     .replace(/^\s*>\s?/gm, '')

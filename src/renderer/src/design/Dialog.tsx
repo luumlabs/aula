@@ -2,7 +2,7 @@
 // tableta respetan la zona de la hora y de la barra de inicio, y lo que tapa el teclado de la pantalla (`--kb`, keyboard.ts),
 // y se cierran arrastrándolos con el dedo (swipeClose.ts): el diálogo hacia abajo; el panel, hacia su lado o, en el teléfono,
 // donde el de la derecha es una hoja que sube desde abajo, hacia abajo.
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { X } from 'lucide-react'
@@ -10,7 +10,7 @@ import { cx } from './cx'
 import { spring } from './tokens'
 import { IconButton } from './Button'
 import i18n from '@renderer/i18n'
-import { useTabTrap } from './focusTrap'
+import { isTopTrap, useTabTrap } from './focusTrap'
 import { isTouchOnly, useTouchOnly } from './input'
 import { useSwipeClose } from './swipeClose'
 
@@ -24,22 +24,24 @@ function Grabber() {
   return <span aria-hidden data-grabber className="pointer-events-none absolute left-1/2 top-[7px] z-[1] h-[5px] w-9 -translate-x-1/2 rounded-full bg-line-strong/70" />
 }
 
-function useEscape(open: boolean, onClose: () => void) {
+function useEscape(open: boolean, onClose: () => void, ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     if (!open) return
     const fn = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing || !isTopTrap(ref.current)) return
       // un control con su propio Esc abierto dentro (el selector de «@» del chat) lo cierra él, no el panel entero
       const own = (e.target as HTMLElement | null)?.closest?.('[data-own-escape="true"]')
       // un menú o una lista abiertos encima (en un portal) se cierran ellos primero; el diálogo, con el siguiente Esc
       const popup = document.querySelector('[role="menu"][data-aula-menu], [role="listbox"][data-aula-select]')
-      if (e.key === 'Escape' && !own && !popup) {
+      if (!own && !popup) {
+        e.preventDefault()
         e.stopPropagation()
         onClose()
       }
     }
     window.addEventListener('keydown', fn, true)
     return () => window.removeEventListener('keydown', fn, true)
-  }, [open, onClose])
+  }, [open, onClose, ref])
 }
 
 function useFocusTrap(open: boolean) {
@@ -49,7 +51,7 @@ function useFocusTrap(open: boolean) {
     const prev = document.activeElement as HTMLElement | null
     const t = setTimeout(() => {
       const root = ref.current
-      if (!root) return
+      if (!root || !isTopTrap(root)) return
       // si React ya enfocó un campo (autoFocus) dentro del diálogo, se respeta; si no, el primer campo y luego el primer botón
       if (root.contains(document.activeElement)) return
       // en una pantalla táctil, enfocar un campo saca el teclado sin pedirlo: se enfoca la capa (Tab y Esc siguen dentro)
@@ -88,8 +90,8 @@ const widths = { sm: 'max-w-[420px]', md: 'max-w-[560px]', lg: 'max-w-[760px]', 
 const SAFE_LAYER = { bottom: 'var(--kb, 0px)', paddingTop: 'max(1.5rem, var(--safe-top, 0px))', paddingBottom: 'max(1.5rem, var(--safe-bottom, 0px))' }
 
 export function Dialog({ open, onClose, title, description, children, footer, size = 'md', hideClose, className }: DialogProps) {
-  useEscape(open, onClose)
   const ref = useFocusTrap(open)
+  useEscape(open, onClose, ref)
   const baseId = useId()
   const titleId = `${baseId}-title`
   const descId = `${baseId}-desc`
@@ -137,8 +139,8 @@ export function Dialog({ open, onClose, title, description, children, footer, si
 }
 
 export function Drawer({ open, onClose, children, side = 'right', width = 440, title, className }: { open: boolean; onClose: () => void; children: ReactNode; side?: 'right' | 'left'; width?: number; title?: ReactNode; className?: string }) {
-  useEscape(open, onClose)
   const ref = useFocusTrap(open)
+  useEscape(open, onClose, ref)
   const titleId = useId()
   // en el teléfono, el panel de la derecha ocupa la pantalla: es una hoja que sube desde abajo y se baja para cerrarla
   const sheet = side === 'right' && isPhone()

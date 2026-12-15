@@ -1,4 +1,20 @@
 {
+  "aside": {
+    "draft": "Send or clear the draft before saving this chat.",
+    "title": "Ask on the side",
+    "scope": "Your model gets this passage and this side exchange. Closing discards the exchange unless you save it as a chat.",
+    "placeholder": "Can you give me a numerical example?",
+    "follow": "Ask a follow-up about this passage…",
+    "ask": "Ask",
+    "cancel": "Cancel and close",
+    "save": "Save as a new chat",
+    "saved": "Saved to your chat history",
+    "back": "Back to “{{title}}”",
+    "part": "Passage {{n}} of {{total}}",
+    "prev": "Previous passage",
+    "next": "Next passage",
+    "full": "Save as a chat to keep asking questions."
+  },
   "lab": {"title": "Lab", "experiment": "Experiment", "curve": "Custom function", "choices": "Storytelling", "apply": "Apply", "invalid": "Choose a continuous function of x that changes over the interval. The maximum must exceed the minimum.", "min": "Minimum", "max": "Maximum"},
   "title": "Aula",
   "discover": {
@@ -301,5 +317,23 @@
     "ideaCards_other": "Quiz me on today’s {{count}} flashcards",
     "ideaExam": "What’s on {{exam}}?",
     "ready": "Ask me anything about your courses."
+  },
+  "history": {
+    "search": "Search chat history",
+    "clear": "Clear search",
+    "searching": "Searching chat history…",
+    "scope": "General chat messages and conversation titles",
+    "error": "Couldn’t search chat history.",
+    "empty": "No matches. Try different words.",
+    "user": "You",
+    "assistant": "Aula",
+    "peek": "Show context",
+    "hide": "Hide context",
+    "jump": "Go to message",
+    "open": "Open conversation",
+    "previous": "Previous",
+    "next": "More results",
+    "changed": "This message is no longer available.",
+    "return": "Back to previous chat"
   }
 }

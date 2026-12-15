@@ -8,6 +8,24 @@
     "attention_one": "{{count}} needs you",
     "attention_other": "{{count}} need you"
   },
+  "review": {
+    "title": "Your recap",
+    "since": "Since {{when}}",
+    "priority": "High priority",
+    "date": "Calendar · {{when}}",
+    "received": "Received {{when}}",
+    "pending_one": "{{count}} unread update",
+    "pending_other": "{{count}} unread updates",
+    "quiet_one": "{{count}} check found no changes",
+    "quiet_other": "{{count}} checks found no changes",
+    "blocked_one": "{{count}} incomplete check",
+    "blocked_other": "{{count}} incomplete checks",
+    "checks_one": "Latest result from {{count}} automation",
+    "checks_other": "Latest results from {{count}} automations",
+    "close": "Dismiss recap",
+    "closeHint": "Hide this recap without marking messages as read",
+    "open": "Open “{{title}}”"
+  },
   "tabs": {
     "inbox": "Inbox",
     "automations": "Automations"
@@ -81,6 +99,8 @@
     "nextWeek": "Next week"
   },
   "badges": {
+    "superseded": "Replaced reminder",
+    "past": "Past event",
     "dueSoon": "Due soon",
     "resurfaced": "Snoozed",
     "back": "Back {{when}}"

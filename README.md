@@ -67,6 +67,10 @@ Already use ChatGPT, Claude or another provider? [Pick an AI](#pick-an-ai). You 
 | A wrong answer | Ask the tutor for a hint. The mistakes notebook brings the problem back after 1, 3, 7, 16 and 35 days. |
 | Time for a full run | Take a timed mock exam. Open the topic report and practice what you missed. |
 
+**Keep your place.** Tap *Ask on the side* to unpack a step while the tutor keeps going. Save a useful detour
+as its own chat. Search your chat history to preview the surrounding messages and jump back to the explanation.
+Try asking *“When can I study for 45 minutes tomorrow?”* [How the assistant uses your calendar](docs/FEATURES.md#talking-to-aula).
+
 **Find sources in chat.** Select the globe, type a topic and choose Web + Reddit, Web only, YouTube, Reddit,
 social posts or academic papers. Open the source to check it. Select up to five links across searches and add
 them to your draft. You can do this without an AI model. For videos, Aula distinguishes public captions from a description.

@@ -76,14 +76,14 @@ export function seedDemoAutomations(center: AutomationCenter, now = Date.now()):
     entry('automation', tr('Revisar Canvas: nada nuevo', 'Check Canvas: nothing new'), message(tr('Nada nuevo en Canvas desde ayer.', 'Nothing new on Canvas since yesterday.'), t(150), [], tr('Automatización: Revisar Canvas', 'Automation: Check Canvas'), 'automation'), { read: true, automationID: canvas.id }),
     entry('system', tr('Presupuesto de hoy usado', "Today's budget used"), message(tr('Hoy ya usé el presupuesto que pusiste para lo que hago sola. Lo urgente sigue llegando; lo demás vuelve mañana.', 'Today I used the budget you set. Urgent things keep coming; the rest comes back tomorrow.'), t(5), [], 'Aula', 'system'), { read: true, snoozedUntil: now + 5 * HOUR })
   ]
-  center.importDemo(entries, [canvas, semester])
-  if (center.store.recentRuns(1).length) return
   const run = (a: Automation, hoursAgo: number, outcome: AutomationRun['outcome'], summary: string, extra: Partial<AutomationRun> = {}): AutomationRun => ({
     id: 'run-' + IDs.short(8), automationID: a.id, title: a.title, trigger: 'scheduled', started: new Date(t(hoursAgo)).toISOString(), finished: new Date(t(hoursAgo) + 40_000).toISOString(),
     outcome, summary, newItems: [], changedItems: [], knownCount: 4, tokens: 5200, tokensEstimated: false, notified: outcome === 'news', created: [], skippedActions: [], provider: 'Claude', ...extra
   })
-  center.store.record(run(canvas, 150, 'nothingNew', tr('Nada nuevo en Canvas desde ayer.', 'Nothing new on Canvas since yesterday.')))
-  center.store.record(run(canvas, 30, 'needsSignIn', tr('No pude entrar en Canvas: la sesión caducó.', "I couldn't get into Canvas: the session expired."), { signIn: 'Canvas' }))
-  center.store.record(run(semester, 9, 'nothingNew', tr('Aún no están las asignaciones del nuevo semestre.', "The new semester's assignments aren't up yet.")))
-  center.store.record(run(canvas, 1.2, 'news', tr(`Hay una **tarea nueva** en MATH 101: «${task}».`, `There's a **new assignment** in MATH 101: “${task}”.`), { newItems: [{ key: 'demo-4', title: task, kind: 'assignment', course: 'MATH 101', fresh: true }], skippedActions: [tr('Pulsar «Entregar tarea»', 'Press “Submit assignment”')] }))
+  center.importDemo(entries, [canvas, semester], [
+    run(canvas, 150, 'nothingNew', tr('Nada nuevo en Canvas desde ayer.', 'Nothing new on Canvas since yesterday.')),
+    run(canvas, 30, 'needsSignIn', tr('No pude entrar en Canvas: la sesión caducó.', "I couldn't get into Canvas: the session expired."), { signIn: 'Canvas' }),
+    run(semester, 9, 'nothingNew', tr('Aún no están las asignaciones del nuevo semestre.', "The new semester's assignments aren't up yet.")),
+    run(canvas, 1.2, 'news', tr(`Hay una **tarea nueva** en MATH 101: «${task}».`, `There's a **new assignment** in MATH 101: “${task}”.`), { newItems: [{ key: 'demo-4', title: task, kind: 'assignment', course: 'MATH 101', fresh: true }], skippedActions: [tr('Pulsar «Entregar tarea»', 'Press “Submit assignment”')] })
+  ])
 }

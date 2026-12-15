@@ -465,7 +465,16 @@ export interface AssistantEventDraft {
   scope?: string
 }
 
+/** Solo intervalos. Ni el texto de las citas ni los mensajes privados de error pasan al cálculo de huecos. */
+export interface AssistantCalendarIntervals {
+  events: { start: string; end?: string; allDay: boolean; kind: string; done: boolean; courseId?: string }[]
+  incomplete: boolean
+  fetchedAt?: Date
+}
+
 export interface AssistantCalendar {
+  readonly timeZone?: string
+  intervals?(from: Date, to: Date): Promise<AssistantCalendarIntervals>
   events(from: Date, to: Date): Promise<AssistantCalendarEvent[]>
   addEvent(d: AssistantEventDraft): Promise<AssistantCalendarEvent>
   updateEvent(id: string, d: AssistantEventDraft): Promise<AssistantCalendarEvent>
@@ -514,8 +523,21 @@ export function makeAssistantCalendar(backend: CalendarBackend, opts: { timeZone
   const tz = opts.timeZone ?? localTimeZone()
   const rule = (text: string | undefined): RecurrenceRule | undefined => parseRuleText(text, tz)
   return {
+    timeZone: tz,
     async events(from, to) {
       return (await backend.events(from, to)).events.map((e) => toAssistantEvent(e, tz))
+    },
+    async intervals(from, to) {
+      const snap = await backend.events(from, to)
+      return {
+        incomplete: !!(snap.incomplete || snap.fileProblem || snap.platformError),
+        fetchedAt: snap.fetchedAt,
+        events: snap.events.map((e) => ({
+          start: e.start.toISOString(), end: e.end?.toISOString(), allDay: e.allDay, kind: e.kind, done: isDone(e),
+          // Una cita propia vinculada a un curso de muestra sí ocupa tiempo.
+          courseId: e.origin === 'course' ? e.packID : undefined
+        }))
+      }
     },
     async addEvent(d) {
       const ev = await backend.add({

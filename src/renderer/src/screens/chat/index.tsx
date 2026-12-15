@@ -17,6 +17,7 @@ import { isDemo } from '@renderer/lib/demo'
 import { showsAsSample } from '@renderer/lib/sample'
 import { useConversation, useThreads, type Draft } from './data'
 import { usePendingDeletes } from './deletion'
+import { useMessageJump, type ChatTarget } from './messageJump'
 import { ThreadList } from './ThreadList'
 import { Conversation } from './Conversation'
 import { Composer, type ComposerHandle } from './Composer'
@@ -31,6 +32,11 @@ export default function ChatScreen() {
   const [activeId, setActiveId] = useState<string | null>(route.name === 'chat' ? route.conversation ?? null : null)
   const conv = useConversation(activeId)
   const { thread, setThread, busy } = conv
+  const chatRoot = useRef<HTMLDivElement>(null)
+  const [target, setTarget] = useState<ChatTarget | null>(null)
+  // undefined: sin salto. null: volvemos a una conversación nueva, con el borrador intacto.
+  const [previous, setPrevious] = useState<string | null | undefined>(undefined)
+  useMessageJump(chatRoot, thread, target)
   const [listOpen, setListOpen] = useState(false)
   const composer = useRef<ComposerHandle>(null)
   const prompt = route.name === 'chat' ? route.prompt : undefined
@@ -38,7 +44,11 @@ export default function ChatScreen() {
 
   const routeConversation = route.name === 'chat' ? route.conversation : undefined
   useEffect(() => {
-    if (routeConversation) setActiveId(routeConversation)
+    if (routeConversation) {
+      setTarget(null)
+      setPrevious(undefined)
+      setActiveId(routeConversation)
+    }
   }, [routeConversation])
   // en demostración se abre la primera conversación al entrar, solo una vez (después «Nueva conversación» debe quedarse vacía)
   const demoPicked = useRef(false)
@@ -61,6 +71,8 @@ export default function ChatScreen() {
     }
   }, [pendingDeletes, activeId, setThread])
   const send = async (draft: Draft) => {
+    setTarget(null)
+    setPrevious(undefined)
     try {
       let id = activeId
       if (!id || missing) {
@@ -83,11 +95,25 @@ export default function ChatScreen() {
     const m = await conv.cancel(id)
     if (m) composer.current?.restore(studentTextOf(m), m.mentions)
   }
+  const openAt = (threadId: string, messageId?: string) => {
+    setPrevious((before) => threadId === before ? undefined : before)
+    setTarget(messageId ? { threadId, messageId } : null)
+    setActiveId(threadId)
+    setListOpen(false)
+  }
+  const openResult = (threadId: string, messageId?: string) => {
+    if (threadId !== activeId && previous === undefined) setPrevious(activeId)
+    openAt(threadId, messageId)
+  }
   const open = (id: string) => {
+    setTarget(null)
+    setPrevious(undefined)
     setActiveId(id)
     setListOpen(false)
   }
   const startNew = () => {
+    setTarget(null)
+    setPrevious(undefined)
     setActiveId(null)
     setThread(null)
     setListOpen(false)
@@ -102,9 +128,9 @@ export default function ChatScreen() {
       <div className="aula-chat-paper @container flex min-h-0 flex-1 gap-4 px-4 pb-4 @lg:px-6">
         {/* las conversaciones, sobre el papel y separadas por un filete (no es un objeto: no va en tarjeta) */}
         <div className="hidden @4xl:flex w-[268px] shrink-0 flex-col border-r border-rule pr-4 pt-1">
-          <ThreadList threads={threads} active={activeId} onOpen={open} onNew={startNew} />
+          <ThreadList threads={threads} active={activeId} onOpen={open} onOpenAt={openResult} onNew={startNew} />
         </div>
-        <div className="relative flex min-w-0 flex-1 flex-col">
+        <div ref={chatRoot} className="relative flex min-w-0 flex-1 flex-col">
           {/* ventana estrecha: la lista no cabe al lado; se abre en un panel */}
           <div className="@4xl:hidden flex items-center gap-1.5 pt-1">
             <Button size="sm" variant="secondary" icon={<Icon name="chat" size={14} />} onClick={() => setListOpen(true)} aria-haspopup="dialog">
@@ -115,11 +141,19 @@ export default function ChatScreen() {
               {t('newShort')}
             </Button>
           </div>
+          {previous !== undefined && (!previous || threads.some((item) => item.id === previous)) && (
+            <div className="mx-auto w-full max-w-[780px] px-2 pt-1">
+              <Button size="sm" variant="ghost" icon={<Icon name="chevron-left" size={14} />}
+                onClick={() => previous ? open(previous) : startNew()}>{t('history.return')}</Button>
+            </div>
+          )}
           <Conversation
             conv={conv}
+            threads={threads}
+            onOpenAt={openAt}
             language={i18n.language}
             onCancelQueued={(id) => void cancel(id)}
-            empty={emptyView}
+            empty={activeId && !thread ? null : emptyView}
             contentClassName="mx-auto max-w-[760px] px-2 pt-5 pb-6"
             jumpClassName="max-w-[780px] px-2"
           />
@@ -132,7 +166,7 @@ export default function ChatScreen() {
           <div className="h-full p-4">
             {/* la selección que se desliza no salta desde la lista escondida */}
             <LayoutGroup id="chat-threads-drawer">
-              <ThreadList threads={threads} active={activeId} onOpen={open} onNew={startNew} />
+              <ThreadList threads={threads} active={activeId} onOpen={open} onOpenAt={openResult} onNew={startNew} />
             </LayoutGroup>
           </div>
         </Drawer>

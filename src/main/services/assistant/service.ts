@@ -34,6 +34,7 @@ import { ChangeContext } from '../store/history/context'
 import type { Library } from '../store/library'
 import type { PackStore } from '../store/packStore'
 import { checkRetryAttachments, MAX_ATTACHMENTS, pendingAttachment, processAttachment, type AttachmentMedia } from './attachments'
+import { AsideSessions } from './asides'
 import { Answer, AssistantBroker, type AssistantAnswer } from './broker'
 import { cutOffNotice, explainError } from './errors'
 import { isFakeModel, streamingFake } from './fake'
@@ -238,6 +239,12 @@ export class AssistantService {
   private catalog?: { at: number; catalog: AssistantCatalog }
   private liveWeb?: WebAccess
   readonly global: AssistantStore
+  readonly asides = new AsideSessions(id => {
+    if (id === UPDATES_THREAD) return undefined
+    const source = this.find(id)
+    if (!source || source.draft || (source.thread.courseID && !this.courseStore(source.thread.courseID))) return undefined
+    return source
+  }, () => this.model(), () => this.sink?.threads())
   private readonly validator: ContentValidator
 
   constructor(private readonly opts: AssistantServiceOptions) {
@@ -360,6 +367,7 @@ export class AssistantService {
 
   /** Detiene lo que esté en marcha y deja que la memoria aprenda de las conversaciones de esta sesión. */
   shutdown(): void {
+    this.asides.clear()
     for (const run of [...this.runs.values()]) if (run.busy) this.halt(run, 'keep')
     const memory = this.memory
     for (const id of this.touched) {
@@ -376,7 +384,8 @@ export class AssistantService {
     const add = (t: AssistantThread, courseTitle?: string): void => {
       const run = this.runs.get(t.id)
       const shown = run?.thread ?? t
-      const s: AssistantThreadSummary = { id: t.id, title: displayTitle(shown), preview: threadPreview(shown), updated: shown.updated, pinned: shown.pinned, busy: run?.busy ?? false }
+      const s: AssistantThreadSummary = { id: t.id, title: redactSecrets(displayTitle(shown)).text, preview: redactSecrets(threadPreview(shown)).text, updated: shown.updated, pinned: shown.pinned, busy: run?.busy ?? false }
+      if (shown.branchOf) s.branchOf = shown.branchOf
       if (shown.courseID) { s.courseID = shown.courseID; if (courseTitle) s.courseTitle = courseTitle }
       out.push(s)
     }
@@ -411,12 +420,13 @@ export class AssistantService {
   /** La última conversación del tutor de un curso (o una nueva). */
   latestTutorThread(courseID: string): AssistantThread {
     const s = this.courseStore(courseID)
-    const latest = s?.summaries()[0]
+    // Guardar un inciso no cambia el hilo que se abre al volver a estudiar.
+    const latest = s?.summaries().find(t => !t.branchOf)
     return (latest ? this.thread(latest.id) : null) ?? this.newThread({ courseID })
   }
 
   rename(id: string, title: string): void {
-    this.mutate(id, (t) => { t.title = oneLine(title, 120) })
+    this.mutate(id, (t) => { t.title = oneLine(redactSecrets(title).text, 120) })
   }
 
   pin(id: string, pinned: boolean): void {
@@ -440,6 +450,7 @@ export class AssistantService {
 
   /** Borra la conversación, sus adjuntos y su objetivo; la memoria no aprende de ella. */
   delete(id: string): void {
+    this.asides.clear(id)
     const run = this.runs.get(id)
     if (run?.busy) this.halt(run, 'drop')
     const f = this.find(id)

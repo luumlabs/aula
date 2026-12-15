@@ -165,7 +165,11 @@ export interface AssistantMessage {
   citations?: AssistantCitation[]
 }
 
+export interface ThreadAnchor { threadId: string; messageId: string }
+
 export interface AssistantThread {
+  /** Solo referencias. Los títulos de los enlaces se consultan en la lista de conversaciones actual. */
+  branchOf?: ThreadAnchor
   id: string
   title: string
   created: string
@@ -185,6 +189,7 @@ export interface AssistantRunState {
 }
 
 export interface AssistantThreadSummary {
+  branchOf?: ThreadAnchor
   id: string
   title: string
   preview: string

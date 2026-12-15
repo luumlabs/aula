@@ -167,7 +167,10 @@ export function decodeThread(raw: unknown): AssistantThread {
   const created = date(o.created) ?? new Date().toISOString()
   return prune({
     id: s(o.id) ?? IDs.short(10), title: s(o.title) ?? '', created, updated: date(o.updated) ?? created, messages: arr(o.messages, decodeMessage), pinned: b(o.pinned) ?? false,
-    courseID: s(o.courseID)
+    courseID: s(o.courseID),
+    branchOf: isObj(o.branchOf) && typeof o.branchOf.threadId === 'string' && typeof o.branchOf.messageId === 'string'
+      && o.branchOf.threadId !== o.id && o.branchOf.threadId.length <= 100 && o.branchOf.messageId.length <= 100
+      ? { threadId: o.branchOf.threadId, messageId: o.branchOf.messageId } : undefined
   })
 }
 
@@ -228,7 +231,7 @@ export function encodeMessage(m: AssistantMessage): Obj {
 }
 
 export function encodeThread(t: AssistantThread): Obj {
-  return prune({ id: t.id, title: t.title, created: t.created, updated: t.updated, messages: t.messages.map(encodeMessage), pinned: t.pinned, courseID: t.courseID })
+  return prune({ id: t.id, title: t.title, created: t.created, updated: t.updated, messages: t.messages.map(encodeMessage), pinned: t.pinned, courseID: t.courseID, branchOf: t.branchOf })
 }
 
 // MARK: Crear

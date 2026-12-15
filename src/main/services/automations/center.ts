@@ -24,7 +24,7 @@ import type { PrepareCandidate } from '@shared/automations'
 import {
   AutomationPlanner, DEFAULT_CAPABILITIES, LIGHT_ROUTINES, NIGHT_QUIET, PREPARE_PER_DAY, PREPARE_RULES, PROACTIVE_ROUTINES, UPDATES_THREAD, applyStyle, compareFindings, countsAsUnread, prepareCandidates,
   dayKey, defaultProactiveSettings, effectiveStart, emptyAutomationState, findingIdentity, inboxDedupeKey, limitsOf, markCustomIfEdited, matchesSwiftFilter,
-  previewLine, proactiveIsActive, quietContains, quietEnd, routineID, routineSchedule, routineUsesAI, scheduleIsValid, trimInbox, unreadCount, withRoutine,
+  previewLine, proactiveIsActive, quietContains, quietEnd, routineID, routineSchedule, routineUsesAI, scheduleIsValid, staleEvent, trimInbox, unreadCount, withRoutine,
   type CheckActivity, type CheckPhase, type Automation, type AutomationBook, type AutomationDraft, type AutomationFinding, type AutomationHealthIssue, type AutomationItemView, type AutomationNotice,
   type AutomationOutcome, type AutomationPriority, type AutomationPreviewItem, type AutomationRun, type AutomationSchedule, type AutomationsSnapshot,
   type AutomationSlot, type AutomationState, type AutomationTrigger, type InboxEntry, type InboxKind, type ProactiveRoutine, type ProactiveSettings,
@@ -293,8 +293,20 @@ export class AutomationCenter {
     const before = this.list.length
     this.list = this.list.filter((a) => !(a.origin === 'aula' && this.state(a.id).completed && (ms(this.state(a.id).lastRun) ?? ms(a.created) ?? 0) < now - 2 * DAY))
     if (this.list.length !== before) { this.store.saveAutomations(this.list); changed = true }
-    if (this.resurfaceSnoozed(now)) changed = true
-    if (this.releaseHeld(now)) changed = true
+    // Si al despertar coincide un aviso pospuesto con otro más reciente del mismo evento, solo sale el nuevo.
+    const renewing = new Set(inline.flatMap((j) => j.id === routineID('deadlineReminders') ? j.slots.map((s) => s.eventID) : []))
+    const starts = new Map(events.map((e) => [e.id, effectiveStart(e, this.tz)]))
+    // Solo una fecha distinta confirmada invalida la anterior. Una agenda parcial o sin conexión no borra nada.
+    const moved = this.inbox.filter((e) => !e.archived && !e.superseded && e.eventID && e.eventAt && starts.has(e.eventID) && starts.get(e.eventID) !== ms(e.eventAt))
+    if (moved.length) {
+      this.supersede(moved)
+      this.store.saveInbox(this.inbox)
+      changed = true
+    }
+    const current = (e: InboxEntry) => !staleEvent(e, now) && (!e.eventID ||
+      (starts.get(e.eventID) === ms(e.eventAt) && !(e.kind === 'reminder' && renewing.has(e.eventID))))
+    if (this.resurfaceSnoozed(now, current)) changed = true
+    if (this.releaseHeld(now, current)) changed = true
     if (changed || now - (ms(this.book.lastTick) ?? 0) > 10 * MIN) {
       this.book.lastTick = iso(now)
       this.pruneBook(now)
@@ -308,6 +320,7 @@ export class AutomationCenter {
   /** Si el reloj fue hacia atrás (se corrigió la hora, cambió la zona), nada queda esperando a un futuro que ya no llega. */
   private sanitizeClock(now: number): boolean {
     let fixed = false
+    if ((ms(this.book.readUpdatesAt) ?? 0) > now) { delete this.book.readUpdatesAt; fixed = true }
     for (const [id, s] of Object.entries(this.book.states)) {
       const st = { ...s }
       let touched = false
@@ -847,8 +860,9 @@ export class AutomationCenter {
   private async publish(p: {
     automationID: string; runID: string; threadID?: string; message: AssistantMessage; kind: InboxKind; priority: AutomationPriority; title: string
     course?: string; notice: AutomationNotice | null; late: boolean; now: number; read?: boolean; extraKey?: string
+    event?: { id: string; at: number }
   }): Promise<{ id: string; notified: boolean }> {
-    const key = inboxDedupeKey(p.kind, p.automationID, p.message.text + (p.extraKey ? '\n' + p.extraKey : ''))
+    const key = p.event && p.notice ? p.notice.dedupeKey : inboxDedupeKey(p.kind, p.automationID, p.message.text + (p.extraKey ? '\n' + p.extraKey : ''))
     const dup = this.inbox.find((e) => e.dedupeKey === key && !e.archived && Math.abs(p.now - Date.parse(e.date)) < DAY)
     if (dup) return { id: dup.id, notified: false }
     const thread = p.threadID ?? UPDATES_THREAD
@@ -869,10 +883,21 @@ export class AutomationCenter {
       dedupeKey: key, notified: false, message: { ...p.message, id }
     }
     let post: AutomationNotice | null = null
+    if (p.event) {
+      entry.eventID = p.event.id
+      entry.eventAt = iso(p.event.at)
+      // El aviso previo queda en el archivo con su texto original. Posponer afecta al evento, incluso
+      // si entre medias llega el recordatorio de dos horas. Un cambio de fecha es una cita distinta.
+      const previous = this.inbox.filter((e) => e.kind === p.kind && e.eventID === entry.eventID && !e.archived)
+      for (const e of previous) {
+        if (e.eventAt === entry.eventAt && (ms(e.snoozedUntil) ?? 0) > p.now) entry.snoozedUntil = e.snoozedUntil
+      }
+      if (previous.length) this.supersede(previous)
+    }
     if (p.notice && this.proactive.notifications) {
       const n: AutomationNotice = { ...p.notice, entryID: entry.id }
       if (!n.dedupeKey) n.dedupeKey = key
-      const d = this.router().decide(n, this.book.notices, p.now, p.late)
+      const d = entry.snoozedUntil ? { type: 'drop' as const } : this.router().decide(n, this.book.notices, p.now, p.late)
       if (d.type === 'post') { post = n; recordNotice(this.book.notices, n, p.now); entry.notified = true }
       else if (d.type === 'hold') { this.book.notices.held.push({ notice: n, until: iso(d.until) }); entry.notified = true }
       entry.notice = n
@@ -886,36 +911,56 @@ export class AutomationCenter {
     return { id: entry.id, notified: !!post }
   }
 
+  /** Retira solo el aviso de un evento ya reemplazado. El original y su estado de lectura quedan en el archivo. */
+  private supersede(entries: InboxEntry[]): void {
+    const ids = new Set(entries.map((e) => e.id))
+    for (const e of entries) {
+      e.superseded = true
+      e.archived = true
+      delete e.snoozedUntil
+    }
+    this.book.notices.held = this.book.notices.held.filter((h) => !ids.has(h.notice.entryID ?? ''))
+    this.withdraw([...ids])
+  }
+
   private safeNotify(n: AutomationNotice): void {
     try { this.env.notify(n) } catch (err) { log.warn('Automatizaciones: notificación', err) }
   }
 
   /** Los avisos que esperaban y ya tocan: uno suelto o un resumen; lo ya leído o archivado no se avisa. */
-  private releaseHeld(now: number): boolean {
+  private releaseHeld(now: number, current: (e: InboxEntry) => boolean): boolean {
     if (!this.book.notices.held.some((h) => Date.parse(h.until) <= now)) return false
+    const delivered: string[] = []
     const n = NoticeRouter.release(this.book.notices, now, (x) => {
       const ids = x.entryIDs.length ? x.entryIDs : x.entryID ? [x.entryID] : []
-      if (!ids.length) return true
-      return ids.some((id) => { const e = this.inbox.find((y) => y.id === id); return e ? countsAsUnread(e, now) : false })
+      const unread = !ids.length || ids.some((id) => {
+        const e = this.inbox.find((y) => y.id === id)
+        return e && current(e) && countsAsUnread(e, now)
+      })
+      if (unread) delivered.push(x.dedupeKey)
+      return unread
     })
     if (n && this.proactive.notifications) {
-      recordNotice(this.book.notices, n, now)
+      recordNotice(this.book.notices, n, now, delivered)
       this.safeNotify(n)
     }
     return true
   }
 
   /** Lo pospuesto que ya toca vuelve a la bandeja (sin leer, arriba) con su aviso. */
-  private resurfaceSnoozed(now: number): boolean {
+  private resurfaceSnoozed(now: number, current: (e: InboxEntry) => boolean): boolean {
     const back: InboxEntry[] = []
+    let changed = false
     for (const e of this.inbox) {
       const until = ms(e.snoozedUntil)
       if (until === undefined || until > now) continue
       delete e.snoozedUntil
+      changed = true
+      if (!current(e)) continue
       e.resurfaced = true; e.read = false; e.archived = false; e.date = iso(now)
       back.push(e)
     }
-    if (!back.length) return false
+    if (!changed) return false
     this.store.saveInbox(this.inbox)
     if (!this.proactive.notifications) return true
     for (const e of back) {
@@ -943,7 +988,7 @@ export class AutomationCenter {
     if (routine === 'deadlineReminders') {
       for (const slot of job.slots) {
         const e = events.find((x) => x.id === slot.eventID)
-        if (!e || effectiveStart(e, this.tz) <= now) continue
+        if (!e || effectiveStart(e, this.tz) <= now || effectiveStart(e, this.tz) !== slot.eventStart) continue
         const pid = e.packID ?? this.env.packIDForEvent(e.id)
         const course = pid ? packs.find((p) => p.id === pid) : undefined
         const c = reminder(e, slot, course, now, this.tz)
@@ -951,11 +996,11 @@ export class AutomationCenter {
         const courseName = [e.course, course?.title].find((x) => !!x && x.trim() !== '')
         const n = makeNotice({
           title: c.noticeTitle, body: c.noticeBody, automationID: a.id, kind: 'reminder', level: c.urgent ? 'timeSensitive' : 'active', priority: left <= 26 * HOUR ? 2 : 1,
-          subtitle: courseName, group: 'reminder' + (courseName ? '.' + IDs.slug(courseName, 24) : ''), dedupeKey: 'remind:' + e.id + ':' + Math.round((slot.hoursBefore ?? 0) * 60)
+          subtitle: courseName, group: 'reminder' + (courseName ? '.' + IDs.slug(courseName, 24) : ''), dedupeKey: 'remind:' + slot.key
         })
         if (courseName) n.summaryArgument = courseName
         n.sound = c.urgent || limits.normalSound || n.priority === 2
-        const d = await this.publish({ automationID: a.id, runID: run.id, message: this.message(c.text, now, c.cards, this.origin(a, run.id)), kind: 'reminder', priority: n.priority, title: c.noticeTitle, course: courseName, notice: n, late: job.trigger === 'catchUp', now })
+        const d = await this.publish({ automationID: a.id, runID: run.id, message: this.message(c.text, now, c.cards, this.origin(a, run.id)), kind: 'reminder', priority: n.priority, title: c.noticeTitle, course: courseName, notice: n, late: job.trigger === 'catchUp', now, event: { id: e.id, at: slot.eventStart } })
         run.messageID = d.id
         run.notified = run.notified || d.notified
         lines.push(firstLine(c.text))
@@ -968,7 +1013,7 @@ export class AutomationCenter {
         const c: Composed = examOffer(e, now, this.tz)
         const n = makeNotice({ title: c.noticeTitle, body: c.noticeBody, automationID: a.id, kind: 'offer', level: limits.summariesInterrupt ? 'active' : 'passive', subtitle: e.course, group: 'offer', dedupeKey: 'offer:' + e.id })
         n.sound = n.level === 'active' && limits.normalSound
-        const d = await this.publish({ automationID: a.id, runID: run.id, message: this.message(c.text, now, c.cards, this.origin(a, run.id)), kind: 'offer', priority: 1, title: c.noticeTitle, course: e.course, notice: n, late: job.trigger === 'catchUp', now })
+        const d = await this.publish({ automationID: a.id, runID: run.id, message: this.message(c.text, now, c.cards, this.origin(a, run.id)), kind: 'offer', priority: 1, title: c.noticeTitle, course: e.course, notice: n, late: job.trigger === 'catchUp', now, event: { id: e.id, at: effectiveStart(e, this.tz) } })
         run.messageID = d.id
         run.notified = run.notified || d.notified
         lines.push(firstLine(c.text))
@@ -1082,6 +1127,17 @@ export class AutomationCenter {
   }
 
   // MARK: Bandeja
+
+  inboxReviewedAt(): string | undefined { return this.book.readUpdatesAt }
+
+  /** El marcador es del perfil. Una ventana atrasada no tapa resultados nuevos ni retrocede el repaso. */
+  reviewInbox(through: number): void {
+    const now = this.now()
+    if (!Number.isFinite(through) || through > now || through <= (ms(this.book.readUpdatesAt) ?? 0)) return
+    this.book.readUpdatesAt = iso(through)
+    this.store.saveBook(this.book)
+    this.changed('inbox')
+  }
 
   private changeInbox(ids: readonly string[], body: (e: InboxEntry) => void): string[] {
     const set = new Set(ids)
@@ -1495,13 +1551,19 @@ export class AutomationCenter {
   }
 
   /** Solo desarrollo y capturas: deja una bandeja y unas automatizaciones de ejemplo (si aún no hay nada). */
-  importDemo(entries: readonly InboxEntry[], automations: readonly Automation[]): void {
+  importDemo(entries: readonly InboxEntry[], automations: readonly Automation[], runs: readonly AutomationRun[]): void {
     if (this.inbox.length || this.list.some((a) => !a.routine)) return
     this.inbox = trimInbox([...entries])
     const now = this.now()
+    if (!this.store.recentRuns(1).length) for (const run of runs) this.store.record(run)
     for (const a of automations) {
       this.list.push(a)
-      this.book.states[a.id] = { ...emptyAutomationState(), lastChecked: iso(now), runCount: 3, lastRun: iso(now - 4 * HOUR), lastOutcome: 'nothingNew' }
+      const history = this.store.runs(a.id)
+      const latest = history[0]
+      this.book.states[a.id] = {
+        ...emptyAutomationState(), lastChecked: iso(now), runCount: history.length,
+        lastRun: latest?.finished, lastOutcome: latest?.outcome, lastSummary: latest?.summary
+      }
     }
     this.store.saveInbox(this.inbox)
     this.store.saveAutomations(this.list)

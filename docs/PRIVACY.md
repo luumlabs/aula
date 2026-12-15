@@ -15,6 +15,11 @@ The Mac App Store edition stores its files inside the macOS app container. The A
 - **Where your data lives.** Your courses, progress, calendar, chats, documents, notes and memory are files on your
   computer (`~/Library/Application Support/Aula` on macOS, `%APPDATA%\Aula` on Windows, `~/.config/Aula` on Linux). You
   can study offline, export everything or delete everything from *Settings → Privacy and data*.
+- **Chat search and side questions.** History searches and the Inbox recap run on the computer hosting your library.
+  Asking on the side sends the displayed passage, your question and recent turns of that exchange to your selected
+  model. Aula does not attach the original files, run tools or add a temporary exchange to study memory. Closing
+  discards it. The host expires abandoned exchanges after 30 minutes without a question. Saving creates a chat
+  with the questions, replies and a link to the original. Your model provider's own retention policy still applies.
 - **Study memory.** The computer running your library selects notes for chat and tutoring. A paired device sends
   preview questions to that computer. Preview does not contact an AI model. Chat and tutoring may send selected notes
   to your chosen model. Course creation uses relevant preferences, goals and practice history only if you turn on
@@ -123,6 +128,12 @@ La edición de la Mac App Store guarda sus archivos en el contenedor de macOS. L
 - **Dónde están tus datos.** Tus cursos, progreso, calendario, conversaciones, documentos, notas y memoria son archivos
   en tu ordenador (`~/Library/Application Support/Aula` en macOS, `%APPDATA%\Aula` en Windows, `~/.config/Aula` en
   Linux). Puedes estudiar sin conexión, exportarlo todo o borrarlo todo desde *Ajustes → Privacidad y datos*.
+- **Historial y preguntas al margen.** Las búsquedas del historial y el repaso de Novedades se calculan en el equipo
+  que aloja la biblioteca. Al preguntar al margen, el modelo elegido recibe el fragmento mostrado, tu pregunta y los
+  intercambios recientes del inciso. Aula no adjunta los archivos originales, ejecuta herramientas ni añade el inciso
+  temporal a la memoria de estudio. Al cerrar se descarta. El equipo elimina los incisos abandonados tras 30 minutos
+  sin preguntas. Si lo guardas, se crea un chat con las preguntas, respuestas y un enlace al original. Se aplica la
+  política de conservación de datos de tu proveedor de IA.
 - **Memoria de estudio.** El equipo que aloja tu biblioteca selecciona los recuerdos. Si pruebas una pregunta desde
   un dispositivo enlazado, ese equipo recibe la consulta. La vista previa no contacta con ningún modelo. El chat y
   el tutor pueden enviar los recuerdos seleccionados al modelo que elegiste. La creación de cursos solo utiliza

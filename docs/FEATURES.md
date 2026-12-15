@@ -126,6 +126,15 @@ A skeletal molecule can appear inside a drawing, labeled figure or flashcard. In
 
 ## Talking to Aula
 
+- **Ask on the side.** Need to check a step while Aula is still answering? Open a side question in chat or the course tutor. Close it to discard the exchange or save a separate chat linked to the original message.
+- **Find an explanation again.** Search past messages in general chat. Read the lines around a match, jump to the message and return to your draft. Tutor conversations appear by title.
+- **Find time to study.** Ask “When could I fit in 45 minutes tomorrow?” Aula checks calendar gaps and quiet hours. You can see a shorter option when time is tight. Looking for a slot leaves the calendar unchanged.
+- **Catch up in Inbox.** See the most urgent item and the latest results of your routines. Dismiss the recap without marking messages as read. When a reminder replaces an earlier one for the same deadline, it respects your snooze.
+
+A side chat supports six questions. For long answers, choose a passage before asking. The side chat can explain a formula or give a hint. It has no tools. Each question uses the model you selected. With a model that handles one request at a time, it may wait for the main answer. Saved exchanges belong to the original course when you ask from the tutor. Open them in chat history. The original and saved chats link to each other there.
+
+Ask about the next seven days at most. Aula can show up to three examples and the latest time you could start in each gap. A failed calendar source stops the suggestion. Confirm the times against any calendars you haven't connected.
+
 Try “Show me how a solar panel works in an animated video.” Aula draws each scene in watercolor and shows a caption. Select any thumbnail to review that scene or drag the playhead in either direction. **Show all** opens the complete diagram and its steps. Lessons also support these [2D animations](VISUALS.md).
 
 The sun inside the arch moves while Aula thinks. The local player draws eight frames per second. Each caption sets the reading time for its scene. With reduced motion you can advance one step at a time. [Watch the full tour](../README.md#aula-in-action).

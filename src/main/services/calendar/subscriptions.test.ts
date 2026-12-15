@@ -81,7 +81,8 @@ describe('Suscripciones a calendarios', () => {
   })
 
   it('al volver a leer, lo nuevo sustituye a lo de antes; si falla, siguen los eventos de la última lectura buena', async () => {
-    const { server, subs } = setup()
+    const { root, server, subs } = setup()
+    const calendar = new StudyCalendarService({ root, subscriptions: subs, timeZone: TZ })
     await subs.add({ url: URL_TEXT })
     const from = new Date('2026-10-01T00:00:00Z'), to = new Date('2026-12-31T00:00:00Z')
     expect(subs.events(from, to).map((e) => e.title)).toEqual(['Entrega de la práctica 2', 'Examen parcial de Física'])
@@ -103,9 +104,11 @@ describe('Suscripciones a calendarios', () => {
     expect(bad.error).toContain('500')
     expect(bad.refreshedAt).toBe(NOW.toISOString())
     expect(subs.events(from, to)).toHaveLength(2)
+    expect((await calendar.events(from, to)).incomplete).toBe(true)
     // una lectura buena quita el error
     server.status = 200
     expect((await subs.refresh('sub-test1')).error).toBeUndefined()
+    expect((await calendar.events(from, to)).incomplete).toBeUndefined()
   })
 
   it('un calendario con demasiadas repeticiones para enseguida con un error claro (y siguen los eventos de antes)', async () => {

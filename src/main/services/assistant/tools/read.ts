@@ -16,6 +16,7 @@ import { outError, outJSON, Schema, tool } from '../toolkit'
 import { courseArg, findCourse, findSkill, pct, unknownCourse } from './common'
 import { readMaterial, searchMaterials } from './research'
 import { visualHints } from '../../tools/sourceVisuals'
+import { calendarFocus } from './calendarFocus'
 
 const hasAttempts = (pack: Pack, p: StudyProgress): boolean => pack.skills.some((s) => (p.skills[s.id]?.attempts ?? 0) > 0)
 const skillMap = (store: PackStore, pack: Pack): Record<string, Skill> => Object.fromEntries(store.loadSkills(pack.skills.map((s) => s.id)).map((s) => [s.id, s]))
@@ -370,13 +371,18 @@ function isExternalEvent(e: { source: string; id: string }): boolean {
   return e.source === 'platform' || e.id.startsWith('own:ics-')
 }
 
-export function calendarEventsTool(env: ToolEnv): AgentTool {
+export function calendarEventsTool(env: Pick<ToolEnv, 'calendar' | 'trust'>): AgentTool {
   return tool('calendar_events',
-    "The student's calendar in Aula: exams and dates of their courses, events they added and (if connected) the dates of their study platform. Default: from today to 30 days ahead.",
-    Schema.object([['from', Schema.string('ISO date, default today')], ['to', Schema.string('ISO date')], ['days_ahead', Schema.integer('instead of `to` (default 30, max 180)', 1, 180)]]),
+    "Read Aula events (courses, personal and connected calendars), or use focus to find possible uninterrupted study times. Nothing is booked.",
+    Schema.object([
+      ['from', Schema.string('ISO date or time, default today')], ['to', Schema.string('ISO date or time, exclusive for focus')],
+      ['days_ahead', Schema.integer('instead of to (default 30, max 180; for focus default 1, max 7 calendar days)', 1, 180)],
+      ['focus', Schema.integer('minutes, e.g. 45, for study gaps instead of listing events. Confirm actual availability.', 5, 720)]
+    ]),
     async (a) => {
       const cal = env.calendar
       if (!cal) return outError('The calendar is not available.')
+      if (a.v.focus !== undefined) return calendarFocus(cal, a)
       const today = new Date()
       const from = (a.string('from') ? parseDate(a.string('from')!) : undefined) ?? new Date(today.getFullYear(), today.getMonth(), today.getDate())
       const to = (a.string('to') ? parseDate(a.string('to')!) : undefined) ?? new Date(from.getTime() + Math.min(180, Math.max(1, a.int('days_ahead') ?? 30)) * 86_400_000)

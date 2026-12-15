@@ -83,7 +83,7 @@ export default function InboxScreen() {
             ) : (
               <>
                 <Toolbar entries={entries} unread={unread} phone={phone} />
-                <InboxList entries={entries} items={items} chatLinked={snap.data?.chatLinked ?? false} />
+                <InboxList entries={entries} items={items} reviewedAt={inbox.data.reviewedAt} ready={!!snap.data} chatLinked={snap.data?.chatLinked ?? false} />
               </>
             )
           ) : (
@@ -119,7 +119,7 @@ function Toolbar({ entries, unread, phone }: { entries: InboxEntry[]; unread: nu
   const open = entries.filter((e) => matchesView(e, 'open', now))
   const inView = entries.filter((e) => matchesView(e, ui.view, now))
   const snoozed = entries.filter((e) => !e.archived && isSnoozed(e, now)).length
-  const attention = open.filter(needsYou).length
+  const attention = open.filter((e) => needsYou(e, now)).length
   const kinds = INBOX_KIND_ORDER.filter((k) => inView.some((e) => e.kind === k))
   const main = ui.filter === 'all' || ui.filter === 'unread' || ui.filter === 'attention'
   // lo que se ve cuando no es «lo abierto, todo»: una vista (pospuestas, archivadas) o un solo tipo

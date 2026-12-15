@@ -45,20 +45,31 @@ export function matchesView(e: InboxEntry, view: InboxView, now: number): boolea
   return !e.archived && !isSnoozed(e, now)
 }
 
+/** Un aviso que ya no corresponde a la cita vigente se puede consultar, pero no pide atención. */
+export function staleEvent(e: InboxEntry, now: number): boolean {
+  return !!e.superseded || (!!e.eventAt && ms(e.eventAt) <= now)
+}
+
 /**
  * ¿Esta novedad pide algo del estudiante? Un problema que Aula no puede arreglar sola (una sesión caducada, una IA sin
  * elegir) mientras siga abierto, y lo que aún no ha leído y corre prisa: una entrega o un examen que se echan encima, o un
  * examen para el que no hay curso.
  */
-export function needsYou(e: InboxEntry): boolean {
-  if (e.archived) return false
+export function needsYou(e: InboxEntry, now = Date.now()): boolean {
+  if (e.archived || staleEvent(e, now)) return false
   return e.kind === 'problem' || (!e.read && (e.priority === 2 || e.kind === 'offer'))
 }
 
-export function matchesFilter(e: InboxEntry, filter: InboxFilter): boolean {
+/** A igual prioridad, primero la fecha verificada más próxima. Lo demás, por orden de llegada. */
+export function byAttention(a: InboxEntry, b: InboxEntry): number {
+  const deadline = (e: InboxEntry) => ms(e.eventAt) || Infinity
+  return b.priority - a.priority || deadline(a) - deadline(b) || ms(b.date) - ms(a.date)
+}
+
+export function matchesFilter(e: InboxEntry, filter: InboxFilter, now = Date.now()): boolean {
   if (filter === 'all') return true
   if (filter === 'unread') return !e.read
-  if (filter === 'attention') return needsYou(e)
+  if (filter === 'attention') return needsYou(e, now)
   return e.kind === filter
 }
 
@@ -87,7 +98,8 @@ export function visibleEntries(entries: readonly InboxEntry[], opts: { view?: In
   const q = foldText(opts.query ?? '')
   const view = opts.view ?? 'open'
   const filter = opts.filter ?? 'all'
-  return entries.filter((e) => matchesView(e, view, opts.now) && matchesFilter(e, filter) && matchesQuery(e, q)).sort((a, b) => ms(b.date) - ms(a.date))
+  return entries.filter((e) => matchesView(e, view, opts.now) && matchesFilter(e, filter, opts.now) && matchesQuery(e, q))
+    .sort(filter === 'attention' ? byAttention : (a, b) => ms(b.date) - ms(a.date))
 }
 
 /** Como `AutomationInbox.visible` de Swift (con sus filtros). */

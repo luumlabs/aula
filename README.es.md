@@ -67,6 +67,10 @@ Si ya usas ChatGPT, Claude u otro proveedor, puedes [elegir tu IA](#elige-una-ia
 | Una respuesta incorrecta | Pide una pista al tutor. El cuaderno de errores vuelve a plantearte el problema al cabo de 1, 3, 7, 16 y 35 días. |
 | Tiempo para un simulacro | Haz el examen contrarreloj. Abre el informe por temas y practica lo que fallaste. |
 
+**Sigue el hilo.** Pulsa *Pregunta al margen* para aclarar un paso mientras el tutor sigue trabajando. Puedes guardar
+el inciso como otra conversación. En el historial, busca una frase y lee lo que se dijo antes y después.
+Prueba *«¿Cuándo tengo 45 minutos para estudiar mañana?»*. [Cómo usa el asistente tu calendario](docs/FEATURES.es.md#hablar-con-aula).
+
 **Busca fuentes en el chat.** Pulsa el globo, escribe el tema y elige Web + Reddit, Solo web, YouTube,
 Reddit, Redes o Artículos científicos. Abre la fuente para comprobarla. Puedes reunir hasta cinco enlaces de
 varias búsquedas y añadirlos al borrador sin configurar una IA. En los vídeos, Aula distingue los subtítulos

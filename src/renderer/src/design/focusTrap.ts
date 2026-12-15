@@ -22,6 +22,11 @@ export function tabbables(root: HTMLElement): HTMLElement[] {
 const stack: HTMLElement[] = []
 let installed = false
 
+/** Tab y Escape comparten la misma pila, incluso en diálogos abiertos encima de un cajón. */
+export function isTopTrap(root: HTMLElement | null): boolean {
+  return !!root && stack[stack.length - 1] === root
+}
+
 function onTab(e: KeyboardEvent) {
   const root = stack[stack.length - 1]
   if (e.key !== 'Tab' || e.defaultPrevented || !root?.isConnected) return
