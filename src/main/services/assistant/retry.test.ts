@@ -407,6 +407,27 @@ describe('elegibilidad y límites de lectura del reintento', () => {
   })
 })
 
+it('Marcar confirma el adjunto antes de la respuesta y no duplica la confirmación al salir de la cola', async () => {
+  const events: string[] = []
+  const h = setup([success(), success()], {
+    sink: {
+      threads: () => {}, status: () => {},
+      message: (_, m) => {
+        if (m.role === 'user') events.push(`mensaje:${m.id}:${m.attachments[0]?.name}`)
+        else if (!events.includes('respuesta')) events.push('respuesta')
+      },
+      queue: (_id, _queued, sent) => { if (sent) events.push(`cola:${sent.id}:${sent.attachments[0]?.name}`) }
+    }
+  })
+  const threadId = h.chat.newThread().id
+  const context = { blockID: 'solar', markedFigure: { studentText: '¿Cómo?', context: 'Panel' } }
+  const args = { threadId, text: '¿Cómo?\n\nPanel', markedImage: readFileSync(h.file), context }
+  expect(h.chat.send({ ...args, messageId: 'primero' }).queued).toBe(false)
+  expect(h.chat.send({ ...args, messageId: 'segundo' }).queued).toBe(true)
+  await h.chat.idle(threadId)
+  expect(events).toEqual(['mensaje:primero:Aula-marked.png', 'respuesta', 'cola:segundo:Aula-marked.png'])
+})
+
 it('Marcar mantiene un único PNG y la procedencia del texto también al reintentar', async () => {
   const h = setup()
   const threadId = h.chat.newThread().id

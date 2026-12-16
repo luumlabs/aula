@@ -45,7 +45,7 @@
 
 /* data-ambient (ambient.css/ambient.ts) NO toca estas animaciones: solo pausa bucles, y estas terminan solas. Quitarlas con
    la ventana sin ver y volver a ponerlas al volver las arranca otra vez desde opacidad 0: toda la pantalla parpadeaba
-   (power.e2e.ts). La capa que se va se quita igual con su temporizador (LEAVE_MS en App.tsx). */
+   (power.e2e.ts). Si no llega animationend, App.tsx limpia la capa saliente con un temporizador de respaldo. */
 
 /* ── El umbral y el cuaderno: atmósfera propia de Aula (papel, luz del arco, rotulador, margen de cuaderno) ── */
 .aula-topbar::before {

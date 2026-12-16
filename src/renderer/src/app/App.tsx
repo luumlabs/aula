@@ -305,11 +305,11 @@ function layersReducer(s: LayersState, a: LayersAction): LayersState {
   return { current: { id: ++layerSeq, key, route: a.route }, leaving: [...s.leaving.slice(-1), s.current] }
 }
 
-/** Lo que dura el fundido de la pantalla que se va (después se quita sí o sí, con un temporizador: nunca se queda colgada). */
-const LEAVE_MS = 130
+/** Respaldo si la ventana se oculta y no llega animationend. El reloj de CSS puede arrancar varios fotogramas tarde. */
+const LEAVE_FALLBACK_MS = 600
 
 /**
- * Las pantallas, en capas: la nueva entra encima de la anterior, que se desvanece debajo y se quita a los `LEAVE_MS`. No hay
+ * Las pantallas, en capas: la nueva entra encima de la anterior, que se quita cuando termina su fundido de salida. No hay
  * página vacía entre las dos, y cada capa lee SU ruta (congelada al irse), así que la que se va no se repinta con la ruta de
  * la siguiente («No se encontró este curso» al salir de un curso). Antes de cambiar se espera a tener el código de la pantalla
  * nueva (y, en un curso, sus datos, con tope): mientras, sigue la anterior. Si llegan varias navegaciones seguidas, manda la
@@ -347,15 +347,16 @@ function Screens() {
 
 function ScreenLayer({ layer, active, onGone, onEntered }: { layer: Layer; active: boolean; onGone: () => void; onEntered: () => void }) {
   const Screen = SCREENS[layer.route.name].Component
-  // la que se va se quita a su hora pase lo que pase con las animaciones (pestaña oculta, movimiento reducido…)
+  const { reducedMotion } = useTheme()
+  // Sin movimiento, data-entered oculta la capa anterior tras dos fotogramas y se limpia como antes.
   const gone = useRef(onGone)
   gone.current = onGone
   const scope = useMemo(() => ({ route: layer.route, active }), [layer.route, active])
   useEffect(() => {
     if (active) return
-    const timer = setTimeout(() => gone.current(), LEAVE_MS)
+    const timer = setTimeout(() => gone.current(), reducedMotion ? 130 : LEAVE_FALLBACK_MS)
     return () => clearTimeout(timer)
-  }, [active])
+  }, [active, reducedMotion])
   const entered = useRef(onEntered)
   entered.current = onEntered
   useEffect(() => {
@@ -369,7 +370,6 @@ function ScreenLayer({ layer, active, onGone, onEntered }: { layer: Layer; activ
   }, [active])
   // la entrada se ve una sola vez: al terminar o cancelarse SU animación (no la de un hijo, p. ej. .tab-enter) se quita la
   // clase, y un cambio de estilo posterior (data-ambient, movimiento reducido…) ya no puede volver a arrancarla
-  const { reducedMotion } = useTheme()
   const [entering, setEntering] = useState(true)
   // con movimiento reducido no hay animación ni `animationend`: se quita ya, o al volver a «Completo» la pantalla entraba otra vez
   useEffect(() => {
@@ -393,6 +393,9 @@ function ScreenLayer({ layer, active, onGone, onEntered }: { layer: Layer; activ
   return (
     <div
       ref={box}
+      onAnimationEnd={active ? undefined : e => {
+        if (e.target === e.currentTarget && e.animationName === 'screen-leave') onGone()
+      }}
       className={active ? cx('screen-layer relative flex min-h-0 flex-1 flex-col', entering && 'screen-enter') : 'screen-layer screen-leave absolute inset-0 flex min-h-0 flex-col overflow-hidden pointer-events-none'}
       data-screen={layer.route.name}
       data-active={active ? 'true' : 'false'}

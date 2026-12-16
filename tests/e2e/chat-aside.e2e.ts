@@ -5,14 +5,18 @@ import { join } from 'node:path'
 import { go, homeWithDemoCourse, launch } from './helpers'
 
 test('preguntar al margen mientras responde, guardar y volver al mensaje sin tocar el borrador', async () => {
-  const { app, page, home } = await launch({ env: { AULA_HIDDEN: '1', AULA_NO_UPDATES: '1', AULA_NO_LOGIN_ITEM: '1' } })
+  // El modelo simulado debe seguir escribiendo mientras Playwright abre el inciso de la pregunta.
+  const { app, page, home } = await launch({ env: { AULA_HIDDEN: '1', AULA_NO_UPDATES: '1', AULA_NO_LOGIN_ITEM: '1', AULA_FAKE_AI_DELAY_MS: '300' } })
   try {
     await go(page, { name: 'chat' })
     const box = page.getByRole('textbox', { name: 'Message Aula…' })
     await box.fill('Explain square roots')
     await box.press('Enter')
-    const side = page.getByRole('button', { name: 'Ask on the side' })
-    await side.first().click()
+    // El botón de la pregunta desaparece cuando se habilita el de la respuesta. Nunca sustituir uno por el otro.
+    const side = (role: 'user' | 'assistant') => page.locator('[data-chat-thread] > div')
+      .filter({ has: page.locator(`[data-role="${role}"]`) }).getByRole('button', { name: 'Ask on the side' })
+    // En una ventana oculta el compositor puede limitar los fotogramas. Intro no depende de su ritmo.
+    await side('user').press('Enter')
     const dialog = page.getByRole('dialog', { name: 'Ask on the side' })
     const input = dialog.getByRole('textbox')
     await expect(dialog).toContainText('Explain square roots')
@@ -26,7 +30,8 @@ test('preguntar al margen mientras responde, guardar y volver al mensaje sin toc
     expect(files()).toHaveLength(1)
     await box.fill('Keep this draft here')
     await page.setViewportSize({ width: 390, height: 820 })
-    await side.last().click()
+    await side('assistant').click()
+    await expect(dialog).toContainText('The curve starts at zero')
     await input.fill('Why is the root positive?')
     await input.press('Enter')
     await expect(dialog).toContainText('Simulated reply from Aula')

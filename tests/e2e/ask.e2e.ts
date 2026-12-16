@@ -1,7 +1,7 @@
 // «Marcar y preguntar al tutor» y el recorrido guiado de las figuras, con la app real: se rodea una parte de una figura de
 // la lección, se pregunta y el tutor recibe el nombre de la parte; con el teclado también; en el simulacro no se ofrece.
 import { test, expect, type Page } from 'playwright/test'
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { go, homeWithDemoCourse, launch } from './helpers'
 
@@ -146,8 +146,17 @@ test('marcar una parte de la figura y preguntar: el tutor recibe su nombre y la 
   await expect(sent).toBeVisible()
   await expect(sent).toContainText('“Mitochondrion”')
   await expect(sent).toContainText('“Animal cell”')
-  const chats = join(home, 'Packs', PACK, 'chats')
-  await expect.poll(() => readdirSync(chats).filter(f => f.endsWith('.json')).map(f => readFileSync(join(chats, f), 'utf8')).join('')).toContain('Aula-marked.png')
+  // La burbuja optimista aparece antes de que el proceso principal guarde el primer chat del curso.
+  await expect(sent).toContainText('Aula-marked.png')
+  const threadId = await page.locator('[data-chat-thread]').filter({ has: sent }).getAttribute('data-chat-thread')
+  const file = join(home, 'Packs', PACK, 'chats', `${threadId}.json`)
+  const messageId = await sent.getAttribute('data-message-id')
+  await expect.poll(() => existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).messages : []).toContainEqual(
+    expect.objectContaining({
+      id: messageId, role: 'user',
+      attachments: expect.arrayContaining([expect.objectContaining({ name: 'Aula-marked.png', marked: true, status: 'ready' })])
+    })
+  )
   // la barra se cierra y las marcas se desvanecen
   await expect(cell.locator('[data-ask-bar]')).toHaveCount(0)
   await expect(cell.locator('[data-ask-layer] path[d^="M"]')).toHaveCount(0, { timeout: 5_000 })

@@ -546,17 +546,20 @@ export class AssistantService {
     const msg = newMessage('user', text, { ...(clientID ? { id: clientID } : {}), mentions, attachments, ...(context && !contextIsEmpty(context) ? { context } : {}) })
     if (clientID) run.clientIDs.add(clientID)
     const queued = run.busy
-    this.submit(run, msg)
+    // El PNG se crea aquí, ya listo. No pasa por la lectura de archivos que confirma los demás adjuntos
+    // a la burbuja optimista. Si va a la cola, emitQueue ya devuelve el mensaje completo.
+    this.submit(run, msg, !!clientID && !!args.markedImage)
     return { messageId: msg.id, queued }
   }
 
-  private submit(run: Run, msg: AssistantMessage): void {
+  private submit(run: Run, msg: AssistantMessage, confirmAttachment = false): void {
     this.touched.add(run.thread.id)
     // si Aula está respondiendo, espera su turno; nunca se pierde
     if (run.busy) { this.enqueue(run, msg); return }
     run.thread.messages.push(msg)
     if (!run.thread.title.trim()) run.thread.title = titleFrom(msg.text || (msg.attachments[0]?.name ?? ''))
     this.persist(run)
+    if (confirmAttachment) this.sink?.message(run.thread.id, copyMessage(msg))
     this.begin(run, msg)
   }
 

@@ -88,17 +88,20 @@ test('al salir de un curso no parpadea «Course not found» y nunca se ve la pá
   page.on('pageerror', (e) => errors.push(e.message))
   await go(page, { name: 'home' })
   // la primera visita de cada pantalla también (código y datos aún sin cargar), y luego las repetidas
-  const pairs: [R, R][] = [
+  const pairs: [R, R, number?][] = [
     [{ name: 'course', id: COURSE }, { name: 'calendar' }],
     [{ name: 'calendar' }, { name: 'course', id: COURSE }],
     [{ name: 'course', id: COURSE }, { name: 'home' }],
     [{ name: 'home' }, { name: 'stats' }],
     [{ name: 'stats' }, { name: 'course', id: COURSE }],
-    [{ name: 'course', id: COURSE }, { name: 'calendar' }]
+    [{ name: 'course', id: COURSE }, { name: 'calendar' }],
+    // Un primer fotograma tardío, como al montar Inicio con la CPU ocupada.
+    [{ name: 'course', id: COURSE }, { name: 'home' }, 200]
   ]
-  for (const [from, to] of pairs) {
+  for (const [from, to, delay] of pairs) {
     await go(page, from)
     await page.waitForTimeout(400)
+    const style = delay && await page.addStyleTag({ content: `.screen-layer:is(.screen-enter, .screen-leave) { animation-delay: ${delay}ms; }` })
     // fotograma a fotograma durante 700 ms tras navegar
     const frames = await page.evaluate(async (r) => {
       const w = globalThis as unknown as Win
@@ -117,7 +120,8 @@ test('al salir de un curso no parpadea «Course not found» y nunca se ve la pá
       }
       return out
     }, to)
-    const label = `${from.name} → ${to.name}`
+    if (style) await style.evaluate(el => el.remove())
+    const label = `${from.name} → ${to.name}${delay ? ' (inicio tardío)' : ''}`
     expect(frames.length, label).toBeGreaterThan(10)
     expect(frames.some((f) => f.notFound), label).toBe(false)
     // siempre hay una pantalla con contenido a la vista (con el fundido cruzado, ninguna baja de ~40 % a la vez)
