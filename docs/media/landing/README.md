@@ -17,7 +17,7 @@ ejemplo y la IA simulada de las pruebas. El contenido del curso está en inglés
 ## Compartir Aula
 
 Usa [la web en español](https://luumlabs.github.io/aula/es.html), [la web en inglés](https://luumlabs.github.io/aula/)
-o [el repositorio](https://github.com/luumlabs/aula). En el reproductor, **Copiar enlace de Aula** conserva
+o [el repositorio](https://github.com/luumlabs/aula). En el reproductor, **Copiar enlace** conserva
 el idioma y el capítulo o dispositivo elegido. Para compartir todas las descargas con la portada de Aula, usa
 [Releases](https://github.com/luumlabs/aula/releases). La ruta `/releases/latest` redirige a una versión concreta,
 donde GitHub genera su propia tarjeta con el avatar del autor.
@@ -27,7 +27,17 @@ el contenido del PNG y mantiene `share.png` para enlaces antiguos. Publica la we
 separado en **Settings → General → Social preview**. Comprueba el archivo que anuncia GitHub con
 `gh repo view luumlabs/aula --json openGraphImageUrl`.
 
-## Recorrido con capítulos
+## Web oficial y recorrido con capítulos
+
+El generador bilingüe es `scripts/dev/tour-pages.mjs`. Los estilos, la ilustración, el experimento solar y el reproductor
+están en `docs/media/tour/`. Las capturas, las tipografías y las marcas de ambas apps se copian al publicar. La página
+solo consulta a GitHub para resolver un instalador cuando el visitante lo pide. Si la consulta falla, abre la lista de
+descargas de la última versión estable.
+
+La portada para redes y el primer fotograma del vídeo son archivos independientes. Mantén `clips/tour-720.mp4`
+(H.264 Main, yuv420p, 24 fps, AAC estéreo, faststart) y `clips/tour.mp4` (1080p). La primera copia tiene la misma
+duración y los mismos capítulos que la segunda. El vídeo largo conserva su propio reproductor y sus pistas VTT
+al cambiar de dispositivo para que WebKit pueda reanudar la reproducción.
 
 [GitHub Pages](https://luumlabs.github.io/aula/) sirve el recorrido narrado y los seis cortes de 27 segundos
 para Mac, iPhone y iPad. La rama `gh-pages` conserva las copias para reproducción y las portadas en `clips/`.
@@ -43,10 +53,11 @@ dest=$(mktemp -d)
 git archive origin/gh-pages clips | tar -xf - -C "$dest"
 node scripts/dev/tour-pages.mjs "$dest"
 node --test scripts/release-tests/tour.test.mjs
-python3 -m http.server 8080 --bind 127.0.0.1 --directory "$dest"
+npx vite preview --outDir "$dest" --host 127.0.0.1 --port 8080 --strictPort
 ```
 
-Prueba `/index.html#chat`, `/es.html#iphone`, el selector de idioma y los subtítulos en los dos tamaños de pantalla.
+En otra terminal, ejecuta `npx playwright install webkit` y después `node scripts/dev/test-tour.mjs http://127.0.0.1:8080/`.
+El servidor debe responder con 206 a las solicitudes de intervalos de bytes. Prueba `/index.html#chat`, `/es.html#iphone`, el selector de idioma y los subtítulos en los dos tamaños de pantalla.
 Para publicar, actualiza la raíz de `gh-pages` con el contenido de esa carpeta, incluido `.nojekyll`.
 Si cambia el montaje, sincroniza los segundos de `chapters` y las dos pistas WebVTT de `docs/media/tour/`.
 La narración ya lleva texto en inglés en la imagen, por lo que las pistas opcionales se colocan arriba.

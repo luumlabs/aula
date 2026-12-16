@@ -15,6 +15,7 @@ test('Both READMEs lead to the matching films, chapters and model guide', (t) =>
   for (const id of ids) {
     for (const ext of ['jpg', 'mp4']) writeFileSync(join(stage, 'clips', id + '.' + ext), '')
   }
+  writeFileSync(join(stage, 'clips/tour-720.mp4'), '')
   execFileSync(process.execPath, ['scripts/dev/tour-pages.mjs', stage], { cwd: ROOT })
   const cover = readFileSync(join(ROOT, 'docs/media/social-preview.png'))
   assert.equal(cover.toString('hex', 0, 8), '89504e470d0a1a0a')
@@ -50,8 +51,20 @@ test('Both READMEs lead to the matching films, chapters and model guide', (t) =>
     const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1])
     assert.equal(schema.primaryImageOfPage.url, meta['og:image'])
     assert.equal(schema.url, page)
-    assert.ok(html.includes('poster="' + poster + '"'))
-    assert.ok(html.includes('<img src="' + poster + '"'))
+    // The social card identifies the app. The player poster shows the first scene of the film.
+    assert.match(html, /<video controls playsinline preload="none" src="clips\/tour-720\.mp4" poster="clips\/tour\.jpg"/)
+    assert.match(html, /id="direct" href="clips\/tour\.mp4"/)
+    assert.ok(html.includes('id="play-tour"'))
+    assert.ok(html.includes('href="https://github.com/luumlabs/Faro' + (es ? '/blob/main/README.es.md' : '') + '"'))
+    assert.match(html, /type="range" id="angle" min="0" max="90"/)
+    assert.equal(html.match(/data-file="/g)?.length, 6)
+    assert.ok(!html.includes('Aula-0.2.5-'))
+    for (const [, local] of html.matchAll(/(?:src|href)="((?!https:|#)[^"?]+)(?:\?[^"]*)?"/g)) {
+      assert.doesNotThrow(() => readFileSync(join(stage, local)), 'missing local file ' + local)
+    }
+    for (const [, hash] of html.matchAll(/href="#([a-z]+)"/g)) {
+      assert.ok(html.includes('id="' + hash + '"') || html.includes('href="#' + hash + '" data-time='), hash)
+    }
     const image = 'docs/media/landing/tour-' + lang + '.jpg'
     assert.ok(md.includes('](' + image + ')](' + page + ')'))
     assert.ok(readFileSync(join(ROOT, image)).length < 500_000)

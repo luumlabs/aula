@@ -1,5 +1,10 @@
-const video = document.querySelector('video')
-const tourPoster = video.poster
+// WebKit can stall at 0:00 if a playing movie loses its subtitle tracks and
+// gets them back. Keep the captioned tour intact and reuse a separate player
+// for the silent device clips. Only the active player is mounted.
+const movie = document.querySelector('video')
+const clip = movie.cloneNode(false)
+clip.removeAttribute('src')
+let video = movie
 const playTour = document.querySelector('#play-tour')
 const tabs = [...document.querySelectorAll('[data-tab]')]
 const chapters = [...document.querySelectorAll('[data-time]')]
@@ -12,18 +17,6 @@ const full = download.href
 const device = document.querySelector('#device')
 const spanish = document.documentElement.lang === 'es'
 let current = 'tour'
-
-// Native controls cover the wordmark on small screens. Keep the native player
-// for deep links, playback and browsers with JavaScript turned off.
-function showPlayer() {
-  playTour.hidden = true
-  video.hidden = false
-}
-playTour.addEventListener('click', () => {
-  showPlayer()
-  video.focus({ preventScroll: true })
-  video.play().catch(() => { /* Native controls remain available. */ })
-})
 
 const share = document.querySelector('#share')
 const copyLabel = share.textContent
@@ -53,50 +46,224 @@ function highlight() {
   }
 }
 
-function select(hash, play) {
-  const tab = tabs.find(a => '#' + a.dataset.tab === hash) || tabs[0]
-  const cue = chapters.find(a => a.getAttribute('href') === hash)
-  const tour = tab === tabs[0]
-  if (play || cue || !tour) showPlayer()
-  lang.href = other + (cue || !tour ? hash : '')
+const primary = video.src
+const direct = document.querySelector('#direct')
+const notice = document.querySelector('#error')
+const msg = (en, es) => spanish ? es : en
+let seekTo = null
+let wantsPlay = false
+let lastPosition = 0
+
+function status(text) {
+  notice.textContent = text
+  notice.hidden = !text
+}
+
+function play() {
+  wantsPlay = video === movie
+  const src = video.src
+  // Call play() on the tap itself. Awaiting metadata here loses user activation on iOS.
+  video.play().catch(err => {
+    if (src !== video.src || err.name === 'AbortError' || video.error) return
+    status(msg('Tap Play on the video or use Open video.', 'Pulsa reproducir en el vídeo o usa Abrir vídeo.'))
+  })
+}
+function seek() {
+  if (video !== movie || seekTo === null || !video.readyState) return
+  video.currentTime = seekTo
+  lastPosition = seekTo
+  seekTo = null
+}
+movie.addEventListener('loadedmetadata', () => {
+  seek()
+  // Some WebKit configurations ignore the default subtitle on a preload=none video.
+  if (spanish) movie.querySelector('track[srclang=es]').track.mode = 'showing'
+})
+for (const player of [movie, clip]) {
+  player.addEventListener('playing', () => { if (player === video) status('') })
+  player.addEventListener('error', () => {
+    if (player === video && player.error) onError()
+  })
+}
+movie.addEventListener('pause', () => { if (!movie.error && movie.paused) wantsPlay = false })
+movie.addEventListener('play', () => { wantsPlay = true })
+movie.addEventListener('timeupdate', () => {
+  if (movie.readyState && !movie.error) lastPosition = movie.currentTime
+  if (video === movie) highlight()
+})
+function onError() {
+  const resume = wantsPlay
+  if (video === movie && movie.src === primary) {
+    status(msg('Trying the original video…', 'Cargando el vídeo original…'))
+    seekTo ??= lastPosition
+    movie.src = tabs[0].href
+    direct.href = full
+    movie.load()
+    if (resume) play()
+    else status(msg('Tap Play to watch the original.', 'Pulsa reproducir para ver el original.'))
+  } else {
+    status(msg('The player could not load this file. Use Open video below.', 'El reproductor no pudo cargar este archivo. Usa Abrir vídeo debajo.'))
+  }
+}
+
+function select(hash, autoplay) {
+  const tab = tabs.find(a => '#' + a.dataset.tab === hash)
+  const cue = chapters.find(a => a.hash === hash)
+  const known = tab || cue || ['#learn', '#lab', '#faq', '#faro', '#download'].includes(hash)
+  lang.href = other + (known ? hash : '')
+  if (!tab && !cue) return
+  const selected = tab || tabs[0]
+  const tour = selected === tabs[0]
   for (const a of tabs) {
-    if (a === tab) a.setAttribute('aria-current','true')
+    if (a === selected) a.setAttribute('aria-current','true')
     else a.removeAttribute('aria-current')
   }
-  if (current !== tab.dataset.tab) {
+  if (current !== selected.dataset.tab || video.error) {
     video.pause()
-    current = tab.dataset.tab
-    video.src = tab.href
-    video.poster = tour ? tourPoster : tab.href.replace(/mp4$/, 'jpg')
-    video.setAttribute('aria-label', 'Aula · ' + tab.textContent)
-    for (const track of video.querySelectorAll('track')) {
-      track.track.mode = tour && track.srclang === 'es' && spanish ? 'showing' : 'disabled'
-      if (tour) track.setAttribute('src', 'tour-' + track.srclang + '.vtt')
-      else track.removeAttribute('src')
+    status('')
+    current = selected.dataset.tab
+    wantsPlay = false
+    lastPosition = 0
+    seekTo = null
+    const next = tour ? movie : clip
+    if (next !== video) video.replaceWith(next)
+    video = next
+    if (tour) {
+      if (movie.error) {
+        movie.src = primary
+        movie.load()
+      }
+    } else {
+      clip.dataset.device = current
+      clip.poster = selected.href.replace(/mp4$/, 'jpg')
+      clip.setAttribute('aria-label', 'Aula · ' + selected.textContent)
+      clip.src = selected.href
+      clip.load()
     }
-    video.load()
-    download.href = tour ? full : tab.href
-    format.textContent = tour ? mainFormat : '0:27 · ' + tab.textContent
+    direct.href = tour && movie.src !== primary ? full : selected.href
+    download.href = tour ? full : selected.href
+    format.textContent = tour ? mainFormat : '0:27 · ' + selected.textContent
     device.hidden = tour
-    device.querySelector('h2').textContent = 'Aula · ' + tab.textContent
+    device.querySelector('h3').textContent = 'Aula · ' + selected.textContent
     document.querySelector('#chapters').hidden = !tour
   }
-  if (cue) video.currentTime = Number(cue.dataset.time)
-  if (play) video.play().catch(() => { /* The native play control stays available. */ })
+  if (cue) {
+    seekTo = Number(cue.dataset.time)
+    if (!video.readyState) video.preload = 'metadata'
+    seek()
+  } else if (tour && hash === '#tour') {
+    seekTo = null
+    if (video.readyState) video.currentTime = 0
+  }
+  if (autoplay) play()
   highlight()
+  const box = video.getBoundingClientRect()
+  if (!autoplay || box.top < 0 || box.bottom > innerHeight) video.scrollIntoView({block:'center'})
 }
-for (const a of [...tabs, ...chapters]) {
+
+for (const a of [playTour, ...tabs, ...chapters]) {
   a.addEventListener('click', event => {
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
     const hash = a.dataset.tab ? '#' + a.dataset.tab : a.hash
-    history.replaceState(null, '', hash)
+    if (location.hash !== hash) history.pushState(null, '', hash)
     select(hash, true)
-    if (video.getBoundingClientRect().top < 0) video.scrollIntoView({block:'center'})
   })
 }
 window.addEventListener('hashchange', () => select(location.hash, false))
-video.addEventListener('timeupdate', highlight)
-playTour.hidden = false
-video.hidden = true
 select(location.hash, false)
+
+const menu = document.querySelector('#menu')
+const nav = document.querySelector('#navigation')
+function setOpen(open) {
+  menu.setAttribute('aria-expanded', String(open))
+  nav.classList.toggle('open', open)
+}
+menu.addEventListener('click', () => setOpen(!nav.classList.contains('open')))
+nav.addEventListener('click', () => setOpen(false))
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && nav.classList.contains('open')) {
+    setOpen(false)
+    menu.focus()
+  }
+})
+document.documentElement.classList.add('js')
+
+// Keep one full-size screenshot alongside the four steps, also in older Safari.
+const steps = [...document.querySelectorAll('[data-screen]')]
+for (const step of steps) {
+  step.querySelector('summary').addEventListener('click', event => {
+    event.preventDefault()
+    for (const item of steps) item.open = item === step
+    if (step.getBoundingClientRect().top < 0) step.scrollIntoView({block:'start'})
+  })
+}
+
+const angle = document.querySelector('#angle')
+const sky = document.querySelector('#sky')
+const sun = document.querySelector('#sun')
+const answer = document.querySelector('#answer')
+function updateLight() {
+  const value = Number(angle.value)
+  const radians = value * Math.PI / 180
+  const flux = Math.sin(radians)
+  sun.setAttribute('transform', 'translate(' + (165 + 196 * Math.cos(radians)) + ' ' + (256 - 196 * flux) + ')')
+  document.querySelector('#beams').setAttribute('transform', 'rotate(' + -value + ' 165 256)')
+  document.querySelector('#beams').style.opacity = flux
+  document.querySelector('#halo').style.opacity = flux
+  document.querySelector('#glass').setAttribute('fill', 'rgb(' + [219+36*flux,225-20*flux,220-176*flux].map(Math.round).join(',') + ')')
+  angle.setAttribute('aria-valuetext', value + '°')
+  document.querySelector('#degrees').value = value + '°'
+  document.querySelector('#power').value = Math.round(flux*100) + msg('%', ' %')
+  const hint = value === 30 ? msg('Exactly! Half power at 30°.', '¡Exacto! La mitad de potencia a 30°.') :
+    value < 30 ? msg('Raise the sun a little.', 'Sube el sol un poco.') : msg('Lower the sun a little.', 'Baja el sol un poco.')
+  if (answer.textContent !== hint) answer.textContent = hint
+}
+sun.addEventListener('pointerdown', event => sun.setPointerCapture(event.pointerId))
+sun.addEventListener('pointermove', event => {
+  if (!sun.hasPointerCapture(event.pointerId)) return
+  const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(sky.getScreenCTM().inverse())
+  const elevation = Math.atan2(Math.max(0,256 - point.y), Math.max(0,point.x - 165))
+  angle.value = Math.round(elevation * 180 / Math.PI)
+  updateLight()
+})
+angle.disabled = false
+angle.addEventListener('input', updateLight)
+updateLight()
+
+// Only ask GitHub for the current release after a download click. Construct
+// the link from the fixed filename and a stable version, never a remote URL.
+// The release page is also usable without JS or when the public API is busy.
+const downloadNotice = document.querySelector('#download-notice')
+let lookup
+for (const link of document.querySelectorAll('[data-file]')) {
+  link.addEventListener('click', async event => {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    lookup?.abort()
+    const request = new AbortController()
+    lookup = request
+    const timer = setTimeout(() => request.abort(), 5000)
+    downloadNotice.textContent = msg('Finding the latest installer…', 'Buscando el instalador más reciente…')
+    try {
+      const result = await fetch('https://api.github.com/repos/luumlabs/aula/releases/latest', {
+        credentials: 'omit', referrerPolicy: 'no-referrer', signal: request.signal
+      })
+      if (!result.ok) throw Error('Release unavailable')
+      const {tag_name: tag, assets} = await result.json()
+      if (!/^v\d+\.\d+\.\d+$/.test(tag)) throw Error('Unexpected release tag')
+      const name = link.dataset.file.replace('VERSION', tag.slice(1))
+      if (!assets.some(asset => asset.name === name && asset.state === 'uploaded')) throw Error('Missing installer')
+      if (lookup !== request) return
+      downloadNotice.textContent = msg('Downloading ', 'Descargando ') + name
+      location.assign('https://github.com/luumlabs/aula/releases/download/' + tag + '/' + name)
+    } catch {
+      if (lookup === request) {
+        downloadNotice.textContent = msg('Opening all downloads…', 'Abriendo todas las descargas…')
+        location.assign(link.href)
+      }
+    } finally {
+      clearTimeout(timer)
+    }
+  })
+}

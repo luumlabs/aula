@@ -1,0 +1,43 @@
+<svg id="sky" viewBox="0 0 600 336" fill="none" stroke="#38342f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <defs>
+    <filter id="pencil" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence baseFrequency=".04" numOctaves="3" seed="7" result="paper"/>
+      <feDisplacementMap in="SourceGraphic" in2="paper" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <radialGradient id="light"><stop stop-color="#ffb331"/><stop offset="1" stop-color="#ffe66b" stop-opacity="0"/></radialGradient>
+    <linearGradient id="cells" x2=".2" y2="1"><stop stop-color="#9bc5cf"/><stop offset="1" stop-color="#416383"/></linearGradient>
+  </defs>
+  <path d="M51 104q-13-13 4-21 0-23 24-17 19-27 36 4 24-2 18 20 17 6 4 14zM374 73q-17-13 5-22 4-20 19-16 21-29 36-1 20-2 21 13 23 10 9 22z" stroke="none" fill="#a1c8d5" opacity=".44" filter="url(#pencil)"/>
+  <path d="M165 60a196 196 0 0 1 196 196M165 60v196h196" stroke="#a9957c" stroke-width="1.9" stroke-dasharray="4 8"/>
+  <g id="beams" transform="rotate(-55 165 256)" stroke="#e69c22" stroke-width="3.4" opacity=".82">
+    <path d="M165 256h146m-120-15h120m-120 30h120" stroke-dasharray="8 8"/>
+  </g>
+  <g filter="url(#pencil)">
+    <path d="M46 289q102-12 187-4m145-6q98 14 162 0" stroke="#85aa9f" stroke-width="15" opacity=".38"/>
+    <path d="M165 276c3 52 120 37 187 36s133 5 128-38" stroke-width="4"/>
+    <path d="M139 264l-8 17h68l-8-17z" fill="#d3caba"/>
+    <path d="M56 265l28-31h162l27 31v7H56z" fill="#fff9ed"/>
+    <path d="M66 262l21-24h156l21 24Z" fill="url(#cells)" stroke="none"/>
+    <path d="M83 250h160m-135-12-16 24m43-24-8 24m38-24v24m30-24 8 24m19-24 16 24" stroke="#fffbf0" stroke-width="2"/>
+    <path d="M56 265h217"/>
+  </g>
+  <g id="sun" transform="translate(277 95)" style="cursor:grab;touch-action:none">
+    <circle r="48" fill="transparent" stroke="none"/>
+    <g filter="url(#pencil)">
+      <circle r="30" fill="#ffcb51"/>
+      <path d="M-28 3q18 21 56-6A28 29 0 0 1-28 4" fill="#ff9b41" opacity=".62" stroke="none"/>
+      <path d="M0-45v8M-31-32l5 6M-45 0h8m6 32 5-6M0 45v-8m31-5-5-6M45 0h-8m-6-32-5 6"/>
+    </g>
+  </g>
+  <g id="halo" opacity=".82">
+    <circle cx="480" cy="170" r="110" fill="url(#light)" stroke="none"/>
+    <path d="M480 86v18m-60 9 14 14m-36 43h18m4 59 13-14m109 14-14-14m34-45h-17m-3-57-14 14" stroke="#e3981b" stroke-width="5"/>
+  </g>
+  <g filter="url(#pencil)">
+    <path d="M464 250v-15c2-28-32-27-32-66a48 48 0 1 1 96 0c0 37-33 38-32 66v15z" fill="#ffce4b" id="glass"/>
+    <path d="M448 169q2-22 19-27" stroke="#fffcf3" stroke-width="9"/>
+    <path d="M475 241l-8-59q14 10 27 0l-9 59m-24-1h38v18l-12 13h-14l-12-13z" fill="#fffaed"/>
+    <path d="M461 240h38v18l-12 13h-14l-12-13z" fill="#a6b6b8"/>
+    <path d="M463 249l34-5m-34 13 34-5m-29 11 25-4"/>
+  </g>
+</svg>
