@@ -95,8 +95,18 @@ for (const lang of ['en', 'es'] as const) {
           g.opened?.push(url)
         }
       })
+      const projects = page.getByTestId('about-projects')
+      const web = lang === 'es' ? 'Web oficial de Aula' : 'Aula website'
+      const faro = lang === 'es' ? 'Conoce Faro' : 'Meet Faro'
+      const urls = lang === 'es'
+        ? ['https://luumlabs.github.io/aula/es.html', 'https://github.com/luumlabs/Faro/blob/main/README.es.md']
+        : ['https://luumlabs.github.io/aula/', 'https://github.com/luumlabs/Faro']
+      await projects.getByRole('button', { name: web }).click()
+      await projects.getByRole('button', { name: faro }).click()
+      expect(await clickMenu(app, web)).toBe(true)
+      expect(await clickMenu(app, faro)).toBe(true)
       await donate.click()
-      await expect.poll(() => app.evaluate(() => (globalThis as { opened?: string[] }).opened)).toEqual([SPONSORS])
+      await expect.poll(() => app.evaluate(() => (globalThis as { opened?: string[] }).opened)).toEqual([...urls, ...urls, SPONSORS])
     } finally {
       await app.close()
     }
@@ -208,6 +218,10 @@ test('dispositivo: enlaces de verdad y el menú del Mac no lo mueve; dentro de u
     await expect(device.getByTestId('about-support')).toBeVisible()
     // la tienda cambió con la página abierta: se va
     await bridge('no')
+    const projects = device.getByTestId('about-projects')
+    await expect(projects.getByRole('link', { name: 'Aula website' })).toHaveAttribute('href', 'https://luumlabs.github.io/aula/')
+    await expect(projects.getByRole('link', { name: 'Meet Faro' })).toHaveAttribute('href', 'https://github.com/luumlabs/Faro')
+    await expect(projects.getByRole('link', { name: 'Meet Faro' })).toHaveAttribute('target', '_blank')
     await expect(device.getByTestId('about-support')).toHaveCount(0)
   } finally {
     await app.close()

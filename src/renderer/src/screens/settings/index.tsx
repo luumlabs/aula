@@ -19,6 +19,8 @@ import { useRpc } from '@renderer/lib/useRpc'
 import { useUpdateState } from '@renderer/lib/updates'
 import { api } from '@renderer/lib/api'
 import { isDemo } from '@renderer/lib/demo'
+import { projectLinks } from '@shared/projectLinks'
+import faroMark from './faro.webp'
 import { SPONSORS_URL, SUPPORT_AGAIN_EVENT, useSupportLink } from '@renderer/lib/supportLink'
 import { AIPicker } from './AIPicker'
 import { AIChoices } from './AIChoices'
@@ -527,6 +529,7 @@ function AboutSection({ s, update }: { s: AppSettings; update: Upd }) {
   // desde un dispositivo: la versión y los avisos legales; las actualizaciones (y lo que abre ventanas) son del Mac (o del
   // servidor, que se actualiza con su imagen)
   const remote = api.remote
+  const links = projectLinks(i18n.language)
   const privacyURL = publicDocURL('privacy', i18n.language)
   const supportURL = publicDocURL('support', i18n.language)
   return (
@@ -572,6 +575,19 @@ function AboutSection({ s, update }: { s: AppSettings; update: Upd }) {
             <AboutWebLink url={supportURL}>{t('about.help')}</AboutWebLink>
           </span>
         )}
+      </div>
+      <div data-testid="about-projects" className="mt-4">
+        <WebButton url={links.website}>{t('about.website')}</WebButton>
+        <div className="mt-6 flex items-start gap-3 border-t border-rule pt-5">
+          <img src={faroMark} alt="" width={52} height={52} className="shrink-0 rounded-xl bg-[#fbfaf6]" />
+          <div className="min-w-0">
+            <h3 className="font-serif text-[calc(17rem/15)] font-medium text-text">Faro</h3>
+            <p className="t-callout text-text2 mt-1 max-w-[58ch]">{t('about.faroBody')}</p>
+            <div className="mt-3">
+              <WebButton url={links.faro}>{t('about.meetFaro')}</WebButton>
+            </div>
+          </div>
+        </div>
       </div>
       <SupportAula />
     </Section>

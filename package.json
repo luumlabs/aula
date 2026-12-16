@@ -1,7 +1,7 @@
 {
   "name": "aula",
   "productName": "Aula",
-  "version": "0.3.10",
+  "version": "0.3.11",
   "description": "Aula — your study companion: turns your notes, slides and past exams, or any topic, into an interactive course and studies it with you.",
   "author": "Luum Labs",
   "license": "AGPL-3.0-only",
@@ -90,6 +90,8 @@
     "zustand": "5.1.0"
   },
   "overrides": {
+    "semver@^7": "7.8.6",
+    "semver@^6": "6.3.2",
     "katex": "$katex",
     "cross-spawn": "^7.1.0",
     "tar@^7": "8.1.4",

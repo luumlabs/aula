@@ -5,6 +5,11 @@ All notable changes to Aula. Versions follow `MAJOR.MINOR.PATCH`; each one is a
 
 ## [Unreleased]
 
+## [0.3.11] - 2026-12-16
+
+- **Explore Aula on the web.** Open the official website from Help or Settings → About Aula. Try a solar panel experiment or jump to a chapter in the video tour.
+- **Meet Faro.** Find our open-source assistant next to the website link. Start a task on Mac or Linux and continue the conversation from your phone.
+
 ## [0.3.10] - 2026-12-14
 
 - **Ask on the side.** Need to check a step while Aula is still answering? Open a side question in chat or the course tutor. Close it to discard the exchange or save a separate chat linked to the original message.

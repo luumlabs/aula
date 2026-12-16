@@ -9,6 +9,7 @@ import { paths } from '@main/services/paths'
 import { emit } from './rpc'
 import { getMainWindow } from './window'
 import { reveal } from './visibility'
+import { projectLinks } from '@shared/projectLinks'
 import { AULA_COPYRIGHT } from '@shared/legal'
 import { pickLanguage, type UILang as Lang } from '@shared/settings/interfaceLanguage'
 
@@ -20,7 +21,7 @@ const TEXT = {
     view: 'Ver', sidebar: 'Mostrar u ocultar la barra lateral', zoomIn: 'Aumentar', zoomOut: 'Reducir', zoomReset: 'Tamaño real', fullscreen: 'Pantalla completa', reload: 'Recargar', devtools: 'Herramientas de desarrollo',
     go: 'Ir', home: 'Hoy', chat: 'Aula', calendar: 'Calendario', tools: 'Herramientas', documents: 'Documentos', inbox: 'Novedades', stats: 'Estadísticas', back: 'Atrás', forward: 'Adelante', ask: 'Preguntar a Aula',
     window: 'Ventana', minimize: 'Minimizar', zoom: 'Zoom', front: 'Traer todo al frente',
-    help: 'Ayuda', report: 'Informar de un problema…', logs: 'Mostrar los registros', data: 'Mostrar la carpeta de datos', support: 'Apoyar a Aula…',
+    help: 'Ayuda', website: 'Web oficial de Aula', faro: 'Conoce Faro', report: 'Informar de un problema…', logs: 'Mostrar los registros', data: 'Mostrar la carpeta de datos', support: 'Apoyar a Aula…',
     legal: 'Software libre con la licencia GNU AGPL v3 · Sin ninguna garantía'
   },
   'zh-CN': {
@@ -30,7 +31,7 @@ const TEXT = {
     view: '显示', sidebar: '显示或隐藏侧边栏', zoomIn: '放大', zoomOut: '缩小', zoomReset: '实际大小', fullscreen: '切换全屏', reload: '重新加载', devtools: '开发者工具',
     go: '前往', home: '今天', chat: 'Aula', calendar: '日历', tools: '工具', documents: '文档', inbox: '收件箱', stats: '统计', back: '后退', forward: '前进', ask: '提问 Aula',
     window: '窗口', minimize: '最小化', zoom: '缩放', front: '前置全部窗口',
-    help: '帮助', report: '报告问题…', logs: '显示日志', data: '显示数据文件夹', support: '支持 Aula…',
+    help: '帮助', website: 'Aula 官网', faro: '了解 Faro', report: '报告问题…', logs: '显示日志', data: '显示数据文件夹', support: '支持 Aula…',
     legal: '依据 GNU AGPL v3 许可的自由软件 · 不提供任何担保'
   },
   en: {
@@ -40,7 +41,7 @@ const TEXT = {
     view: 'View', sidebar: 'Show or Hide Sidebar', zoomIn: 'Zoom In', zoomOut: 'Zoom Out', zoomReset: 'Actual Size', fullscreen: 'Full Screen', reload: 'Reload', devtools: 'Developer Tools',
     go: 'Go', home: 'Today', chat: 'Aula', calendar: 'Calendar', tools: 'Tools', documents: 'Documents', inbox: 'Inbox', stats: 'Statistics', back: 'Back', forward: 'Forward', ask: 'Ask Aula',
     window: 'Window', minimize: 'Minimize', zoom: 'Zoom', front: 'Bring All to Front',
-    help: 'Help', report: 'Report a Problem…', logs: 'Show Logs', data: 'Show Data Folder', support: 'Support Aula…',
+    help: 'Help', website: 'Aula website', faro: 'Meet Faro', report: 'Report a Problem…', logs: 'Show Logs', data: 'Show Data Folder', support: 'Support Aula…',
     legal: 'Free software under the GNU AGPL v3 · No warranty'
   }
 } as const
@@ -56,6 +57,7 @@ function send(command: AppCommand): void {
 
 export function buildMenuTemplate(lang: Lang, platform: NodeJS.Platform, dev: boolean): MenuItemConstructorOptions[] {
   const t = TEXT[lang]
+  const links = projectLinks(lang)
   const mac = platform === 'darwin'
   const cmd = (label: string, command: AppCommand, accelerator?: string): MenuItemConstructorOptions => ({ label, accelerator, click: () => send(command) })
   const appMenu: MenuItemConstructorOptions = {
@@ -142,6 +144,9 @@ export function buildMenuTemplate(lang: Lang, platform: NodeJS.Platform, dev: bo
     label: t.help,
     role: 'help',
     submenu: [
+      { label: t.website, click: () => void shell.openExternal(links.website) },
+      { label: t.faro, click: () => void shell.openExternal(links.faro) },
+      { type: 'separator' },
       { label: t.report, click: () => void shell.openExternal(ISSUES_URL) },
       { type: 'separator' },
       { label: t.logs, click: () => void shell.openPath(paths.logs()) },
