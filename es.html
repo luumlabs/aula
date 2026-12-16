@@ -29,44 +29,72 @@
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="alternate" hreflang="en" href="https://luumlabs.github.io/aula/">
   <link rel="alternate" hreflang="es" href="https://luumlabs.github.io/aula/es.html">
-  <link rel="stylesheet" href="site.css">
-  <script src="player.js" defer></script>
+  <link rel="preload" href="newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="italic.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#fcfaf5">
+  <link rel="stylesheet" href="site.css?v=bb4574d9f8">
+  <script src="player.js?v=bd26e5ec04" defer></script>
 </head>
-<body>
-  <header>
-    <a class="logo" href="https://github.com/luumlabs/aula"><img src="icon.png" alt="" width="50" height="50">Aula</a>
-    <a id="lang" href="index.html" lang="en">English</a>
-    <a class="download" href="https://github.com/luumlabs/aula/releases/latest">Descargar Aula</a>
+<body id="top">
+  <a class="skip" href="#main">Ir al contenido</a>
+  <header class="wrap mast">
+    <a class="logo" href="#top"><span aria-hidden="true"></span>Aula</a>
+    <nav id="navigation" aria-label="Principal">
+      <a href="#tour">Vídeos</a>
+      <a href="#learn">Funciones</a>
+      <a href="#lab">Pruébalo</a>
+      <a href="#faq">Preguntas</a>
+      <a href="#faro">Faro</a>
+    </nav>
+    <div class="actions">
+      <a id="lang" href="index.html" lang="en">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.1" ry="9"/><path d="M3 12h18"/></svg>
+        English
+      </a>
+      <a class="github" href="https://github.com/luumlabs/aula" aria-label="GitHub"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .6A11.7 11.7 0 0 0 8.3 23.4c.6.1.8-.3.8-.6v-2.3c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.2.7-1.5-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.2-3.2 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0c2.2-1.5 3.2-1.2 3.2-1.2.7 1.7.3 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.7 11.7 0 0 0 12 .6Z"/></svg><span>GitHub</span></a>
+      <button type="button" id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20"/></svg></button>
+    </div>
   </header>
-  <main>
-    <h1>Cuarenta minutos con Aula</h1>
-    <p class="lead">¿Examen el viernes? Mira cómo Aula convierte tus apuntes en lecciones interactivas, tarjetas y un simulacro de examen.</p>
-    <nav aria-label="Elegir vídeo"><a href="clips/tour.mp4" data-tab="tour">Recorrido</a>
+  <main id="main">
+    <section class="wrap hero">
+      <div>
+        <h1>Tus apuntes<br><em>cobran vida.<svg viewBox="0 0 350 25" preserveAspectRatio="none" aria-hidden="true"><path d="M4 20Q126 -5 338 11 Q363 14 332 15Q133 5 10 24Z" fill="#eda14a" opacity=".68"/><path d="M10 19Q146 -5 342 14" stroke="#cf7625" stroke-width="1.4" fill="none"/></svg></em></h1>
+        <p>Aula convierte tus apuntes y PDF en lecciones interactivas, tarjetas y simulacros de examen. Tu tutor de IA en tu propio ordenador.</p>
+        <div class="cta">
+          <a class="button primary" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Descargar Aula</a>
+          <a class="button play" href="#tour" id="play-tour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.5L16 12 10 15.5Z" fill="currentColor"/></svg>Ver demo <small>2:09</small></a>
+        </div>
+        <div class="promise"><svg viewBox="0 0 23 21" aria-hidden="true"><path d="M2 10l6 7L21 3M3 11l5 5L19 4"/></svg>Gratis y de código abierto</div>
+      </div>
+      <img class="painting" src="book.jpg" width="1536" height="1024" fetchpriority="high" alt="Un valle al amanecer y el arco de Aula nacen de un libro abierto.">
+    </section>
+    <section class="theater" id="tour" aria-label="Cuarenta minutos con Aula">
+      <div class="wrap">
+        <div class="line">
+          <h2>Aula en acción</h2>
+          <nav class="switch" aria-label="Elegir vídeo"><a href="clips/tour.mp4" data-tab="tour">Recorrido</a>
 <a href="clips/mac-es.mp4" data-tab="mac">Mac</a>
 <a href="clips/iphone-es.mp4" data-tab="iphone">iPhone</a>
 <a href="clips/ipad-es.mp4" data-tab="ipad">iPad</a></nav>
-    <section>
-      <div>
-        <div class="stage">
-          <button id="play-tour" hidden type="button" aria-label="Ver el recorrido de Aula">
-            <img src="aula-2b8d1f64597f.png" width="1280" height="640" alt="El arco y el amanecer de Aula en acuarela entre un libro, un avión de papel y un planeta con anillos.">
-            <span>▶  Ver vídeo · 2:09</span>
-          </button>
-          <video controls playsinline preload="metadata" src="clips/tour.mp4" poster="aula-2b8d1f64597f.png" aria-label="Cuarenta minutos con Aula">
-            <track kind="subtitles" label="Español" srclang="es" src="tour-es.vtt" default>
-            <track kind="captions" label="English" srclang="en" src="tour-en.vtt">
-          </video>
         </div>
-        <div class="meta">
-          <span id="format">2:09 · Narración en inglés y subtítulos en español</span>
-          <button hidden id="share" type="button" aria-live="polite">Copiar enlace de Aula</button>
-          <a id="mp4" href="https://github.com/luumlabs/aula/releases/download/v0.3.2/Aula-Forty-Minutes-EN.mp4" download>Descargar MP4</a>
-        </div>
-      </div>
-      <aside>
-        <div id="chapters">
-          <h2>Capítulos</h2>
-          <a href="#start" data-time="0"><span>0:00</span>Cuarenta minutos para estudiar</a>
+        <div class="watch">
+          <div>
+            <video controls playsinline preload="none" src="clips/tour-720.mp4" poster="clips/tour.jpg" aria-label="Cuarenta minutos con Aula">
+              <track kind="subtitles" label="Español" srclang="es" src="tour-es.vtt" default>
+              <track kind="captions" label="English" srclang="en" src="tour-en.vtt">
+            </video>
+            <p id="error" role="status" hidden></p>
+            <div class="meta">
+              <span id="format">2:09 · Narración en inglés y subtítulos en español</span>
+              <button hidden id="share" type="button" aria-live="polite">Copiar enlace</button>
+              <a id="direct" href="clips/tour.mp4">Abrir vídeo ↗</a>
+              <a id="mp4" href="https://github.com/luumlabs/aula/releases/download/v0.3.2/Aula-Forty-Minutes-EN.mp4" download>Descargar MP4</a>
+            </div>
+          </div>
+          <aside>
+            <div id="chapters">
+              <h3>Capítulos</h3>
+              <a href="#start" data-time="0"><span>0:00</span>Cuarenta minutos para estudiar</a>
 <a href="#course" data-time="7.54"><span>0:07</span>Del calendario al curso</a>
 <a href="#review" data-time="25.29"><span>0:25</span>Errores y tarjetas</a>
 <a href="#explore" data-time="43.5"><span>0:43</span>Cristales, gráficas y mapas</a>
@@ -76,20 +104,159 @@
 <a href="#stats" data-time="96.33"><span>1:36</span>Progreso y Canvas</a>
 <a href="#local" data-time="108.25"><span>1:48</span>Memoria e IA local</a>
 <a href="#devices" data-time="113.33"><span>1:53</span>Móvil y tableta</a>
+            </div>
+            <div id="device" hidden>
+              <h3></h3>
+              <p>Recorre la explicación del panel solar, dibuja una predicción y ordena las escenas de memoria.</p>
+              <p>Desde el móvil o la tableta, conéctate a Aula en tu ordenador o servidor.</p>
+              <a href="https://github.com/luumlabs/aula/blob/main/docs/DEVICES.md">Conectar un dispositivo →</a>
+            </div>
+          </aside>
         </div>
-        <div id="device" hidden>
-          <h2></h2>
-          <p>Recorre la explicación del panel solar, dibuja una predicción y ordena las escenas de memoria.</p>
-          <p>Desde el móvil o la tableta, conéctate a Aula en tu ordenador o servidor.</p>
-          <a href="https://github.com/luumlabs/aula/blob/main/docs/DEVICES.md">Conectar un dispositivo →</a>
-        </div>
-      </aside>
+        <p class="fine">Cursos de ejemplo y respuestas de IA simuladas. Algunos pasos se han acelerado.</p>
+      </div>
     </section>
-    <footer>
-      <p>Cursos de ejemplo y respuestas de IA simuladas. Algunos pasos se han acelerado.</p>
-      <a href="https://github.com/luumlabs/aula/blob/main/README.es.md#qwen4-35b-a3b">Usar Qwen4-35B-A3B en local</a>
-      <a href="https://github.com/luumlabs/aula">GitHub ↗</a>
-    </footer>
+    <section class="wrap spread" id="learn">
+      <div>
+        <h2>¿Examen el <em>viernes?</em></h2>
+        <p>Así puedes aprovechar cuarenta minutos con Aula.</p>
+        <div class="steps">
+          <details open name="journey" data-screen="course">
+            <summary><span>01</span>Crea un curso</summary>
+            <p>Dale a Aula tus apuntes y la fecha del examen. Abre la primera lección y descubre qué temas te falta dominar.</p>
+            <a class="screen" href="course-es.png" target="_blank" rel="noopener">
+              <img loading="lazy" width="1440" height="900" src="course-es.png" alt="Crea un curso · Ver captura completa">
+            </a>
+          </details>
+<details  name="journey" data-screen="chat">
+            <summary><span>02</span>Pregunta al tutor</summary>
+            <p>Pide otro ejemplo o una prueba de dos preguntas. Aula te explica justo el paso en el que te atascaste.</p>
+            <a class="screen" href="chat-es.png" target="_blank" rel="noopener">
+              <img loading="lazy" width="1440" height="900" src="chat-es.png" alt="Pregunta al tutor · Ver captura completa">
+            </a>
+          </details>
+<details  name="journey" data-screen="cards">
+            <summary><span>03</span>Repasa con tarjetas</summary>
+            <p>Intenta responder antes de darle la vuelta a la tarjeta. Indica cuánto te costó para que Aula programe el próximo repaso.</p>
+            <a class="screen" href="cards-es.png" target="_blank" rel="noopener">
+              <img loading="lazy" width="1440" height="900" src="cards-es.png" alt="Repasa con tarjetas · Ver captura completa">
+            </a>
+          </details>
+<details  name="journey" data-screen="exam">
+            <summary><span>04</span>Simula el examen</summary>
+            <p>Pon el cronómetro y ponte a prueba. Vuelve a los errores antes del examen de verdad.</p>
+            <a class="screen" href="exam-es.png" target="_blank" rel="noopener">
+              <img loading="lazy" width="1440" height="900" src="exam-es.png" alt="Simula el examen · Ver captura completa">
+            </a>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section class="wrap lab" id="lab">
+      <div>
+        <span class="tag">Prueba una lección</span>
+        <h2>¿Puedes lograr el <em>50 %</em> de potencia?</h2>
+        <p>Mueve el sol y observa la bombilla. ¿A qué ángulo entrega el panel la mitad de su potencia máxima?</p>
+        <details class="hint"><summary>¿Por qué ocurre esto?</summary><p>Con un panel horizontal y luz directa constante, la potencia relativa sigue el seno de la altura del sol. A 30°, sen(30°) = 0,5. El ejemplo ignora el clima, los reflejos y las pérdidas eléctricas.</p></details>
+      </div>
+      <div class="experiment">
+        <svg id="sky" viewBox="0 0 600 336" fill="none" stroke="#38342f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <defs>
+    <filter id="pencil" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence baseFrequency=".04" numOctaves="3" seed="7" result="paper"/>
+      <feDisplacementMap in="SourceGraphic" in2="paper" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <radialGradient id="light"><stop stop-color="#ffb331"/><stop offset="1" stop-color="#ffe66b" stop-opacity="0"/></radialGradient>
+    <linearGradient id="cells" x2=".2" y2="1"><stop stop-color="#9bc5cf"/><stop offset="1" stop-color="#416383"/></linearGradient>
+  </defs>
+  <path d="M51 104q-13-13 4-21 0-23 24-17 19-27 36 4 24-2 18 20 17 6 4 14zM374 73q-17-13 5-22 4-20 19-16 21-29 36-1 20-2 21 13 23 10 9 22z" stroke="none" fill="#a1c8d5" opacity=".44" filter="url(#pencil)"/>
+  <path d="M165 60a196 196 0 0 1 196 196M165 60v196h196" stroke="#a9957c" stroke-width="1.9" stroke-dasharray="4 8"/>
+  <g id="beams" transform="rotate(-55 165 256)" stroke="#e69c22" stroke-width="3.4" opacity=".82">
+    <path d="M165 256h146m-120-15h120m-120 30h120" stroke-dasharray="8 8"/>
+  </g>
+  <g filter="url(#pencil)">
+    <path d="M46 289q102-12 187-4m145-6q98 14 162 0" stroke="#85aa9f" stroke-width="15" opacity=".38"/>
+    <path d="M165 276c3 52 120 37 187 36s133 5 128-38" stroke-width="4"/>
+    <path d="M139 264l-8 17h68l-8-17z" fill="#d3caba"/>
+    <path d="M56 265l28-31h162l27 31v7H56z" fill="#fff9ed"/>
+    <path d="M66 262l21-24h156l21 24Z" fill="url(#cells)" stroke="none"/>
+    <path d="M83 250h160m-135-12-16 24m43-24-8 24m38-24v24m30-24 8 24m19-24 16 24" stroke="#fffbf0" stroke-width="2"/>
+    <path d="M56 265h217"/>
+  </g>
+  <g id="sun" transform="translate(277 95)" style="cursor:grab;touch-action:none">
+    <circle r="48" fill="transparent" stroke="none"/>
+    <g filter="url(#pencil)">
+      <circle r="30" fill="#ffcb51"/>
+      <path d="M-28 3q18 21 56-6A28 29 0 0 1-28 4" fill="#ff9b41" opacity=".62" stroke="none"/>
+      <path d="M0-45v8M-31-32l5 6M-45 0h8m6 32 5-6M0 45v-8m31-5-5-6M45 0h-8m-6-32-5 6"/>
+    </g>
+  </g>
+  <g id="halo" opacity=".82">
+    <circle cx="480" cy="170" r="110" fill="url(#light)" stroke="none"/>
+    <path d="M480 86v18m-60 9 14 14m-36 43h18m4 59 13-14m109 14-14-14m34-45h-17m-3-57-14 14" stroke="#e3981b" stroke-width="5"/>
+  </g>
+  <g filter="url(#pencil)">
+    <path d="M464 250v-15c2-28-32-27-32-66a48 48 0 1 1 96 0c0 37-33 38-32 66v15z" fill="#ffce4b" id="glass"/>
+    <path d="M448 169q2-22 19-27" stroke="#fffcf3" stroke-width="9"/>
+    <path d="M475 241l-8-59q14 10 27 0l-9 59m-24-1h38v18l-12 13h-14l-12-13z" fill="#fffaed"/>
+    <path d="M461 240h38v18l-12 13h-14l-12-13z" fill="#a6b6b8"/>
+    <path d="M463 249l34-5m-34 13 34-5m-29 11 25-4"/>
+  </g>
+</svg>
+        <div class="readings"><label for="angle">Ángulo solar <output id="degrees" for="angle">55°</output></label>
+          <span>Potencia <output id="power" for="angle">82%</output></span>
+        </div>
+        <input type="range" id="angle" min="0" max="90" step="1" value="55" disabled>
+        <p id="answer" role="status">Activa JavaScript para mover el sol.</p>
+      </div>
+    </section>
+    <section class="get" id="download">
+      <div class="wrap">
+        <div><h2>Estudia con <em>Aula.</em></h2>
+          <p>Empieza con dos cursos de ejemplo o trae tus propios apuntes.</p>
+          <a class="button primary" href="https://github.com/luumlabs/aula/releases/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Descargar última versión</a>
+          <p id="download-notice" role="status"></p>
+        </div>
+        <div class="files">
+          <a href="https://github.com/luumlabs/aula/releases/latest" data-file="Aula-VERSION-mac.dmg"><strong>macOS</strong><span>Apple Silicon · Intel</span><b>.dmg ↓</b></a>
+          <a href="https://github.com/luumlabs/aula/releases/latest" data-file="Aula-Setup-VERSION.exe"><strong>Windows</strong><span>10 · 11</span><b>.exe ↓</b></a>
+          <details>
+            <summary><strong>Linux</strong><span>x64 · ARM64</span></summary>
+            <a href="https://github.com/luumlabs/aula/releases/latest" data-file="Aula-VERSION-linux-x86_64.AppImage">Linux x64 <b>AppImage ↓</b></a>
+            <a href="https://github.com/luumlabs/aula/releases/latest" data-file="Aula-VERSION-linux-arm64.AppImage">Linux ARM64 <b>AppImage ↓</b></a>
+            <a href="https://github.com/luumlabs/aula/releases/latest" data-file="Aula-VERSION-linux-amd64.deb">Debian / Ubuntu x64 <b>.deb ↓</b></a>
+          </details>
+          <a href="https://github.com/luumlabs/aula/releases/latest" data-file="Aula-VERSION-android.apk"><strong>Android</strong><span>8+</span><b>.apk ↓</b></a>
+          <a href="https://github.com/luumlabs/aula/blob/main/docs/DEVICES.md"><strong>iPhone / iPad</strong><span>Vincular en Safari</span><b>↗</b></a>
+        </div>
+      </div>
+    </section>
+    <section class="wrap faq" id="faq">
+      <div><h2>¿Tienes dudas?</h2><a href="https://github.com/luumlabs/aula/blob/main/docs/SUPPORT.md#espa%C3%B1ol">Ayuda y soporte ↗</a></div>
+      <div><details><summary>¿Es gratis?</summary><p>Sí. Aula es de código abierto. Puedes usar un modelo en tu ordenador gratis. Si eliges un proveedor en la nube, puede cobrarte por el uso.</p></details>
+<details><summary>¿Puedo estudiar sin internet?</summary><p>Sí. Descarga primero un modelo local. Con tus materiales en el ordenador podrás estudiar y hacer preguntas sin conexión. Las búsquedas en internet y los proveedores en línea sí requieren conexión.</p></details>
+<details><summary>¿Dónde se guardan mis apuntes?</summary><p>Tu biblioteca se queda en el ordenador o servidor donde ejecutas Aula. Si eliges un servicio de IA en línea, recibirá tus preguntas y el material necesario para responderlas.</p></details>
+<details><summary>¿Qué modelo de IA me conviene?</summary><p>Empieza con el asistente de modelos de Aula. Comprueba la memoria disponible y te ayuda a elegir una variante para tu equipo. Puedes cambiarla más adelante. <a href="https://github.com/luumlabs/aula/blob/main/README.es.md#qwen4-35b-a3b">Guía de Qwen4-35B-A3B ↗</a></p></details>
+<details><summary>¿Puedo usar el móvil o la tableta?</summary><p>Sí. Vincula el navegador del móvil o la tableta con Aula en tu ordenador o servidor. Mantenlo encendido mientras estudias. <a href="https://github.com/luumlabs/aula/blob/main/docs/DEVICES.md">Vincular un dispositivo ↗</a></p></details></div>
+    </section>
+    <section class="wrap faro" id="faro">
+      <img loading="lazy" src="faro.webp" width="288" height="288" alt="">
+      <div>
+        <span class="tag">Otro proyecto de Luum Labs</span>
+        <h2>Conoce <em>Faro.</em></h2>
+        <p>Pídele a Faro que organice un viaje en tu Mac y cambia la ruta desde el móvil. Un asistente de IA libre que sigue trabajando en Mac o Linux cuando sales de casa.</p>
+        <a class="button" href="https://github.com/luumlabs/Faro/blob/main/README.es.md">Descubrir Faro ↗</a>
+      </div>
+    </section>
   </main>
+  <footer class="wrap">
+    <a class="logo" href="#top"><span aria-hidden="true"></span>Aula</a>
+    <span>© Luum Labs</span>
+    <a href="https://github.com/luumlabs/aula/blob/main/docs/PRIVACY.md#espa%C3%B1ol">Privacidad</a>
+    <a href="https://github.com/luumlabs/aula/blob/main/docs/INSTALL.es.md">Instalación</a>
+    <a href="https://github.com/sponsors/luumlabs">GitHub Sponsors</a>
+    <a href="https://github.com/luumlabs/aula">GitHub ↗</a>
+    <a href="https://github.com/luumlabs/Faro/blob/main/README.es.md">Faro ↗</a>
+  </footer>
 </body>
 </html>
