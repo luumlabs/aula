@@ -23,7 +23,7 @@ On a Mac, the release page also lists some 0.2.5 Mac files: they're only there s
 On Linux you need a 64-bit distribution with glibc. Install GNOME Keyring or KWallet too, or Aula has to store your
 keys unencrypted.
 
-The first time you open Aula it asks your name, helps you [pick an AI](../README.md#pick-an-ai) and, if you want,
+The first time you open Aula it asks your name, helps you [pick an AI](GUIDE.md#pick-an-ai) and, if you want,
 connects your study platform. Your library starts with two example courses, so you can try everything before making
 your own.
 

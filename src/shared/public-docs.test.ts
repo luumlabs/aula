@@ -54,15 +54,15 @@ describe('licencia y avisos (A6-P1-4, A6-P1-5)', () => {
   })
 
   it('README, CONTRIBUTING y THIRD_PARTY_NOTICES remiten a NOTICE.md y ya no dicen que el icono «no va incluido»', () => {
-    for (const f of ['README.md', 'README.es.md', 'CONTRIBUTING.md', 'THIRD_PARTY_NOTICES.md']) expect(read(f), f).toContain('NOTICE.md')
+    for (const f of ['README.md', 'README.es.md', 'docs/GUIDE.md', 'docs/GUIDE.es.md', 'CONTRIBUTING.md', 'THIRD_PARTY_NOTICES.md']) expect(read(f), f).toContain('NOTICE.md')
     expect(read('README.md')).not.toMatch(/aren't included/)
     expect(read('README.es.md')).not.toMatch(/no van incluidos/)
     expect(read('CONTRIBUTING.md')).not.toMatch(/aren't covered by the license as trademarks/)
   })
 
   it('la AGPL pide OFRECER el código a quien recibe la versión, no publicarlo para todos (A6-P2-13)', () => {
-    expect(read('README.md')).toMatch(/you must offer them\s+its complete source code/)
-    expect(read('README.es.md')).toMatch(/tienes que ofrecerles su código completo/)
+    expect(read('docs/GUIDE.md')).toMatch(/you must offer them\s+its complete source code/)
+    expect(read('docs/GUIDE.es.md')).toMatch(/tienes que ofrecerles su código completo/)
     expect(read('README.md')).toMatch(/AGPL-3\.0-only/)
   })
 
@@ -100,9 +100,13 @@ describe('README coherente con la release (A6-P2-7, A6-P2-19)', () => {
       expect(mp4.toString('ascii', 4, 8)).toBe('ftyp')
       expect(mp4.length).toBeLessThan(10_000_000)
       const pictures = md.match(/<picture>[\s\S]*?<\/picture>/g) ?? []
-      for (const name of ['arch', `solar-${lang}`, `recall-${lang}`, `intuition-${lang}`]) {
+      // A bare multiline link lets GFM close the picture before its source and image.
+      const blocks = md.match(/<p align="center">[\s\S]*?<\/p>/g) ?? []
+      for (const picture of pictures) expect(blocks.some(block => block.includes(picture))).toBe(true)
+      const gallery = ['course', 'quiz', 'cards', 'exam'].map(name => `gallery/${name}-${lang}`)
+      for (const name of ['arch', `solar-${lang}`, `recall-${lang}`, `intuition-${lang}`, `lab-${lang}`, ...gallery]) {
         const gif = `docs/media/landing/${name}.gif`
-        const still = 'docs/media/landing/' + (name === 'arch' ? 'icon-176.png' : name + '.jpg')
+        const still = 'docs/media/landing/' + (name === 'arch' ? 'icon-176.png' : name + (name.startsWith('lab-') ? '.png' : '.jpg'))
         const block = pictures.find(p => p.includes(gif)) ?? ''
         expect(block, name).toContain('prefers-reduced-motion: reduce')
         expect(block, name).toContain(`srcset="${still}"`)
@@ -125,11 +129,11 @@ describe('README coherente con la release (A6-P2-7, A6-P2-19)', () => {
     }
   })
 
-  it('la versión de Node del README y de CONTRIBUTING es la que piden las herramientas (package.json → engines)', () => {
+  it('la versión de Node de la guía y de CONTRIBUTING es la que piden las herramientas (package.json → engines)', () => {
     const engines = (JSON.parse(read('package.json')) as { engines: { node: string } }).engines.node
     expect(engines).toBe('>=22.12.0')
-    expect(read('README.md')).toMatch(/Node\.js 22\.12 or later/)
-    expect(read('README.es.md')).toMatch(/Node\.js 22\.12 o posterior/)
+    expect(read('docs/GUIDE.md')).toMatch(/Node\.js 22\.12 or later/)
+    expect(read('docs/GUIDE.es.md')).toMatch(/Node\.js 22\.12 o posterior/)
     expect(read('CONTRIBUTING.md')).toMatch(/Node\.js 22\.12 or later/)
   })
 })
@@ -148,11 +152,11 @@ describe('la .deb de Linux y el código de cada versión (A6-P1-3, A6-P2-14)', (
 
   it('README, instalación, notas y plantilla cuentan lo mismo de la .deb, y lo que de verdad hace', () => {
     expect(read(`docs/release-notes/${version}.md`)).toContain(deb)
-    // el README y docs/INSTALL*.md nombran los archivos con <version>/<versión>, así una versión nueva no los deja viejos
+    // la guía y docs/INSTALL*.md nombran los archivos con <version>/<versión>, así una versión nueva no los deja viejos
     const named = { en: deb.replace(version, '<version>'), es: deb.replace(version, '<versión>') }
-    for (const f of ['README.md', 'docs/INSTALL.md']) expect(read(f), f).toContain(named.en)
-    for (const f of ['README.es.md', 'docs/INSTALL.es.md']) expect(read(f), f).toContain(named.es)
-    for (const f of ['README.md', 'README.es.md', 'docs/INSTALL.md', 'docs/INSTALL.es.md']) {
+    for (const f of ['docs/GUIDE.md', 'docs/INSTALL.md']) expect(read(f), f).toContain(named.en)
+    for (const f of ['docs/GUIDE.es.md', 'docs/INSTALL.es.md']) expect(read(f), f).toContain(named.es)
+    for (const f of ['README.md', 'README.es.md', 'docs/GUIDE.md', 'docs/GUIDE.es.md', 'docs/INSTALL.md', 'docs/INSTALL.es.md']) {
       expect(read(f), f).not.toMatch(/Aula-(Setup-)?\d+\.\d+\.\d+/)
     }
     expect(read('.github/ISSUE_TEMPLATE/bug_report.yml')).toContain('Linux (.deb)')

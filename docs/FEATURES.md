@@ -2,7 +2,7 @@
 
 <p align="right"><b>English</b> · <a href="FEATURES.es.md">Español</a></p>
 
-[Watch the 2:09 film by chapter](https://luumlabs.github.io/aula/) · [Watch the Mac, iPhone and iPad previews](https://luumlabs.github.io/aula/#mac)
+[Watch the 2:09 film by chapter](https://luumlabs.github.io/aula/#tour) · [Watch the Mac, iPhone and iPad previews](https://luumlabs.github.io/aula/#mac)
 
 The full tour. For the short version and the download, see the [README](../README.md).
 

@@ -66,18 +66,28 @@ test('Both READMEs lead to the matching films, chapters and model guide', (t) =>
       assert.ok(html.includes('id="' + hash + '"') || html.includes('href="#' + hash + '" data-time='), hash)
     }
     const image = 'docs/media/landing/tour-' + lang + '.jpg'
-    assert.ok(md.includes('](' + image + ')](' + page + ')'))
+    assert.ok(md.includes('](' + image + ')](' + page + '#tour)'))
     assert.ok(readFileSync(join(ROOT, image)).length < 500_000)
     assert.ok(md.includes('docs/FEATURES' + suffix + '.md#qwen4-35b-a3b'))
     assert.match(guide, /^### Qwen4-35B-A3B$/m)
     assert.ok(html.includes('README' + suffix + '.md#qwen4-35b-a3b'))
-    assert.match(md, /^## Qwen4-35B-A3B$/m)
+    assert.ok(md.includes('<a name="qwen4-35b-a3b"></a>'), 'The website links to this section')
+    assert.ok(md.includes('href="docs/GUIDE' + suffix + '.md"'))
+    assert.match(md, /href="https:\/\/github.com\/luumlabs\/aula\/releases\/latest"><img src="docs\/media\/landing\/gallery\/cover-/)
+    for (const [, asset] of md.matchAll(/(?:src|srcset)="(docs\/media\/[^"]+)"/g)) {
+      assert.ok(readFileSync(join(ROOT, asset)).length > 0, asset)
+    }
+    for (const [url, kind] of [['lab', 'lab'], ['course', 'course'], ['chat', 'quiz'], ['review', 'cards'], ['notes', 'exam']]) {
+      const target = 'href="' + page + '#' + url + '"><picture>'
+      const linked = md.split(target).slice(1).map(s => s.split('</picture>')[0])
+      assert.ok(linked.some(s => s.includes('/' + kind + '-' + lang + '.gif')), kind)
+    }
     for (const id of ['mac', 'ipad', 'iphone']) {
       assert.ok(html.includes('clips/' + id + '-' + lang + '.mp4'))
-      assert.ok(md.includes(page + '#' + id))
+      assert.ok(md.includes('href="' + page + '#' + id + '"'))
     }
     for (const id of ['course', 'review', 'chat', 'local']) {
-      assert.ok(md.includes(page + '#' + id))
+      assert.ok(md.includes('href="' + page + '#' + id + '"'))
       assert.ok(html.includes('href="#' + id + '" data-time='))
     }
     const captions = readFileSync(join(stage, 'tour-' + lang + '.vtt'), 'utf8')

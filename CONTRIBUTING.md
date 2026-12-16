@@ -16,7 +16,7 @@ Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Working on the code
 
-Setup and commands are in the README ([Quick start](README.md#quick-start) and [How it's built](README.md#how-its-built));
+Setup and commands are in the guide ([Quick start](docs/GUIDE.md#quick-start) and [How it's built](docs/GUIDE.md#how-its-built));
 how the code is organized, the IPC contracts, the data formats and the rules for the code are in [`CLAUDE.md`](CLAUDE.md).
 You need Node.js 22.12 or later and Git. The essentials:
 
@@ -28,6 +28,7 @@ You need Node.js 22.12 or later and Git. The essentials:
   Keys and secrets never leave the main process.
 - **Design**: follow [`src/renderer/src/design/README.md`](src/renderer/src/design/README.md) ("Papel y luz", paper and light: warm paper, brick as the only light, no color gradients) and respect `prefers-reduced-motion`.
 - **Docs come in pairs**: `README.md` and `README.es.md`, `docs/FEATURES.md` and `docs/FEATURES.es.md`,
+  `docs/GUIDE.md` and `docs/GUIDE.es.md`,
   `docs/INSTALL.md` and `docs/INSTALL.es.md` say the same things, in the same order. Change both, with natural Spanish
   rather than a word-for-word translation.
 - **No new dependencies** without asking first in the issue. Prefer permissive licenses (MIT, BSD, ISC, Apache-2.0,

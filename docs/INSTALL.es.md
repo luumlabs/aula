@@ -23,7 +23,7 @@ antiguas se actualicen pasando por la 0.2.5. Para instalar a mano, usa el `.dmg`
 En Linux necesitas una distribución de 64 bits con glibc. Instala también GNOME Keyring o KWallet; si no, Aula tiene
 que guardar tus claves sin cifrar.
 
-La primera vez que abres Aula te pregunta tu nombre, te ayuda a [elegir una IA](../README.es.md#elige-una-ia) y, si
+La primera vez que abres Aula te pregunta tu nombre, te ayuda a [elegir una IA](GUIDE.es.md#elige-una-ia) y, si
 quieres, conecta tu plataforma de estudio. Tu biblioteca empieza con dos cursos de ejemplo para que lo pruebes todo
 antes de crear los tuyos.
 

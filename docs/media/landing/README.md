@@ -1,11 +1,20 @@
 # Portada de Aula en GitHub
 
-Los README abren con el arco en acuarela y el recorrido en vídeo. Después muestran tres actividades de la app. Cada GIF tiene una alternativa fija
-para movimiento reducido. Las tomas usan perfiles temporales sin credenciales, el curso de trigonometría de
-ejemplo y la IA simulada de las pruebas. El contenido del curso está en inglés en ambos idiomas.
+Los README en inglés y español muestran la descarga, un vídeo incrustado y una galería de actividades.
+Las instrucciones completas están en [la guía](../../GUIDE.es.md). Cada GIF tiene una imagen fija para
+quienes prefieren reducir el movimiento. Mantén cada bloque `<picture>` dentro de un `<p align="center">`
+sin líneas vacías para que GitHub conserve la imagen alternativa y el enlace juntos.
+
+Las tomas usan perfiles temporales sin credenciales, el curso de trigonometría de ejemplo y la IA simulada
+de las pruebas. El contenido del curso está en inglés en ambos idiomas.
 
 | Archivo | Qué muestra |
 | --- | --- |
+| `gallery/cover-*.jpg` | Portada enlazada a la última versión. |
+| `gallery/*.gif` y sus JPG | Curso, cuestionario del chat, tarjetas y simulacro de examen. |
+| `gallery/models-*.jpg` | Tamaños de descarga de Qwen4 según [Funciones](../../FEATURES.es.md#qwen4-35b-a3b). |
+| `gallery/mac-*.jpg`, `gallery/iphone-*.jpg` y `gallery/ipad-*.jpg` | Fotogramas de las demos por dispositivo. |
+| `lab-*.gif` | Simulación del panel solar enlazada al experimento de la web. |
 | `tour-*.jpg` | Portadas en inglés y español de la sesión de estudio de cuarenta minutos. |
 | `arch.gif` | Poses de la lámina de la marca que usa el chat. |
 | `solar-*.gif` | Todas las escenas del reproductor a 8 fps. La duración depende del texto del idioma. |
@@ -13,6 +22,23 @@ ejemplo y la IA simulada de las pruebas. El contenido del curso está en inglés
 | `intuition-*.gif` | Un trazo casi recto, la curva del modelo y la comparación en la mayor diferencia. |
 | `../demo/aula-*.mp4` | Vídeos H.264 de 1280 × 720, sin audio, con las actividades y el curso. |
 | `../social-preview.png` | Portada de 1280 × 640 para GitHub y la web, con el arco y el nombre en el cuadrado central. |
+
+## Regenerar la galería en macOS
+
+Desde la raíz del repositorio, con las dependencias instaladas, Chrome y las herramientas de Xcode,
+ejecuta los siguientes comandos. Los clips se leen de la rama publicada sin modificar la web.
+
+```bash
+npm run build
+work=$(mktemp -d)
+git fetch origin gh-pages
+git archive origin/gh-pages clips | tar -xf - -C "$work"
+node scripts/dev/gallery-shots.mjs "$work"
+xcrun swiftc -O scripts/dev/showcase.swift -o "$work/encode"
+node scripts/dev/gallery.mjs "$work" "$work/encode"
+node --test scripts/release-tests/tour.test.mjs
+npm test -- src/shared/public-docs.test.ts
+```
 
 ## Compartir Aula
 

@@ -2,7 +2,7 @@
 
 <p align="right"><a href="FEATURES.md">English</a> · <b>Español</b></p>
 
-[Ver el recorrido de 2:09 por capítulos](https://luumlabs.github.io/aula/es.html) · [Probar las demos de Mac, iPhone y iPad](https://luumlabs.github.io/aula/es.html#mac)
+[Ver el recorrido de 2:09 por capítulos](https://luumlabs.github.io/aula/es.html#tour) · [Probar las demos de Mac, iPhone y iPad](https://luumlabs.github.io/aula/es.html#mac)
 
 El recorrido completo. Para la versión corta y la descarga, mira el [README](../README.es.md).
 
