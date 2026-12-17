@@ -32,8 +32,8 @@
   <link rel="preload" href="newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="italic.woff2" as="font" type="font/woff2" crossorigin>
   <meta name="theme-color" content="#fcfaf5">
-  <link rel="stylesheet" href="site.css?v=f70912aa19">
-  <script src="player.js?v=066d305f78" defer></script>
+  <link rel="stylesheet" href="site.css?v=2443867f04">
+  <script src="player.js?v=9c52230daa" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -62,48 +62,60 @@
         <p>Aula turns <a href="#recordings">lecture recordings</a>, whiteboard photos, notes and PDFs into interactive lessons, flashcards and practice exams.</p>
         <div class="cta">
           <a class="button primary" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download Aula</a>
-          <a class="button play" href="#tour" id="play-tour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.5L16 12 10 15.5Z" fill="currentColor"/></svg>Watch demo <small>2:09</small></a>
+          <a class="button play" href="#tour" id="play-tour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.5L16 12 10 15.5Z" fill="currentColor"/></svg>Watch the film <small>2:36</small></a>
         </div>
         <div class="promise"><svg viewBox="0 0 23 21" aria-hidden="true"><path d="M2 10l6 7L21 3M3 11l5 5L19 4"/></svg>Free and open source</div>
       </div>
       <img class="painting" src="book.jpg" width="1536" height="1024" fetchpriority="high" alt="A sunlit valley and Aula’s arch rise from an open book.">
     </section>
-    <section class="theater" id="tour" aria-label="Forty minutes with Aula">
+    <section class="theater" id="tour" aria-label="Aula · The Missing Piece">
       <div class="wrap">
         <div class="line">
           <h2>See Aula in action</h2>
-          <nav class="switch" aria-label="Video selection"><a href="clips/tour.mp4" data-tab="tour">Full tour</a>
+          <nav class="switch" aria-label="Video selection"><a href="clips/missing-piece.mp4" data-tab="tour">Film</a>
+<a href="clips/trailer.mp4" data-tab="trailer">30 s</a>
 <a href="clips/mac-en.mp4" data-tab="mac">Mac</a>
 <a href="clips/iphone-en.mp4" data-tab="iphone">iPhone</a>
 <a href="clips/ipad-en.mp4" data-tab="ipad">iPad</a></nav>
         </div>
         <div class="watch">
           <div>
-            <video controls playsinline preload="none" src="clips/tour-720.mp4" poster="clips/tour.jpg" aria-label="Forty minutes with Aula">
-              <track kind="subtitles" label="Español" srclang="es" src="tour-es.vtt" >
-              <track kind="captions" label="English" srclang="en" src="tour-en.vtt">
+            <video controls playsinline preload="none" src="clips/missing-piece-720.mp4" poster="clips/missing-piece.jpg" aria-label="Aula · The Missing Piece">
+              <track kind="subtitles" label="Español" srclang="es" src="missing-piece-es.vtt">
+              <track kind="captions" label="English" srclang="en" src="missing-piece-en.vtt" default>
             </video>
+            <template id="trailer-player">
+              <video controls playsinline preload="none" src="clips/trailer.mp4" poster="clips/trailer.jpg" aria-label="Aula trailer">
+                <track kind="subtitles" label="Español" srclang="es" src="trailer-es.vtt">
+              <track kind="captions" label="English" srclang="en" src="trailer-en.vtt" default>
+              </video>
+            </template>
             <p id="error" role="status" hidden></p>
             <div class="meta">
-              <span id="format">2:09 · English narration and captions</span>
+              <span id="format" data-trailer="0:30 · English narration and captions">2:36 · English narration and captions</span>
               <button hidden id="share" type="button" aria-live="polite">Copy link</button>
-              <a id="direct" href="clips/tour.mp4">Open video ↗</a>
-              <a id="mp4" href="https://github.com/luumlabs/aula/releases/download/v0.3.2/Aula-Forty-Minutes-EN.mp4" download>Download MP4</a>
+              <a id="direct" href="clips/missing-piece.mp4">Open video ↗</a>
+              <a id="mp4" href="https://github.com/luumlabs/aula/releases/download/v0.3.11/Aula-The-Missing-Piece-CC.mp4" data-trailer="https://github.com/luumlabs/aula/releases/download/v0.3.11/Aula-30s-CC.mp4" download>Download MP4</a>
             </div>
           </div>
           <aside>
             <div id="chapters">
               <h3>Chapters</h3>
-              <a href="#start" data-time="0"><span>0:00</span>Forty minutes to study</a>
-<a href="#course" data-time="7.54"><span>0:07</span>From calendar to course</a>
-<a href="#review" data-time="25.29"><span>0:25</span>Mistakes and flashcards</a>
-<a href="#explore" data-time="43.5"><span>0:43</span>Crystals, graphs and maps</a>
-<a href="#chat" data-time="60.33"><span>1:00</span>Chat, quizzes and films</a>
-<a href="#draw" data-time="74"><span>1:14</span>Draw a prediction</a>
-<a href="#notes" data-time="84.83"><span>1:24</span>PDFs and mock exams</a>
-<a href="#stats" data-time="96.33"><span>1:36</span>Progress and Canvas</a>
-<a href="#local" data-time="108.25"><span>1:48</span>Memory and local AI</a>
-<a href="#devices" data-time="113.33"><span>1:53</span>Phone and tablet</a>
+              <a href="#start" data-time="0"><span>0:00</span>The missing piece</a>
+<a href="#course" data-time="26.42"><span>0:26</span>Recordings to courses</a>
+<a href="#chat" data-time="44.5"><span>0:44</span>Chat, hints and short films</a>
+<a href="#explore" data-time="65.08"><span>1:05</span>Solar lab and mini sites</a>
+<a href="#draw" data-time="89.92"><span>1:29</span>Sketch a prediction</a>
+<a href="#notes" data-time="93.08"><span>1:33</span>Notes and study tools</a>
+<a href="#review" data-time="103.08"><span>1:43</span>Mistakes, cards and exams</a>
+<a href="#stats" data-time="115.42"><span>1:55</span>Progress and Canvas</a>
+<a href="#local" data-time="123.58"><span>2:03</span>Memory and local AI</a>
+<a href="#devices" data-time="133.5"><span>2:13</span>Phone and tablet</a>
+            </div>
+            <div id="trailer-info" hidden>
+              <h3>Aula in 30 seconds</h3>
+              <p>A robin wants to finish his book. Can you figure out how to light the lamp?</p>
+              <a href="#tour" id="watch-film">Watch the full film · 2:36 →</a>
             </div>
             <div id="device" hidden>
               <h3></h3>
@@ -131,7 +143,7 @@
     <section class="wrap spread" id="learn">
       <div>
         <h2>An exam on <em>Friday?</em></h2>
-        <p>Here’s how to spend forty minutes with Aula.</p>
+        <p>Take a look inside a study session.</p>
         <div class="steps">
           <details open name="journey" data-screen="course">
             <summary><span>01</span>Build a course</summary>
