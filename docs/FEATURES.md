@@ -24,11 +24,17 @@ subscription, or an API key) or with a free model that runs on your own machine.
 
 Everything sits on open warm paper with four main places at the top (**Today · Aula · Courses · Calendar**); if you prefer a classic sidebar, toggle it anytime from *More sections* or <kbd>⌘</kbd><kbd>⌃</kbd><kbd>S</kbd> / <kbd>Ctrl</kbd><kbd>\</kbd>.
 
-Press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>N</kbd> and say what you want to study. Add the exam date if there is one, and
-any files you have: PDF, Word, PowerPoint, Excel, EPUB, web pages, Markdown, text or code files, links, pasted text, or
-photos of your notes or the whiteboard (read with OCR), and audio or video recordings of a class. Aula transcribes a
-recording from the subtitles next to the file or with the transcription service of an API key you have added, and a
-citation opens it at the minute where it was said. Aula can also pull your materials from your study platform.
+**[Recorded a lecture? Turn it into a course.](https://luumlabs.github.io/aula/#recordings)** Open **New course**
+with <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>N</kbd>, name the subject and drag in the audio or video. Add a photo of
+the whiteboard or your notes (Aula reads the text with OCR), slides and your exam date. Click a citation in the
+lesson to hear that part of the recording again.
+
+On desktop, keep matching captions beside the recording, for example `lecture.m4a` and `lecture.vtt` or
+`lecture.srt`. Aula reads the captions first. Without them, connect a Groq, OpenAI or Mistral API key in
+**Settings → Your AI**. The provider receives the audio for transcription and may charge for it.
+
+You can also start with PDFs, Word, PowerPoint, Excel, EPUB, web pages, Markdown, text or code files, links,
+pasted text or materials from your study platform.
 
 A small team of agents then builds the course, and you can watch them work. Readers go through your materials. A
 planner turns them into a map of topics, weighted by what the exam asks. Authors write the lessons, exercises and

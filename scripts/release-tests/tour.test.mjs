@@ -40,6 +40,13 @@ test('Both READMEs lead to the matching films, chapters and model guide', (t) =>
     assert.equal(meta['og:locale'], es ? 'es_ES' : 'en_US')
     assert.match(meta['og:title'], es ? /^Aula .*Tutor de IA/ : /^Aula .*AI tutor/)
     assert.equal(meta['og:description'], meta.description)
+    assert.match(meta.description, es ? /grabaciones de clase.*fotos de la pizarra/ : /lecture recordings.*whiteboard photos/)
+    assert.ok(html.includes('href="#recordings"'))
+    const recording = html.match(/<section [^>]*id="recordings">([\s\S]*?)<\/section>/)?.[1] ?? ''
+    assert.match(recording, /recording\.svg/)
+    assert.match(recording, /\.vtt.*\.srt/)
+    assert.match(recording, /Groq, OpenAI .* Mistral/)
+    assert.ok(guide.includes(page + '#recordings'))
     assert.equal(meta['twitter:card'], 'summary_large_image')
     assert.equal(meta['og:image'], new URL(poster, page).href)
     assert.equal(meta['og:image:type'], 'image/png')
@@ -77,7 +84,7 @@ test('Both READMEs lead to the matching films, chapters and model guide', (t) =>
     for (const [, asset] of md.matchAll(/(?:src|srcset)="(docs\/media\/[^"]+)"/g)) {
       assert.ok(readFileSync(join(ROOT, asset)).length > 0, asset)
     }
-    for (const [url, kind] of [['lab', 'lab'], ['course', 'course'], ['chat', 'quiz'], ['review', 'cards'], ['notes', 'exam']]) {
+    for (const [url, kind] of [['recordings', 'recording'], ['lab', 'lab'], ['course', 'course'], ['chat', 'quiz'], ['review', 'cards'], ['notes', 'exam']]) {
       const target = 'href="' + page + '#' + url + '"><picture>'
       const linked = md.split(target).slice(1).map(s => s.split('</picture>')[0])
       assert.ok(linked.some(s => s.includes('/' + kind + '-' + lang + '.gif')), kind)

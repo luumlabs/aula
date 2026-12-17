@@ -18,9 +18,16 @@ https://github.com/user-attachments/assets/cc938ed3-227a-4114-b482-ef9cf7374c44
 </p>
 
 <p align="center">
+<a href="https://luumlabs.github.io/aula/#recordings"><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/gallery/recording-en.jpg">
+  <img src="docs/media/landing/gallery/recording-en.gif" width="100%" alt="Recorded a lecture? Turn it into a course with Aula. Add audio, video, whiteboard photos, slides or PDFs. See how to use captions or a transcription service.">
+</picture></a>
+</p>
+
+<p align="center">
 <a href="https://luumlabs.github.io/aula/#course"><picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/gallery/course-en.jpg">
-  <img src="docs/media/landing/gallery/course-en.gif" width="100%" alt="Turn notes into a course, check progress and open a lesson. Watch the course builder.">
+  <img src="docs/media/landing/gallery/course-en.gif" width="100%" alt="Add a class recording, a photo and a PDF, build your course and open a lesson. Watch the course builder.">
 </picture></a>
 </p>
 

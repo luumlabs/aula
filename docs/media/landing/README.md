@@ -11,7 +11,9 @@ de las pruebas. El contenido del curso está en inglés en ambos idiomas.
 | Archivo | Qué muestra |
 | --- | --- |
 | `gallery/cover-*.jpg` | Portada enlazada a la última versión. |
-| `gallery/*.gif` y sus JPG | Curso, cuestionario del chat, tarjetas y simulacro de examen. |
+| `gallery/recording-*.gif` y sus JPG | La onda de audio de `../tour/recording.svg` enlaza a las instrucciones de transcripción. |
+| `gallery/materials-*.jpg` | Capturas de «Nuevo curso» con una grabación M4A acompañada de un VTT, una imagen JPG y un PDF de ejemplo. |
+| `gallery/{course,quiz,cards,exam}-*.gif` y sus JPG | Curso, cuestionario del chat, tarjetas y simulacro de examen. |
 | `gallery/models-*.jpg` | Tamaños de descarga de Qwen4 según [Funciones](../../FEATURES.es.md#qwen4-35b-a3b). |
 | `gallery/mac-*.jpg`, `gallery/iphone-*.jpg` y `gallery/ipad-*.jpg` | Fotogramas de las demos por dispositivo. |
 | `lab-*.gif` | Simulación del panel solar enlazada al experimento de la web. |

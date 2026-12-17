@@ -109,7 +109,7 @@ function onError() {
 function select(hash, autoplay) {
   const tab = tabs.find(a => '#' + a.dataset.tab === hash)
   const cue = chapters.find(a => a.hash === hash)
-  const known = tab || cue || ['#learn', '#lab', '#faq', '#faro', '#download'].includes(hash)
+  const known = tab || cue || ['#recordings', '#learn', '#lab', '#faq', '#faro', '#download'].includes(hash)
   lang.href = other + (known ? hash : '')
   if (!tab && !cue) return
   const selected = tab || tabs[0]

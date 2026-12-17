@@ -24,12 +24,17 @@ ChatGPT, o una clave de API) o con un modelo gratis que corre en tu propio equip
 
 Todo descansa sobre papel cálido con cuatro lugares centrados arriba (**Hoy · Aula · Cursos · Calendario**); si prefieres la barra lateral clásica, puedes desplegarla cuando quieras desde *Más secciones* o con <kbd>⌘</kbd><kbd>⌃</kbd><kbd>S</kbd> / <kbd>Ctrl</kbd><kbd>\</kbd>.
 
-Pulsa <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>N</kbd> y di qué quieres estudiar. Añade la fecha del examen si la hay, y los
-archivos que tengas: PDF, Word, PowerPoint, Excel, EPUB, páginas web, Markdown, archivos de texto o de código, enlaces,
-texto pegado, fotos de tus apuntes o de la pizarra (se leen con OCR) y grabaciones de audio o vídeo de una clase. Aula
-transcribe una grabación con los subtítulos que la acompañan o con el servicio de transcripción de una clave de API que
-hayas añadido, y cada cita la abre en el minuto en que se dijo. Aula también puede traer los materiales de tu
-plataforma de estudio.
+**[¿Grabaste la clase? Conviértela en un curso.](https://luumlabs.github.io/aula/es.html#recordings)** Abre
+**Nuevo curso** con <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>N</kbd>, escribe la asignatura y arrastra el audio o el vídeo.
+Puedes añadir fotos de la pizarra o de tus apuntes (Aula lee el texto con OCR), diapositivas y la fecha del examen.
+Pulsa una cita de la grabación en la lección para volver a escuchar ese momento.
+
+En el ordenador, guarda los subtítulos junto a la grabación con el mismo nombre, por ejemplo `clase.m4a` y
+`clase.vtt` o `clase.srt`. Aula busca primero los subtítulos. Si no los tienes, añade una clave de API de Groq,
+OpenAI o Mistral en **Ajustes → Tu IA**. El proveedor recibe el audio para transcribirlo y puede cobrar por ello.
+
+También puedes empezar con PDF, Word, PowerPoint, Excel, EPUB, páginas web, Markdown, archivos de texto o de
+código, enlaces, texto pegado o materiales de tu plataforma de estudio.
 
 Después, un pequeño equipo de agentes monta el curso, y puedes verlos trabajar. Unos lectores leen tus materiales. Un
 planificador los convierte en un mapa de temas, dando más peso a lo que más pregunta el examen. Los autores escriben las

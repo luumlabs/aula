@@ -17,6 +17,13 @@ try {
   }
   const es = new URL('es.html', base).href
   await page.goto(es)
+  await tap('.hero a[href="#recordings"]')
+  await page.waitForURL(es + '#recordings')
+  await page.locator('#recordings img').evaluate(img => img.decode())
+  await tap('#recordings summary')
+  assert.ok(await page.locator('#recordings details p').first().isVisible())
+  assert.ok((await page.locator('#lang').getAttribute('href')).endsWith('#recordings'))
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await tap('#play-tour')
   await playing('tour-720.mp4')
   assert.equal(await page.locator('video').evaluate(v => v.textTracks[0].mode), 'showing')

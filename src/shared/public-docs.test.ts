@@ -103,7 +103,7 @@ describe('README coherente con la release (A6-P2-7, A6-P2-19)', () => {
       // A bare multiline link lets GFM close the picture before its source and image.
       const blocks = md.match(/<p align="center">[\s\S]*?<\/p>/g) ?? []
       for (const picture of pictures) expect(blocks.some(block => block.includes(picture))).toBe(true)
-      const gallery = ['course', 'quiz', 'cards', 'exam'].map(name => `gallery/${name}-${lang}`)
+      const gallery = ['recording', 'course', 'quiz', 'cards', 'exam'].map(name => `gallery/${name}-${lang}`)
       for (const name of ['arch', `solar-${lang}`, `recall-${lang}`, `intuition-${lang}`, `lab-${lang}`, ...gallery]) {
         const gif = `docs/media/landing/${name}.gif`
         const still = 'docs/media/landing/' + (name === 'arch' ? 'icon-176.png' : name + (name.startsWith('lab-') ? '.png' : '.jpg'))

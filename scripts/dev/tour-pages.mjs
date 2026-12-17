@@ -24,7 +24,7 @@ const clock = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seco
 const copy = (src, name) => copyFileSync(src, join(dest, name))
 const assets = 'docs/media/tour/'
 const assetURL = file => file + '?v=' + createHash('sha256').update(readFileSync(assets + file)).digest('hex').slice(0,10)
-for (const f of ['site.css', 'player.js', 'book.jpg', 'tour-en.vtt', 'tour-es.vtt']) copy(assets + f, f)
+for (const f of ['site.css', 'player.js', 'book.jpg', 'recording.svg', 'tour-en.vtt', 'tour-es.vtt']) copy(assets + f, f)
 for (const family of ['inter', 'newsreader']) {
   const folder = 'node_modules/@fontsource-variable/' + family
   copy(folder + '/files/' + family + '-latin-wght-normal.woff2', family + '.woff2')
@@ -47,8 +47,8 @@ for (const lang of ['en', 'es']) {
   const page = site + tr('', file)
   const name = tr('Aula · Free, open-source AI tutor', 'Aula · Tutor de IA gratuito y de código abierto')
   const description = tr(
-    'Turn your notes and PDFs into interactive lessons, flashcards and practice exams. Study offline with a local AI model or connect your own provider.',
-    'Convierte tus apuntes y PDF en lecciones interactivas, tarjetas y simulacros de examen. Estudia sin conexión con un modelo local o elige tu proveedor de IA.'
+    'Turn lecture recordings, whiteboard photos, slides and PDFs into a course with interactive lessons, flashcards and mock exams. Study with local AI or your own provider.',
+    'Convierte grabaciones de clase, fotos de la pizarra, diapositivas y PDF en un curso con lecciones, tarjetas y simulacros. Estudia con IA local o con tu proveedor.'
   )
   const alt = tr(
     'Aula’s watercolor arch and sunrise between a book, a paper plane and a ringed planet.',
@@ -156,7 +156,7 @@ for (const lang of ['en', 'es']) {
     <section class="wrap hero">
       <div>
         <h1>${tr('Your notes,','Tus apuntes')}<br><em>${tr('brought to life.','cobran vida.')}<svg viewBox="0 0 350 25" preserveAspectRatio="none" aria-hidden="true"><path d="M4 20Q126 -5 338 11 Q363 14 332 15Q133 5 10 24Z" fill="#eda14a" opacity=".68"/><path d="M10 19Q146 -5 342 14" stroke="#cf7625" stroke-width="1.4" fill="none"/></svg></em></h1>
-        <p>${tr('Aula turns your notes and PDFs into interactive lessons, flashcards and practice exams. Your own AI tutor, right on your computer.','Aula convierte tus apuntes y PDF en lecciones interactivas, tarjetas y simulacros de examen. Tu tutor de IA en tu propio ordenador.')}</p>
+        <p>${tr('Aula turns <a href="#recordings">lecture recordings</a>, whiteboard photos, notes and PDFs into interactive lessons, flashcards and practice exams.', 'Aula convierte <a href="#recordings">grabaciones de clase</a>, fotos de la pizarra, apuntes y PDF en lecciones interactivas, tarjetas y simulacros de examen.')}</p>
         <div class="cta">
           <a class="button primary" href="#download">${download}${tr('Download Aula','Descargar Aula')}</a>
           <a class="button play" href="#tour" id="play-tour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.5L16 12 10 15.5Z" fill="currentColor"/></svg>${tr('Watch demo','Ver demo')} <small>2:09</small></a>
@@ -199,6 +199,18 @@ for (const lang of ['en', 'es']) {
           </aside>
         </div>
         <p class="fine">${tr('Example courses, simulated AI answers and some sped-up steps.', 'Cursos de ejemplo y respuestas de IA simuladas. Algunos pasos se han acelerado.')}</p>
+      </div>
+    </section>
+    <section class="wrap recordings" id="recordings">
+      <img src="${assetURL('recording.svg')}" width="570" height="346" loading="lazy" alt="">
+      <div>
+        <h2>${tr('Recorded a lecture?<br><em>Turn it into a course.</em>', '¿Grabaste la clase?<br><em>Conviértela en un curso.</em>')}</h2>
+        <p>${tr('Open <strong>New course</strong> and drop in the audio or video. Add a photo of the board or your professor’s slides. When you review a lesson, click a recording citation to hear that part again.', 'Abre <strong>Nuevo curso</strong> y arrastra el audio o el vídeo. Puedes añadir una foto de la pizarra o las diapositivas del profesor. Al repasar una lección, pulsa una cita de la grabación para volver a escuchar ese momento.')}</p>
+        <details class="hint">
+          <summary>${tr('How does Aula get the transcript?', '¿Cómo obtiene Aula la transcripción?')}</summary>
+          <p>${tr('On your computer, put matching .vtt or .srt captions next to the recording, for example <code>lecture.m4a</code> and <code>lecture.vtt</code>. Aula can read them without sending the audio for transcription.', 'En tu ordenador, coloca los subtítulos .vtt o .srt junto a la grabación con el mismo nombre, por ejemplo <code>clase.m4a</code> y <code>clase.vtt</code>. Aula puede leerlos sin enviar el audio a transcribir.')}</p>
+          <p>${tr('Without captions, connect a Groq, OpenAI or Mistral API key in <strong>Settings → Your AI</strong>. The service receives the audio for transcription and may charge for it.', 'Si no tienes subtítulos, añade una clave de API de Groq, OpenAI o Mistral en <strong>Ajustes → Tu IA</strong>. El servicio recibe el audio para transcribirlo y puede cobrar por ello.')}</p>
+        </details>
       </div>
     </section>
     <section class="wrap spread" id="learn">

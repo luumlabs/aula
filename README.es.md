@@ -18,9 +18,16 @@ https://github.com/user-attachments/assets/c3a28f64-7293-4616-9f38-4d10d4239116
 </p>
 
 <p align="center">
+<a href="https://luumlabs.github.io/aula/es.html#recordings"><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/gallery/recording-es.jpg">
+  <img src="docs/media/landing/gallery/recording-es.gif" width="100%" alt="¿Grabaste la clase? Crea un curso con el audio o el vídeo. Añade fotos de la pizarra, diapositivas o PDF. Descubre cómo usar subtítulos o un servicio de transcripción.">
+</picture></a>
+</p>
+
+<p align="center">
 <a href="https://luumlabs.github.io/aula/es.html#course"><picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/gallery/course-es.jpg">
-  <img src="docs/media/landing/gallery/course-es.gif" width="100%" alt="Convierte tus apuntes en un curso, revisa el progreso y abre una lección. Ver la creación de un curso.">
+  <img src="docs/media/landing/gallery/course-es.gif" width="100%" alt="Añade una grabación de clase, una foto y un PDF, crea el curso y abre una lección. Ver cómo se crea el curso.">
 </picture></a>
 </p>
 

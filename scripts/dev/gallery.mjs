@@ -30,6 +30,14 @@ i{font-family:News;font-weight:460;color:var(--ink);letter-spacing:-.035em}
 .hero h2{font-size:48px;margin-top:-6px;white-space:nowrap}
 .hero a{border-radius:50px;margin-top:40px;padding:19px 32px;display:inline-flex;align-items:center;gap:13px;background:#ad4126;color:white;font-size:26px;font-weight:580}
 .hero small{font-weight:460;font-size:20px;display:block;margin-top:21px;color:#635e54}
+.lecture{--ink:#ad4126;background:#fcf2df;padding:0 35px 0 51px}
+.lecture h2{font-size:60px;line-height:1.06;white-space:nowrap}
+.lecture p{font-size:25px;color:#62554b;margin-top:24px}
+.lecture svg{width:470px;flex-shrink:0}
+.lecture #played rect,.lecture #rays{animation:none}
+.lecture #played rect{transform:translateX(var(--offset))}
+.lecture #rays{transform-origin:85px 65px;transform:rotate(var(--tilt))}
+.materials{width:446px;margin-right:51px}
 .cover{background-color:var(--paper);padding:34px 40px;gap:24px;background-image:linear-gradient(#59451908 1px,transparent 1px),linear-gradient(90deg,#59451908 1px,transparent 1px);background-size:30px 30px}
 .cover section{position:relative;flex:1;max-width:326px}
 .cover h2{font-size:53px}
@@ -106,6 +114,21 @@ try {
     const screen = name => url(join(media,'screenshots',name + '-light-' + lang + '.png'))
     const photo = name => url(join(media,'landing',name + '-' + lang + '.jpg'))
     const frame = name => url(join(dir,name + '.png'))
+    // Keep the invitation readable as the ink travels across the voice memo, even on the first frame.
+    const art = readFileSync(join(media, 'tour/recording.svg'), 'utf8')
+    const recording = []
+    for (let i = 0; i <= 8; i++) {
+      const file = 'recording-' + i + '.png'
+      const body = `<main class="lecture" style="--offset:${(i-8)*25}px;--tilt:${[0,-6,4,0][i%4]}deg">
+        <section><h2>${tr('Recorded a lecture?<br><i>Turn it into a course.</i>', '¿Grabaste la clase?<br><i>Conviértela en un curso.</i>')}</h2>
+        <p>${tr('Audio · Photos · Video · PDFs','Audio · Fotos · Vídeo · PDF')}</p></section>${art}</main>`
+      await render(join(dir, file), 1120, 354, body)
+      if (i === 8) await render(out('recording'), 1120, 354, body)
+      recording.push({file, ticks:i === 8 ? 12 : 3})
+    }
+    const script = join(dir, 'recording.json')
+    writeFileSync(script, JSON.stringify(recording))
+    execFileSync(encoder, [script, out('recording','gif')])
     await render(out('cover'), 1400, 505, `<main class="hero">
       <div><h1>Aula</h1><h2>${tr('Your free <i>AI tutor.</i>','Tu tutor de <i>IA gratis.</i>')}</h2>
       <a><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>${tr('Download Aula','Descargar Aula')}</a>
@@ -122,7 +145,7 @@ try {
     // Ticks are eighths of a second. The final answer and each new screen get a reading pause.
     const sequences = [
       ['course', '#e2eced', '#235e71', [
-        [screen('create'), tr('Add your<br><i>notes.</i>','Añade tus<br><i>apuntes.</i>'), 20],
+        [url(out('materials')), tr('Add audio<br><i>and photos.</i>','Añade audio<br><i>y fotos.</i>'), 25],
         [screen('course'), tr('Build your<br><i>course.</i>','Crea tu<br><i>curso.</i>'), 23],
         [screen('learn'), tr('Start a<br><i>lesson.</i>','Empieza la<br><i>lección.</i>'), 24]
       ]],
@@ -148,7 +171,7 @@ try {
       for (const [index, [src, title, ticks]] of states.entries()) {
         const file = name + '-page-' + index + '.png'
         const dots = states.map((_, i) => `<span class="${i===index?'on':''}"></span>`).join('')
-        const style = name === 'course' ? 'wide' : 'demo'
+        const style = name === 'course' ? (index === 0 ? 'materials' : 'wide') : 'demo'
         const flip = ['quiz','exam'].includes(name) ? 'reverse' : ''
         const html = `<main class="cover ${flip}" style="--paper:${paper};--ink:${color}">
           <section>${ink(name)}<h2>${title}</h2><div class="progress">${dots}</div></section>
