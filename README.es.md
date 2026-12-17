@@ -6,17 +6,15 @@
 </p>
 
 <p align="center">
-<a href="README.md">English</a> · <a href="https://luumlabs.github.io/aula/es.html">Web</a> · <a href="https://luumlabs.github.io/aula/es.html#tour">▶ Vídeo 2:09</a> · <a href="docs/GALLERY.es.md">Galería</a> · <a href="docs/GUIDE.es.md">Guía</a>
+<a href="README.md">English</a> · <a href="https://luumlabs.github.io/aula/es.html">Web</a> · <a href="https://luumlabs.github.io/aula/es.html#trailer">▶ Tráiler 0:30</a> · <a href="https://luumlabs.github.io/aula/es.html#tour">▶ Película 2:36</a> · <a href="docs/GALLERY.es.md">Galería</a> · <a href="docs/GUIDE.es.md">Guía</a>
 </p>
 
 <a name="aula-en-acción"></a>
 
-<p align="center">
-<a href="https://luumlabs.github.io/aula/clips/demo-es.mp4"><img src="docs/media/landing/gallery/demo-es.jpg" width="100%" alt="Reproducir la demo de Aula en español. Mira cómo una lección de energía solar se convierte en una animación, un cuestionario y un repaso."></a>
-</p>
+[![Ver La pieza que falta. ¿Conseguirá un petirrojo encender la lámpara con un panel solar?](docs/media/landing/missing-piece.jpg)](https://luumlabs.github.io/aula/es.html#tour)
 
 <p align="center">
-<sub><a href="https://luumlabs.github.io/aula/clips/demo-es.mp4">▶ Ver demo</a> · Curso de ejemplo · IA simulada · <a href="https://github.com/luumlabs/aula/raw/main/docs/media/demo/aula-es.mp4">↓ Descargar MP4</a></sub>
+<a href="https://luumlabs.github.io/aula/es.html#tour"><strong>▶ La pieza que falta · 2:36</strong></a> · <a href="https://luumlabs.github.io/aula/es.html#trailer">▶ Ver en 30 segundos</a> · <a href="https://github.com/luumlabs/aula/releases/download/v0.3.11/Aula-The-Missing-Piece-CC.mp4">↓ Película 1080p</a>
 </p>
 
 <p align="center">
@@ -159,7 +157,13 @@
   </picture></a>
 </p>
 
-[![Ver el recorrido de 2:09 por capítulos. Examen el viernes, cuarenta minutos para estudiar.](docs/media/landing/tour-es.jpg)](https://luumlabs.github.io/aula/es.html#tour)
+<p align="center">
+<a href="https://luumlabs.github.io/aula/clips/demo-es.mp4"><img src="docs/media/landing/gallery/demo-es.jpg" width="100%" alt="Reproducir la demo de Aula en español. Mira cómo una lección de energía solar se convierte en una animación, un cuestionario y un repaso."></a>
+</p>
+
+<p align="center">
+<sub><a href="https://luumlabs.github.io/aula/clips/demo-es.mp4">▶ Ver demo</a> · Curso de ejemplo · IA simulada · <a href="https://github.com/luumlabs/aula/raw/main/docs/media/demo/aula-es.mp4">↓ Descargar MP4</a></sub>
+</p>
 
 <p align="center">
 <a href="https://luumlabs.github.io/aula/es.html#mac"><img src="docs/media/landing/gallery/mac-es.jpg" width="32%" alt="Ver la demo de Mac de 27 segundos"></a>

@@ -75,8 +75,8 @@ h3 {padding:4px 0 12px}
 #chapters a {font-weight:510;font-size:clamp(13px,1.1vw,16px);border-top:1px solid #dedacc;display:flex;align-items:center;gap:18px;line-height:1.3;min-height:clamp(37px,3.05vw,46px)}
 #chapters a span {font-size:.87em;font-variant-numeric:tabular-nums;color:var(--faint)}
 #chapters a[aria-current],#chapters a[aria-current] span {color:var(--red);font-weight:670}
-#device p {margin-bottom:16px}
-#device a,.faq a {color:var(--red);text-decoration:underline}
+#device p,#trailer-info p {margin-bottom:16px}
+#device a,#trailer-info a,.faq a {color:var(--red);text-decoration:underline}
 .meta {margin-top:17px;font-size:13px;gap:4px 18px;flex-wrap:wrap;color:var(--faint)}
 .meta a,.meta button {display:inline-flex;align-items:center;min-height:36px;color:#8a3924;font-weight:550}
 .meta a:hover,.meta button:hover,footer a:hover {text-decoration:underline}

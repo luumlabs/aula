@@ -1,7 +1,8 @@
 // WebKit can stall at 0:00 if a playing movie loses its subtitle tracks and
-// gets them back. Keep the captioned tour intact and reuse a separate player
+// gets them back. Keep both captioned films intact and reuse a separate player
 // for the silent device clips. Only the active player is mounted.
 const movie = document.querySelector('video')
+const trailer = document.querySelector('#trailer-player').content.querySelector('video')
 const clip = movie.cloneNode(false)
 clip.removeAttribute('src')
 let video = movie
@@ -74,12 +75,16 @@ function seek() {
   lastPosition = seekTo
   seekTo = null
 }
-movie.addEventListener('loadedmetadata', () => {
-  seek()
-  // Some WebKit configurations ignore the default subtitle on a preload=none video.
-  if (spanish) movie.querySelector('track[srclang=es]').track.mode = 'showing'
-})
-for (const player of [movie, clip]) {
+movie.addEventListener('loadedmetadata', seek)
+// WebKit sometimes skips the default track on a preload=none video.
+for (const player of [movie, trailer]) {
+  player.addEventListener('loadedmetadata', () => {
+    if (![...player.textTracks].some(track => track.mode === 'showing')) {
+      player.querySelector('track[default]').track.mode = 'showing'
+    }
+  }, { once: true })
+}
+for (const player of [movie, trailer, clip]) {
   player.addEventListener('playing', () => { if (player === video) status('') })
   player.addEventListener('error', () => {
     if (player === video && player.error) onError()
@@ -97,7 +102,7 @@ function onError() {
     status(msg('Trying the original video…', 'Cargando el vídeo original…'))
     seekTo ??= lastPosition
     movie.src = tabs[0].href
-    direct.href = full
+    direct.href = tabs[0].href
     movie.load()
     if (resume) play()
     else status(msg('Tap Play to watch the original.', 'Pulsa reproducir para ver el original.'))
@@ -114,6 +119,7 @@ function select(hash, autoplay) {
   if (!tab && !cue) return
   const selected = tab || tabs[0]
   const tour = selected === tabs[0]
+  const short = selected.dataset.tab === 'trailer'
   for (const a of tabs) {
     if (a === selected) a.setAttribute('aria-current','true')
     else a.removeAttribute('aria-current')
@@ -125,7 +131,7 @@ function select(hash, autoplay) {
     wantsPlay = false
     lastPosition = 0
     seekTo = null
-    const next = tour ? movie : clip
+    const next = tour ? movie : short ? trailer : clip
     if (next !== video) video.replaceWith(next)
     video = next
     if (tour) {
@@ -133,6 +139,8 @@ function select(hash, autoplay) {
         movie.src = primary
         movie.load()
       }
+    } else if (short) {
+      if (trailer.error) trailer.load()
     } else {
       clip.dataset.device = current
       clip.poster = selected.href.replace(/mp4$/, 'jpg')
@@ -140,10 +148,11 @@ function select(hash, autoplay) {
       clip.src = selected.href
       clip.load()
     }
-    direct.href = tour && movie.src !== primary ? full : selected.href
-    download.href = tour ? full : selected.href
-    format.textContent = tour ? mainFormat : '0:27 · ' + selected.textContent
-    device.hidden = tour
+    direct.href = selected.href
+    download.href = tour ? full : short ? download.dataset.trailer : selected.href
+    format.textContent = tour ? mainFormat : short ? format.dataset.trailer : '0:27 · ' + selected.textContent
+    device.hidden = tour || short
+    document.querySelector('#trailer-info').hidden = !short
     device.querySelector('h3').textContent = 'Aula · ' + selected.textContent
     document.querySelector('#chapters').hidden = !tour
   }
@@ -151,7 +160,7 @@ function select(hash, autoplay) {
     seekTo = Number(cue.dataset.time)
     if (!video.readyState) video.preload = 'metadata'
     seek()
-  } else if (tour && hash === '#tour') {
+  } else if (short || (tour && hash === '#tour')) {
     seekTo = null
     if (video.readyState) video.currentTime = 0
   }
@@ -161,7 +170,7 @@ function select(hash, autoplay) {
   if (!autoplay || box.top < 0 || box.bottom > innerHeight) video.scrollIntoView({block:'center'})
 }
 
-for (const a of [playTour, ...tabs, ...chapters]) {
+for (const a of [playTour, document.querySelector('#watch-film'), ...tabs, ...chapters]) {
   a.addEventListener('click', event => {
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()

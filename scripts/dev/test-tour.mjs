@@ -25,10 +25,20 @@ try {
   assert.ok((await page.locator('#lang').getAttribute('href')).endsWith('#recordings'))
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await tap('#play-tour')
-  await playing('tour-720.mp4')
+  await playing('missing-piece-720.mp4')
   assert.equal(await page.locator('video').evaluate(v => v.textTracks[0].mode), 'showing')
+  await tap('[data-tab=trailer]')
+  await playing('trailer.mp4')
+  assert.ok(await page.locator('#trailer-info').isVisible())
+  assert.equal(await page.locator('#direct').getAttribute('href'), new URL('clips/trailer.mp4', base).href)
+  assert.match(await page.locator('#mp4').getAttribute('href'), /Aula-30s-CC\.mp4$/)
+  assert.ok(await page.locator('video').evaluate(v => v.textTracks[0].mode === 'showing' && Math.abs(v.duration - 30) < 0.1))
+  await tap('#watch-film')
+  await playing('missing-piece-720.mp4')
+  assert.ok(await page.locator('#chapters').isVisible())
+  assert.match(await page.locator('#mp4').getAttribute('href'), /Aula-The-Missing-Piece-CC\.mp4$/)
   await tap('a[href="#stats"]')
-  await playing('tour-720.mp4', 96.7)
+  await playing('missing-piece-720.mp4', 115.75)
   for (const device of ['iphone', 'ipad', 'mac']) {
     await tap('[data-tab=' + device + ']')
     await playing(device + '-es.mp4')
@@ -37,7 +47,7 @@ try {
   await page.goBack()
   await page.waitForSelector('[data-tab=ipad][aria-current=true]')
   await tap('[data-tab=tour]')
-  await playing('tour-720.mp4')
+  await playing('missing-piece-720.mp4')
   assert.ok(await page.locator('video').evaluate(v => v.currentTime < 10))
   await page.locator('video').evaluate(v => v.pause())
 
@@ -56,13 +66,20 @@ try {
   async function atChat() {
     await page.waitForFunction(() => {
       const v = document.querySelector('video')
-      return v.paused && Math.abs(v.currentTime - 60.33) < 0.3
+      return v.paused && Math.abs(v.currentTime - 44.5) < 0.3
     })
   }
   await atChat()
   await tap('#lang')
   await page.waitForURL(es + '#chat')
   await atChat()
+
+  await page.goto(new URL('index.html#trailer', base).href)
+  await page.waitForSelector('[data-tab=trailer][aria-current=true]')
+  await tap('[data-tab=trailer]')
+  await playing('trailer.mp4')
+  assert.equal(await page.locator('video').evaluate(v => v.textTracks[1].mode), 'showing')
+  assert.ok((await page.locator('#lang').getAttribute('href')).endsWith('#trailer'))
 
   // The README opens the standalone files directly, including on narrow phones.
   for (const lang of ['en', 'es']) {
@@ -110,12 +127,12 @@ try {
 
   // Use a fresh context so the previous test's video cache cannot mask a 404.
   const offline = await browser.newPage(devices['iPhone 15'])
-  await offline.route('**/tour-720.mp4', route => route.fulfill({ status: 404, body: '' }))
+  await offline.route('**/missing-piece-720.mp4', route => route.fulfill({ status: 404, body: '' }))
   await offline.goto(es)
   await offline.locator('#play-tour').tap()
   await offline.waitForFunction(() => {
     const v = document.querySelector('video')
-    return v.currentSrc.endsWith('/tour.mp4') && !v.paused && v.currentTime > 0.3
+    return v.currentSrc.endsWith('/missing-piece.mp4') && !v.paused && v.currentTime > 0.3
   })
   assert.deepEqual(errors, [])
   console.log('WebKit passed the interactive galleries, README demos, tour, device clips, history, subtitles, language switch, solar lab and 1080p fallback.')

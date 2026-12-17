@@ -6,17 +6,15 @@
 </p>
 
 <p align="center">
-<a href="README.es.md">Español</a> · <a href="https://luumlabs.github.io/aula/">Website</a> · <a href="https://luumlabs.github.io/aula/#tour">▶ Tour 2:09</a> · <a href="docs/GALLERY.md">Gallery</a> · <a href="docs/GUIDE.md">Guide</a>
+<a href="README.es.md">Español</a> · <a href="https://luumlabs.github.io/aula/">Website</a> · <a href="https://luumlabs.github.io/aula/#trailer">▶ Trailer 0:30</a> · <a href="https://luumlabs.github.io/aula/#tour">▶ Film 2:36</a> · <a href="docs/GALLERY.md">Gallery</a> · <a href="docs/GUIDE.md">Guide</a>
 </p>
 
 <a name="aula-in-action"></a>
 
-<p align="center">
-<a href="https://luumlabs.github.io/aula/clips/demo-en.mp4"><img src="docs/media/landing/gallery/demo-en.jpg" width="100%" alt="Play the Aula demo in English. See how a lesson on solar energy turns into an animation, a quiz and a review."></a>
-</p>
+[![Watch The Missing Piece. Can a robin use a solar panel to light a reading lamp?](docs/media/landing/missing-piece.jpg)](https://luumlabs.github.io/aula/#tour)
 
 <p align="center">
-<sub><a href="https://luumlabs.github.io/aula/clips/demo-en.mp4">▶ Watch demo</a> · Sample course · Simulated AI · <a href="https://github.com/luumlabs/aula/raw/main/docs/media/demo/aula-en.mp4">↓ Download MP4</a></sub>
+<a href="https://luumlabs.github.io/aula/#tour"><strong>▶ The Missing Piece · 2:36</strong></a> · <a href="https://luumlabs.github.io/aula/#trailer">▶ Watch in 30 seconds</a> · <a href="https://github.com/luumlabs/aula/releases/download/v0.3.11/Aula-The-Missing-Piece-CC.mp4">↓ Film 1080p</a>
 </p>
 
 <p align="center">
@@ -159,7 +157,13 @@
   </picture></a>
 </p>
 
-[![Watch the 2:09 study session by chapter. Exam on Friday, forty minutes to study.](docs/media/landing/tour-en.jpg)](https://luumlabs.github.io/aula/#tour)
+<p align="center">
+<a href="https://luumlabs.github.io/aula/clips/demo-en.mp4"><img src="docs/media/landing/gallery/demo-en.jpg" width="100%" alt="Play the Aula demo in English. See how a lesson on solar energy turns into an animation, a quiz and a review."></a>
+</p>
+
+<p align="center">
+<sub><a href="https://luumlabs.github.io/aula/clips/demo-en.mp4">▶ Watch demo</a> · Sample course · Simulated AI · <a href="https://github.com/luumlabs/aula/raw/main/docs/media/demo/aula-en.mp4">↓ Download MP4</a></sub>
+</p>
 
 <p align="center">
 <a href="https://luumlabs.github.io/aula/#mac"><img src="docs/media/landing/gallery/mac-en.jpg" width="32%" alt="Play the 27-second Mac demo"></a>

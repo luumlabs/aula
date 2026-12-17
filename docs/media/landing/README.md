@@ -1,6 +1,6 @@
 # Portada de Aula en GitHub
 
-Los README en inglés y español muestran la descarga, una vista previa enlazada a la demo y una galería de actividades.
+Los README en inglés y español muestran la descarga, la película *The Missing Piece*, su tráiler de 30 segundos y una galería de actividades.
 Las instrucciones completas están en [la guía](../../GUIDE.es.md). Cada GIF tiene una imagen fija para
 quienes prefieren reducir el movimiento. Mantén cada bloque `<picture>` dentro de un `<p align="center">`
 sin líneas vacías para que GitHub conserve la imagen alternativa y el enlace juntos.
@@ -24,7 +24,7 @@ a su imagen completa. Edita los títulos y las parejas de capturas en `scripts/d
 | `gallery/models-*.jpg` | Tamaños de descarga de Qwen4 según [Funciones](../../FEATURES.es.md#qwen4-35b-a3b). |
 | `gallery/mac-*.jpg`, `gallery/iphone-*.jpg` y `gallery/ipad-*.jpg` | Fotogramas de las demos por dispositivo. |
 | `lab-*.gif` | Simulación del panel solar enlazada al experimento de la web. |
-| `tour-*.jpg` | Portadas en inglés y español de la sesión de estudio de cuarenta minutos. |
+| `missing-piece.jpg` y `trailer.jpg` | Carteles de la película de 2:36 y el anuncio de 30 segundos. |
 | `arch.gif` | Poses de la lámina de la marca que usa el chat. |
 | `solar-*.gif` | Todas las escenas del reproductor a 8 fps. La duración depende del texto del idioma. |
 | `recall-*.gif` | Un intento con dos pasos intercambiados y el regreso a la escena del panel. |
@@ -76,15 +76,19 @@ están en `docs/media/tour/`. Las capturas, las tipografías y las marcas de amb
 solo consulta a GitHub para resolver un instalador cuando el visitante lo pide. Si la consulta falla, abre la lista de
 descargas de la última versión estable.
 
-La portada para redes y el primer fotograma del vídeo son archivos independientes. Mantén `clips/tour-720.mp4`
-(H.264 Main, yuv420p, 24 fps, AAC estéreo, faststart) y `clips/tour.mp4` (1080p). La primera copia tiene la misma
-duración y los mismos capítulos que la segunda. El vídeo largo conserva su propio reproductor y sus pistas VTT
-al cambiar de dispositivo para que WebKit pueda reanudar la reproducción.
+El reproductor ofrece *The Missing Piece* con diez capítulos y un tráiler independiente.
+Las dos piezas tienen narración en inglés y pistas WebVTT opcionales en español e inglés.
+La pista inicial coincide con el idioma de la web. Las descargas de la
+[versión 0.3.11](https://github.com/luumlabs/aula/releases/tag/v0.3.11) llevan subtítulos en inglés impresos.
 
-[GitHub Pages](https://luumlabs.github.io/aula/) sirve el recorrido narrado y los seis cortes de 27 segundos
-para Mac, iPhone y iPad. La rama `gh-pages` conserva las copias para reproducción y las portadas en `clips/`.
-Los originales de las dos demos cortas de los README siguen en `docs/media/demo/`. El MP4 de 1080p y el SRT en inglés
-se descargan desde la [versión 0.3.2](https://github.com/luumlabs/aula/releases/tag/v0.3.2).
+Mantén en `gh-pages` los MP4 de `clips/missing-piece-720.mp4` y `clips/trailer.mp4`
+(H.264 Main, yuv420p, 24 fps, AAC estéreo y faststart). La copia `clips/missing-piece.mp4` de 1080p
+permite continuar en el mismo punto si falla la de 720p. Cada vídeo narrado conserva sus pistas
+al cambiar de pestaña para que WebKit pueda reanudar la reproducción.
+
+Los seis cortes de 27 segundos para Mac, iPhone y iPad siguen en `clips/`. Las dos demos sin sonido
+se copian desde `docs/media/demo/`. Conserva los enlaces antiguos `clips/tour.mp4` y `clips/tour-720.mp4`
+para quienes compartieron el recorrido anterior.
 
 Para actualizar los textos, los capítulos o los subtítulos sin volver a codificar los vídeos, ejecuta desde la
 raíz del repositorio con las dependencias instaladas:
@@ -101,8 +105,7 @@ npx vite preview --outDir "$dest" --host 127.0.0.1 --port 8080 --strictPort
 En otra terminal, ejecuta `npx playwright install webkit` y después `node scripts/dev/test-tour.mjs http://127.0.0.1:8080/`.
 El servidor debe responder con 206 a las solicitudes de intervalos de bytes. La prueba recorre las nueve actividades en ambos idiomas y resuelve los tres ejercicios del huerto. Prueba también `/index.html#chat`, `/es.html#iphone`, el selector de idioma y los subtítulos en los dos tamaños de pantalla.
 Para publicar, actualiza la raíz de `gh-pages` con el contenido de esa carpeta, incluido `.nojekyll`.
-Si cambia el montaje, sincroniza los segundos de `chapters` y las dos pistas WebVTT de `docs/media/tour/`.
-La narración ya lleva texto en inglés en la imagen, por lo que las pistas opcionales se colocan arriba.
+Si cambia el montaje, sincroniza los segundos de `chapters` y las pistas WebVTT de cada corte en `docs/media/tour/`. Comprueba también `#trailer` y el regreso a la película en los dos idiomas.
 
 ## Regenerar los GIF y las demos sin sonido en macOS
 

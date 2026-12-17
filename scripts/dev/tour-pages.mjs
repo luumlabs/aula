@@ -5,27 +5,35 @@ import { join } from 'node:path'
 import { exportLabs } from './gallery-labs.mjs'
 
 const dest = process.argv[2]
-if (!dest || !existsSync(join(dest, 'clips/tour.mp4'))) throw Error('Pass a staging directory containing clips/tour.mp4')
-if (!existsSync(join(dest, 'clips/tour-720.mp4'))) throw Error('Missing clips/tour-720.mp4')
+if (!dest || !existsSync(join(dest, 'clips/missing-piece.mp4'))) throw Error('Pass a staging directory containing clips/missing-piece.mp4')
+if (!existsSync(join(dest, 'clips/missing-piece-720.mp4'))) throw Error('Missing clips/missing-piece-720.mp4')
 const repo = 'https://github.com/luumlabs/aula'
 const site = 'https://luumlabs.github.io/aula/'
+// These IDs are public links from the gallery and earlier editions.
 const chapters = [
-  ['start', 0, 'Forty minutes to study', 'Cuarenta minutos para estudiar'],
-  ['course', 7.54, 'From calendar to course', 'Del calendario al curso'],
-  ['review', 25.29, 'Mistakes and flashcards', 'Errores y tarjetas'],
-  ['explore', 43.5, 'Crystals, graphs and maps', 'Cristales, gráficas y mapas'],
-  ['chat', 60.33, 'Chat, quizzes and films', 'Chat, pruebas y vídeos'],
-  ['draw', 74, 'Draw a prediction', 'Dibuja tu predicción'],
-  ['notes', 84.83, 'PDFs and mock exams', 'PDF y simulacros'],
-  ['stats', 96.33, 'Progress and Canvas', 'Progreso y Canvas'],
-  ['local', 108.25, 'Memory and local AI', 'Memoria e IA local'],
-  ['devices', 113.33, 'Phone and tablet', 'Móvil y tableta']
+  ['start', 0, 'The missing piece', 'La pieza que falta'],
+  ['course', 26.42, 'Recordings to courses', 'De una grabación a un curso'],
+  ['chat', 44.5, 'Chat, hints and short films', 'Chat, pistas y cortos'],
+  ['explore', 65.08, 'Solar lab and mini sites', 'Panel solar y webs interactivas'],
+  ['draw', 89.92, 'Sketch a prediction', 'Dibuja una predicción'],
+  ['notes', 93.08, 'Notes and study tools', 'Apuntes y herramientas'],
+  ['review', 103.08, 'Mistakes, cards and exams', 'Errores, tarjetas y exámenes'],
+  ['stats', 115.42, 'Progress and Canvas', 'Progreso y Canvas'],
+  ['local', 123.58, 'Memory and local AI', 'Memoria e IA local'],
+  ['devices', 133.5, 'Phone and tablet', 'Móvil y tableta']
 ]
 const clock = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
 const copy = (src, name) => copyFileSync(src, join(dest, name))
 const assets = 'docs/media/tour/'
 const assetURL = file => file + '?v=' + createHash('sha256').update(readFileSync(assets + file)).digest('hex').slice(0,10)
-for (const f of ['site.css', 'player.js', 'book.jpg', 'recording.svg', 'tour-en.vtt', 'tour-es.vtt']) copy(assets + f, f)
+for (const f of ['site.css', 'player.js', 'book.jpg', 'recording.svg']) copy(assets + f, f)
+for (const film of ['missing-piece', 'trailer']) {
+  copy('docs/media/landing/' + film + '.jpg', 'clips/' + film + '.jpg')
+  for (const lang of ['en', 'es']) {
+    const track = film + '-' + lang + '.vtt'
+    copy(assets + track, track)
+  }
+}
 for (const family of ['inter', 'newsreader']) {
   const folder = 'node_modules/@fontsource-variable/' + family
   copy(folder + '/files/' + family + '-latin-wght-normal.woff2', family + '.woff2')
@@ -64,9 +72,9 @@ for (const lang of ['en', 'es']) {
     primaryImageOfPage: { '@type': 'ImageObject', url: site + poster, width: 1280, height: 640, caption: alt },
     about: { '@type': 'Thing', name: 'Aula', url: repo, image: site + poster }
   }
-  const deviceNames = {tour: tr('Full tour', 'Recorrido'), mac:'Mac', iphone:'iPhone', ipad:'iPad'}
+  const deviceNames = {tour: tr('Film', 'Película'), trailer: '30 s', mac:'Mac', iphone:'iPhone', ipad:'iPad'}
   const readme = repo + '/blob/main/' + tr('README.md', 'README.es.md')
-  const title = tr('Forty minutes with Aula', 'Cuarenta minutos con Aula')
+  const title = tr('Aula · The Missing Piece', 'Aula · La pieza que falta')
   const install = repo + '/blob/main/docs/' + tr('INSTALL.md','INSTALL.es.md')
   const faro = 'https://github.com/luumlabs/Faro' + tr('', '/blob/main/README.es.md')
   const demos = [
@@ -83,9 +91,11 @@ for (const lang of ['en', 'es']) {
     [tr('Which AI model should I choose?', '¿Qué modelo de IA me conviene?'), tr('Start with the model guide in Aula. It checks the memory available and helps you pick a version that fits your hardware. You can change models later.', 'Empieza con el asistente de modelos de Aula. Comprueba la memoria disponible y te ayuda a elegir una variante para tu equipo. Puedes cambiarla más adelante.') + ' <a href="' + readme + '#qwen4-35b-a3b">' + tr('Guide to Qwen4-35B-A3B', 'Guía de Qwen4-35B-A3B') + ' ↗</a>'],
     [tr('Can I use my phone or tablet?', '¿Puedo usar el móvil o la tableta?'), tr('Yes. Pair a browser on your phone or tablet with Aula on your computer or server. Keep the host running while you study.', 'Sí. Vincula el navegador del móvil o la tableta con Aula en tu ordenador o servidor. Mantenlo encendido mientras estudias.') + ' <a href="' + repo + '/blob/main/docs/DEVICES.md">' + tr('Pair a device','Vincular un dispositivo') + ' ↗</a>']
   ]
-  const source = repo + '/releases/download/v0.3.2/Aula-Forty-Minutes-EN.mp4'
+  const downloads = repo + '/releases/download/v0.3.11/'
+  const tracks = film => `<track kind="subtitles" label="Español" srclang="es" src="${film}-es.vtt"${es ? ' default' : ''}>
+              <track kind="captions" label="English" srclang="en" src="${film}-en.vtt"${es ? '' : ' default'}>`
   const buttons = Object.entries(deviceNames).map(([id, name]) => {
-    const clip = id === 'tour' ? 'tour' : id + '-' + lang
+    const clip = id === 'tour' ? 'missing-piece' : id === 'trailer' ? 'trailer' : id + '-' + lang
     for (const ext of ['jpg', 'mp4']) {
       if (!existsSync(join(dest, 'clips', clip + '.' + ext))) throw Error('Missing ' + clip + '.' + ext)
     }
@@ -162,7 +172,7 @@ for (const lang of ['en', 'es']) {
         <p>${tr('Aula turns <a href="#recordings">lecture recordings</a>, whiteboard photos, notes and PDFs into interactive lessons, flashcards and practice exams.', 'Aula convierte <a href="#recordings">grabaciones de clase</a>, fotos de la pizarra, apuntes y PDF en lecciones interactivas, tarjetas y simulacros de examen.')}</p>
         <div class="cta">
           <a class="button primary" href="#download">${download}${tr('Download Aula','Descargar Aula')}</a>
-          <a class="button play" href="#tour" id="play-tour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.5L16 12 10 15.5Z" fill="currentColor"/></svg>${tr('Watch demo','Ver demo')} <small>2:09</small></a>
+          <a class="button play" href="#tour" id="play-tour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.5L16 12 10 15.5Z" fill="currentColor"/></svg>${tr('Watch the film','Ver película')} <small>2:36</small></a>
         </div>
         <div class="promise"><svg viewBox="0 0 23 21" aria-hidden="true"><path d="M2 10l6 7L21 3M3 11l5 5L19 4"/></svg>${tr('Free and open source','Gratis y de código abierto')}</div>
       </div>
@@ -176,22 +186,31 @@ for (const lang of ['en', 'es']) {
         </div>
         <div class="watch">
           <div>
-            <video controls playsinline preload="none" src="clips/tour-720.mp4" poster="clips/tour.jpg" aria-label="${title}">
-              <track kind="subtitles" label="Español" srclang="es" src="tour-es.vtt" ${es ? 'default' : ''}>
-              <track kind="captions" label="English" srclang="en" src="tour-en.vtt">
+            <video controls playsinline preload="none" src="clips/missing-piece-720.mp4" poster="clips/missing-piece.jpg" aria-label="${title}">
+              ${tracks('missing-piece')}
             </video>
+            <template id="trailer-player">
+              <video controls playsinline preload="none" src="clips/trailer.mp4" poster="clips/trailer.jpg" aria-label="${tr('Aula trailer', 'Tráiler de Aula')}">
+                ${tracks('trailer')}
+              </video>
+            </template>
             <p id="error" role="status" hidden></p>
             <div class="meta">
-              <span id="format">2:09 · ${transcript}</span>
+              <span id="format" data-trailer="0:30 · ${transcript}">2:36 · ${transcript}</span>
               <button hidden id="share" type="button" aria-live="polite">${tr('Copy link','Copiar enlace')}</button>
-              <a id="direct" href="clips/tour.mp4">${tr('Open video','Abrir vídeo')} ↗</a>
-              <a id="mp4" href="${source}" download>${tr('Download MP4','Descargar MP4')}</a>
+              <a id="direct" href="clips/missing-piece.mp4">${tr('Open video','Abrir vídeo')} ↗</a>
+              <a id="mp4" href="${downloads}Aula-The-Missing-Piece-CC.mp4" data-trailer="${downloads}Aula-30s-CC.mp4" download>${tr('Download MP4','Descargar MP4')}</a>
             </div>
           </div>
           <aside>
             <div id="chapters">
               <h3>${tr('Chapters','Capítulos')}</h3>
               ${list}
+            </div>
+            <div id="trailer-info" hidden>
+              <h3>${tr('Aula in 30 seconds','Aula en 30 segundos')}</h3>
+              <p>${tr('A robin wants to finish his book. Can you figure out how to light the lamp?', 'Un petirrojo quiere terminar su libro. ¿Se te ocurre cómo encender la lámpara?')}</p>
+              <a href="#tour" id="watch-film">${tr('Watch the full film','Ver la película completa')} · 2:36 →</a>
             </div>
             <div id="device" hidden>
               <h3></h3>
@@ -219,7 +238,7 @@ for (const lang of ['en', 'es']) {
     <section class="wrap spread" id="learn">
       <div>
         <h2>${tr('An exam on <em>Friday?</em>','¿Examen el <em>viernes?</em>')}</h2>
-        <p>${tr('Here’s how to spend forty minutes with Aula.','Así puedes aprovechar cuarenta minutos con Aula.')}</p>
+        <p>${tr('Take a look inside a study session.','Así es una sesión de estudio con Aula.')}</p>
         <div class="steps">
           ${demos.map(([id, label, detail], i) => `<details ${i === 0 ? 'open' : ''} name="journey" data-screen="${id}">
             <summary><span>0${i+1}</span>${label}</summary>

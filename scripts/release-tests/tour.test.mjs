@@ -11,11 +11,11 @@ test('Both READMEs lead to the matching films, chapters and model guide', (t) =>
   const stage = mkdtempSync(join(tmpdir(), 'aula-pages-'))
   t.after(() => rmSync(stage, { recursive: true, force: true }))
   mkdirSync(join(stage, 'clips'))
-  const ids = ['tour', ...['mac', 'ipad', 'iphone'].flatMap(device => [device + '-en', device + '-es'])]
+  const ids = ['missing-piece', 'trailer', ...['mac', 'ipad', 'iphone'].flatMap(device => [device + '-en', device + '-es'])]
   for (const id of ids) {
     for (const ext of ['jpg', 'mp4']) writeFileSync(join(stage, 'clips', id + '.' + ext), '')
   }
-  writeFileSync(join(stage, 'clips/tour-720.mp4'), '')
+  writeFileSync(join(stage, 'clips/missing-piece-720.mp4'), '')
   execFileSync(process.execPath, ['scripts/dev/tour-pages.mjs', stage], { cwd: ROOT })
   const cover = readFileSync(join(ROOT, 'docs/media/social-preview.png'))
   assert.equal(cover.toString('hex', 0, 8), '89504e470d0a1a0a')
@@ -75,8 +75,8 @@ test('Both READMEs lead to the matching films, chapters and model guide', (t) =>
     assert.equal(schema.primaryImageOfPage.url, meta['og:image'])
     assert.equal(schema.url, page)
     // The social card identifies the app. The player poster shows the first scene of the film.
-    assert.match(html, /<video controls playsinline preload="none" src="clips\/tour-720\.mp4" poster="clips\/tour\.jpg"/)
-    assert.match(html, /id="direct" href="clips\/tour\.mp4"/)
+    assert.match(html, /<video controls playsinline preload="none" src="clips\/missing-piece-720\.mp4" poster="clips\/missing-piece\.jpg"/)
+    assert.match(html, /id="direct" href="clips\/missing-piece\.mp4"/)
     assert.ok(html.includes('id="play-tour"'))
     assert.ok(html.includes('href="https://github.com/luumlabs/Faro' + (es ? '/blob/main/README.es.md' : '') + '"'))
     assert.match(html, /type="range" id="angle" min="0" max="90"/)
@@ -88,7 +88,18 @@ test('Both READMEs lead to the matching films, chapters and model guide', (t) =>
     for (const [, hash] of html.matchAll(/href="#([a-z]+)"/g)) {
       assert.ok(html.includes('id="' + hash + '"') || html.includes('href="#' + hash + '" data-time='), hash)
     }
-    const image = 'docs/media/landing/tour-' + lang + '.jpg'
+    const image = 'docs/media/landing/missing-piece.jpg'
+    assert.ok(html.includes('href="clips/trailer.mp4" data-tab="trailer"'))
+    assert.ok(html.includes('src="clips/trailer.mp4" poster="clips/trailer.jpg"'))
+    assert.ok(html.includes('src="missing-piece-' + lang + '.vtt" default'))
+    assert.ok(html.includes('src="trailer-' + lang + '.vtt" default'))
+    assert.ok(html.includes('Aula-The-Missing-Piece-CC.mp4'))
+    assert.ok(html.includes('Aula-30s-CC.mp4'))
+    assert.ok(md.includes('href="' + page + '#trailer"'))
+    assert.ok(md.includes('2:36') && !md.includes('2:09'))
+    for (const id of ['missing-piece', 'trailer']) {
+      assert.ok(readFileSync(join(stage, 'clips', id + '.jpg')).equals(readFileSync(join(ROOT, 'docs/media/landing', id + '.jpg'))))
+    }
     assert.ok(md.includes('](' + image + ')](' + page + '#tour)'))
     assert.ok(readFileSync(join(ROOT, image)).length < 500_000)
     assert.ok(md.includes('docs/FEATURES' + suffix + '.md#qwen4-35b-a3b'))
@@ -113,10 +124,19 @@ test('Both READMEs lead to the matching films, chapters and model guide', (t) =>
       assert.ok(md.includes('href="' + page + '#' + id + '"'))
       assert.ok(html.includes('href="#' + id + '" data-time='))
     }
-    const captions = readFileSync(join(stage, 'tour-' + lang + '.vtt'), 'utf8')
-    const times = captions.match(/^\d\d:\d\d:\d\d\.\d{3} --> \d\d:\d\d:\d\d\.\d{3}/gm)
-    assert.ok(times?.length)
-    timings.push(times)
+    for (const [film, count, duration] of [['missing-piece', 69, 156], ['trailer', 13, 30]]) {
+      const captions = readFileSync(join(stage, film + '-' + lang + '.vtt'), 'utf8')
+      const times = captions.match(/^\d\d:\d\d:\d\d\.\d{3} --> \d\d:\d\d:\d\d\.\d{3}/gm)
+      assert.equal(times?.length, count)
+      assert.equal(captions.trim().split('\n\n').length, count + 1)
+      let last = 0
+      for (const interval of times) {
+        const [from, to] = interval.split(' --> ').map(stamp => stamp.split(':').reduce((n, part) => 60 * n + Number(part), 0))
+        assert.ok(from >= last && from < to && to <= duration, interval)
+        last = to
+      }
+      timings.push(times)
+    }
   }
-  assert.deepEqual(timings[0], timings[1])
+  assert.deepEqual(timings.slice(0, 2), timings.slice(2))
 })
