@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { exportLabs } from './gallery-labs.mjs'
 
 const dest = process.argv[2]
 if (!dest || !existsSync(join(dest, 'clips/tour.mp4'))) throw Error('Pass a staging directory containing clips/tour.mp4')
@@ -40,6 +41,7 @@ const poster = 'aula-' + createHash('sha256').update(cover).digest('hex').slice(
 writeFileSync(join(dest, poster), cover)
 writeFileSync(join(dest, 'share.png'), cover)
 writeFileSync(join(dest, '.nojekyll'), '')
+await exportLabs(dest)
 for (const lang of ['en', 'es']) {
   const es = lang === 'es'
   const tr = (en, esText) => es ? esText : en

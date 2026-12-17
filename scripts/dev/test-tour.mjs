@@ -64,6 +64,31 @@ try {
   await page.waitForURL(es + '#chat')
   await atChat()
 
+  // The README opens the standalone files directly, including on narrow phones.
+  for (const lang of ['en', 'es']) {
+    for (const site of ['garden', 'studio']) {
+      await page.goto(new URL(site + '-' + lang + '.html', base).href)
+      const nav = page.locator('.ap-index button')
+      const count = site === 'garden' ? 3 : 6
+      assert.equal(await nav.count(), count)
+      const answers = ['8 m', '70%', lang === 'es' ? 'Aumentar el riego' : 'Water the tree']
+      for (let i = 0; i < count; i++) {
+        await nav.nth(i).tap()
+        const slider = page.locator('.ap-viewer input[type=range]').first()
+        await slider.fill(await slider.getAttribute('min'))
+        const before = await page.locator('.ap-viewer').innerText()
+        await slider.fill(await slider.getAttribute('max'))
+        assert.notEqual(await page.locator('.ap-viewer').innerText(), before)
+        if (site === 'garden') {
+          await page.getByRole('button', { name: lang === 'es' ? 'Practicar' : 'Practice', exact: true }).tap()
+          await page.getByRole('button', { name: answers[i], exact: true }).tap()
+          assert.ok((await page.locator('.ap-banner').innerText()).includes((i + 1) + ' / 3'))
+        }
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      }
+    }
+  }
+
   // Follow a README link as a top-level navigation, not inside the tour player.
   for (const lang of ['en', 'es']) {
     const file = 'clips/demo-' + lang + '.mp4'
@@ -93,7 +118,7 @@ try {
     return v.currentSrc.endsWith('/tour.mp4') && !v.paused && v.currentTime > 0.3
   })
   assert.deepEqual(errors, [])
-  console.log('WebKit passed both README demos, the tour, device clips, history, subtitles, language switch, solar lab and 1080p fallback.')
+  console.log('WebKit passed the interactive galleries, README demos, tour, device clips, history, subtitles, language switch, solar lab and 1080p fallback.')
 } finally {
   await browser.close()
 }

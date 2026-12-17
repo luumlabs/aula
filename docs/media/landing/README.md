@@ -7,6 +7,8 @@ sin líneas vacías para que GitHub conserve la imagen alternativa y el enlace j
 
 Las tomas usan perfiles temporales sin credenciales, el curso de trigonometría de ejemplo y la IA simulada
 de las pruebas. El contenido del curso está en inglés en ambos idiomas.
+Las galerías [en inglés](../../GALLERY.md) y [en español](../../GALLERY.es.md) enlazan cada captura
+a su imagen completa. Edita los títulos y las parejas de capturas en `scripts/dev/gallery-index.mjs`.
 
 | Archivo | Qué muestra |
 | --- | --- |
@@ -15,6 +17,10 @@ de las pruebas. El contenido del curso está en inglés en ambos idiomas.
 | `gallery/recording-*.gif` y sus JPG | La onda de audio de `../tour/recording.svg` enlaza a las instrucciones de transcripción. |
 | `gallery/materials-*.jpg` | Capturas de «Nuevo curso» con una grabación M4A acompañada de un VTT, una imagen JPG y un PDF de ejemplo. |
 | `gallery/{course,quiz,cards,exam}-*.gif` y sus JPG | Curso, cuestionario del chat, tarjetas y simulacro de examen. |
+| `gallery/{day,paper,progress,memory}-*.gif` y sus JPG | Agenda y Canvas, lector y guía imprimible, errores y estadísticas, memoria por curso. |
+| `gallery/{spin,plot}-*.gif` y sus JPG | Rotación de SF₆ y cambios de amplitud en la graficadora. |
+| `gallery/{garden,studio}-*.gif` y sus JPG | Actividades de la web exportada por Aula. Pulsa para abrir el proyecto interactivo. |
+| `gallery/screens/*.jpg` | Vistas ampliables de una sesión con seis semanas de estudio simulado. |
 | `gallery/models-*.jpg` | Tamaños de descarga de Qwen4 según [Funciones](../../FEATURES.es.md#qwen4-35b-a3b). |
 | `gallery/mac-*.jpg`, `gallery/iphone-*.jpg` y `gallery/ipad-*.jpg` | Fotogramas de las demos por dispositivo. |
 | `lab-*.gif` | Simulación del panel solar enlazada al experimento de la web. |
@@ -36,12 +42,19 @@ npm run build
 work=$(mktemp -d)
 git fetch origin gh-pages
 git archive origin/gh-pages clips | tar -xf - -C "$work"
+node scripts/dev/tour-pages.mjs "$work"
 node scripts/dev/gallery-shots.mjs "$work"
+node scripts/dev/gallery-session.mjs "$work"
 xcrun swiftc -O scripts/dev/showcase.swift -o "$work/encode"
 node scripts/dev/gallery.mjs "$work" "$work/encode"
 node --test scripts/release-tests/tour.test.mjs
 npm test -- src/shared/public-docs.test.ts
 ```
+
+`gallery-labs.mjs` usa el mismo exportador de HTML que la aplicación. `tour-pages.mjs` crea
+`garden-{en,es}.html` y `studio-{en,es}.html`. `gallery-extras.mjs` abre esos archivos,
+mueve los controles y captura las escenas para los GIF. Publica primero las actividades
+en `gh-pages` y comprueba los cuatro enlaces antes de actualizar los README de `main`.
 
 ## Compartir Aula
 
@@ -86,7 +99,7 @@ npx vite preview --outDir "$dest" --host 127.0.0.1 --port 8080 --strictPort
 ```
 
 En otra terminal, ejecuta `npx playwright install webkit` y después `node scripts/dev/test-tour.mjs http://127.0.0.1:8080/`.
-El servidor debe responder con 206 a las solicitudes de intervalos de bytes. Prueba `/index.html#chat`, `/es.html#iphone`, el selector de idioma y los subtítulos en los dos tamaños de pantalla.
+El servidor debe responder con 206 a las solicitudes de intervalos de bytes. La prueba recorre las nueve actividades en ambos idiomas y resuelve los tres ejercicios del huerto. Prueba también `/index.html#chat`, `/es.html#iphone`, el selector de idioma y los subtítulos en los dos tamaños de pantalla.
 Para publicar, actualiza la raíz de `gh-pages` con el contenido de esa carpeta, incluido `.nojekyll`.
 Si cambia el montaje, sincroniza los segundos de `chapters` y las dos pistas WebVTT de `docs/media/tour/`.
 La narración ya lleva texto en inglés en la imagen, por lo que las pistas opcionales se colocan arriba.

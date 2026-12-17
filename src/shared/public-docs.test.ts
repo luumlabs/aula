@@ -107,7 +107,8 @@ describe('README coherente con la release (A6-P2-7, A6-P2-19)', () => {
       // A bare multiline link lets GFM close the picture before its source and image.
       const blocks = md.match(/<p align="center">[\s\S]*?<\/p>/g) ?? []
       for (const picture of pictures) expect(blocks.some(block => block.includes(picture))).toBe(true)
-      const gallery = ['recording', 'course', 'quiz', 'cards', 'exam'].map(name => `gallery/${name}-${lang}`)
+      const gallery = ['recording', 'course', 'quiz', 'cards', 'exam', 'day', 'garden', 'studio', 'spin', 'plot', 'paper', 'progress', 'memory']
+        .map(name => `gallery/${name}-${lang}`)
       for (const name of ['arch', `solar-${lang}`, `recall-${lang}`, `intuition-${lang}`, `lab-${lang}`, ...gallery]) {
         const gif = `docs/media/landing/${name}.gif`
         const still = 'docs/media/landing/' + (name === 'arch' ? 'icon-176.png' : name + (name.startsWith('lab-') ? '.png' : '.jpg'))
@@ -116,7 +117,30 @@ describe('README coherente con la release (A6-P2-7, A6-P2-19)', () => {
         expect(block, name).toContain(`srcset="${still}"`)
         expect(block, name).toMatch(/alt="[^"]+"/)
         expect(statSync(join(ROOT, still)).size).toBeGreaterThan(0)
-        expect(statSync(join(ROOT, gif)).size).toBeLessThan(4_000_000)
+        const animation = readFileSync(join(ROOT, gif))
+        expect(animation.length).toBeLessThan(4_000_000)
+        expect(animation.toString('ascii', 0, 3)).toBe('GIF')
+      }
+    }
+  })
+
+  it('cada captura de la galería se amplía en su idioma y los GIF enlazan a secciones existentes', () => {
+    for (const lang of ['en', 'es']) {
+      const suffix = lang === 'es' ? '.es' : ''
+      const md = read(`README${suffix}.md`)
+      const path = `docs/GALLERY${suffix}.md`
+      const gallery = read(path)
+      const images = [...gallery.matchAll(/<a href="([^"]+)"><img src="\1" width="100%" alt="[^"]+">/g)]
+      expect(new Set(images.map(match => match[1])).size).toBe(32)
+      expect(md).toContain(`href="${path}"`)
+      for (const [, image] of images) {
+        expect(image.split('.')[0]).toMatch(new RegExp(`-${lang}$`))
+        expect(statSync(join(ROOT, 'docs', image)).size).toBeGreaterThan(0)
+      }
+      for (const [name, slug] of Object.entries({ day: 'plan', paper: 'paper', progress: 'review', memory: 'memory', spin: 'science', plot: 'science' })) {
+        expect(gallery).toContain(`<a name="${slug}"></a>`)
+        const link = `href="${path}#${slug}"><picture>`
+        expect(md.split(link).slice(1).some(block => block.split('</picture>')[0].includes(`/${name}-${lang}.gif`))).toBe(true)
       }
     }
   })

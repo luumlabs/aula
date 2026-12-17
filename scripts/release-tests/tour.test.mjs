@@ -33,6 +33,19 @@ test('Both READMEs lead to the matching films, chapters and model guide', (t) =>
     const html = readFileSync(join(stage, slug || 'index.html'), 'utf8')
     const page = 'https://luumlabs.github.io/aula/' + slug
     const demo = 'clips/demo-' + lang + '.mp4'
+    const gallery = readFileSync(join(ROOT, 'docs/GALLERY' + suffix + '.md'), 'utf8')
+    for (const [name, count] of [['garden', 3], ['studio', 6]]) {
+      const file = name + '-' + lang + '.html'
+      const target = new URL(file, page).href
+      assert.ok(md.includes('href="' + target + '"><picture>'))
+      assert.ok(gallery.includes('](' + target + ')'))
+      const activity = readFileSync(join(stage, file), 'utf8')
+      assert.ok(activity.includes('<html lang="' + lang + '">'))
+      const data = JSON.parse(activity.match(/<script id="data" type="application\/json">(.+?)<\/script>/)[1])
+      assert.equal(data.pages.length, count)
+      assert.ok(data.pages.every(p => p.lab && p.language === lang))
+      assert.ok(activity.includes("default-src 'none'"))
+    }
     assert.ok(md.includes('href="' + new URL(demo, page).href + '"'))
     assert.ok(readFileSync(join(stage, demo)).equals(readFileSync(join(ROOT, 'docs/media/demo/aula-' + lang + '.mp4'))))
     const tags = [...html.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]+)">/g)]

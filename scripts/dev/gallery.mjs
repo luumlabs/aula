@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { extraGallery } from './gallery-extras.mjs'
 
 const [, , work, encoder] = process.argv
 if (!work || !encoder) throw Error('Pass the directory with frames and clips, and the showcase encoder')
@@ -119,6 +120,7 @@ try {
     const screen = name => url(join(media,'screenshots',name + '-light-' + lang + '.png'))
     const photo = name => url(join(media,'landing',name + '-' + lang + '.jpg'))
     const frame = name => url(join(dir,name + '.png'))
+    await extraGallery({ browser, render, dir, dest, work, lang, frame, out, url, tr, encoder })
     await render(out('demo'), 1280, 720, `<main class="preview">
       <video muted src="${url(join(media, 'demo', 'aula-' + lang + '.mp4'))}" data-frame="7"></video>
       <span><svg width="24" height="26" viewBox="0 0 24 26"><path fill="white" d="M2 1L23 13L2 25Z"/></svg>

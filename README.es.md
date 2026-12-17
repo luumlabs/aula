@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-<a href="README.md">English</a> · <a href="https://luumlabs.github.io/aula/es.html">Web</a> · <a href="https://luumlabs.github.io/aula/es.html#tour">▶ Vídeo 2:09</a> · <a href="docs/GUIDE.es.md">Guía</a>
+<a href="README.md">English</a> · <a href="https://luumlabs.github.io/aula/es.html">Web</a> · <a href="https://luumlabs.github.io/aula/es.html#tour">▶ Vídeo 2:09</a> · <a href="docs/GALLERY.es.md">Galería</a> · <a href="docs/GUIDE.es.md">Guía</a>
 </p>
 
 <a name="aula-en-acción"></a>
@@ -34,6 +34,13 @@
 </p>
 
 <p align="center">
+<a href="docs/GALLERY.es.md#plan"><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/gallery/day-es.jpg">
+  <img src="docs/media/landing/gallery/day-es.gif" width="100%" alt="Del plan de hoy al calendario, las entregas y las revisiones automáticas de Canvas.">
+</picture></a>
+</p>
+
+<p align="center">
 <a href="https://luumlabs.github.io/aula/es.html#chat"><picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/gallery/quiz-es.jpg">
   <img src="docs/media/landing/gallery/quiz-es.gif" width="100%" alt="Pide una prueba en el chat, elige las raíces de una parábola y comprueba la respuesta.">
@@ -44,6 +51,13 @@
 <a href="https://luumlabs.github.io/aula/es.html#lab"><picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/lab-es.png">
   <img src="docs/media/landing/lab-es.gif" width="100%" alt="Mueve el sol para cambiar el brillo de la bombilla. Abrir la lección interactiva.">
+</picture></a>
+</p>
+
+<p align="center">
+<a href="https://luumlabs.github.io/aula/garden-es.html"><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/gallery/garden-es.jpg">
+  <img src="docs/media/landing/gallery/garden-es.gif" width="100%" alt="Abre una web de tres páginas exportada por Aula. Diseña el huerto, orienta el panel y cultiva un manzano.">
 </picture></a>
 </p>
 
@@ -67,6 +81,36 @@
 </p>
 
 <p align="center">
+<a href="https://luumlabs.github.io/aula/studio-es.html"><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/gallery/studio-es.jpg">
+  <img src="docs/media/landing/gallery/studio-es.gif" width="100%" alt="Prueba seis experimentos con una palanca, una disolución, ondas, ritmo, verbos en inglés y una imprenta.">
+</picture></a>
+</p>
+
+<p align="center">
+<a href="docs/GALLERY.es.md#science"><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/gallery/spin-es.jpg">
+  <img src="docs/media/landing/gallery/spin-es.gif" width="49%" alt="Gira el hexafluoruro de azufre en 3D para observar su geometría octaédrica.">
+</picture></a>
+<a href="docs/GALLERY.es.md#science"><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/gallery/plot-es.jpg">
+  <img src="docs/media/landing/gallery/plot-es.gif" width="49%" alt="Varía la amplitud de una onda sinusoidal y observa dónde corta la parábola.">
+</picture></a>
+</p>
+
+<p align="center">
+<a href="docs/media/landing/gallery/screens/tool-periodic-es.jpg"><img src="docs/media/landing/gallery/screens/tool-periodic-es.jpg" width="49%" alt="Explora el hierro y sus propiedades en la tabla periódica."></a>
+<a href="docs/media/landing/gallery/screens/tool-chemistry-es.jpg"><img src="docs/media/landing/gallery/screens/tool-chemistry-es.jpg" width="49%" alt="Calcula la masa molar de la glucosa y consulta su composición."></a>
+</p>
+
+<p align="center">
+<a href="docs/GALLERY.es.md#paper"><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/gallery/paper-es.jpg">
+  <img src="docs/media/landing/gallery/paper-es.gif" width="100%" alt="Abre los PDF del curso, anota una página y prepara una guía para imprimir.">
+</picture></a>
+</p>
+
+<p align="center">
 <a href="https://luumlabs.github.io/aula/es.html#review"><picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/gallery/cards-es.jpg">
   <img src="docs/media/landing/gallery/cards-es.gif" width="100%" alt="Recuerda la definición, gira una tarjeta y valora cuánto te costó recordarla.">
@@ -78,6 +122,29 @@
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/gallery/exam-es.jpg">
   <img src="docs/media/landing/gallery/exam-es.gif" width="100%" alt="Repasa las fórmulas y empieza un simulacro cronometrado.">
 </picture></a>
+</p>
+
+<p align="center">
+<a href="docs/GALLERY.es.md#review"><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/gallery/progress-es.jpg">
+  <img src="docs/media/landing/gallery/progress-es.gif" width="100%" alt="Vuelve a un error, repite el ejercicio y consulta los aciertos por tema.">
+</picture></a>
+</p>
+
+<p align="center">
+<a href="docs/media/screenshots/home-light-es.png"><img src="docs/media/screenshots/home-light-es.png" width="49%" alt="Consulta el plan de hoy y las clases de la semana en modo claro."></a>
+<a href="docs/media/screenshots/stats-dark-es.png"><img src="docs/media/screenshots/stats-dark-es.png" width="49%" alt="Consulta doce semanas de progreso en modo oscuro."></a>
+</p>
+
+<p align="center">
+<a href="docs/GALLERY.es.md#memory"><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/gallery/memory-es.jpg">
+  <img src="docs/media/landing/gallery/memory-es.gif" width="100%" alt="Fija una prioridad de 24 horas para un curso y comprueba qué notas usaría Aula para responder.">
+</picture></a>
+</p>
+
+<p align="center">
+<a href="docs/GALLERY.es.md"><b>Ver las 32 capturas →</b></a>
 </p>
 
 <p align="center">
