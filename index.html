@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Aula · Free, open-source AI tutor</title>
-  <meta name="description" content="Turn your notes and PDFs into interactive lessons, flashcards and practice exams. Study offline with a local AI model or connect your own provider.">
+  <meta name="description" content="Turn lecture recordings, whiteboard photos, slides and PDFs into a course with interactive lessons, flashcards and mock exams. Study with local AI or your own provider.">
   <meta name="robots" content="max-image-preview:large">
   <link rel="canonical" href="https://luumlabs.github.io/aula/">
   <meta property="og:type" content="website">
@@ -13,7 +13,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="es_ES">
   <meta property="og:title" content="Aula · Free, open-source AI tutor">
-  <meta property="og:description" content="Turn your notes and PDFs into interactive lessons, flashcards and practice exams. Study offline with a local AI model or connect your own provider.">
+  <meta property="og:description" content="Turn lecture recordings, whiteboard photos, slides and PDFs into a course with interactive lessons, flashcards and mock exams. Study with local AI or your own provider.">
   <meta property="og:image" content="https://luumlabs.github.io/aula/aula-2b8d1f64597f.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1280">
@@ -21,10 +21,10 @@
   <meta property="og:image:alt" content="Aula’s watercolor arch and sunrise between a book, a paper plane and a ringed planet.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Aula · Free, open-source AI tutor">
-  <meta name="twitter:description" content="Turn your notes and PDFs into interactive lessons, flashcards and practice exams. Study offline with a local AI model or connect your own provider.">
+  <meta name="twitter:description" content="Turn lecture recordings, whiteboard photos, slides and PDFs into a course with interactive lessons, flashcards and mock exams. Study with local AI or your own provider.">
   <meta name="twitter:image" content="https://luumlabs.github.io/aula/aula-2b8d1f64597f.png">
   <meta name="twitter:image:alt" content="Aula’s watercolor arch and sunrise between a book, a paper plane and a ringed planet.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Aula · Free, open-source AI tutor","description":"Turn your notes and PDFs into interactive lessons, flashcards and practice exams. Study offline with a local AI model or connect your own provider.","url":"https://luumlabs.github.io/aula/","inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://luumlabs.github.io/aula/aula-2b8d1f64597f.png","width":1280,"height":640,"caption":"Aula’s watercolor arch and sunrise between a book, a paper plane and a ringed planet."},"about":{"@type":"Thing","name":"Aula","url":"https://github.com/luumlabs/aula","image":"https://luumlabs.github.io/aula/aula-2b8d1f64597f.png"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Aula · Free, open-source AI tutor","description":"Turn lecture recordings, whiteboard photos, slides and PDFs into a course with interactive lessons, flashcards and mock exams. Study with local AI or your own provider.","url":"https://luumlabs.github.io/aula/","inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","url":"https://luumlabs.github.io/aula/aula-2b8d1f64597f.png","width":1280,"height":640,"caption":"Aula’s watercolor arch and sunrise between a book, a paper plane and a ringed planet."},"about":{"@type":"Thing","name":"Aula","url":"https://github.com/luumlabs/aula","image":"https://luumlabs.github.io/aula/aula-2b8d1f64597f.png"}}</script>
   <link rel="icon" type="image/png" sizes="176x176" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="alternate" hreflang="en" href="https://luumlabs.github.io/aula/">
@@ -32,8 +32,8 @@
   <link rel="preload" href="newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="italic.woff2" as="font" type="font/woff2" crossorigin>
   <meta name="theme-color" content="#fcfaf5">
-  <link rel="stylesheet" href="site.css?v=bb4574d9f8">
-  <script src="player.js?v=bd26e5ec04" defer></script>
+  <link rel="stylesheet" href="site.css?v=f70912aa19">
+  <script src="player.js?v=066d305f78" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -59,7 +59,7 @@
     <section class="wrap hero">
       <div>
         <h1>Your notes,<br><em>brought to life.<svg viewBox="0 0 350 25" preserveAspectRatio="none" aria-hidden="true"><path d="M4 20Q126 -5 338 11 Q363 14 332 15Q133 5 10 24Z" fill="#eda14a" opacity=".68"/><path d="M10 19Q146 -5 342 14" stroke="#cf7625" stroke-width="1.4" fill="none"/></svg></em></h1>
-        <p>Aula turns your notes and PDFs into interactive lessons, flashcards and practice exams. Your own AI tutor, right on your computer.</p>
+        <p>Aula turns <a href="#recordings">lecture recordings</a>, whiteboard photos, notes and PDFs into interactive lessons, flashcards and practice exams.</p>
         <div class="cta">
           <a class="button primary" href="#download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download Aula</a>
           <a class="button play" href="#tour" id="play-tour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.5L16 12 10 15.5Z" fill="currentColor"/></svg>Watch demo <small>2:09</small></a>
@@ -114,6 +114,18 @@
           </aside>
         </div>
         <p class="fine">Example courses, simulated AI answers and some sped-up steps.</p>
+      </div>
+    </section>
+    <section class="wrap recordings" id="recordings">
+      <img src="recording.svg?v=5650c0ac04" width="570" height="346" loading="lazy" alt="">
+      <div>
+        <h2>Recorded a lecture?<br><em>Turn it into a course.</em></h2>
+        <p>Open <strong>New course</strong> and drop in the audio or video. Add a photo of the board or your professor’s slides. When you review a lesson, click a recording citation to hear that part again.</p>
+        <details class="hint">
+          <summary>How does Aula get the transcript?</summary>
+          <p>On your computer, put matching .vtt or .srt captions next to the recording, for example <code>lecture.m4a</code> and <code>lecture.vtt</code>. Aula can read them without sending the audio for transcription.</p>
+          <p>Without captions, connect a Groq, OpenAI or Mistral API key in <strong>Settings → Your AI</strong>. The service receives the audio for transcription and may charge for it.</p>
+        </details>
       </div>
     </section>
     <section class="wrap spread" id="learn">
