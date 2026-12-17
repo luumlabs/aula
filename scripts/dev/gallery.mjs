@@ -57,6 +57,9 @@ i{font-family:News;font-weight:460;color:var(--ink);letter-spacing:-.035em}
 .device{flex-direction:column;padding:36px 0 34px}
 .device div{display:flex;align-items:center;height:335px}
 video{display:block;box-shadow:0 16px 23px -8px #33242042,0 0 0 1px #1b1917;border:8px solid #292723;border-radius:21px;background:#fcfaf5}
+.preview video{width:100%;box-shadow:none;border:0;border-radius:0}
+.preview span{position:absolute;left:72px;bottom:52px;display:flex;align-items:center;gap:16px;border-radius:50px;padding:21px 32px;background:#ad4126;color:white;font:600 28px/1.2 Inter}
+.preview small{font-size:24px;font-weight:460;font-variant-numeric:tabular-nums}
 .mac{width:443px;border-radius:14px}
 .ipad{width:412px}
 .iphone{height:336px;border-width:6px;border-radius:27px}
@@ -101,6 +104,8 @@ try {
         clip.onerror = fail
         clip.currentTime = Number(clip.dataset.frame)
       })
+      const time = document.querySelector('.preview small')
+      if (time) time.textContent = Math.floor(clip.duration / 60) + ':' + String(Math.floor(clip.duration % 60)).padStart(2, '0')
     })
     // Chrome may retain a tile from the previous frame after a viewport resize.
     await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
@@ -114,6 +119,10 @@ try {
     const screen = name => url(join(media,'screenshots',name + '-light-' + lang + '.png'))
     const photo = name => url(join(media,'landing',name + '-' + lang + '.jpg'))
     const frame = name => url(join(dir,name + '.png'))
+    await render(out('demo'), 1280, 720, `<main class="preview">
+      <video muted src="${url(join(media, 'demo', 'aula-' + lang + '.mp4'))}" data-frame="7"></video>
+      <span><svg width="24" height="26" viewBox="0 0 24 26"><path fill="white" d="M2 1L23 13L2 25Z"/></svg>
+        ${tr('Watch demo','Ver demo')} <small></small></span></main>`)
     // Keep the invitation readable as the ink travels across the voice memo, even on the first frame.
     const art = readFileSync(join(media, 'tour/recording.svg'), 'utf8')
     const recording = []

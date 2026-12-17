@@ -45,6 +45,7 @@ for (const lang of ['en', 'es']) {
   const tr = (en, esText) => es ? esText : en
   const file = tr('index.html', 'es.html')
   const page = site + tr('', file)
+  copy('docs/media/demo/aula-' + lang + '.mp4', 'clips/demo-' + lang + '.mp4')
   const name = tr('Aula · Free, open-source AI tutor', 'Aula · Tutor de IA gratuito y de código abierto')
   const description = tr(
     'Turn lecture recordings, whiteboard photos, slides and PDFs into a course with interactive lessons, flashcards and mock exams. Study with local AI or your own provider.',

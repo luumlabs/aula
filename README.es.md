@@ -11,10 +11,12 @@
 
 <a name="aula-en-acción"></a>
 
-https://github.com/user-attachments/assets/c3a28f64-7293-4616-9f38-4d10d4239116
+<p align="center">
+<a href="https://luumlabs.github.io/aula/clips/demo-es.mp4"><img src="docs/media/landing/gallery/demo-es.jpg" width="100%" alt="Reproducir la demo de Aula en español. Mira cómo una lección de energía solar se convierte en una animación, un cuestionario y un repaso."></a>
+</p>
 
 <p align="center">
-<sub>Curso de ejemplo · IA simulada · <a href="https://github.com/luumlabs/aula/raw/main/docs/media/demo/aula-es.mp4">↓ MP4</a></sub>
+<sub><a href="https://luumlabs.github.io/aula/clips/demo-es.mp4">▶ Ver demo</a> · Curso de ejemplo · IA simulada · <a href="https://github.com/luumlabs/aula/raw/main/docs/media/demo/aula-es.mp4">↓ Descargar MP4</a></sub>
 </p>
 
 <p align="center">

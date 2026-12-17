@@ -64,6 +64,25 @@ try {
   await page.waitForURL(es + '#chat')
   await atChat()
 
+  // Follow a README link as a top-level navigation, not inside the tour player.
+  for (const lang of ['en', 'es']) {
+    const file = 'clips/demo-' + lang + '.mp4'
+    const url = new URL(file, base).href
+    await page.goto('about:blank')
+    await page.setContent(`<meta name="viewport" content="width=device-width, initial-scale=1">
+      <a style="display:block;padding:50px" href="${url}">Play</a>`)
+    await tap('a')
+    await page.waitForURL(url)
+    await page.locator('video').evaluate(async v => {
+      v.muted = true
+      v.playsInline = true
+      await v.play()
+    })
+    await playing(file)
+    await page.locator('video').evaluate(v => { v.currentTime = 31 })
+    await playing(file, 31.25)
+  }
+
   // Use a fresh context so the previous test's video cache cannot mask a 404.
   const offline = await browser.newPage(devices['iPhone 15'])
   await offline.route('**/tour-720.mp4', route => route.fulfill({ status: 404, body: '' }))
@@ -74,7 +93,7 @@ try {
     return v.currentSrc.endsWith('/tour.mp4') && !v.paused && v.currentTime > 0.3
   })
   assert.deepEqual(errors, [])
-  console.log('WebKit passed the tour, device clips, history, subtitles, language switch, solar lab and 1080p fallback.')
+  console.log('WebKit passed both README demos, the tour, device clips, history, subtitles, language switch, solar lab and 1080p fallback.')
 } finally {
   await browser.close()
 }

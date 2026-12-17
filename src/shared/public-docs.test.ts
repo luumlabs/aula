@@ -88,12 +88,16 @@ describe('licencia y avisos (A6-P1-4, A6-P1-5)', () => {
 
 describe('README coherente con la release (A6-P2-7, A6-P2-19)', () => {
   it('las demos usan su idioma, ofrecen descarga y tienen alternativas sin movimiento', () => {
-    const attachments = new Set<string>()
     for (const lang of ['en', 'es']) {
       const md = read(lang === 'es' ? 'README.es.md' : 'README.md')
-      const urls = md.match(/^https:\/\/github\.com\/user-attachments\/assets\/[\da-f-]+$/gm) ?? []
-      expect(urls).toHaveLength(1)
-      for (const url of urls) attachments.add(url)
+      // Some GitHub clients show the raw attachment URL instead of an embedded player.
+      expect(md).not.toContain('github.com/user-attachments/')
+      expect(md).not.toMatch(/^https?:\/\/\S+\s*$/m)
+      const demo = `https://luumlabs.github.io/aula/clips/demo-${lang}.mp4`
+      const preview = `docs/media/landing/gallery/demo-${lang}.jpg`
+      expect(md).toContain(`<a href="${demo}"><img src="${preview}"`)
+      expect(md).toContain(`<a href="${demo}">▶ ${lang === 'es' ? 'Ver demo' : 'Watch demo'}</a>`)
+      expect(statSync(join(ROOT, preview)).size).toBeGreaterThan(0)
       const video = `docs/media/demo/aula-${lang}.mp4`
       expect(md).toContain(`/raw/main/${video}`)
       const mp4 = readFileSync(join(ROOT, video))
@@ -115,7 +119,6 @@ describe('README coherente con la release (A6-P2-7, A6-P2-19)', () => {
         expect(statSync(join(ROOT, gif)).size).toBeLessThan(4_000_000)
       }
     }
-    expect(attachments.size).toBe(2)
   })
 
   // El corto original se conserva en docs/FEATURES*.md.

@@ -1,6 +1,6 @@
 # Portada de Aula en GitHub
 
-Los README en inglés y español muestran la descarga, un vídeo incrustado y una galería de actividades.
+Los README en inglés y español muestran la descarga, una vista previa enlazada a la demo y una galería de actividades.
 Las instrucciones completas están en [la guía](../../GUIDE.es.md). Cada GIF tiene una imagen fija para
 quienes prefieren reducir el movimiento. Mantén cada bloque `<picture>` dentro de un `<p align="center">`
 sin líneas vacías para que GitHub conserve la imagen alternativa y el enlace juntos.
@@ -11,6 +11,7 @@ de las pruebas. El contenido del curso está en inglés en ambos idiomas.
 | Archivo | Qué muestra |
 | --- | --- |
 | `gallery/cover-*.jpg` | Portada enlazada a la última versión. |
+| `gallery/demo-*.jpg` | Fotograma de la demo con botón de reproducción y duración del MP4. |
 | `gallery/recording-*.gif` y sus JPG | La onda de audio de `../tour/recording.svg` enlaza a las instrucciones de transcripción. |
 | `gallery/materials-*.jpg` | Capturas de «Nuevo curso» con una grabación M4A acompañada de un VTT, una imagen JPG y un PDF de ejemplo. |
 | `gallery/{course,quiz,cards,exam}-*.gif` y sus JPG | Curso, cuestionario del chat, tarjetas y simulacro de examen. |
@@ -69,7 +70,7 @@ al cambiar de dispositivo para que WebKit pueda reanudar la reproducción.
 
 [GitHub Pages](https://luumlabs.github.io/aula/) sirve el recorrido narrado y los seis cortes de 27 segundos
 para Mac, iPhone y iPad. La rama `gh-pages` conserva las copias para reproducción y las portadas en `clips/`.
-Las dos demos cortas incrustadas en los README siguen en `docs/media/demo/`. El MP4 de 1080p y el SRT en inglés
+Los originales de las dos demos cortas de los README siguen en `docs/media/demo/`. El MP4 de 1080p y el SRT en inglés
 se descargan desde la [versión 0.3.2](https://github.com/luumlabs/aula/releases/tag/v0.3.2).
 
 Para actualizar los textos, los capítulos o los subtítulos sin volver a codificar los vídeos, ejecuta desde la
@@ -118,7 +119,7 @@ El icono fijo se actualiza junto a los de la app con `scripts/dev/icon/build-ico
 ## Publicar las demos sin sonido
 
 1. Revisa los recortes, los dos idiomas y el final de los dos MP4. Conserva la descarga de cada vídeo en Git.
-2. Adjunta cada MP4 en el editor de GitHub del repositorio. Copia la URL que genera para cada archivo en su
-   propio renglón del README correspondiente. Así GitHub crea el reproductor en la página.
-3. Carga `docs/media/social-preview.png` en **Settings → General → Social preview**.
-4. Comprueba el README público en ambos idiomas, con movimiento normal y reducido, y la descarga de los vídeos.
+2. Regenera las miniaturas con `gallery.mjs`. Comprueba que el botón no tape el contenido del fotograma.
+3. Publica primero en GitHub Pages. `tour-pages.mjs` copia los vídeos a `clips/demo-en.mp4` y `clips/demo-es.mp4`.
+   Usa esos enlaces en la miniatura y en el texto. Los adjuntos de GitHub pueden devolver 404 al abrirse directamente.
+4. Comprueba la reproducción y la descarga desde ambos README públicos, con movimiento normal y reducido.

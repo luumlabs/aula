@@ -32,6 +32,9 @@ test('Both READMEs lead to the matching films, chapters and model guide', (t) =>
     const guide = readFileSync(join(ROOT, 'docs/FEATURES' + suffix + '.md'), 'utf8')
     const html = readFileSync(join(stage, slug || 'index.html'), 'utf8')
     const page = 'https://luumlabs.github.io/aula/' + slug
+    const demo = 'clips/demo-' + lang + '.mp4'
+    assert.ok(md.includes('href="' + new URL(demo, page).href + '"'))
+    assert.ok(readFileSync(join(stage, demo)).equals(readFileSync(join(ROOT, 'docs/media/demo/aula-' + lang + '.mp4'))))
     const tags = [...html.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]+)">/g)]
     const meta = Object.fromEntries(tags.map(([, key, value]) => [key, value]))
     assert.equal(Object.keys(meta).length, tags.length, 'Avoid competing preview metadata')
