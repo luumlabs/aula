@@ -19,7 +19,7 @@
 
 <p align="center">
 <a href="https://luumlabs.github.io/aula/sketchboard.html"><img src="docs/media/landing/sketchboard.jpg" width="100%" alt="Traza una curva y busca su ecuación en la pizarra de Aula"></a>
-<a href="https://luumlabs.github.io/aula/sketchboard.html"><strong>▶ Pizarra · 0:26 · Versión en desarrollo</strong></a> · <a href="docs/GUIDE.es.md#pizarra">Cómo usarla</a>
+<a href="https://luumlabs.github.io/aula/sketchboard.html"><strong>▶ Pizarra · 0:26 · Versión en desarrollo</strong></a> · <a href="https://luumlabs.github.io/aula/sketchboard.html#try">Probar en el navegador</a> · <a href="docs/GUIDE.es.md#pizarra">Cómo usarla</a>
 </p>
 
 <p align="center">

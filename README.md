@@ -19,7 +19,7 @@
 
 <p align="center">
 <a href="https://luumlabs.github.io/aula/sketchboard.html"><img src="docs/media/landing/sketchboard.jpg" width="100%" alt="Sketch a curve and find a possible equation on the same page"></a>
-<a href="https://luumlabs.github.io/aula/sketchboard.html"><strong>▶ Sketchboard · 0:26 · Development preview</strong></a> · <a href="docs/GUIDE.md#sketchboard">How to use it</a>
+<a href="https://luumlabs.github.io/aula/sketchboard.html"><strong>▶ Sketchboard · 0:26 · Development preview</strong></a> · <a href="https://luumlabs.github.io/aula/sketchboard.html#try">Try it in your browser</a> · <a href="docs/GUIDE.md#sketchboard">How to use it</a>
 </p>
 
 <p align="center">

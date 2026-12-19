@@ -1,0 +1,56 @@
+#try{margin:2.2em auto;scroll-margin:24px}
+#try h2{font:530 clamp(30px,4vw,46px)/1.05 News,serif;margin:.3em 0}
+#try p{margin:.55em 0 1.1em}
+#drawing{--text:#302b25;--text2:#574e43;--surface:#fffdf7;--pigment-brick:#a84a30;--pigment-sun:#ffbb51;background:#fffdf7;border-radius:21px;box-shadow:0 1px 2px #54362719,0 13px 26px #63452e0c;border:1px solid #392c1c24;max-width:840px;margin:0 auto 1em;padding:12px}
+#drawing *{box-sizing:border-box}
+.row{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+#drawing button,#drawing input{border:1px solid #42311d26;border-radius:22px;min-height:44px;font:500 15px Inter,sans-serif;padding:8px 16px;color:inherit;background:transparent}
+#drawing button{cursor:pointer;touch-action:manipulation}
+#drawing button:disabled{opacity:.48;cursor:default}
+#drawing button:not(:disabled):hover{background:#f7e8d8}
+#drawing button.dark{background:#392e25;color:white}
+#drawing button.dark:hover{background:#744531}
+#drawing input{min-width:120px;flex:1;font:21px News,Georgia,serif}
+#drawing form{margin-top:8px}
+#drawing :focus-visible{outline:2px solid #ad4626;outline-offset:2px}
+.push{margin-left:auto}
+.paper{position:relative;margin:10px auto;border-radius:14px;background:#fcf8ed;overflow:hidden}
+.ib-paper{display:block;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;width:100%;aspect-ratio:3/2;cursor:crosshair}
+#drawing .ib-pad:focus-visible{outline-offset:-3px}
+.ib-pad{touch-action:none}
+.ib-paper *{pointer-events:none}
+.fit,.plot,.hint,.work{position:absolute;pointer-events:none}
+.fit,.hint,.work{inset:0}
+.hint,.work{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;font:540 clamp(19px,3.5vw,35px) News,serif;text-align:center}
+.work{background:#fcf8edf2}
+.work .row{pointer-events:auto;gap:14px}
+.work .formula{font-size:clamp(22px,4.5vw,40px);max-width:97%;overflow:auto;pointer-events:auto}
+.plot{width:46%;top:24%}
+.plot.right{right:0}
+.plot.left{left:0}
+.plot.top,.plot.bottom{left:27%;top:1%}
+.plot.bottom{top:auto;bottom:1%}
+.plot.center{inset:0;width:100%}
+.plot.after{position:relative;width:80%;margin:auto}
+.result{justify-content:flex-end;min-height:52px}
+output{display:flex;align-items:center;gap:8px;color:#8d4028;font-size:15px;max-width:100%;margin-right:auto;overflow:auto;padding:5px}
+.formula{font-size:clamp(20px,2.7vw,27px)}
+.ib-sweep{animation:brush .74s steps(16) backwards}
+@keyframes brush{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion: reduce){.ib-sweep{animation:none}}
+@media(max-width:560px){
+#drawing{padding:8px}
+#drawing button{font-size:13px;padding:7px 10px}
+.result{justify-content:center}
+.result output{width:100%;justify-content:center}
+.row{gap:4px}
+.push{margin-left:0}
+header,header a{font-size:14px;gap:6px}
+header a:first-child{font-size:23px}
+header img{width:35px;height:35px}
+}
+@media(max-width:600px){
+.plot:not(.center):not(.after) .ib-axis{font-size:25px}
+.plot:not(.center):not(.after) .ib-axis text:is([x="50"],[x="150"],[x="250"],[x="350"],[x="450"],[x="550"],[y="57"],[y="157"],[y="257"],[y="357"]){display:none}
+}
+#drawing form small{flex-basis:100%;text-align:center}
