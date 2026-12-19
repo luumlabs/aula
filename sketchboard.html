@@ -16,6 +16,8 @@
 <meta property="og:video:width" content="1920">
 <meta property="og:video:height" content="1080">
 <meta name="twitter:card" content="summary_large_image">
+<link href="board/board.css" rel="stylesheet">
+<script type="module" src="board/preview.js"></script>
 <style>
 @font-face{font-family:Inter;src:url(inter.woff2)}@font-face{font-family:News;src:url(newsreader.woff2)}
 body{margin:0;background:#faf6ec;color:#302b25;font:16px/1.55 Inter,system-ui,sans-serif}
@@ -29,13 +31,19 @@ summary{cursor:pointer;padding:.6em 0;color:#843b28;font-weight:560}
 summary small{margin-left:.4em}
 </style>
 <main>
-<header><a href="./"><img src="icon.png" alt="">Aula</a><a href="clips/sketchboard.mp4" download>Download MP4 ↓</a></header>
+<header><a href="./"><img src="icon.png" alt="">Aula</a><a href="#try">Try it here ↓</a><a href="clips/sketchboard.mp4" download>MP4 ↓</a></header>
 <video controls playsinline preload="metadata" poster="clips/sketchboard.jpg" src="clips/sketchboard.mp4" aria-label="Aula Sketchboard demo" aria-describedby="story">
 <track kind="captions" src="sketchboard-en.vtt" srclang="en" label="English">
 </video>
 <h1>Sketchboard</h1>
 <p id="story">Write y = x² − 1, then follow the steps to see where it crosses the axis. Or draw a curve first. Aula suggests an equation that fits your sketch and lets you take it into chat.</p>
 <footer><small>26 seconds · Development build · Music only</small><a href="https://github.com/luumlabs/aula/tree/main/src/renderer/src/tools/ink">Explore the source on GitHub ↗</a></footer>
+<section id="try">
+<h2>Give it a try</h2>
+<p>Draw over the example to start fresh. Try a curve in one stroke, or write an equation with a little space between symbols.</p>
+<div id="drawing"><noscript>Enable JavaScript to draw here.</noscript></div>
+<small>Interactive preview · Your strokes stay in this tab. Use the <a style="display:inline" href="https://github.com/luumlabs/aula/tree/main/scripts/dev/sketchboard">Demo source</a> · <a style="display:inline" href="board/licenses.txt">Licenses</a></small>
+</section>
 <details id="second-try">
 <summary>Watch a second try in a trigonometry lesson <small>38 seconds</small></summary>
 <p id="trig">The first answer for cos 210° is wrong. Watch the tutor open beside the exercise as the student writes −√3/2 and checks the correction. The graphing demo follows at 0:12.</p>
