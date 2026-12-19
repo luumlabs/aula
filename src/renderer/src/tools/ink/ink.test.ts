@@ -26,6 +26,8 @@ describe('pizarra', () => {
     expect(plot('0.01/(x-0.014)')?.cuts.some(p => p.y === 0)).toBe(false)
     expect(plot('\\frac{1}{2}')?.value).toBe(.5)
     expect(plot('√9')?.value).toBe(3)
+    expect(plot('-√3/2')).toMatchObject({ value: -Math.sqrt(3) / 2, paths: [], cuts: [] })
+    expect(plot('y=2')?.cuts).toContainEqual({ x: 0, y: 2 })
     expect(plot('x=2')?.paths[0].every(p => p.x === 2)).toBe(true)
     for (const bad of ['1/0','2=','1=2','y=t+2','alert(1)','!','x'.repeat(256)]) expect(plot(bad)).toBeNull()
   })
@@ -55,7 +57,7 @@ describe('el papel compartido', () => {
     expect(interpret({ ink: [], text: '¿Por qué llueve?' }).mode).toBe('free')
     expect(interpret({ ink: [], text: 'y=sqrt(x)' }).mode).toBe('write')
     expect(spaceFor(ink)).toBe('bottom')
-    expect(interpret({ ink: example('fraction').slice(3,6) }, 'write').text).toBe('((1)/(2))')
+    expect(interpret({ ink: example('fraction').slice(3,6) }, 'write').text).toBe('1/2')
   })
   it('reconoce comas grandes y preguntas en español', () => {
     const ink = penLines('0,1+0,2')!.strokes.map(s => s.map(p => ({ x: 25+5*p.x, y: 100+5*p.y })))

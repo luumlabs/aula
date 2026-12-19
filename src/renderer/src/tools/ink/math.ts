@@ -81,6 +81,11 @@ export function plot(raw: string, unit = 50): Plot | null {
     if (equation && !vars.size && !freeVariables(lhs).size) return null
     const left = toClosure(lhs), right = toClosure(rhs)
     if ((!vars.size && !Number.isFinite(right({}))) || (!freeVariables(lhs).size && !Number.isFinite(left({})))) return null
+    // Un resultado numérico no es una recta horizontal. Solo y = k tiene gráfica.
+    if (constant) return {
+      paths: [], cuts: [], value: right({}), vertical: false, visible: false, expression: input,
+      latex: toLatex(rhs), note: MathParser.ambiguityNote(input)
+    }
     // Un cero de multiplicidad par no cambia de signo en los bordes de la celda.
     for (const [a, b] of [[lhs, rhs], [rhs, lhs]]) {
       if (a.type === 'binary' && a.op === 'pow' && a.right.type === 'number' && a.right.value.doubleValue > 0 &&
@@ -100,8 +105,6 @@ export function plot(raw: string, unit = 50): Plot | null {
         return Number.isFinite(v) ? v : null
       }, -range, range, 900, -height * 0.03, height * 0.03).map(path => vertical ? path.map(({ x, y }) => ({ x: y, y: x })) : path)
       : contour(residual, rx, ry)
-    const value = constant ? right({}) : undefined
-    if (value !== undefined && !Number.isFinite(value)) return null
     const cuts = intercepts(residual, rx, ry)
     if (explicit && vars.size) for (const line of paths) for (const p of [line[0], line[line.length - 1]]) {
       if (Math.abs(vertical ? p.y : p.x) < range && Math.abs(vertical ? p.x : p.y) < 0.0001 && cuts.length < 10 && cuts.every(c => distance(c, p) > 0.0001)) cuts.push(p)
@@ -111,7 +114,7 @@ export function plot(raw: string, unit = 50): Plot | null {
       const y = vertical ? p.x : p.y
       return Math.abs(y) <= height || (i > 0 && y * (vertical ? line[i - 1].x : line[i - 1].y) < 0)
     }))
-    return { paths, visible, cuts, value, vertical, expression, latex: constant ? toLatex(rhs) : toLatex(lhs) + '=' + toLatex(rhs), note: MathParser.ambiguityNote(expression ?? input) }
+    return { paths, visible, cuts, vertical, expression, latex: toLatex(lhs) + '=' + toLatex(rhs), note: MathParser.ambiguityNote(expression ?? input) }
   } catch {
     return null
   }

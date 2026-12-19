@@ -158,7 +158,9 @@ function read(boxes: Box[], depth: number): string {
 }
 
 export function transcribe(ink: Stroke[]): string {
-  return read(ink.filter(s => s.length).map(box).sort((a, b) => a.l - b.l), 0)
+  const result = read(ink.filter(s => s.length).map(box).sort((a, b) => a.l - b.l), 0)
+  // Preservar la agrupación de fracciones dentro de una expresión.
+  return result.replace(/^(-?)\(\((√?\d+)\)\/\((\d+)\)\)$/, '$1$2/$3')
 }
 
 // Escritura de Aula: los mismos trazos que se reconocen se pueden volver a dibujar.

@@ -5,6 +5,7 @@
   color: var(--text);
   --wash: color-mix(in srgb, var(--pigment-sun) 6%, var(--surface));
 }
+[role="dialog"] .ink-board { max-width: clamp(520px, calc(132dvh - 406px), 930px); }
 .ib-sheet {
   border-radius: 23px;
   background: var(--wash);

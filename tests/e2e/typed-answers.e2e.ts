@@ -176,7 +176,7 @@ test('teclado y pizarra en una respuesta numérica sin pulsar comprobar', async 
     await page.locator('.ib-examples button').first().click()
     await expect(field).toHaveValue('5')
     await page.getByRole('button', { name: 'Use as answer' }).click()
-    await expect(field).toHaveValue('((1)/(2))')
+    await expect(field).toHaveValue('1/2')
     await expect(field).toBeEditable()
     await expect(field).not.toHaveAttribute('aria-invalid', 'true')
   } finally { await app.close() }

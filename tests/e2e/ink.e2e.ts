@@ -1,6 +1,6 @@
 // Lienzo real de Electron, con datos desechables y sin acceso a modelos del usuario.
 import { test, expect, type Page } from 'playwright/test'
-import { go, launch } from './helpers'
+import { go, homeWithDemoCourse, launch } from './helpers'
 
 async function draw(page: Page, points: number[][]) {
   const pad = page.locator('[data-ink-pad]')
@@ -130,5 +130,36 @@ test('el lápiz y el dedo no arrastran el diálogo ni pierden la tinta al rotar'
     await expect(page.locator('.ib-formula')).toContainText('11')
     await page.getByRole('button', { name: 'Insert into message' }).click()
     await expect(page.getByRole('textbox', { name: 'Message Aula…' })).toHaveValue('11')
+  } finally { await app.close() }
+})
+
+test('corrige cos 210° a mano junto al tutor y comprueba solo al pedirlo', async () => {
+  const { page, app } = await launch({ home: homeWithDemoCourse() })
+  try {
+    await go(page, { name: 'study', id: 'exam-2-math112', mode: 'practice', skill: 'exact-trig-values' })
+    const field = page.locator('main input[data-answer-field]').first()
+    await field.fill('1/2')
+    await field.press('Enter')
+    await expect(page.getByRole('button', { name: 'Explain my mistake' })).toBeVisible()
+    await page.getByRole('button', { name: 'Ask the tutor' }).click()
+    await expect(page.locator('aside[aria-label="Your tutor"]')).toBeVisible()
+    await page.getByRole('button', { name: 'Write by hand' }).first().click()
+    await expect(page.locator('[data-ink-pad]')).toBeVisible()
+    await page.waitForTimeout(450)
+    // −√3 sobre 2. El radical abarca el 3 y la barra separa el denominador.
+    for (const stroke of [
+      [[127,182],[172,180]],
+      [[224,137],[236,130],[250,164],[279,95],[335,94]],
+      [[287,112],[300,108],[312,112],[313,122],[297,132],[310,135],[311,146],[302,155],[291,155],[285,151]],
+      [[210,183],[348,181]],
+      [[253,222],[259,210],[276,204],[288,207],[289,221],[252,267],[296,266]]
+    ]) await draw(page, stroke)
+    await expect(page.locator('.ib-cuts')).toHaveCount(0)
+    const use = page.getByRole('button', { name: 'Use as answer' })
+    await expect(use).toBeInViewport({ ratio: 0.95 })
+    await use.click()
+    await expect(field).toHaveValue('-√3/2')
+    await page.getByRole('button', { name: /^Check/ }).click()
+    await expect(page.getByText('Correct', { exact: true })).toBeVisible()
   } finally { await app.close() }
 })

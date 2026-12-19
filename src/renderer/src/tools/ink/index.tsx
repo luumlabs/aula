@@ -154,6 +154,10 @@ export default function Board({ scope = 'free', purpose, onUse }: BoardProps) {
     setEditing(!editing)
     if (!editing) requestAnimationFrame(() => input.current?.focus())
   }
+  const value = graph?.value
+  const evaluation = graph && value !== undefined && !working && !page.work && !editing && Number(text) !== value
+    ? graph.latex + (value === Number(pretty(value)) ? '=' : '\\approx ') + pretty(value) : null
+  const inlineResult = evaluation && location !== 'after' && location !== 'center'
   const showGraph = graph && graph.value === undefined && graph.visible && !page.work && !working
   const tasks: InkTask[] = free && !canFree ? [] : short ? ['read'] : free ? ['read', 'hint', 'solve', 'map'] : !lines ? ['hint', 'solve'] : ['hint']
   return <section className="ink-board" aria-label={t('title')} onKeyDown={e => {
@@ -196,12 +200,12 @@ export default function Board({ scope = 'free', purpose, onUse }: BoardProps) {
         {!drawing && showGraph && sketch && <div ref={output} className={inspect ? 'ib-overlay active' : 'ib-overlay'}>
           <Painting key={text} graph={graph} unit={unit} ghost={false} overlay label={t('graph', { formula: text })}/>
         </div>}
-        {!drawing && (!sketch || page.work) && (showGraph || working || page.work || graph?.value !== undefined) && <div ref={output}
+        {!drawing && (!sketch || page.work) && (showGraph || working || page.work || inlineResult) && <div ref={output}
           className={`ib-reply ib-${page.work || (working && !['right','left'].includes(location)) ? 'after' : location}${working ? ' ib-steps' : ''}${demo ? ' ib-ghost' : ''}${inspect ? ' active' : ''}`}>
           {page.work ? <Workings key={page.work.reading + page.task} work={page.work} diagram={page.task === 'map'} /> :
            working && lines ? <Workings key={text} lines={lines}/> :
            showGraph && graph ? <Painting key={text + unit} graph={graph} unit={unit} ghost={demo} label={t('graph', { formula: text })}/> :
-           graph && <div className="ib-total"><MathTex tex={graph.latex + (graph.value === Number(pretty(graph.value!)) ? '=' : '\\approx ') + pretty(graph.value!)} display={false}/></div>}
+           evaluation && <div className="ib-total"><MathTex tex={evaluation} display={false}/></div>}
         </div>}
       </div>
       <div className="ib-footer">
@@ -219,7 +223,7 @@ export default function Board({ scope = 'free', purpose, onUse }: BoardProps) {
         {!empty && !drawing && <>
           {!editing && <div className="ib-summary" aria-live="polite">
             <button type="button" className="ib-formula" onClick={keyboard} aria-label={t('edit')}>
-              {graph ? <>{sketch && <span className="t-ui">{t('approx')}</span>}<MathTex tex={graph.latex} display={false}/></> :
+              {graph ? <>{sketch && <span className="t-ui">{t('approx')}</span>}<MathTex tex={inlineResult ? graph.latex : evaluation ?? graph.latex} display={false}/></> :
                 <span>{free ? text || t('question') : text || t('edit')}</span>}<PenLine size={14}/>
             </button>
             <span className="ib-zooms flex items-center">
