@@ -150,6 +150,16 @@ Prueba también la inclinación de un panel, el área de un jardín, la iluminac
 En gráficas compatibles puedes **Dibujar de memoria**. Para crear actividades, consulta la
 [guía del motor visual](VISUALS.md) y los [ejemplos para modelos](../.agents/skills/aula-experiments/references/requests.json).
 
+## Pizarra
+
+[Ver la demo de 26 segundos](https://luumlabs.github.io/aula/sketchboard.html) · Disponible en la rama `main` tras la versión 0.3.11.
+
+Abre **Pizarra** en Herramientas o toca **Escribir a mano** en el chat. Escribe con lápiz, dedo, ratón o arrastrando en el trackpad. Deja un poco de espacio entre símbolos. Prueba con **y = x² − 1** y pulsa **Resolver** para recorrer las raíces. Borra la hoja y dibuja una parábola grande. La fórmula sugerida es una aproximación. Puedes corregirla con el teclado o cambiar **Auto** si Aula interpretó mal el trazo.
+
+Activa **Practicar a mano** al crear un curso o desde la lección. Puedes pasar una respuesta al ejercicio y revisarla antes de enviarla. La pizarra no interviene en los exámenes.
+
+El reconocimiento básico y las gráficas funcionan en tu dispositivo. Para una pregunta, un esquema o una pista sobre un dibujo, revisa el modelo de visión que propone Aula antes de enviar la hoja. El proveedor puede cobrar por el análisis. Comprueba las sugerencias de la IA.
+
 ## Privacidad
 
 - Tus cursos, tu progreso, el calendario, los chats, los documentos, las notas y la memoria son archivos en tu

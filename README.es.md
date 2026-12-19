@@ -18,6 +18,11 @@
 </p>
 
 <p align="center">
+<a href="https://luumlabs.github.io/aula/sketchboard.html"><img src="docs/media/landing/sketchboard.jpg" width="100%" alt="Traza una curva y busca su ecuación en la pizarra de Aula"></a>
+<a href="https://luumlabs.github.io/aula/sketchboard.html"><strong>▶ Pizarra · 0:26 · Versión en desarrollo</strong></a> · <a href="docs/GUIDE.es.md#pizarra">Cómo usarla</a>
+</p>
+
+<p align="center">
 <a href="https://luumlabs.github.io/aula/es.html#recordings"><picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/gallery/recording-es.jpg">
   <img src="docs/media/landing/gallery/recording-es.gif" width="100%" alt="¿Grabaste la clase? Crea un curso con el audio o el vídeo. Añade fotos de la pizarra, diapositivas o PDF. Descubre cómo usar subtítulos o un servicio de transcripción.">

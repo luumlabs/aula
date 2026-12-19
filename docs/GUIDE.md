@@ -143,6 +143,16 @@ Try panel tilt, garden area, light intensity or your own function. On compatible
 lets you reconstruct the curve. For authors, the [visual guide](VISUALS.md) and
 [example requests](../.agents/skills/aula-experiments/references/requests.json) show how to build these activities.
 
+## Sketchboard
+
+[Watch the 26-second demo](https://luumlabs.github.io/aula/sketchboard.html) · Available on `main` after 0.3.11.
+
+Open **Sketchboard** in Tools or choose **Write by hand** in chat. Use a pen, finger, mouse or trackpad drag. Leave a little space between symbols. Try **y = x² − 1** and choose **Solve** to step through the roots. Clear the sheet and sketch a large parabola. The fitted equation is an estimate. Edit it with the keyboard or switch **Auto** if Aula misreads the ink.
+
+Enable **Practice by hand** during course creation or in a lesson. You can bring an answer into an exercise and check it before submitting. The board stays out of exams.
+
+Basic handwriting recognition and graphing run on your device. For help with a sketch, a diagram or a hint, review the proposed vision model before sending the sheet. Provider charges may apply. Check AI suggestions before using them.
+
 ## Privacy
 
 - Your courses, progress, calendar, chats, documents, notes and memory are files on your computer. No account, no ads,

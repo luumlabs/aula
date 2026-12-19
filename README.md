@@ -18,6 +18,11 @@
 </p>
 
 <p align="center">
+<a href="https://luumlabs.github.io/aula/sketchboard.html"><img src="docs/media/landing/sketchboard.jpg" width="100%" alt="Sketch a curve and find a possible equation on the same page"></a>
+<a href="https://luumlabs.github.io/aula/sketchboard.html"><strong>▶ Sketchboard · 0:26 · Development preview</strong></a> · <a href="docs/GUIDE.md#sketchboard">How to use it</a>
+</p>
+
+<p align="center">
 <a href="https://luumlabs.github.io/aula/#recordings"><picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/landing/gallery/recording-en.jpg">
   <img src="docs/media/landing/gallery/recording-en.gif" width="100%" alt="Recorded a lecture? Turn it into a course with Aula. Add audio, video, whiteboard photos, slides or PDFs. See how to use captions or a transcription service.">
