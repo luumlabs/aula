@@ -14,6 +14,7 @@ import { useScreenTitle } from '@renderer/app/title'
 import { api } from '@renderer/lib/api'
 import { useRpc } from '@renderer/lib/useRpc'
 import { useSettings } from '@renderer/lib/settings'
+import { InkButton } from '@renderer/tools/ink/InkButton'
 import { SearchSheet } from '../chat/PublicSearch'
 import { isDemo } from '@renderer/lib/demo'
 import { formAfterStart, formFromPrefill, hasDraftContent, useCreateDraft, type LessonMode, type PendingMaterial } from './draftStore'
@@ -164,6 +165,7 @@ export default function CreateScreen() {
         officialIds: staged.materials.filter((m) => official.has(m.id)).map((m) => m.id),
         depth,
         lessonMode,
+        ...(draft.handwriting ? { handwriting: true } : {}),
         allowWeb: web,
         verify,
         gather: gather ? { accountId: gather === 'auto' ? signedPlatforms[0]?.id ?? '' : gather } : undefined,
@@ -229,7 +231,8 @@ export default function CreateScreen() {
             {searching && webEnabled && <SearchSheet course close={() => setSearching(false)} insert={selections => {
               void changeMaterial(async () => addResult(await api.invoke('create.addSearch', { selections, draftId })))
             }} />}
-            <Materials search={webEnabled && !isDemo() ? () => setSearching(true) : undefined} materials={materials} official={official} onToggleOfficial={(id) => set({ official: official.has(id) ? draft.official.filter((x) => x !== id) : [...draft.official, id] })} onFiles={(paths) => { if (paths.length) void changeMaterial(async () => addResult(await api.invoke('create.addFiles', { paths, draftId }))) }} pending={pending} onPending={setPending} onAddPending={() => changeMaterial(addPending)} onRemove={(id) => changeMaterial(() => removeMaterial(id))} />
+            <Materials draw={!locked && !isDemo() ? text =>
+              void changeMaterial(async () => addResult(await api.invoke('create.addText', { text, draftId }))) : undefined} search={webEnabled && !isDemo() ? () => setSearching(true) : undefined} materials={materials} official={official} onToggleOfficial={(id) => set({ official: official.has(id) ? draft.official.filter((x) => x !== id) : [...draft.official, id] })} onFiles={(paths) => { if (paths.length) void changeMaterial(async () => addResult(await api.invoke('create.addFiles', { paths, draftId }))) }} pending={pending} onPending={setPending} onAddPending={() => changeMaterial(addPending)} onRemove={(id) => changeMaterial(() => removeMaterial(id))} />
           </div>
           {signedPlatforms.length > 0 && (
             <Card padded="sm" className="mt-4">
@@ -259,6 +262,10 @@ export default function CreateScreen() {
               ))}
             </div>
             <div className="mt-4 flex flex-col gap-3">
+              <label className="flex items-center justify-between gap-3 t-callout">
+                <span>{t('common:ink.practice')}<span className="block t-ui text-text2">{t('common:ink.devices')}</span></span>
+                <Switch checked={draft.handwriting} onChange={handwriting => set({ handwriting })} size="sm" label={t('common:ink.practice')} />
+              </label>
               <label className="flex items-center justify-between gap-3 t-callout">
                 <span>{t('web')}{!webEnabled && <span className="block t-ui text-text2">{t('webDisabled')}</span>}</span>
                 <Switch disabled={!webEnabled} checked={web} onChange={setWeb} size="sm" label={t('web')} />
@@ -366,7 +373,7 @@ function LessonModePicker({ value, onChange }: { value: LessonMode; onChange: (m
   )
 }
 
-function Materials({ search, materials, official, onToggleOfficial, onFiles, pending, onPending, onAddPending, onRemove }: { search?: () => void; materials: MaterialView[]; official: Set<string>; onToggleOfficial: (id: string) => void; onFiles: (paths: string[]) => void; pending: PendingMaterial; onPending: (p: PendingMaterial) => void; onAddPending: () => Promise<void>; onRemove: (id: string) => Promise<void> }) {
+function Materials({ draw, search, materials, official, onToggleOfficial, onFiles, pending, onPending, onAddPending, onRemove }: { draw?: (text: string) => void; search?: () => void; materials: MaterialView[]; official: Set<string>; onToggleOfficial: (id: string) => void; onFiles: (paths: string[]) => void; pending: PendingMaterial; onPending: (p: PendingMaterial) => void; onAddPending: () => Promise<void>; onRemove: (id: string) => Promise<void> }) {
   const { t } = useTranslation('create')
   const [drag, setDrag] = useState(false)
   const { mode, value } = pending
@@ -405,6 +412,7 @@ function Materials({ search, materials, official, onToggleOfficial, onFiles, pen
             <Button size="md" variant="ghost" icon={<Icon name="link" size={15} />} onClick={() => setMode(mode === 'url' ? 'none' : 'url')}>
               {t('addLink')}
             </Button>
+            {draw && <InkButton purpose="material" scope="create" onUse={draw} />}
             {search && <Button size="md" variant="secondary" icon={<Icon name="globe" size={15} />} onClick={search}>
               {t('chat:discover.course')}
             </Button>}

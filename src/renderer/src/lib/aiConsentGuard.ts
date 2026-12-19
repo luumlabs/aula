@@ -3,7 +3,7 @@
 // aceptado lo guarda el Mac (que además no deja pasar nada sin ello: remote/ai-consent.ts). En la demostración no hay Mac:
 // se enseña un aviso propio y se recuerda solo en memoria. Puro (sin DOM): las pruebas le dan sus dependencias.
 import type { AIConsentState } from '@shared/ipc/ai'
-import { AI_CONSENT_REFUSED, asConsentState, sendsToAI } from '@shared/ai/consent'
+import { AI_CONSENT_REFUSED, asConsentState, sendsInk, sendsToAI } from '@shared/ai/consent'
 import type { AulaClientError, InvokeGuard } from './api'
 
 export interface AIConsentGuardDeps {
@@ -12,9 +12,9 @@ export interface AIConsentGuardDeps {
   /** ¿El aviso de la demostración ya se da por visto? (las capturas del App Store) */
   demoSeen?(): boolean
   /** El estado del aviso en el Mac (`ai.consent`). */
-  fetch(): Promise<AIConsentState>
+  fetch(ink?: boolean): Promise<AIConsentState>
   /** Acepta esos destinatarios en el Mac (`ai.acceptConsent`). */
-  accept(ids: string[]): Promise<AIConsentState>
+  accept(ids: string[], ink?: boolean): Promise<AIConsentState>
   /** Enseña el aviso y espera la respuesta: true = continuar. */
   ask(state: AIConsentState, demo: boolean): Promise<boolean>
   /** El error de «no se ha enviado nada» (cancelado). */
@@ -37,12 +37,13 @@ export function createAIConsentGuard(d: AIConsentGuardDeps): InvokeGuard & { for
   }
 
   /** Pregunta hasta que quede aceptado (o se cancele). */
-  const settle = async (start: AIConsentState): Promise<void> => {
+  const settle = async (start: AIConsentState, ink = false): Promise<void> => {
     let s = start
     for (let round = 0; round < MAX_ROUNDS && s.needed; round++) {
       if (!(await d.ask(s, false))) throw d.declined()
       try {
-        s = await d.accept(s.recipients.map((r) => r.id))
+        const ids = s.recipients.map((r) => r.id)
+        s = await (ink ? d.accept(ids, true) : d.accept(ids))
       } catch (e) {
         // la IA cambió mientras se leía: otra vuelta con los nombres nuevos
         const next = codeOf(e) === AI_CONSENT_REFUSED ? asConsentState((e as AulaClientError).details) : null
@@ -51,7 +52,7 @@ export function createAIConsentGuard(d: AIConsentGuardDeps): InvokeGuard & { for
       }
     }
     if (s.needed) throw d.declined()
-    cached = s
+    if (!ink) cached = s
   }
 
   return {
@@ -65,6 +66,12 @@ export function createAIConsentGuard(d: AIConsentGuardDeps): InvokeGuard & { for
         })
         return
       }
+      if (sendsInk(method, args)) {
+        if (asking) await asking
+        const state = await d.fetch(true)
+        if (state.needed) await once(() => settle(state, true))
+        return
+      }
       if (asking) return asking
       // si el Mac no contesta, decide su propia guardia (y `recover` pregunta entonces)
       cached ??= await d.fetch().catch(() => null)
@@ -73,9 +80,10 @@ export function createAIConsentGuard(d: AIConsentGuardDeps): InvokeGuard & { for
     },
     async recover(method, args, err) {
       if (err.code !== AI_CONSENT_REFUSED || !sendsToAI(method, args) || d.demo()) return false
-      const s = asConsentState(err.details) ?? (await d.fetch())
-      if (s.needed) await once(() => settle(s))
-      else cached = s
+      const ink = sendsInk(method, args)
+      const s = asConsentState(err.details) ?? (await (ink ? d.fetch(true) : d.fetch()))
+      if (s.needed) await once(() => settle(s, ink))
+      else if (!ink) cached = s
       return true
     },
     forget() {

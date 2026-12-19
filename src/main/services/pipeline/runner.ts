@@ -486,7 +486,12 @@ export class GenerationPipeline {
       }
     })
     if (r.mode.kind === 'create') {
-      try { this.store.updateProgress((p) => { p.settings.lessonMode = r.lessonMode }) } catch { /* sin progreso aún */ }
+      try {
+        this.store.updateProgress((p) => {
+          p.settings.lessonMode = r.lessonMode
+          if (r.handwriting) p.settings.handwriting = true
+        })
+      } catch { /* sin progreso aún */ }
     }
     const noTopics = !r.topics.trim()
     this.stage('prepare', 'done', hasSources ? tr(`${pack.sources.length} material(es)`, `${pack.sources.length} material(s)`)

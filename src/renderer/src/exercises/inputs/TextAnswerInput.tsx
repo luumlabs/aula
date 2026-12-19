@@ -17,6 +17,7 @@ import { Tex } from '../ui'
 import { partTone, type InputProps } from './shared'
 import type { GradeResult } from '../types'
 import { answerField, enterAction } from './answerField'
+import { InkButton } from '@renderer/tools/ink/InkButton'
 import { StruckLines } from './StruckLines'
 
 /** El campo que crece: una línea de la misma altura que el de una línea (h-12, 3rem) y hasta seis (luego desplaza). Su
@@ -259,6 +260,8 @@ export function TextAnswerInput(props: InputProps<Extract<Answer, { kind: TextKi
           )}
         </div>
         {spec.suffix && <span className="t-reading text-text2 shrink-0"><RichText text={spec.suffix} inline /></span>}
+        {!locked && !exam && (answer.kind === 'numeric' || answer.kind === 'expression' || answer.kind === 'equation' || answer.kind === 'short') &&
+          <InkButton purpose={answer.kind} scope={'exercise:' + answer.kind + ':' + props.ctx.packId + ':' + exerciseId} onUse={value => set(d => ({ ...d, text: value }))} />}
       </div>
 
       <AnimatePresence initial={false}>

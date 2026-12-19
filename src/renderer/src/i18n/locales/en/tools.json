@@ -1,4 +1,8 @@
 {
+  "ink": {
+    "name": "Sketchboard",
+    "desc": "Write an equation to plot it, or sketch a curve to estimate its equation."
+  },
   "title": "Tools",
   "subtitle": "Calculator, grapher, periodic table and more. Pin the calculator, converter or timer to keep it over any screen.",
   "subtitle_phone": "Calculator, grapher, periodic table and more, full screen.",

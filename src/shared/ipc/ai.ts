@@ -4,6 +4,7 @@ import type { RpcErrorInfo } from './contract'
 import type { AIChatDone, AICostsView, AIProviderView, AIStatus, AITestResult, ModelCatalogView } from '../ai/views'
 import type { RentalCatalog, RentalOverview, RentalStopResult, TunnelModelAction, TunnelModelState } from '../ai/rentedGPU'
 import type { ChatMessage } from '../ai/types'
+import type { InkModel, InkRequest, InkReply } from '../ai/ink'
 import type { AIRecipient } from '../ai/recipient'
 
 /** Para qué se usa (atribución del coste). */
@@ -85,6 +86,8 @@ declare module './contract' {
     /** Solo consulta /v1/models en un túnel ya abierto en el host. */
     'ai.tunnelModels': { args: { port: number }; result: string[] }
     /** Proveedor y modelo que se usan ahora, y si hay alguna IA lista. */
+    'ai.inkModel': { args: { textOnly: boolean }; result: InkModel | null }
+    'ai.readInk': { args: InkRequest; result: InkReply }
     'ai.status': { args: { refresh?: boolean } | void; result: AIStatus }
     /** Presets y proveedores configurados, con disponibilidad y `hasKey` (nunca la clave). */
     'ai.providers': { args: { refresh?: boolean } | void; result: AIProviderView[] }
@@ -109,9 +112,9 @@ declare module './contract' {
     'ai.cancel': { args: { requestId: string }; result: { cancelled: boolean } }
     // en dispositivos lo contesta el servidor remoto y en el Mac App Store, el IPC local
     /** A quién mandaría Aula los datos ahora y si este dispositivo ya lo aceptó. */
-    'ai.consent': { args: void; result: AIConsentState }
+    'ai.consent': { args: void | { ink: true }; result: AIConsentState }
     /** El estudiante acepta el aviso con esos destinatarios (los de ahora, o rechaza con 'ai_consent'). */
-    'ai.acceptConsent': { args: { ids: string[] }; result: AIConsentState }
+    'ai.acceptConsent': { args: { ids: string[]; ink?: true }; result: AIConsentState }
   }
   interface RpcEvents {
     'ai.delta': AIDeltaEvent

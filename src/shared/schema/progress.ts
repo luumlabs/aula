@@ -153,6 +153,7 @@ export interface DayRecord {
 
 export interface StudySettings {
   lessonMode: LessonLearningMode
+  handwriting?: boolean
   dailyMinutes: number
   /** Traducciones breves de enunciados en otro idioma. */
   showGloss: boolean
@@ -313,6 +314,7 @@ export function decodeStudySettings(raw: unknown): StudySettings | undefined {
   const c: Obj = raw
   return prune({
     dailyMinutes: intClamp(c, 'dailyMinutes', 45, 0, 1_440), showGloss: bool(c, 'showGloss') ?? true, decimalComma: bool(c, 'decimalComma') ?? false,
+    handwriting: bool(c, 'handwriting') || undefined,
     soundEffects: bool(c, 'soundEffects') ?? false, reminderHour: int(c, 'reminderHour'),
     // un progreso guardado sin `lessonMode` es de un curso de antes del modo guiado: sigue como estaba («Explorar»)
     lessonMode: 'lessonMode' in c ? (c.lessonMode === null ? 'guided' : lenientEnum(c, 'lessonMode', LESSON_LEARNING_MODES, 'guided')) : 'explore'
@@ -383,7 +385,7 @@ export function encodeExamRun(v: ExamRun): JSONObject {
   return out
 }
 
-export const encodeStudySettings = (v: StudySettings): JSONObject => pickKeys(v, ['lessonMode', 'dailyMinutes', 'showGloss', 'decimalComma', 'soundEffects', 'reminderHour'])
+export const encodeStudySettings = (v: StudySettings): JSONObject => pickKeys(v, ['lessonMode', 'handwriting', 'dailyMinutes', 'showGloss', 'decimalComma', 'soundEffects', 'reminderHour'])
 
 /** El progreso como lo escribe Swift (`progress.json`). */
 export function encodeProgress(p: StudyProgress): JSONObject {

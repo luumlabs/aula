@@ -210,12 +210,14 @@ export function SunCursor({ enabled, dark, reducedMotion }: { enabled: boolean; 
       if (!raf) raf = requestAnimationFrame(draw)
     }
     const move = (e: PointerEvent): void => {
+      if (e.target instanceof Element && e.target.closest('[data-ink-pad]')) return
       if (e.pointerType === 'touch') return
       const all = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : []
       for (const c of all.length ? all : [e]) points = addPoint(points, { x: c.clientX, y: c.clientY, t: performance.now() })
       wake()
     }
     const down = (e: PointerEvent): void => {
+      if (e.target instanceof Element && e.target.closest('[data-ink-pad]')) return
       if (e.pointerType === 'touch') return
       ripples.push({ x: e.clientX, y: e.clientY, t: performance.now() })
       wake()

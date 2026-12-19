@@ -10,6 +10,7 @@ import { MAX_MESSAGE_CHARS, type AssistantRef } from '@shared/assistant/types'
 import { canAutoFocus, Icon, IconButton, Tooltip, cx, spring, useTheme } from '@renderer/design'
 import { api } from '@renderer/lib/api'
 import type { Draft } from './data'
+import { InkButton } from '@renderer/tools/ink/InkButton'
 import { PublicSearch } from './PublicSearch'
 import { MentionChip, MentionPicker, refKey, useMentionResults } from './Mentions'
 import { insertAt, mentionQueryAt, removeMentionQuery } from './mentionText'
@@ -33,9 +34,10 @@ export interface ComposerProps {
   initial?: string
   /** El curso del tutor: sus lecciones salen primero al mencionar. */
   courseID?: string
+  threadId?: string
 }
 
-export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer({ busy, awaiting = false, onSend, onStop, autoFocus, initial = '', courseID }, ref) {
+export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer({ busy, awaiting = false, onSend, onStop, autoFocus, initial = '', courseID, threadId }, ref) {
   const { t, i18n } = useTranslation('chat')
   const [labs, setLabs] = useState(false)
   const [text, setText] = useState(initial)
@@ -199,6 +201,11 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
             </motion.div>
           )}
         </AnimatePresence>
+        {!awaiting && <div className="pl-2 pb-1"><InkButton purpose="chat" scope={'chat:' + (courseID ?? threadId ?? 'new')} onUse={value => {
+          const next = [text.trimEnd(), value].filter(Boolean).join('\n')
+          setValue(next, next.length)
+          requestAnimationFrame(() => area.current?.focus())
+        }} /></div>}
         <div className="flex items-end gap-1.5">
           <IconButton label={t('attach')} onClick={() => picker.current?.click()}>
             <Icon name="plus" size={18} />

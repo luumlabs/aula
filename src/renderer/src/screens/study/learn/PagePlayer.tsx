@@ -2,6 +2,7 @@
 // explorar, las preguntas y los «Inténtalo tú» se pueden hacer o saltar; al leer, las preguntas se convierten en
 // explicaciones. Se vuelve a la página donde se dejó. Terminar la lectura no cuenta como haber dominado el tema.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { InkButton } from '@renderer/tools/ink/InkButton'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Skill, SkillProgress } from '@shared/schema'
@@ -195,6 +196,9 @@ export function PagePlayer({ data, skill, ctx: baseCtx, ink, reading, modeMenu, 
 
   return (
     <StudyFrame capsule={capsule} bottom={bottom} onExit={onExit} scrollKey={index} reading>
+      {data.progress.settings.handwriting && <div className="mb-3 flex justify-end">
+        <InkButton purpose="lesson" scope={'lesson:' + data.pack.id + ':' + skill.id} />
+      </div>}
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={index} {...(reducedMotion ? {} : page)}>
           <BlockList blocks={pg.blocks} ctx={ctx} />

@@ -99,6 +99,7 @@ export interface GenerationRequest {
   userNotes: string
   depth: GenerationDepth
   lessonMode: LessonLearningMode
+  handwriting?: boolean
   allowWeb: boolean
   includeDecks: boolean
   verifyAnswers: boolean
@@ -172,7 +173,7 @@ export function decodeRequest(raw: unknown): GenerationRequest | undefined {
   const r = makeRequest({
     packID: raw.packID, title: str(raw.title), subject: str(raw.subject), level: str(raw.level), language: str(raw.language, 'es'), goal: str(raw.goal),
     topics: str(raw.topics), examNotes: str(raw.examNotes), sourceIDs: strings(raw.sourceIDs), exampleSourceIDs: strings(raw.exampleSourceIDs),
-    userNotes: str(raw.userNotes), depth, lessonMode, allowWeb: bool(raw.allowWeb, true), includeDecks: bool(raw.includeDecks, DEPTHS[depth].wantsDecks),
+    userNotes: str(raw.userNotes), depth, lessonMode, ...(raw.handwriting === true ? { handwriting: true } : {}), allowWeb: bool(raw.allowWeb, true), includeDecks: bool(raw.includeDecks, DEPTHS[depth].wantsDecks),
     verifyAnswers: bool(raw.verifyAnswers, true), maxParallel: num(raw.maxParallel) ?? 3, mode
   })
   const exam = optStr(raw.examDate)
@@ -187,7 +188,7 @@ export function decodeRequest(raw: unknown): GenerationRequest | undefined {
 export function encodeRequest(r: GenerationRequest): Obj {
   const o: Obj = {
     packID: r.packID, title: r.title, subject: r.subject, level: r.level, language: r.language, goal: r.goal, topics: r.topics, examNotes: r.examNotes,
-    sourceIDs: r.sourceIDs, exampleSourceIDs: r.exampleSourceIDs, userNotes: r.userNotes, depth: r.depth, lessonMode: r.lessonMode, allowWeb: r.allowWeb,
+    sourceIDs: r.sourceIDs, exampleSourceIDs: r.exampleSourceIDs, userNotes: r.userNotes, depth: r.depth, lessonMode: r.lessonMode, ...(r.handwriting ? { handwriting: true } : {}), allowWeb: r.allowWeb,
     includeDecks: r.includeDecks, verifyAnswers: r.verifyAnswers, maxParallel: r.maxParallel, mode: encodeMode(r.mode)
   }
   if (r.examDate) o.examDate = r.examDate

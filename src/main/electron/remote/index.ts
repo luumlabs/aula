@@ -17,6 +17,7 @@ import { userFiles } from '@main/services/userFiles'
 import { writeFileAtomic } from '@main/services/fs'
 import { paths } from '@main/services/paths'
 import { log } from '@main/services/log'
+import { inkRecipients } from '@main/services/ai/ink'
 import { currentAIRecipients } from '@main/services/ai/recipients'
 import { rendererRoot } from '../protocol'
 import { emit } from '../rpc'
@@ -62,7 +63,7 @@ class RemoteAccess {
     browser: this.browser,
     host: this.headless ? 'server' : process.platform === 'win32' ? 'windows' : process.platform === 'linux' ? 'linux' : 'mac',
     // el aviso de la IA de terceros en los dispositivos (guía 5.1.2(i))
-    aiRecipients: () => currentAIRecipients(),
+    aiRecipients: () => currentAIRecipients(), inkRecipients,
     ...(this.headless ? { admin: { token: this.adminToken, status: () => this.status(), link: (owner: boolean) => this.consoleLink(owner) } } : {}),
     onChange: () => { if (!this.devices.pairingOpen()) this.pairing = undefined; this.changed() }
   })

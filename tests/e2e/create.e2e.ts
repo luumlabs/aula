@@ -13,6 +13,7 @@ test('crear un curso con texto pegado y pedirle cambios', async () => {
   page.on('pageerror', (e) => errors.push(e.message))
   await go(page, { name: 'create' })
   await page.getByPlaceholder(/Calculus I/).fill('Funciones exponenciales')
+  await page.getByRole('switch', { name: 'Practice by hand' }).click()
   await page.getByRole('button', { name: 'Paste text' }).click()
   await page.getByPlaceholder(/Paste notes/).fill('Una función exponencial es f(x) = a·b^x con b > 0 y b ≠ 1. Si b > 1 crece; si 0 < b < 1 decrece. La gráfica corta el eje y en (0, a).')
   // sin pulsar «Add»: lo pegado se añade solo al crear (antes se perdía y el curso salía sin materiales)
@@ -28,6 +29,7 @@ test('crear un curso con texto pegado y pedirle cambios', async () => {
   const pack = readJSON<{ skills: unknown[]; sources: unknown[] }>(join(home, 'Packs', id!, 'pack.json'))
   expect(pack.skills.length).toBeGreaterThan(0)
   expect(pack.sources).toHaveLength(1)
+  expect(readJSON<{ settings: { handwriting?: boolean } }>(join(home, 'Packs', id!, 'progress.json')).settings.handwriting).toBe(true)
 
   // «Pedir cambios a Aula» abre el monitor en modo «aplicando cambios»
   await go(page, { name: 'course', id })

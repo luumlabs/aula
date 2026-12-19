@@ -48,8 +48,8 @@ export function installAIConsent(): void {
   const g = createAIConsentGuard({
     demo: () => isDeviceDemo(api.remote),
     demoSeen: isStoreShots,
-    fetch: () => api.invoke('ai.consent'),
-    accept: (ids) => api.invoke('ai.acceptConsent', { ids }),
+    fetch: (ink) => api.invoke('ai.consent', ink ? { ink: true } : undefined),
+    accept: (ids, ink) => api.invoke('ai.acceptConsent', ink ? { ids, ink: true } : { ids }),
     ask,
     declined
   })

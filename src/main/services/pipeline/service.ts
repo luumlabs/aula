@@ -110,6 +110,7 @@ export function validateCreateRequest(raw: unknown): CreateRequest {
     const focus = text(g.focus, 2000); if (focus) gather.focus = focus
   }
   const out: CreateRequest = {
+    ...(r.handwriting === true ? { handwriting: true } : {}),
     title, materialIds: ids(r.materialIds), officialIds: ids(r.officialIds), depth, lessonMode: r.lessonMode === 'explore' || r.lessonMode === 'read' ? r.lessonMode : 'stepByStep',
     allowWeb: r.allowWeb !== false, verify: r.verify !== false
   }
@@ -264,6 +265,7 @@ export class GenerationService {
     }
     const r = makeRequest({
       packID, title: req.title, subject: req.subject ?? '', level: req.level ?? '', language, goal: req.goal ?? '', topics: req.topics ?? '', examNotes: req.examNotes ?? '',
+      ...(req.handwriting ? { handwriting: true } : {}),
       userNotes: req.userNotes ?? '', depth: req.depth, lessonMode: lessonModeOf(req.lessonMode), allowWeb: req.allowWeb, verifyAnswers: req.verify, maxParallel: this.maxParallel(),
       includeDecks: DEPTHS[req.depth].wantsDecks
     })
@@ -330,6 +332,7 @@ export class GenerationService {
     const last = previous.find((r) => r.request.mode.kind === 'create')
     const request = makeRequest({
       packID: packId, title: pack.title, subject: pack.subject, language: pack.language, goal: pack.exam?.title ?? '', examNotes: pack.exam?.notes ?? '',
+      ...(store.loadProgress().settings.handwriting ? { handwriting: true } : {}),
       depth: practice ? 'quick' : last?.request.depth ?? 'standard', lessonMode: practice ? 'guided' : last?.request.lessonMode ?? 'guided',
       allowWeb: practice ? false : this.o.webSearch?.() ?? true, includeDecks: false, verifyAnswers: true, maxParallel: this.maxParallel(), userNotes: practice?.notes ?? '',
       mode: skill ? { kind: 'extend', instruction, skill } : { kind: 'extend', instruction }

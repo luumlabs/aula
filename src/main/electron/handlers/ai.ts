@@ -2,6 +2,7 @@
 import { macAppStore } from '@shared/distribution'
 import { setDefaultTranscription } from '@main/services/ingest/options'
 import { pickTranscriptionEngine } from '@main/services/media/engines'
+import { inkModel, readInk } from '@main/services/ai/ink'
 import { app } from 'electron'
 import { handle, emit } from '../rpc'
 import { onSettingsChange } from '@main/services/settings'
@@ -40,6 +41,8 @@ export function register(): void {
   handle('ai.rentalCatalog', () => rentalCatalog())
   handle('ai.tunnelModel', (args) => tunnelModel(args))
   handle('ai.tunnelModels', (args) => tunnelModels(args?.port))
+  handle('ai.inkModel', inkModel)
+  handle('ai.readInk', readInk)
   handle('ai.status', (args) => aiStatus({ refresh: refreshArg(args) }))
   handle('ai.providers', (args) => aiProviderViews({ refresh: refreshArg(args) }))
   handle('ai.setKey', async (args) => {

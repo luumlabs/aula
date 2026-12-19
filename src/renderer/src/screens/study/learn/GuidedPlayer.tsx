@@ -3,6 +3,7 @@
 // distintas). Un fallo o una pista llevan a «Veámoslo de otra forma» (la explicación del error, la solución comprobada y
 // otro ejemplo resuelto) y luego a una pregunta nueva. El resultado se queda a la vista hasta «Continuar».
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { InkButton } from '@renderer/tools/ink/InkButton'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion } from 'motion/react'
 import type { Block, Exercise, Skill, SkillProgress, StudyProgress } from '@shared/schema'
@@ -350,6 +351,9 @@ export function GuidedPlayer({ data, skill, ctx, ink, modeMenu, onExit, onFinish
 
   return (
     <StudyFrame capsule={capsule} bottom={bottom} onExit={onExit} scrollKey={`${index}-${presented}-${assessment?.id ?? ''}`} reading>
+      {data.progress.settings.handwriting && presented !== 'check' && <div className="mb-3 flex justify-end">
+        <InkButton purpose="lesson" scope={'lesson:' + data.pack.id + ':' + skill.id} />
+      </div>}
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={`${index}-${presented === 'check' ? `check-${assessment?.id ?? ''}` : presented}`} {...(reducedMotion ? {} : page)} className="flex flex-col gap-7">
           {presented === 'check' && (

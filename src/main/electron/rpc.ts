@@ -1,6 +1,7 @@
 // Canal genérico de IPC: un solo `ipcMain.handle` despacha a los manejadores registrados por cada dominio.
 import { macAppStore } from '@shared/distribution'
 import { consentState, acceptConsent, consentRefusal, type AIConsentDeps } from '@main/services/remote/ai-consent'
+import { inkRecipients } from '@main/services/ai/ink'
 import { currentAIRecipients } from '@main/services/ai/recipients'
 import { BrowserWindow, ipcMain, type IpcMainEvent, type IpcMainInvokeEvent, type WebContents } from 'electron'
 import {
@@ -100,12 +101,12 @@ export function installRpc(): void {
   // comprueba al despachar, por si cambió el proveedor desde que apareció el aviso.
   let accepted: string[] = []
   const consent: AIConsentDeps = {
-    recipients: currentAIRecipients,
+    recipients: currentAIRecipients, inkRecipients,
     accepted: () => accepted,
     accept: (_, ids) => { accepted = [...ids]; return true }
   }
   if (macAppStore) {
-    handle('ai.consent', () => consentState(consent, 'mac'))
+    handle('ai.consent', (args) => consentState(consent, 'mac', (args as { ink?: unknown } | null)?.ink === true))
     handle('ai.acceptConsent', (args) => acceptConsent(consent, 'mac', args))
   }
   ipcMain.handle(RPC_CHANNEL, async (e: IpcMainInvokeEvent, method: unknown, args: unknown): Promise<RpcEnvelope<unknown>> => {

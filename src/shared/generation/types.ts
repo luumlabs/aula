@@ -46,6 +46,7 @@ export interface CreateRequest {
   /** Los que son «oficiales del profesor» (pesan más). */
   officialIds: string[]
   depth: GenerationDepth
+  handwriting?: boolean
   lessonMode: 'stepByStep' | 'explore' | 'read'
   allowWeb: boolean
   verify: boolean

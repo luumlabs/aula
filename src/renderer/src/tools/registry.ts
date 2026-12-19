@@ -1,7 +1,7 @@
 // Catálogo de herramientas. Cada una vive en tools/<id>/index.tsx (export default) y se carga bajo demanda.
 // `floating: true` permite fijarla como ventanita flotante encima de cualquier pantalla (calculadora, temporizador…).
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
-import { Atom, Calculator, FlaskConical, LineChart, Ruler, Timer, Sigma, Grid3x3, BookMarked, Triangle, Orbit, Waves, Spline } from 'lucide-react'
+import { PenLine, Atom, Calculator, FlaskConical, LineChart, Ruler, Timer, Sigma, Grid3x3, BookMarked, Triangle, Orbit, Waves, Spline } from 'lucide-react'
 
 export interface ToolProps {
   /** true cuando se muestra en la ventanita flotante (más compacta). */
@@ -23,6 +23,7 @@ export interface ToolDef {
 
 export const TOOLS: ToolDef[] = [
   { id: 'calculator', icon: Calculator, floating: true, phoneFill: true, keywords: ['calculadora', 'calculator', 'fracciones', 'fractions', 'raíz', 'root', 'trigonometría', 'logaritmo', 'factorial', 'combinatoria'], component: lazy(() => import('./calculator')) },
+  { id: 'ink', icon: PenLine, floating: false, keywords: ['pizarra', 'dibujar', 'escritura', 'a mano', 'curva', 'ecuación', 'sketch', 'draw', 'board', 'handwriting', 'pencil', 'trackpad', 'graph', '手写', '画板'], component: lazy(() => import('./ink')) },
   { id: 'intuition', icon: Spline, floating: false, keywords: ['intuición', 'intuition', 'predicción', 'predict', 'laboratorio', 'lab', 'experimento', 'sketch', 'dibujo', 'solar', 'cono', 'área', 'luz'], component: lazy(() => import('./intuition')) },
   { id: 'grapher', icon: LineChart, floating: false, keywords: ['graficadora', 'grapher', 'función', 'function', 'plot', 'gráfica', 'graph', 'paramétrica', 'parametric', 'polar', 'raíces', 'roots'], component: lazy(() => import('./grapher')) },
   { id: 'periodic', icon: Atom, floating: false, keywords: ['tabla periódica', 'periodic table', 'elementos', 'elements', 'configuración electrónica', 'electron configuration', 'electronegatividad', 'bohr'], component: lazy(() => import('./periodic')) },

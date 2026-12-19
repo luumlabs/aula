@@ -66,6 +66,7 @@ export interface RemoteServerOptions {
   admin?: { token: string; status: () => unknown; link: (owner: boolean) => unknown }
   /** A quién mandaría Aula ahora los datos (ai/recipients.ts). Sin esto no hay aviso de la IA (las pruebas de siempre). */
   aiRecipients?: () => Promise<AIRecipient[]>
+  inkRecipients?: () => Promise<AIRecipient[]>
 }
 
 export class RemoteServer {
@@ -86,6 +87,7 @@ export class RemoteServer {
   /** El aviso de la IA de terceros: a quién se mandaría y lo que aceptó cada dispositivo (devices.json). */
   private get consent(): AIConsentDeps {
     return {
+      inkRecipients: this.o.inkRecipients,
       recipients: this.o.aiRecipients ?? (async () => []),
       accepted: (id) => this.o.devices.aiConsent(id),
       accept: (id, ids) => this.o.devices.acceptAI(id, ids)
@@ -320,7 +322,7 @@ export class RemoteServer {
     // el aviso de la IA de terceros (guía 5.1.2(i)): un dispositivo no manda nada a la IA sin haberlo aceptado
     if (method === 'ai.consent' || method === 'ai.acceptConsent') {
       try {
-        const value = method === 'ai.consent' ? await consentState(this.consent, device.id) : await acceptConsent(this.consent, device.id, args)
+        const value = method === 'ai.consent' ? await consentState(this.consent, device.id, (args as { ink?: unknown } | null)?.ink === true) : await acceptConsent(this.consent, device.id, args)
         return this.json(res, 200, { ok: true, value })
       } catch (err) {
         return this.json(res, 200, { ok: false, error: toErrorInfo(err) })

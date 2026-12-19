@@ -250,7 +250,7 @@ describe('qué puede pedir un dispositivo', () => {
       expect(remoteVerdict(m), m).toBe('allow')
   })
   it('lo de Ajustes que se usa a diario: ver las IA listas y sus modelos, y añadir, corregir o pausar la memoria', () => {
-    for (const m of ['ai.status', 'ai.choices', 'ai.models', 'memory.list', 'memory.status', 'memory.add', 'memory.edit', 'memory.pause', 'app.info', 'automations.snapshot'])
+    for (const m of ['ai.status', 'ai.readInk', 'ai.choices', 'ai.models', 'memory.list', 'memory.status', 'memory.add', 'memory.edit', 'memory.pause', 'app.info', 'automations.snapshot'])
       expect(remoteVerdict(m), m).toBe('allow')
   })
   it('el aviso de la IA de terceros: verlo y aceptarlo (también un propietario)', () => {

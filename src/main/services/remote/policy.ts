@@ -16,7 +16,7 @@ const DOMAINS_OPEN: ReadonlySet<string> = new Set(['achievements', 'automations'
 
 // («ai.consent», «ai.acceptConsent»: el aviso de la IA de terceros; los contesta el propio servidor remoto: remote/ai-consent.ts)
 const METHODS_OPEN: ReadonlySet<string> = new Set([
-  'ai.status', 'ai.costs', 'ai.cancel', 'ai.choices', 'ai.models', 'ai.consent', 'ai.acceptConsent',
+  'ai.status', 'ai.inkModel', 'ai.readInk', 'ai.costs', 'ai.cancel', 'ai.choices', 'ai.models', 'ai.consent', 'ai.acceptConsent',
   'app.info',
   'calendar.add', 'calendar.delete', 'calendar.get', 'calendar.link', 'calendar.list', 'calendar.quickAdd', 'calendar.refreshFeeds', 'calendar.reminders',
   'calendar.search', 'calendar.snapshot', 'calendar.subscriptions', 'calendar.toggleTask', 'calendar.upcomingExams', 'calendar.update',

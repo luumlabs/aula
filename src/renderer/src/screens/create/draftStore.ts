@@ -2,6 +2,7 @@
 // Inicio o al calendario mientras se leían los PDF (el OCR tarda), el título, los materiales y las notas desaparecían. Ahora
 // vive en un store que sobrevive a la navegación y se guarda en este ordenador (localStorage) para que sobreviva también a
 // cerrar Aula; los materiales ya leídos siguen en el borrador del proceso principal (`Drafts/<id>`) y se piden al volver.
+import { moveNotebook } from '@renderer/tools/ink/session'
 import { create } from 'zustand'
 import type { CreateRequest, GenerationDepth, MaterialView } from '@shared/generation/types'
 
@@ -22,6 +23,7 @@ export interface CreateForm {
   web: boolean | null
   verify: boolean
   lessonMode: LessonMode
+  handwriting: boolean
   /** El idioma elegido en este formulario; null: el que recuerdan los ajustes («Idioma de los cursos nuevos»). */
   pickedLanguage: string | null
   draftId?: string
@@ -36,7 +38,7 @@ export interface CreateForm {
 
 export const EMPTY_FORM: CreateForm = {
   title: '', date: '', level: null, topics: '', examNotes: '', more: false, depth: 'standard', web: null, verify: true,
-  lessonMode: 'stepByStep', pickedLanguage: null, official: [], gather: null, pending: { mode: 'none', value: '' }
+  handwriting: false, lessonMode: 'stepByStep', pickedLanguage: null, official: [], gather: null, pending: { mode: 'none', value: '' }
 }
 
 const STORAGE_KEY = 'aula.create.draft.v1'
@@ -70,6 +72,7 @@ export function restoreForm(raw: unknown): CreateForm {
     depth: DEPTHS.includes(o.depth as GenerationDepth) ? (o.depth as GenerationDepth) : 'standard',
     web: typeof o.web === 'boolean' ? o.web : null,
     verify: o.verify !== false,
+    handwriting: o.handwriting === true,
     lessonMode: MODES.includes(o.lessonMode as LessonMode) ? (o.lessonMode as LessonMode) : 'stepByStep',
     pickedLanguage: nullableText(o.pickedLanguage, 20),
     official: Array.isArray(o.official) ? o.official.filter((x): x is string => typeof x === 'string').slice(0, 200) : [],
@@ -122,7 +125,7 @@ function load(): CreateForm {
 
 function persist(form: CreateForm): void {
   try {
-    if (hasDraftContent(form, [])) globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(form))
+    if (form.handwriting || hasDraftContent(form, [])) globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(form))
     else globalThis.localStorage?.removeItem(STORAGE_KEY)
   } catch {
     /* sin almacenamiento: el borrador sigue en memoria */
@@ -151,6 +154,7 @@ export const useCreateDraft = create<CreateDraftState>((set, get) => ({
     persist(formOf(get()))
   },
   reset: (form) => {
+    moveNotebook('create')
     set({ ...EMPTY_FORM, draftId: undefined, eventId: undefined, prefillKey: undefined, ...(form ?? {}), materials: [] })
     persist(formOf(get()))
   }

@@ -165,3 +165,19 @@ test('respuesta numérica: sigue en una línea e Intro comprueba, como siempre',
   await expect(field).toHaveAttribute('readonly', '')
   await app.close()
 })
+
+test('teclado y pizarra en una respuesta numérica sin pulsar comprobar', async () => {
+  const { app, page } = await launch({ home: homeWithOnly('degree-radian-conversion', 'drc-e2') })
+  try {
+    await go(page, { name: 'study', id: PACK, mode: 'practice', skill: 'degree-radian-conversion' })
+    const field = page.locator('main input[data-answer-field]')
+    await field.fill('5')
+    await page.getByRole('button', { name: 'Write by hand' }).press('Enter')
+    await page.locator('.ib-examples button').first().click()
+    await expect(field).toHaveValue('5')
+    await page.getByRole('button', { name: 'Use as answer' }).click()
+    await expect(field).toHaveValue('((1)/(2))')
+    await expect(field).toBeEditable()
+    await expect(field).not.toHaveAttribute('aria-invalid', 'true')
+  } finally { await app.close() }
+})

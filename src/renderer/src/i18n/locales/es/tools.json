@@ -1,4 +1,8 @@
 {
+  "ink": {
+    "name": "Pizarra",
+    "desc": "Escribe una ecuación para verla dibujada o traza una curva para estimar su función."
+  },
   "title": "Herramientas",
   "subtitle": "Calculadora, graficadora, tabla periódica y más. Fija la calculadora, el conversor o el temporizador para tenerlos sobre cualquier pantalla.",
   "subtitle_phone": "Calculadora, graficadora, tabla periódica y más, a pantalla completa.",

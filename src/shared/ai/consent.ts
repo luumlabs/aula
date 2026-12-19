@@ -19,7 +19,7 @@ const ALWAYS: ReadonlySet<string> = new Set([
   'generation.extend', 'generation.resume', 'generation.answer',
   'study.gradeOpen', 'documents.aiStart', 'documents.import', 'live.give',
   'automations.runNow', 'automations.save',
-  'ai.chatStream'
+  'ai.chatStream', 'ai.readInk'
 ])
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -43,6 +43,11 @@ export function sendsToAI(method: string, args: unknown): boolean {
     case 'settings.update': return isObj(args.persistent) && args.persistent.enabled === true
     default: return false
   }
+}
+
+/** La pizarra sin imagen usa la IA activa y el aviso general. */
+export function sendsInk(method: string, args: unknown): boolean {
+  return method === 'ai.readInk' && isObj(args) && args.png !== undefined
 }
 
 /** ¿Falta aceptar a alguno de los destinatarios? */

@@ -55,7 +55,7 @@ export function LearnMode({ data, skillId }: { data: CourseData; skillId?: strin
           </button>
         </Tooltip>
       )}
-      items={MODES.map((m) => ({
+      items={[...MODES.map((m) => ({
         label: (
           <span className="flex max-w-[300px] flex-col py-0.5">
             <span className="font-semibold">{t(`learn.mode.${m}`)}</span>
@@ -64,7 +64,11 @@ export function LearnMode({ data, skillId }: { data: CourseData; skillId?: strin
         ),
         icon: m === mode ? <Icon name="check" size={14} className="text-accent-text" /> : undefined,
         onSelect: () => setMode(m)
-      }))}
+      })), {
+        separatorBefore: true, label: t('common:ink.practice'),
+        icon: data.progress.settings.handwriting ? <Icon name="check" size={14} /> : undefined,
+        onSelect: () => updateProgress(data.pack.id, p => ({ ...p, settings: { ...p.settings, handwriting: !p.settings.handwriting } }), { kind: 'save' })
+      }]}
     />
   )
 

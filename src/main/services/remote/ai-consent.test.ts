@@ -67,3 +67,14 @@ describe('aviso de la IA de terceros (Mac)', () => {
     expect(await consentRefusal(d, 'd1', 'automations.pause', { until: null })).toBeNull()
   })
 })
+
+it('el permiso de texto no autoriza una empresa de visión distinta', async () => {
+  const d = fake([DEEPSEEK])
+  d.inkRecipients = async () => [ANTHROPIC]
+  await acceptConsent(d, 'd1', { ids: [DEEPSEEK.id] })
+  expect(await consentRefusal(d, 'd1', 'ai.readInk', { question: '2+3' })).toBeNull()
+  expect(await consentRefusal(d, 'd1', 'ai.readInk', { png: 'ink' })).not.toBeNull()
+  await acceptConsent(d, 'd1', { ids: [ANTHROPIC.id], ink: true })
+  expect(await consentRefusal(d, 'd1', 'ai.readInk', { png: 'ink' })).toBeNull()
+  expect(await consentRefusal(d, 'other', 'ai.readInk', { png: 'ink' })).not.toBeNull()
+})

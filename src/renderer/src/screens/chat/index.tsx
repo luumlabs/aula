@@ -9,6 +9,7 @@ import type { TutorContext } from '@shared/assistant/types'
 import { Trans, useTranslation } from 'react-i18next'
 import { LayoutGroup, motion } from 'motion/react'
 import { AulaMark, Button, Drawer, Icon, cx, toast, useMarkPhase } from '@renderer/design'
+import { moveNotebook } from '@renderer/tools/ink/session'
 import { useRoute } from '@renderer/app/router'
 import { useRpc } from '@renderer/lib/useRpc'
 import { useScreenTitle } from '@renderer/app/title'
@@ -78,6 +79,7 @@ export default function ChatScreen() {
       if (!id || missing) {
         const th = await api.invoke('chat.newThread', undefined)
         id = th.id
+        moveNotebook('chat:new', 'chat:' + id)
         setActiveId(id)
         setThread(th)
       }
@@ -112,6 +114,10 @@ export default function ChatScreen() {
     setListOpen(false)
   }
   const startNew = () => {
+    moveNotebook('chat:new')
+    returnToDraft()
+  }
+  const returnToDraft = () => {
     setTarget(null)
     setPrevious(undefined)
     setActiveId(null)
@@ -144,7 +150,7 @@ export default function ChatScreen() {
           {previous !== undefined && (!previous || threads.some((item) => item.id === previous)) && (
             <div className="mx-auto w-full max-w-[780px] px-2 pt-1">
               <Button size="sm" variant="ghost" icon={<Icon name="chevron-left" size={14} />}
-                onClick={() => previous ? open(previous) : startNew()}>{t('history.return')}</Button>
+                onClick={() => previous ? open(previous) : returnToDraft()}>{t('history.return')}</Button>
             </div>
           )}
           <Conversation
@@ -158,7 +164,7 @@ export default function ChatScreen() {
             jumpClassName="max-w-[780px] px-2"
           />
           <div className="mx-auto w-full max-w-[780px] px-2">
-            <Composer ref={composer} key={prompt ?? 'composer'} initial={prompt ?? ''} busy={busy.busy} awaiting={conv.awaiting} autoFocus onSend={(d) => void send(d)} onStop={conv.stop} />
+            <Composer ref={composer} threadId={activeId ?? undefined} key={prompt ?? 'composer'} initial={prompt ?? ''} busy={busy.busy} awaiting={conv.awaiting} autoFocus onSend={(d) => void send(d)} onStop={conv.stop} />
             <div className={cx('t-caption text-center mt-2', !spoken && 'invisible')} aria-hidden={!spoken || undefined}>{t('disclaimer')}</div>
           </div>
         </div>

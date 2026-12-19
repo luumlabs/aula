@@ -1,6 +1,7 @@
 // El umbral de Hoy: cabecera abierta con una aguada sobre el papel, el saludo en serif,
 // la marca «El umbral» viva, la racha, la acción principal y un enlace sereno para hablar con Aula.
 import { useTranslation } from 'react-i18next'
+import { PenLine } from 'lucide-react'
 import { motion } from 'motion/react'
 import { Button, Chip, Icon, AulaMark } from '@renderer/design'
 import type { HomeSummary } from '@shared/ipc/home'
@@ -85,6 +86,9 @@ export function Hero({ data, mode }: { data: HomeSummary; mode: HeroMode }) {
                 </button>
               </div>
             )}
+            <button type="button" onClick={() => navigate({ name: 'tools', tool: 'ink' })} className="relative touch-target mt-3 inline-flex items-center gap-1.5 t-ui font-medium text-text2 hover:text-text hover:underline underline-offset-4">
+              <PenLine size={16} className="text-[var(--pigment-brick)]" />{t('common:ink.open')}
+            </button>
           </div>
         </div>
 
